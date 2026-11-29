@@ -1288,6 +1288,16 @@ a `double` is software emulation and dividing a `uint64_t` drags in
 bits: subtract first, then narrow to 32. Most games run on integers with
 positions in 1/16 of a pixel and angles in 256ths of a turn.
 
+**A periodic `lv_timer` drifts.** LVGL restarts the period from when the
+timer ran, not from when it was due (`lv_timer.c`: `last_run =
+lv_tick_get()`), so every late run is lost for good: a 500 ms timer was
++61 ms a minute late idle and +285 ms a minute with a loaded frame
+(Metrónomo, measured in the simulator). Count from a start time
+(`next = t0 + n * period`) when it has to keep time, and for sound that has
+to land on the beat, write it into the streaming speaker with the silence
+included: there the time is a sample position, and the codec's clock keeps
+it (`apps/metronomo/README.md`, "How precise").
+
 **Not every HAL getter is cheap.** `aos_hal_time_now()` is `time()` plus
 `localtime_r()`, nothing; `aos_hal_time_is_valid()` **goes to NVS** on every
 call. Five times a second from `tick` is free in the simulator and not on the

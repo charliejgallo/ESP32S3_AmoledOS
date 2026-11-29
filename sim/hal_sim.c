@@ -761,6 +761,7 @@ static int   s_tone_head, s_tone_count;
 static int   s_tone_left, s_tone_total, s_tone_freq;
 static float s_tone_phase;
 static bool  s_beep_log;
+static FILE *s_tone_tap;        /* AOS_SIM_TONE_TAP: what the tone device plays, raw 22050 Hz */
 
 /* Called from the audio callback, which already holds the device's lock. */
 static void tone_next(void)
@@ -806,11 +807,18 @@ static void tone_callback(void *user_data, Uint8 *stream, int len)
         out[i] = (int16_t)(v * env * vol * 9000.0f);
         s_tone_left--;
     }
+    if (s_tone_tap) {
+        fwrite(out, sizeof(int16_t), (size_t)count, s_tone_tap);  /* AOS_SIM_TONE_TAP */
+    }
 }
 
 static void tone_init(void)
 {
     s_beep_log = (getenv("AOS_SIM_BEEP_LOG") != NULL);
+    const char *tone_tap = getenv("AOS_SIM_TONE_TAP");
+    if (tone_tap && *tone_tap) {
+        s_tone_tap = fopen(tone_tap, "wb");
+    }
 
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
         printf("[hal] no audio: %s\n", SDL_GetError());
@@ -3076,13 +3084,164 @@ uint32_t aos_hal_link_rejoin_ms(void) { return 0; }
 
 int aos_hal_lvgl_core(void) { return -1; }
 
-/* The streaming speaker: the simulator swallows the samples. */
-static bool s_spk_open_sim;
-bool aos_hal_spk_open(uint32_t sample_rate) { (void)sample_rate; s_spk_open_sim = true; return true; }
-int  aos_hal_spk_write(const int16_t *pcm, int n) { (void)pcm; return s_spk_open_sim ? n : 0; }
-int  aos_hal_spk_queued(void) { return 0; }
-bool aos_hal_spk_is_open(void) { return s_spk_open_sim; }
-void aos_hal_spk_close(void) { s_spk_open_sim = false; }
+/* --------------------------------------------------------------------------
+ * The streaming speaker, played for real (Metronomo, 2026-11-29)
+ *
+ * Shaped like the board's (aos_hal_esp32.c, spk_task): a ring of one second
+ * that write() fills without blocking, emptied by SDL's callback 20 ms at a
+ * time, with silence when it runs dry. queued() is what is still in the
+ * ring, so an app that paces itself on it (Metronomo keeps ~140 ms ahead)
+ * behaves here as there. It used to swallow the samples and say 0 queued,
+ * which hid both the sound and the pacing.
+ *
+ * AOS_SIM_SPK_TAP=<file> writes everything the device plays, silence and
+ * underruns included, as raw 16-bit mono at the opened rate: what was heard,
+ * sample by sample, to measure timing against. Close prints how many samples
+ * went out in how long, and the underruns. AOS_SIM_SPK_MUTE=1 keeps the
+ * pacing and plays silence. Every app on the streaming speaker is heard here
+ * now: Walkie, Golf, Mila, Monster Hop, Turbo, Chatarra, Doom.
+ * -------------------------------------------------------------------------- */
+static SDL_AudioDeviceID s_spk_dev;
+static int16_t  *s_spk_ring_sim;
+static uint32_t  s_spk_n_sim, s_spk_head_sim, s_spk_tail_sim, s_spk_rate_sim;
+static uint64_t  s_spk_played_sim, s_spk_t0_us, s_spk_t1_us;
+static uint32_t  s_spk_underruns_sim;
+static FILE     *s_spk_tap;
+static bool      s_spk_mute;            /* AOS_SIM_SPK_MUTE=1: paced, but silent */
+
+static uint64_t spk_now_us(void)
+{
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    return (uint64_t)tv.tv_sec * 1000000u + (uint64_t)tv.tv_usec;
+}
+
+static void spk_callback(void *user, Uint8 *stream, int len)
+{
+    (void)user;
+    int16_t *out = (int16_t *)stream;
+    int count = len / (int)sizeof(int16_t);
+    float vol = s_spk_mute ? 0.0f : (float)s_volume / 100.0f;
+    uint32_t avail = s_spk_head_sim - s_spk_tail_sim;
+    if (s_spk_played_sim == 0) {
+        s_spk_t0_us = spk_now_us();
+    }
+    for (int i = 0; i < count; i++) {
+        if (avail) {
+            out[i] = (int16_t)((float)s_spk_ring_sim[s_spk_tail_sim % s_spk_n_sim] * vol);
+            s_spk_tail_sim++;
+            avail--;
+        } else {
+            out[i] = 0;
+        }
+    }
+    s_spk_played_sim += (uint64_t)count;
+    s_spk_t1_us = spk_now_us();
+    if (s_spk_tap) {
+        fwrite(out, sizeof(int16_t), (size_t)count, s_spk_tap);
+    }
+}
+
+/* SDL's callback cannot tell an underrun from a quiet app; this can: a
+ * block that ran out before it was full, while the app had written. */
+static void spk_callback_counted(void *user, Uint8 *stream, int len)
+{
+    uint32_t before = s_spk_head_sim - s_spk_tail_sim;
+    spk_callback(user, stream, len);
+    if (s_spk_played_sim > (uint64_t)len && before < (uint32_t)(len / 2) && s_spk_head_sim) {
+        s_spk_underruns_sim++;
+    }
+}
+
+bool aos_hal_spk_open(uint32_t sample_rate)
+{
+    if (s_spk_dev) {
+        return true;
+    }
+    if (!sample_rate) {
+        sample_rate = 16000;
+    }
+    if (!(SDL_WasInit(SDL_INIT_AUDIO) & SDL_INIT_AUDIO)) {
+        return false;
+    }
+    free(s_spk_ring_sim);
+    s_spk_ring_sim = calloc(sample_rate, sizeof(int16_t));
+    if (!s_spk_ring_sim) {
+        return false;
+    }
+    s_spk_n_sim = s_spk_rate_sim = sample_rate;
+    s_spk_head_sim = s_spk_tail_sim = 0;
+    s_spk_played_sim = 0;
+    s_spk_underruns_sim = 0;
+
+    SDL_AudioSpec want, got;
+    memset(&want, 0, sizeof want);
+    want.freq     = (int)sample_rate;
+    want.format   = AUDIO_S16SYS;
+    want.channels = 1;
+    want.samples  = (Uint16)(sample_rate / 50);     /* 20 ms, as the board */
+    want.callback = spk_callback_counted;
+    s_spk_dev = SDL_OpenAudioDevice(NULL, 0, &want, &got, 0);
+    if (!s_spk_dev) {
+        printf("[hal] spk: could not open the audio device: %s\n", SDL_GetError());
+        return false;
+    }
+    s_spk_mute = getenv("AOS_SIM_SPK_MUTE") != NULL;
+    const char *tap = getenv("AOS_SIM_SPK_TAP");
+    s_spk_tap = (tap && *tap) ? fopen(tap, "wb") : NULL;
+    printf("[hal] spk open %u Hz, block %u samples%s\n", (unsigned)sample_rate,
+           (unsigned)got.samples, s_spk_tap ? ", tapped" : "");
+    SDL_PauseAudioDevice(s_spk_dev, 0);
+    return true;
+}
+
+int aos_hal_spk_write(const int16_t *pcm, int n)
+{
+    if (!s_spk_dev || !pcm || n <= 0) {
+        return 0;
+    }
+    SDL_LockAudioDevice(s_spk_dev);
+    uint32_t room = s_spk_n_sim - (s_spk_head_sim - s_spk_tail_sim);
+    if ((uint32_t)n > room) {
+        n = (int)room;
+    }
+    for (int i = 0; i < n; i++) {
+        s_spk_ring_sim[s_spk_head_sim % s_spk_n_sim] = pcm[i];
+        s_spk_head_sim++;
+    }
+    SDL_UnlockAudioDevice(s_spk_dev);
+    return n;
+}
+
+int aos_hal_spk_queued(void)
+{
+    if (!s_spk_dev) {
+        return 0;
+    }
+    SDL_LockAudioDevice(s_spk_dev);
+    int q = (int)(s_spk_head_sim - s_spk_tail_sim);
+    SDL_UnlockAudioDevice(s_spk_dev);
+    return q;
+}
+
+bool aos_hal_spk_is_open(void) { return s_spk_dev != 0; }
+
+void aos_hal_spk_close(void)
+{
+    if (!s_spk_dev) {
+        return;
+    }
+    SDL_CloseAudioDevice(s_spk_dev);
+    s_spk_dev = 0;
+    double secs = (double)(s_spk_t1_us - s_spk_t0_us) / 1e6;
+    printf("[hal] spk close: %llu samples in %.3f s of wall clock (%.2f Hz), %u underruns\n",
+           (unsigned long long)s_spk_played_sim, secs,
+           secs > 0 ? (double)s_spk_played_sim / secs : 0.0, (unsigned)s_spk_underruns_sim);
+    if (s_spk_tap) {
+        fclose(s_spk_tap);
+        s_spk_tap = NULL;
+    }
+}
 
 /* FTM needs a radio: the simulator has none. */
 bool aos_hal_ftm_supported(void) { return false; }
