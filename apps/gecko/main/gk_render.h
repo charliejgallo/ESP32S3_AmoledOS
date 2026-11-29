@@ -55,5 +55,7 @@ void gk_render_prepare(gk_render_t *r, const gk_game_t *g);
  * mask's rows likewise (mask points at the band's first row) */
 void gk_render_band(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int y1);
 uint32_t *gk_render_cycles(gk_render_t *r);
+/* the bench: sprites' time by kind (SP_*) and how many were drawn */
+uint32_t *gk_render_kind_stats(gk_render_t *r, uint32_t **counts);
 /* the prototype's gecko, in shapes */
 void gk_render_gecko_shapes(gk_img_t *im, const gk_game_t *g, float sx, float sy, float scale, void *ctx);

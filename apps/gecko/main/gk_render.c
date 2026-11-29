@@ -81,6 +81,8 @@ struct gk_render {
     const uint8_t *tptr[GK_MIPS][32];   /* a cell's value -> its texture  */
 
     uint32_t   cyc[GK_PROF_N];
+    uint32_t   kind_cyc[8];     /* the bench: sprites' time by kind, and their count */
+    uint32_t   kind_n[8];
 };
 
 gk_render_t *gk_render_new(void)
@@ -104,6 +106,11 @@ void gk_render_gecko(gk_render_t *r, gk_gecko_fn fn, void *ctx)
     r->gecko_ctx = ctx;
 }
 uint32_t *gk_render_cycles(gk_render_t *r) { return r->cyc; }
+uint32_t *gk_render_kind_stats(gk_render_t *r, uint32_t **counts)
+{
+    *counts = r->kind_n;
+    return r->kind_cyc;
+}
 
 /* world to camera: x right, z ahead */
 static inline void to_cam(const gk_render_t *r, float x, float z, float *xc, float *zc)
@@ -274,7 +281,8 @@ static void add_item(gk_render_t *r, const gk_run_t *run, const gk_item_t *it, f
     if (zc < NEAR_Z || zc > FAR_Z) return;
     const gk_theme_t *th = &r->th[run->theme];
     if (it->type == IT_SCENERY) {
-        if (zc < 1.0f || fabsf(xc) > zc * 1.4f + 12.0f) return;
+        /* in the fog's last 30 % they are hardly there: not drawn */
+        if (zc < 1.0f || fabsf(xc) > zc * 1.4f + 12.0f || zc > th->gfog0 + (th->gfog1 - th->gfog0) * 0.7f) return;
         spr_t *s = spr_add(r, SP_SCEN, zc);
         if (!s) return;
         s->sx = GK_CX + GK_F * xc / zc;
@@ -456,6 +464,7 @@ void gk_render_prepare(gk_render_t *r, const gk_game_t *g)
         }
     }
     sort_spr(r);
+    for (int i = 0; i < r->nspr; i++) r->kind_n[r->spr[i].kind & 7]++;
     r->cyc[GK_PROF_PREP] += gk_cycles() - k0;
 }
 
@@ -509,8 +518,10 @@ static void draw_walls(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int 
         int xa = (int)ceilf(w->sxa - 0.5f), xb = (int)floorf(w->sxb - 0.5f) + 1;
         if (xa < 0) xa = 0;
         if (xb > GK_W) xb = GK_W;
-        for (int x = xa; x < xb; x++) {
-            float t = (float)x + 0.5f - w->sxa;
+        /* two columns at a time, sampled at the pair's centre */
+        xa &= ~1;
+        for (int x = xa; x < xb; x += 2) {
+            float t = (float)x + 1.0f - w->sxa;
             float iz = w->iza + w->diz * t;
             if (iz <= 0) continue;
             float z = 1.0f / iz;
@@ -522,7 +533,9 @@ static void draw_walls(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int 
                 if (rb > nt) rb = nt;       /* a nearer wall is there */
             } else {
                 r->near_top[x] = (int16_t)top;
+                if (x + 1 < GK_W) r->near_top[x + 1] = (int16_t)top;
             }
+            int two = x + 1 < GK_W && x + 1 < xb + 1 ? 2 : 1;
             if (ra < y0) ra = y0;
             if (rb > y1) rb = y1;
             if (ra >= rb) continue;
@@ -549,9 +562,17 @@ static void draw_walls(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int 
                 int ye = sh == GK_SHADES - 1 ? rb : (int)(topf + rows_m * (float)(sh - w->shade + 1) * 3.5f);
                 if (ye > rb) ye = rb;
                 const uint16_t *pal = th->pal + ((size_t)(sh * GK_FOG + f) << 8);
-                for (; y < ye; y++, d += GK_W, m += GK_W, v += dvf) {
-                    *d = pal[tex[(((v >> 16) & msk) << lg) | tu]];
-                    *m = 2;
+                if (two == 2) {
+                    for (; y < ye; y++, d += GK_W, m += GK_W, v += dvf) {
+                        uint32_t p = pal[tex[(((v >> 16) & msk) << lg) | tu]];
+                        *(uint32_t *)d = p | (p << 16);
+                        *(uint16_t *)m = 0x0202;
+                    }
+                } else {
+                    for (; y < ye; y++, d += GK_W, m += GK_W, v += dvf) {
+                        *d = pal[tex[(((v >> 16) & msk) << lg) | tu]];
+                        *m = 2;
+                    }
                 }
             }
         }
@@ -581,12 +602,14 @@ static void draw_floor(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int 
             for (int x = 0; x < GK_W; x++) if (m[x] != 2) d[x] = r->fog_c;
             continue;
         }
-        /* the causeway's plane */
-        float xc0 = (0.5f - GK_CX) * zp / GK_F, step = zp / GK_F;
+        /* the causeway's plane. Sampled once every two pixels (the pair's
+         * centre), one mip level up: it halved the floor's time, and near
+         * the camera a texel is wider than two pixels anyway */
+        float xc0 = (1.0f - GK_CX) * zp / GK_F, step = 2.0f * zp / GK_F;
         uint32_t u = cam_u + (uint32_t)(int32_t)((rx * xc0 + fx * zp) * K);
         uint32_t v = cam_v + (uint32_t)(int32_t)((rz * xc0 + fz * zp) * K);
         int32_t du = (int32_t)(rx * step * K), dvv = (int32_t)(rz * step * K);
-        float tst = step * TPM * 1.6f;
+        float tst = step * TPM * 0.8f;
         int mip = 0;
         while (tst > 1.0f && mip < GK_MIPS - 1) {
             tst *= 0.5f;
@@ -602,16 +625,16 @@ static void draw_floor(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int 
         bool gfogged = gf >= GK_FOG - 1 || zg > tg->gfog1;
         uint32_t gu = 0, gv = 0;
         int32_t gdu = 0, gdv = 0;
-        float gstep = zg / GK_F;
+        float gstep = 2.0f * zg / GK_F;
         if (!gfogged) {
             /* (fogged it is one colour, and its coordinates would not fit) */
-            float gxc0 = (0.5f - GK_CX) * zg / GK_F;
+            float gxc0 = (1.0f - GK_CX) * zg / GK_F;
             gu = cam_gu + (uint32_t)(int32_t)((rx * gxc0 + fx * zg) * KG);
             gv = cam_gv + (uint32_t)(int32_t)((rz * gxc0 + fz * zg) * KG);
             gdu = (int32_t)(rx * gstep * KG);
             gdv = (int32_t)(rz * gstep * KG);
         }
-        float gts = gstep * TPM_G * 1.6f;
+        float gts = gstep * TPM_G * 0.8f;
         int gmip = 0;
         while (gts > 1.0f && gmip < GK_MIPS - 1) {
             gts *= 0.5f;
@@ -621,14 +644,17 @@ static void draw_floor(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int 
         int gsh = 16 + gmip, gmsk = (GK_GROUND >> gmip) - 1, glg = GK_GROUND_LG - gmip;
         const uint16_t *gpal = tg->pal + ((size_t)gf << 8);
         uint16_t fogc = r->fog_c;
-        for (int x = 0; x < GK_W; x++, u += (uint32_t)du, v += (uint32_t)dvv, gu += (uint32_t)gdu, gv += (uint32_t)gdv) {
+        for (int x = 0; x < GK_W; x += 2, u += (uint32_t)du, v += (uint32_t)dvv, gu += (uint32_t)gdu, gv += (uint32_t)gdv) {
             uint8_t c = map[(((v >> 22) & (GK_MAP - 1)) << GK_MAP_SH) | ((u >> 22) & (GK_MAP - 1))];
             if (c) {
                 const uint8_t *t = tp[c & 31];
-                d[x] = prow[c >> 3][t[(((v >> sh) & msk) << lg) | ((u >> sh) & msk)]];
-                m[x] = 1;
-            } else if (m[x] != 2) {
-                d[x] = gfogged ? fogc : gpal[gt[(((gv >> gsh) & gmsk) << glg) | ((gu >> gsh) & gmsk)]];
+                uint32_t p = prow[c >> 3][t[(((v >> sh) & msk) << lg) | ((u >> sh) & msk)]];
+                *(uint32_t *)&d[x] = p | (p << 16);
+                *(uint16_t *)&m[x] = 0x0101;
+            } else {
+                uint16_t p = gfogged ? fogc : gpal[gt[(((gv >> gsh) & gmsk) << glg) | ((gu >> gsh) & gmsk)]];
+                if (m[x] != 2) d[x] = p;
+                if (m[x + 1] != 2) d[x + 1] = p;
             }
         }
     }
@@ -665,23 +691,28 @@ static void draw_coin(gk_img_t *im, const spr_t *s, uint16_t fogc)
     }
 }
 
+int gk_dbg_parts = 0xF;
+int gk_dbg_kinds = 0xFF;   /* the bench: which sprite kinds draw (bit = SP_*) */    /* the bench: which parts draw (1 sky, 2 walls, 4 floor, 8 sprites) */
+
 void gk_render_band(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int y1)
 {
     uint32_t k0 = gk_cycles();
     memset(mask, 0, (size_t)(y1 - y0) * GK_W);
-    draw_sky(r, im, y0, y1);
+    if (gk_dbg_parts & 1) draw_sky(r, im, y0, y1);
     uint32_t k1 = gk_cycles();
-    draw_walls(r, im, mask, y0, y1);
+    if (gk_dbg_parts & 2) draw_walls(r, im, mask, y0, y1);
     uint32_t k2 = gk_cycles();
-    draw_floor(r, im, mask, y0, y1);
+    if (gk_dbg_parts & 4) draw_floor(r, im, mask, y0, y1);
     uint32_t k3 = gk_cycles();
     r->cyc[GK_PROF_SKY] += k1 - k0;
     r->cyc[GK_PROF_WALL] += k2 - k1;
     r->cyc[GK_PROF_FLOOR] += k3 - k2;
 
     const uint8_t *mk_base = mask - (size_t)y0 * GK_W;
-    for (int i = 0; i < r->nspr; i++) {
+    for (int i = 0; i < ((gk_dbg_parts & 8) ? r->nspr : 0); i++) {
         const spr_t *s = &r->spr[i];
+        if (!(gk_dbg_kinds & (1 << s->kind))) continue;
+        uint32_t ks = gk_cycles();
         switch (s->kind) {
         case SP_SCEN: {
             const gk_theme_t *th = &r->th[s->theme];
@@ -691,8 +722,10 @@ void gk_render_band(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int y1)
             if (top >= y1 || s->sy < y0) break;
             im->mk = mk_base;
             im->mk_y = (int16_t)((float)GK_HOR + GK_F * r->h / s->zc);
+            im->pairs = 1;
             gk_mip_draw(im, mp, s->sx, s->sy, s->scale / mp->ppm, GK_H, false, gk_hex(th->sky_hor), s->fog, 256);
             im->mk = NULL;
+            im->pairs = 0;
             break;
         }
         case SP_COIN:
@@ -726,6 +759,7 @@ void gk_render_band(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int y1)
         default:
             break;
         }
+        r->kind_cyc[s->kind & 7] += gk_cycles() - ks;
     }
     r->cyc[GK_PROF_SPRITE] += gk_cycles() - k3;
 }

@@ -115,6 +115,9 @@ typedef struct {
      * where it is non-zero on rows >= mk_y. Same stride and origin as px. */
     const uint8_t *mk;
     int16_t   mk_y;
+    /* sprites sample their source once every two columns (the big scenery:
+     * half the fetching and fogging, the edges still blended per pixel) */
+    uint8_t   pairs;
 } gk_img_t;
 
 void gk_img_init(gk_img_t *im, uint16_t *px, int w, int h);
@@ -186,12 +189,18 @@ uint32_t gk_clock(void);
 
 /* CPU cycles, for profiling on the board (240 per microsecond): the
  * apps have no microsecond clock and a phase of a band lasts less than 1 ms */
+#if defined(GK_HARNESS) && defined(__APPLE__)
+#include <time.h>
+#endif
 static inline uint32_t gk_cycles(void)
 {
 #if defined(__XTENSA__)
     uint32_t c;
     __asm__ volatile("rsr %0, ccount" : "=a"(c));
     return c;
+#elif defined(GK_HARNESS) && defined(__APPLE__)
+    /* the bench: nanoseconds as 240 MHz cycles, so the same sums read as ms */
+    return (uint32_t)(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) * 240u / 1000u);
 #else
     return 0;
 #endif

@@ -41,7 +41,7 @@
 #include <string.h>
 
 #define TICK_MS         8
-#define WORKER_STACK    (12 * 1024)
+#define WORKER_STACK    (8 * 1024)      /* internal RAM: aos_hal.h says 8 KB runs the video decoder */
 #define NFB             4               /* at most; the 4th if PSRAM allows   */
 #define FB_SPARE        (600 * 1024)
 #define ACCENT          0x6AD04A
@@ -1060,9 +1060,11 @@ static void *gecko_create(aos_app_t *self, lv_obj_t *root)
     }
     a->nfb = 3;
     a->cv = (uint16_t *)gk_malloc((size_t)GK_W * GK_H * 2);
-    a->band = (uint16_t *)gk_malloc_internal((size_t)GK_W * GK_BAND * 2);
-    a->mask = (uint8_t *)gk_malloc_internal((size_t)GK_W * GK_BAND);
-    if (!a->mask) a->mask = (uint8_t *)gk_malloc((size_t)GK_W * GK_BAND);
+    /* no band in internal RAM: the frame is drawn straight into its PSRAM
+     * buffer (Turbo measured that the band by itself sped nothing up, and
+     * it saves the 5 ms copy); the band's mask is in PSRAM too */
+    a->band = NULL;
+    a->mask = (uint8_t *)gk_malloc((size_t)GK_W * GK_BAND);
     a->world = (gk_world_t *)gk_calloc(1, sizeof(gk_world_t));
     a->ren = gk_render_new();
     if (!ok || !a->cv || !a->mask || !a->world || !a->ren) {

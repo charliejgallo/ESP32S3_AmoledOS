@@ -295,7 +295,7 @@ static void fill_items(gk_world_t *w, gk_run_t *r, float gaps[][2], int *ngap)
     for (int side = -1; side <= 1; side += 2) {
         float t = 2.0f + frand(w) * 6.0f;
         while (t < r->len + 4.0f) {
-            float off = GK_HALF + 3.0f + frand(w) * 7.0f;
+            float off = GK_HALF + 7.0f + frand(w) * 9.0f;
             float x, z;
             run_point(r, t, (float)side * off, &x, &z);
             bool clear = true;
@@ -306,7 +306,7 @@ static void fill_items(gk_world_t *w, gk_run_t *r, float gaps[][2], int *ngap)
                 gk_item_t *it = item_add(r, IT_SCENERY, t, (float)side * off, -GK_DEPTH);
                 if (it) it->var = (uint8_t)irand(w, 3);
             }
-            t += 7.0f + frand(w) * 9.0f;
+            t += 20.0f + frand(w) * 16.0f;     /* fewer: they were most of the frame's time */
         }
     }
 }

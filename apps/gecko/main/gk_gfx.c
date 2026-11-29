@@ -68,6 +68,7 @@ void gk_img_init(gk_img_t *im, uint16_t *px, int w, int h)
     im->h = (int16_t)h;
     im->mk = NULL;
     im->mk_y = 0;
+    im->pairs = 0;
     gk_img_clip(im, 0, 0, w, h);
 }
 
@@ -408,6 +409,9 @@ static int pick_level(const gk_mip_t *m, float scale, float *lscale)
 /* Nearest sampling in 16.16 fixed point from the mip level just above the
  * size asked for: the level keeps it from shimmering and the fixed point
  * keeps floats out of the pixel loop. */
+uint32_t gk_px_drawn;   /* the bench counts the pixels sprites touch */
+int gk_dbg_nopix;       /* the bench: sprites' pixel loops skipped */
+
 void gk_mip_draw(gk_img_t *im, const gk_mip_t *m, float x, float y, float scale, int clip_y,
                  bool mirror, uint16_t fog_c, int fog, int shade)
 {
@@ -462,6 +466,41 @@ void gk_mip_draw(gk_img_t *im, const gk_mip_t *m, float x, float y, float scale,
             if (xa >= xb) continue;
         }
         int32_t sx = sx0 + dstep * (xa - x0);
+#ifdef GK_HARNESS
+        gk_px_drawn += (uint32_t)(xb - xa);
+#endif
+        if (im->pairs) {
+            /* one source sample, fogged once, for a 2 x 2 block: two columns
+             * and this row and the next (the next is then skipped) */
+            if (gk_dbg_nopix) continue;
+            int rows = (yy + 1 < y1 && ((yy - y0) & 1) == 0) ? 2 : 1;
+            if (((yy - y0) & 1) == 1) continue;
+            for (int k2 = 0; k2 < rows; k2++) {
+                int ry = yy + k2;
+                uint16_t *dr = im->px + (size_t)ry * im->w;
+                const uint8_t *mr = (mk && ry >= im->mk_y) ? mk + (size_t)ry * im->w : NULL;
+                int32_t sxx = sx;
+                for (int xx = xa; xx < xb; xx += 2, sxx += dstep * 2) {
+                    int ix = (sxx + (dstep >> 1)) >> 16;
+                    if (ix < 0) ix = 0;
+                    if (ix >= s->w) ix = s->w - 1;
+                    int a = sa[ix];
+                    if (a < 8) continue;
+                    uint16_t c = sp[ix];
+                    if (shade != 256) c = gk_scale(c, shade);
+                    if (fog > 0) c = gk_blend(c, fog_c, fog);
+                    if (a >= 248 && !mr && xx + 1 < xb && !(xx & 1)) {
+                        *(uint32_t *)&dr[xx] = (uint32_t)c | ((uint32_t)c << 16);
+                        continue;
+                    }
+                    for (int k = 0; k < 2 && xx + k < xb; k++) {
+                        if (mr && mr[xx + k]) continue;
+                        dr[xx + k] = a >= 248 ? c : gk_blend(dr[xx + k], c, a);
+                    }
+                }
+            }
+            continue;
+        }
         if (mk && yy >= im->mk_y) {
             /* below where its base meets the causeway: the causeway hides it */
             const uint8_t *mr = mk + (size_t)yy * im->w;

@@ -89,8 +89,42 @@ causeway is a real floor plan, drawn the way Mode 7 draws a plane:
 | sprites | 6-10 ms | as Turbo's props: the gecko ~90 x 110 px coloured on the fly from id + light, obstacles and scenery with mips |
 | HUD and copy | 4 ms | |
 
-On the Mac the whole frame is 0.78 ms with the pack (`tools/build.sh`,
-`GKB_PAK=assets/gecko.pak /tmp/gkb bench 3`).
+### Measured, and what moved it
+
+On the board (charlie.local, v0.18.0, stage 4 `9e9d566c`): **12-14.6 fps**,
+~78 ms a frame: sprites 28-36, floor 27-28, walls 4-6, copy 5, sky 2,
+HUD 2. The scenery was three quarters of the sprites' time: ~20 tall trees
+or columns a frame covering 40 % of the screen.
+
+The Mac's clock is no use for comparing while other work runs on it, so
+the bench counts **instructions** (`/usr/bin/time -l`), one part of the
+frame at a time (`GKB_PARTS`: 1 sky, 2 walls, 4 floor, 8 sprites;
+`GKB_KINDS`: the sprites by kind), over 600 frames of the bot, seeds 3 and 7:
+
+| Part | before | after | | on the board, at that ratio |
+| --- | --- | --- | --- | --- |
+| sprites | 3.59 M | 1.48 M | 0.41 | 34 -> ~14 ms |
+| floor | 2.98 M | 1.75 M | 0.59 | 28 -> ~16.5 ms |
+| walls | 0.64 M | 0.30 M | 0.46 | 5 -> ~2.3 ms |
+| sky | 0.31 M | 0.31 M | 1.0 | 2 ms |
+| copy | | none | | 5 -> 0 ms |
+
+(instructions a frame, the average of the two seeds.) About 37 ms, ~27
+fps, if writing the frame straight to PSRAM costs about what the copy did.
+What did it:
+
+- **scenery**: half as many, further out (7-16 m from the middle, one every
+  20-36 m on each side), none in the fog's last 30 %, and drawn in 2 x 2
+  blocks (one source sample, fogged once, for four pixels; opaque pairs in
+  one 32-bit write): it is the background
+- **floor**: one sample for two pixels, a mip level up
+- **walls**: one sample for two columns
+- **no band in internal RAM**: the frame is drawn straight into its PSRAM
+  buffer and the band's mask is in PSRAM too (Turbo measured that its band
+  sped nothing up by itself); with the worker's stack at 8 KB (what
+  aos_hal.h says the video decoder runs on) Gecko takes ~39 KB less
+  internal RAM than before: the band (23.5 KB), the mask (11.8 KB), 4 KB of
+  stack. Nothing has to be internal: the blit already took the PSRAM frame.
 On the board each run appends a line to `/sdcard/apps/gecko_stats.txt` and
 the log: the distance, frames, fps and the milliseconds of every part
 (step, prep, sky, wall, floor, sprite, hud, copy, wait).

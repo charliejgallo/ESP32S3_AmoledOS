@@ -20,6 +20,11 @@
 #include <string.h>
 #include <time.h>
 
+extern uint32_t gk_px_drawn;
+extern int gk_dbg_parts;
+extern int gk_dbg_kinds;
+extern int gk_dbg_nopix;
+
 static gk_theme_t s_th[TH_N];
 static gk_world_t s_w;
 static gk_game_t s_g;
@@ -110,6 +115,9 @@ int main(int argc, char **argv)
         gk_art_skin(&art, getenv("GKB_SKIN") ? atoi(getenv("GKB_SKIN")) : 0);
         gk_render_gecko(r, gk_art_draw_gecko, &art);
     }
+    if (getenv("GKB_PARTS")) gk_dbg_parts = atoi(getenv("GKB_PARTS"));
+    if (getenv("GKB_KINDS")) gk_dbg_kinds = atoi(getenv("GKB_KINDS"));
+    if (getenv("GKB_NOPIX")) gk_dbg_nopix = 1;
     uint32_t seed = (uint32_t)atoi(argv[2]);
     setup(seed);
     const char *cmd = argv[1];
@@ -167,6 +175,45 @@ int main(int argc, char **argv)
         bool alive = run_for(secs, false);
         printf("%s: %.0f m, %d coins, %d corners, speed %.1f m/s\n", alive ? "still running" : "over", s_g.dist,
                s_g.coins, s_g.turns_done, s_g.speed);
+    } else if (!strcmp(cmd, "prof")) {
+        /* the frame by parts, as the app logs it on the board (Mac ms), over
+         * 'secs' of the bot's run; then the sprites by kind */
+        float secs = argc >= 4 ? (float)atof(argv[3]) : 30.0f;
+        uint32_t *cyc = gk_render_cycles(r);
+        uint64_t sum[GK_PROF_N] = { 0 };
+        int frames = 0;
+        /* the same run three times, each part's best of the three: other
+         * work on the Mac only ever adds */
+        uint64_t best[GK_PROF_N];
+        for (int k = 0; k < GK_PROF_N; k++) best[k] = ~0ull;
+        uint64_t px = 0;
+        for (int rep = 0; rep < 3; rep++) {
+            setup(seed);
+            memset(sum, 0, sizeof sum);
+            frames = 0;
+            gk_px_drawn = 0;
+            for (float t = 0; t < secs; t += 1.0f / 30.0f) {
+                if (!run_for(1.0f / 30.0f, true)) break;
+                render(r, s_fb);
+                for (int k = 0; k < GK_PROF_N; k++) {
+                    sum[k] += cyc[k];
+                    cyc[k] = 0;
+                }
+                frames++;
+            }
+            for (int k = 0; k < GK_PROF_N; k++) if (sum[k] < best[k]) best[k] = sum[k];
+            px = gk_px_drawn;
+        }
+        memcpy(sum, best, sizeof sum);
+        printf("sprite pixels %.0f k/frame | ", (double)px / 1000.0 / frames);
+        static const char *nm[GK_PROF_N] = { "step", "prep", "sky", "wall", "floor", "sprite", "hud", "copy", "wait" };
+        printf("%d frames to %.0f m, us/frame on the Mac:", frames, s_g.dist);
+        for (int k = 1; k < 6; k++) printf(" %s %.0f", nm[k], (double)sum[k] / 240.0 / frames);
+        uint32_t *cnt, *kc = gk_render_kind_stats(r, &cnt);
+        static const char *kn[6] = { "coin", "box", "scenery", "gecko", "shadow", "obstacle" };
+        printf("\n  sprites by kind (us/frame, count/frame):");
+        for (int k = 0; k < 6; k++) printf(" %s %.0f/%.1f", kn[k], (double)kc[k] / 240.0 / frames, (double)cnt[k] / frames);
+        printf("\n");
     } else if (!strcmp(cmd, "bench")) {
         clock_t c0 = clock();
         int frames = 0;
