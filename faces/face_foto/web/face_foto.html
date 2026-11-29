@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Foto</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Foto (docs/FACES.md). Escribe una sola cosa de la
+     esfera, face_foto.cfg en dir=faces, lineas clave=valor:
+       carpeta=photos/esfera   la carpeta de la tarjeta (relativa a su raiz)
+       lugar=arriba|centro|abajo
+       cambio=hora|dia|muneca|toque
+       orden=azar|nombre
+       legible=velo|sombra
+       atenuada=hora|foto
+       fecha=1|0
+       ver=<nombre>|<marca>    mostrar esa foto ya (una vez por marca)
+     Las fotos van a la tarjeta por la API de archivos (dir=sd/<carpeta>):
+     el navegador las recorta a 368x448 y las manda en JPEG, asi el reloj
+     las decodifica 1:1 y rapido. El firmware no aprende nada nuevo. -->
+<style>
+  [hidden] { display: none !important; }   /* over the display: flex below */
+  .ff-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .ff-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .ff-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .ff-ajustes { width: 100%; }
+  .ff-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 8px 0 4px; }
+  .ff-ajustes select { width: 100%; box-sizing: border-box; }
+  .ff-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .ff-check input { accent-color: var(--accent); }
+  .ff-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 12px; }
+  .ff-foto { position: relative; aspect-ratio: 368 / 448; border-radius: 10px; overflow: hidden;
+             background: var(--card2); cursor: pointer; outline: 2px solid transparent; }
+  .ff-foto.sel { outline-color: var(--accent); }
+  .ff-foto img, .ff-foto canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ff-foto .nom { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 5px; font-size: 11px;
+                  background: rgba(0,0,0,.6); color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ff-foto .grande { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                     text-align: center; font-size: 12px; color: var(--dim); padding: 6px; }
+  .ff-foto .x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 12px;
+                border: 0; padding: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 24px; }
+  .ff-foto.pend { cursor: grab; touch-action: none; }
+  .ff-acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .ff-soltar { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center;
+               color: var(--dim); cursor: pointer; }
+  .ff-soltar.encima { border-color: var(--accent); color: var(--text); }
+  .ff-soltar input { display: none; }
+  .ff-carpetas { list-style: none; padding: 0; margin: 10px 0; }
+  .ff-carpetas li { background: var(--card2); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; }
+  .ff-carpetas li:hover { background: var(--line); }
+  .ff-ruta { color: var(--dim); font-size: 13px; }
+  .ff-ruta a { color: var(--accent); cursor: pointer; }
+  #progreso { color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Foto</h1></div>
+  <p class="sub" data-t="bajada">Una foto de la tarjeta de fondo y la hora encima. Cambia de foto
+  cada tanto, y con un toque en el reloj.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="ff-arriba">
+      <div>
+        <canvas id="previa" class="ff-previa" width="368" height="448"></canvas>
+        <div class="ff-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="ff-ajustes">
+        <label for="lugar" data-t="l_lugar">La hora</label>
+        <select id="lugar">
+          <option value="arriba" data-t="o_arriba">Arriba</option>
+          <option value="centro" data-t="o_centro">En el centro</option>
+          <option value="abajo" data-t="o_abajo">Abajo</option>
+        </select>
+        <label for="cambio" data-t="l_cambio">Cambiar de foto</label>
+        <select id="cambio">
+          <option value="hora" data-t="o_hora">Cada hora</option>
+          <option value="dia" data-t="o_dia">Cada día</option>
+          <option value="muneca" data-t="o_muneca">Cada vez que se mira el reloj</option>
+          <option value="toque" data-t="o_toque">Solo con un toque</option>
+        </select>
+        <label for="orden" data-t="l_orden">En qué orden</label>
+        <select id="orden">
+          <option value="azar" data-t="o_azar">Al azar</option>
+          <option value="nombre" data-t="o_nombre">Por nombre</option>
+        </select>
+        <label for="legible" data-t="l_legible">Detrás de la hora</label>
+        <select id="legible">
+          <option value="velo" data-t="o_velo">Un velo oscuro y sombra</option>
+          <option value="sombra" data-t="o_sombra">Solo sombra</option>
+        </select>
+        <label for="atenuada" data-t="l_atenuada">Con la pantalla atenuada</label>
+        <select id="atenuada">
+          <option value="hora" data-t="o_solo_hora">Solo la hora, en negro</option>
+          <option value="foto" data-t="o_tenue">La hora y la foto muy tenue</option>
+        </select>
+        <div class="ff-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2 data-t="t_fotos">Las fotos</h2>
+  <section>
+    <div class="ff-ruta"><span data-t="carpeta">Carpeta de la tarjeta:</span> <b id="carpeta"></b>
+      <button class="sec chica" id="cambiar" data-t="b_cambiar">Elegir otra</button></div>
+    <div id="explorador" hidden>
+      <div class="ff-ruta" id="exRuta"></div>
+      <ul class="ff-carpetas" id="exLista"></ul>
+      <div class="ff-acciones">
+        <button id="exUsar" data-t="b_usar">Usar esta carpeta</button>
+        <button class="sec" id="exCerrar" data-t="b_cancelar">Cancelar</button>
+        <span class="ff-ruta" id="exCuenta"></span>
+      </div>
+    </div>
+    <p class="sub" id="aviso" style="margin-top:10px"></p>
+    <div class="ff-rejilla" id="rejilla"></div>
+    <div class="ff-acciones" id="acciones" hidden>
+      <button id="mostrar" data-t="b_mostrar">Mostrarla ahora en el reloj</button>
+      <button class="sec" id="borrar" data-t="b_borrar">Borrarla de la tarjeta</button>
+    </div>
+  </section>
+
+  <h2 data-t="t_subir">Subir fotos</h2>
+  <section>
+    <label class="ff-soltar" id="soltar"><input type="file" id="archivos" multiple accept="image/*">
+      <span data-t="soltar">Arrastrá fotos acá, o tocá para elegirlas</span></label>
+    <p class="sub" data-t="subir_ayuda">El navegador las recorta a la pantalla del reloj (368x448) y las
+    manda en JPEG, unos 50 KB cada una. Arrastrá cada una para encuadrarla.</p>
+    <div class="ff-rejilla" id="pendientes"></div>
+    <div class="ff-acciones">
+      <button id="subir" data-t="b_subir" disabled>Subir</button>
+      <span id="progreso"></span>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Photo",
+    bajada: "A photo from the card behind the time. It changes photo now and then, and with a tap on the watch.",
+    ver_aod: "Show it dimmed",
+    l_lugar: "The time", o_arriba: "At the top", o_centro: "In the middle", o_abajo: "At the bottom",
+    l_cambio: "Change the photo", o_hora: "Every hour", o_dia: "Every day",
+    o_muneca: "Every time you look at the watch", o_toque: "Only with a tap",
+    l_orden: "In what order", o_azar: "At random", o_nombre: "By name",
+    l_legible: "Behind the time", o_velo: "A dark veil and a shadow", o_sombra: "Only a shadow",
+    l_atenuada: "With the screen dimmed", o_solo_hora: "Only the time, on black", o_tenue: "The time and the photo, very faint",
+    c_fecha: "Show the date",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    t_fotos: "The photos", carpeta: "Folder on the card:", b_cambiar: "Choose another",
+    b_usar: "Use this folder", b_cancelar: "Cancel",
+    b_mostrar: "Show it now on the watch", b_borrar: "Delete it from the card",
+    t_subir: "Upload photos", soltar: "Drop photos here, or tap to choose them",
+    subir_ayuda: "The browser cuts them to the watch's screen (368x448) and sends them as JPEG, about 50 KB each. Drag each one to frame it.",
+    b_subir: "Upload",
+    vacia: "No photos in this folder yet. Upload some below; until then the face uses the Photos app's folder.",
+    n_fotos: "{n} photos", grande: "big: the watch shrinks it as it shows it",
+    raiz: "card", sin_tarjeta: "Could not read the card.",
+    pedida: "asked: the watch shows it within 10 s, or when the screen next lights",
+    borrar_q: "Delete {n} from the card?", borrada: "deleted",
+    subiendo: "uploading {i} of {n}...", subidas: "{n} uploaded", fallo: "failed: "
+  },
+  de: {
+    titulo: "Foto",
+    bajada: "Ein Foto von der Karte hinter der Uhrzeit. Es wechselt ab und zu das Foto, und mit einem Tippen auf die Uhr.",
+    ver_aod: "Gedimmt ansehen",
+    l_lugar: "Die Uhrzeit", o_arriba: "Oben", o_centro: "In der Mitte", o_abajo: "Unten",
+    l_cambio: "Foto wechseln", o_hora: "Jede Stunde", o_dia: "Jeden Tag",
+    o_muneca: "Jedes Mal, wenn man auf die Uhr schaut", o_toque: "Nur mit einem Tippen",
+    l_orden: "In welcher Reihenfolge", o_azar: "Zufällig", o_nombre: "Nach Name",
+    l_legible: "Hinter der Uhrzeit", o_velo: "Ein dunkler Schleier und ein Schatten", o_sombra: "Nur ein Schatten",
+    l_atenuada: "Bei gedimmtem Bildschirm", o_solo_hora: "Nur die Uhrzeit, auf Schwarz", o_tenue: "Die Uhrzeit und das Foto, ganz schwach",
+    c_fecha: "Das Datum zeigen",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    t_fotos: "Die Fotos", carpeta: "Ordner auf der Karte:", b_cambiar: "Anderen wählen",
+    b_usar: "Diesen Ordner nehmen", b_cancelar: "Abbrechen",
+    b_mostrar: "Jetzt auf der Uhr zeigen", b_borrar: "Von der Karte löschen",
+    t_subir: "Fotos hochladen", soltar: "Fotos hierher ziehen oder tippen, um sie zu wählen",
+    subir_ayuda: "Der Browser schneidet sie auf den Bildschirm der Uhr zu (368x448) und schickt sie als JPEG, etwa 50 KB pro Foto. Jedes ziehen, um den Ausschnitt zu wählen.",
+    b_subir: "Hochladen",
+    vacia: "Noch keine Fotos in diesem Ordner. Unten welche hochladen; bis dahin nimmt das Zifferblatt den Ordner der App Fotos.",
+    n_fotos: "{n} Fotos", grande: "groß: die Uhr verkleinert es beim Zeigen",
+    raiz: "Karte", sin_tarjeta: "Die Karte ließ sich nicht lesen.",
+    pedida: "angefragt: die Uhr zeigt es in 10 s oder wenn der Bildschirm wieder angeht",
+    borrar_q: "{n} von der Karte löschen?", borrada: "gelöscht",
+    subiendo: "lade {i} von {n} hoch...", subidas: "{n} hochgeladen", fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  vacia: "Todavía no hay fotos en esta carpeta. Subí algunas acá abajo; mientras tanto la esfera usa la carpeta de la app Fotos.",
+  n_fotos: "{n} fotos", grande: "grande: el reloj la achica al mostrarla",
+  raiz: "tarjeta", sin_tarjeta: "No se pudo leer la tarjeta.",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  pedida: "pedida: el reloj la muestra en 10 s, o al encenderse la pantalla",
+  borrar_q: "¿Borrar {n} de la tarjeta?", borrada: "borrada",
+  subiendo: "subiendo {i} de {n}...", subidas: "{n} subidas", fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave, vars) => {
+  let s = aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+  for (const k in vars || {}) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+};
+
+const ARCHIVO = "face_foto.cfg";     /* beside the face, in the flash */
+const W = 368, H = 448;              /* the screen; the face crops the same way */
+const IMAGEN = /\.(jpe?g|png|bmp)$/i;
+const PESADA = 700 * 1024;           /* bigger than this, no thumbnail from the watch */
+
+let cfg = { carpeta: "photos/esfera", lugar: "abajo", cambio: "hora", orden: "azar",
+            legible: "velo", atenuada: "hora", fecha: "1", ver: "" };
+let fotos = [];                       /* {name, size} of the folder */
+let elegida = null;                   /* the name selected in the grid */
+let imgPrevia = null;                 /* an Image or ImageBitmap for the preview */
+let pendientes = [];                  /* {bmp, fx, fy, nombre} */
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return ["carpeta", "lugar", "cambio", "orden", "legible", "atenuada", "fecha", "ver"]
+    .map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["lugar", "cambio", "orden", "legible", "atenuada"]) $(k).value = cfg[k];
+  $("fecha").checked = cfg.fecha !== "0";
+}
+
+function tomarAjustes() {
+  for (const k of ["lugar", "cambio", "orden", "legible", "atenuada"]) cfg[k] = $(k).value;
+  cfg.fecha = $("fecha").checked ? "1" : "0";
+}
+
+async function guardarCfg(aviso) {
+  const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+  if (!r.ok) throw new Error(r.status);
+  if (aviso) aos.brindis(aviso);
+}
+
+$("guardar").onclick = () => {
+  tomarAjustes();
+  guardarCfg(tx("guardado")).catch(e => aos.brindis(tx("fallo") + (e.message || e)));
+};
+for (const k of ["lugar", "legible", "atenuada", "fecha", "verAod"]) $(k).onchange = () => { tomarAjustes(); dibujarPrevia(); };
+
+/* ------------------------------------------------------------- preview -- */
+
+/* Where a photo of bw x bh is cut to fill the screen: fx, fy say where the
+   window sits (0.5 = the middle, what the watch does with any photo). */
+function recorte(bw, bh, fx = 0.5, fy = 0.5) {
+  const s = Math.max(W / bw, H / bh);
+  const cw = W / s, ch = H / s;
+  return { sx: (bw - cw) * fx, sy: (bh - ch) * fy, cw, ch };
+}
+
+function dibujarFoto(ctx, img, fx, fy, w, h) {
+  const bw = img.naturalWidth || img.width, bh = img.naturalHeight || img.height;
+  const r = recorte(bw, bh, fx, fy);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, r.sx, r.sy, r.cw, r.ch, 0, 0, w, h);
+}
+
+/* The face, drawn the way face_foto.c draws it (time_y, shade_build). */
+function dibujarPrevia() {
+  const c = $("previa"), ctx = c.getContext("2d");
+  const aod = $("verAod").checked;
+  const fecha = $("fecha").checked;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  if (imgPrevia) {
+    dibujarFoto(ctx, imgPrevia, 0.5, 0.5, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0e1a30"); g.addColorStop(1, "#000");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  const lugar = $("lugar").value;
+  const ty = lugar === "arriba" ? 92 : lugar === "centro" ? 200 : fecha ? 318 : 360;
+  if (imgPrevia && $("legible").value === "velo") {
+    const top = ty - 60, bot = ty + (fecha ? 100 : 60);
+    const g = ctx.createLinearGradient(0, top - 80, 0, bot + 80);
+    const h = bot - top + 160;
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(80 / h, "rgba(0,0,0,.55)");
+    g.addColorStop(1 - 80 / h, "rgba(0,0,0,.55)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, top - 80, W, h);
+  }
+  if (aod) {
+    /* the panel holds AOD at about a tenth of its brightness: this shows
+       what is left of the photo at the face's 40/255 */
+    ctx.fillStyle = $("atenuada").value === "foto" && imgPrevia ? "rgba(0,0,0,.843)" : "#000";
+    ctx.fillRect(0, 0, W, H);
+  }
+  const ahora = new Date();
+  const hora = String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(0,0,0,.85)"; ctx.shadowBlur = 12;
+  ctx.fillStyle = aod ? "#8a8a8a" : "#fff";
+  ctx.font = "500 100px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hora, W / 2, ty);
+  if (fecha) {
+    const dias = { es: ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+                   de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] };
+    const meses = { es: "ENE FEB MAR ABR MAY JUN JUL AGO SEP OCT NOV DIC", en: "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC",
+                    de: "JAN FEB MÄR APR MAI JUN JUL AUG SEP OKT NOV DEZ" };
+    const l = dias[aos.idioma()] ? aos.idioma() : "es";
+    ctx.fillStyle = aod ? "#5a5a5a" : "#e8e8e8";
+    ctx.font = "500 25px Montserrat, system-ui, sans-serif";
+    ctx.fillText(dias[l][ahora.getDay()] + " " + ahora.getDate() + " " + meses[l].split(" ")[ahora.getMonth()], W / 2, ty + 74);
+  }
+  ctx.shadowBlur = 0;
+}
+
+/* -------------------------------------------------------------- folder -- */
+
+const dirDe = carpeta => "sd" + (carpeta ? "/" + carpeta : "");
+const url = d => encodeURIComponent(d).replace(/%2F/gi, "/");
+
+async function listar(carpeta) {
+  const r = await fetch("/api/list?dir=" + url(dirDe(carpeta)) + "&_=" + Date.now());
+  if (!r.ok) return null;
+  return (await r.json()).files || [];
+}
+
+async function cargarFotos() {
+  $("carpeta").textContent = "/" + cfg.carpeta;
+  const lista = await listar(cfg.carpeta).catch(() => null);
+  fotos = (lista || []).filter(f => !f.dir && IMAGEN.test(f.name))
+    .sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
+  $("aviso").textContent = fotos.length ? tx("n_fotos", { n: fotos.length }) : tx("vacia");
+  const rej = $("rejilla");
+  rej.innerHTML = "";
+  if (!fotos.some(f => f.name === elegida)) elegida = null;
+  for (const f of fotos) {
+    const d = document.createElement("div");
+    d.className = "ff-foto" + (f.name === elegida ? " sel" : "");
+    if (f.size <= PESADA) {
+      const im = document.createElement("img");
+      im.loading = "lazy";
+      im.src = "/api/download?dir=" + url(dirDe(cfg.carpeta)) + "&name=" + encodeURIComponent(f.name);
+      d.appendChild(im);
+    } else {
+      const g = document.createElement("div");
+      g.className = "grande";
+      g.textContent = aos.humano(f.size) + " - " + tx("grande");
+      d.appendChild(g);
+    }
+    const n = document.createElement("div");
+    n.className = "nom"; n.textContent = f.name;
+    d.appendChild(n);
+    d.onclick = () => elegir(f, d);
+    rej.appendChild(d);
+  }
+  $("acciones").hidden = !elegida;
+  if (!imgPrevia && fotos.length) {
+    const f = fotos.find(f => f.size <= PESADA);
+    if (f) cargarPrevia(f.name);
+  }
+}
+
+function cargarPrevia(nombre) {
+  const im = new Image();
+  im.onload = () => { imgPrevia = im; dibujarPrevia(); };
+  im.src = "/api/download?dir=" + url(dirDe(cfg.carpeta)) + "&name=" + encodeURIComponent(nombre);
+}
+
+function elegir(f, d) {
+  elegida = f.name;
+  document.querySelectorAll("#rejilla .ff-foto").forEach(e => e.classList.remove("sel"));
+  d.classList.add("sel");
+  $("acciones").hidden = false;
+  if (f.size <= PESADA) cargarPrevia(f.name);
+}
+
+$("mostrar").onclick = () => {
+  if (!elegida) return;
+  tomarAjustes();
+  cfg.ver = elegida + "|" + Date.now();
+  guardarCfg(tx("pedida")).catch(e => aos.brindis(tx("fallo") + (e.message || e)));
+};
+
+$("borrar").onclick = async () => {
+  if (!elegida || !confirm(tx("borrar_q", { n: elegida }))) return;
+  const r = await fetch("/api/delete?dir=" + url(dirDe(cfg.carpeta)) + "&name=" + encodeURIComponent(elegida), { method: "POST" });
+  aos.brindis(r.ok ? tx("borrada") : tx("fallo") + elegida);
+  elegida = null;
+  imgPrevia = null;
+  cargarFotos();
+};
+
+/* The card's folders, to choose one. */
+let exDir = "";
+async function explorar(carpeta) {
+  exDir = carpeta;
+  const ruta = $("exRuta");
+  ruta.innerHTML = "";
+  const partes = carpeta ? carpeta.split("/") : [];
+  const raiz = document.createElement("a");
+  raiz.textContent = tx("raiz");
+  raiz.onclick = () => explorar("");
+  ruta.appendChild(raiz);
+  partes.forEach((p, i) => {
+    ruta.appendChild(document.createTextNode(" / "));
+    const a = document.createElement(i === partes.length - 1 ? "b" : "a");
+    a.textContent = p;
+    if (i < partes.length - 1) a.onclick = () => explorar(partes.slice(0, i + 1).join("/"));
+    ruta.appendChild(a);
+  });
+  const ul = $("exLista");
+  ul.innerHTML = "";
+  const lista = await listar(carpeta).catch(() => null);
+  if (!lista) { $("exCuenta").textContent = tx("sin_tarjeta"); return; }
+  for (const f of lista.filter(f => f.dir)) {
+    const li = document.createElement("li");
+    li.textContent = "📁 " + f.name;
+    li.onclick = () => explorar(carpeta ? carpeta + "/" + f.name : f.name);
+    ul.appendChild(li);
+  }
+  $("exCuenta").textContent = tx("n_fotos", { n: lista.filter(f => !f.dir && IMAGEN.test(f.name)).length });
+}
+
+$("cambiar").onclick = () => { $("explorador").hidden = false; explorar(cfg.carpeta.split("/").slice(0, -1).join("/")); };
+$("exCerrar").onclick = () => { $("explorador").hidden = true; };
+$("exUsar").onclick = async () => {
+  cfg.carpeta = exDir;
+  tomarAjustes();
+  $("explorador").hidden = true;
+  imgPrevia = null;
+  elegida = null;
+  await guardarCfg(tx("guardado")).catch(e => aos.brindis(tx("fallo") + (e.message || e)));
+  cargarFotos();
+};
+
+/* ------------------------------------------------------------- upload -- */
+
+/* A file name the card and the face take: plain ASCII, short, .jpg. */
+function nombreLimpio(original, usados) {
+  let base = original.replace(/\.[^.]*$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "foto";
+  let n = base + ".jpg", i = 2;
+  while (usados.has(n)) n = base + "-" + (i++) + ".jpg";
+  usados.add(n);
+  return n;
+}
+
+function pintarPendientes() {
+  const cont = $("pendientes");
+  cont.innerHTML = "";
+  pendientes.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = "ff-foto pend";
+    const c = document.createElement("canvas");
+    c.width = 184; c.height = 224;
+    const dib = () => dibujarFoto(c.getContext("2d"), p.bmp, p.fx, p.fy, 184, 224);
+    dib();
+    d.appendChild(c);
+    const n = document.createElement("div");
+    n.className = "nom"; n.textContent = p.nombre;
+    d.appendChild(n);
+    const x = document.createElement("button");
+    x.className = "x"; x.textContent = "✕";
+    x.onclick = e => { e.stopPropagation(); pendientes.splice(i, 1); pintarPendientes(); };
+    d.appendChild(x);
+    /* dragging moves the window over the photo */
+    let desde = null;
+    d.onpointerdown = e => { if (e.target === x) return; desde = { x: e.clientX, y: e.clientY, fx: p.fx, fy: p.fy }; d.setPointerCapture(e.pointerId); };
+    d.onpointermove = e => {
+      if (!desde) return;
+      const r = recorte(p.bmp.width, p.bmp.height);
+      const k = r.cw / d.clientWidth;          /* photo pixels per pixel of the tile */
+      const sobraX = p.bmp.width - r.cw, sobraY = p.bmp.height - r.ch;
+      if (sobraX > 1) p.fx = Math.min(1, Math.max(0, desde.fx - (e.clientX - desde.x) * k / sobraX));
+      if (sobraY > 1) p.fy = Math.min(1, Math.max(0, desde.fy - (e.clientY - desde.y) * k / sobraY));
+      dib();
+    };
+    d.onpointerup = d.onpointercancel = () => { desde = null; };
+    cont.appendChild(d);
+  });
+  $("subir").disabled = !pendientes.length;
+}
+
+async function agregar(lista) {
+  const usados = new Set(fotos.map(f => f.name).concat(pendientes.map(p => p.nombre)));
+  for (const f of lista) {
+    if (!f.type.startsWith("image/")) continue;
+    try {
+      /* the browser turns it the way the camera's EXIF says */
+      const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+      pendientes.push({ bmp, fx: 0.5, fy: 0.5, nombre: nombreLimpio(f.name, usados) });
+    } catch (e) { aos.brindis(tx("fallo") + f.name); }
+  }
+  pintarPendientes();
+}
+
+$("archivos").onchange = e => { agregar([...e.target.files]); e.target.value = ""; };
+const zona = $("soltar");
+zona.ondragover = e => { e.preventDefault(); zona.classList.add("encima"); };
+zona.ondragleave = () => zona.classList.remove("encima");
+zona.ondrop = e => { e.preventDefault(); zona.classList.remove("encima"); agregar([...e.dataTransfer.files]); };
+
+/* The folder, made level by level if it is not there (photos/esfera the
+   first time). */
+async function asegurarCarpeta(carpeta) {
+  const partes = carpeta.split("/").filter(Boolean);
+  for (let i = 0; i < partes.length; i++) {
+    const padre = partes.slice(0, i).join("/");
+    await fetch("/api/mkdir?dir=" + url(dirDe(padre)) + "&name=" + encodeURIComponent(partes[i]), { method: "POST" }).catch(() => {});
+  }
+}
+
+function jpeg(p) {
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  dibujarFoto(c.getContext("2d"), p.bmp, p.fx, p.fy, W, H);
+  return new Promise(res => c.toBlob(res, "image/jpeg", 0.9));
+}
+
+$("subir").onclick = async () => {
+  const lista = pendientes.slice();
+  if (!lista.length) return;
+  $("subir").disabled = true;
+  let hechas = 0;
+  try {
+    await asegurarCarpeta(cfg.carpeta);
+    for (let i = 0; i < lista.length; i++) {
+      $("progreso").textContent = tx("subiendo", { i: i + 1, n: lista.length });
+      const blob = await jpeg(lista[i]);
+      /* a watch asleep with its screen off can drop an upload (Maps) */
+      await aos.post("/api/accion", { que: "despertar" }).catch(() => {});
+      const r = await fetch("/api/upload?dir=" + url(dirDe(cfg.carpeta)) + "&name=" + encodeURIComponent(lista[i].nombre),
+                            { method: "POST", body: blob });
+      if (!r.ok) throw new Error(lista[i].nombre + " (" + r.status + ")");
+      pendientes.splice(pendientes.indexOf(lista[i]), 1);
+      hechas++;
+    }
+    $("progreso").textContent = tx("subidas", { n: hechas });
+  } catch (e) {
+    $("progreso").textContent = tx("fallo") + (e.message || e);
+  }
+  pintarPendientes();
+  cargarFotos();
+};
+
+aos.init(TR).then(async () => {
+  await leerCfg();
+  dibujarPrevia();
+  cargarFotos();
+});
+</script>
+</body>
+</html>

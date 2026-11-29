@@ -84,6 +84,16 @@ weather is the forecast's, with tomorrow's a tap away.
   <em>The same weather seen from a city or from a beach, chosen on the watch or from the portal.</em>
 </p>
 
+A photo from the card can be the face too: it is cut to the screen, the time
+goes over it at the top, the middle or the bottom, and it changes photo every
+hour, every day, every time you look or with a tap. Its portal page chooses
+the folder and uploads photos the browser has already cut to 368x448.
+
+| |
+|---|
+| <img src="docs/img/face-foto.png" width="110"> |
+| photo |
+
 The picker opens with a long press or a double tap on any face; its arrows
 or a swipe sideways go through the faces, with the real face behind it. A
 face from the card is removed from the portal's settings. Writing one of your
