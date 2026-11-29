@@ -99,6 +99,7 @@
    "about": {"es": "Piezas de vidrio de colores caen en una ventana de plomo; una fila de un solo color es un vitral y vale el triple.",
              "en": "Pieces of coloured glass fall into a window of lead; a row of a single colour is a vitral and scores triple.",
              "de": "Farbige Glasstücke fallen in ein Bleifenster; eine Reihe in einer einzigen Farbe ist ein Vitral und zählt dreifach."}},
+  {"file": "parejas", "id": "demo.parejas", "cat": "juegos", "shots": "app-parejas-", "about": {"es": "El memotest: das vuelta dos cartas y buscás los pares, contra reloj, contra la máquina o contra el otro reloj por el enlace.", "en": "The memory game: turn two cards over and find the pairs, against the clock, against the machine or against the other watch over the link.", "de": "Das Memory-Spiel: zwei Karten umdrehen und die Paare finden, gegen die Zeit, gegen die Maschine oder gegen die andere Uhr über die Verbindung."}},
   {"file": "truco", "id": "aos.truco", "cat": "enlace", "shots": "app-truco",
    "about": {"es": "Truco contra la máquina o contra el otro reloj, con las cartas dibujadas y los fósforos.",
              "en": "Argentine truco against the machine or the other watch, with the cards drawn and the matchsticks.",
