@@ -211,7 +211,7 @@ cd .. && python3 pack_face.py
 towards the top of the canvas, the body's centre (the pivot, 0.8 m behind
 the nose) at the canvas's centre (64, 64): the watchface turns the sprite
 about it to where the gecko walks. 48 px a metre: 115 px from the nose to
-the tail's tip along the body; the tail curls to the gecko's left so that
+the tail's tip along the body; the tail curls to the gecko's right so that
 every frame stays inside the canvas. No shadow in the frames (the watchface
 draws it, offset). The light comes from the canvas's top left, high.
 
