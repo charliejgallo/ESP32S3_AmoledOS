@@ -3,6 +3,23 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Unreleased
+
+- **Settings that would not stay: the NVS was full.** The preferences share
+  a 24 KB NVS partition with the WiFi and the Bluetooth bonds, and by
+  2026-11-29 it held 365 keys (Monster Hop alone 95); every new write failed
+  in silence. What showed was a watchface that went back to the old one
+  after choosing another, and the WiFi failing to save its own settings.
+  Now a preference the NVS refuses goes to a file in the internal flash
+  (`/spiffs/prefs.kv`) and is read from there; a key lives in one of the two
+  only. The apps see the same calls and need no rebuild. A write that goes
+  to the file takes ~0.35 s on the board (the file is rewritten whole), so
+  only what does not fit pays it. Measured on the board: the NVS full (630
+  of 756 entries), 60 keys and the watchface written to the file, all of
+  them back after a restart.
+- **The portal's backup can erase a preference:** a line `x<TAB>key<TAB>`
+  in what `POST /api/respaldo` receives takes the key away.
+
 ## v0.18.0 — 2026-11-25
 
 **The watch updates itself, and the portal has a store.** Settings → System → **Update** looks at the

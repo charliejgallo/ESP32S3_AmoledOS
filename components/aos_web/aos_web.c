@@ -3858,8 +3858,11 @@ static esp_err_t respaldo_post_handler(httpd_req_t *req)
             omitidos++;
             continue;
         }
+        /* 'x' erases the key: a backup can take a preference away, and
+         * keys written to try the store go again (2026-11-29) */
         bool ok = line[0] == 'i' ? aos_hal_pref_set_i32(key, (int32_t)strtol(val, NULL, 10))
-                : line[0] == 's' ? aos_hal_pref_set_str(key, val) : false;
+                : line[0] == 's' ? aos_hal_pref_set_str(key, val)
+                : line[0] == 'x' ? aos_hal_pref_erase(key) : false;
         ok ? aplicados++ : omitidos++;
     }
     free(body);

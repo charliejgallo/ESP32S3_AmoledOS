@@ -317,27 +317,78 @@ static char            s_ap_ip[16] = "192.168.4.1";
 static char            s_net_ip[16] = "0.0.0.0";
 
 /* -------------------------------------------------------------------------- */
-/* Preferences (NVS)                                                           */
+/* Preferences (NVS, and a file when the NVS is full: aos_prefs_kv.c)         */
+/*                                                                            */
+/* The NVS first, as always. A write it refuses -full, since 2026-11-29: 365  */
+/* keys in 24 KB- goes to the file and the key leaves the NVS, so an older    */
+/* value there does not shadow it; a write it takes leaves the file. A read   */
+/* tries the NVS, then the file. The apps see nothing of it.                  */
 /* -------------------------------------------------------------------------- */
+
+#include "aos_prefs_kv.h"
+
+/* One line in the log the first time the NVS refuses, not one per write. */
+static void nvs_refused(const char *key, esp_err_t err)
+{
+    static bool said;
+    if (!said) {
+        said = true;
+        nvs_stats_t st;
+        if (nvs_get_stats(NULL, &st) == ESP_OK) {
+            ESP_LOGW(TAG, "prefs: the NVS refused '%s' (%s): %u of %u entries used; "
+                     "this and what follows go to the file", key, esp_err_to_name(err),
+                     (unsigned)st.used_entries, (unsigned)st.total_entries);
+        } else {
+            ESP_LOGW(TAG, "prefs: the NVS refused '%s' (%s): this and what follows go to the file",
+                     key, esp_err_to_name(err));
+        }
+    }
+}
+
+/* The key out of the NVS, once the file holds it. */
+static void nvs_drop(nvs_handle_t handle, const char *key)
+{
+    if (nvs_erase_key(handle, key) == ESP_OK) {
+        nvs_commit(handle);
+    }
+}
 
 bool aos_hal_pref_get_i32(const char *key, int32_t *out)
 {
     nvs_handle_t handle;
-    if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
-        return false;
+    if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) == ESP_OK) {
+        bool ok = nvs_get_i32(handle, key, out) == ESP_OK;
+        nvs_close(handle);
+        if (ok) {
+            return true;
+        }
     }
-    bool ok = nvs_get_i32(handle, key, out) == ESP_OK;
-    nvs_close(handle);
-    return ok;
+    return aos_prefs_kv_get_i32(key, out);
 }
 
 bool aos_hal_pref_set_i32(const char *key, int32_t value)
 {
     nvs_handle_t handle;
     if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
-        return false;
+        return aos_prefs_kv_set_i32(key, value);
     }
-    bool ok = nvs_set_i32(handle, key, value) == ESP_OK && nvs_commit(handle) == ESP_OK;
+    esp_err_t err = nvs_set_i32(handle, key, value);
+    if (err == ESP_OK) {
+        err = nvs_commit(handle);
+    }
+    if (err == ESP_OK) {
+        nvs_close(handle);
+        aos_prefs_kv_erase(key);
+        return true;
+    }
+    nvs_refused(key, err);
+    /* the file first; the NVS copy goes only once the file has the value,
+     * or a failed write would lose both (the first try on the board did:
+     * the watchface fell back to the factory one) */
+    bool ok = aos_prefs_kv_set_i32(key, value);
+    if (ok) {
+        nvs_drop(handle, key);
+    }
     nvs_close(handle);
     return ok;
 }
@@ -345,70 +396,88 @@ bool aos_hal_pref_set_i32(const char *key, int32_t value)
 bool aos_hal_pref_get_str(const char *key, char *out, size_t out_len)
 {
     nvs_handle_t handle;
-    if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
-        return false;
+    if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) == ESP_OK) {
+        size_t len = out_len;
+        bool ok = nvs_get_str(handle, key, out, &len) == ESP_OK;
+        nvs_close(handle);
+        if (ok) {
+            return true;
+        }
     }
-    size_t len = out_len;
-    bool ok = nvs_get_str(handle, key, out, &len) == ESP_OK;
-    nvs_close(handle);
-    return ok;
+    return aos_prefs_kv_get_str(key, out, out_len);
 }
 
 bool aos_hal_pref_set_str(const char *key, const char *value)
 {
     nvs_handle_t handle;
     if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
-        return false;
+        return aos_prefs_kv_set_str(key, value);
     }
-    bool ok = nvs_set_str(handle, key, value) == ESP_OK && nvs_commit(handle) == ESP_OK;
+    esp_err_t err = nvs_set_str(handle, key, value);
+    if (err == ESP_OK) {
+        err = nvs_commit(handle);
+    }
+    if (err == ESP_OK) {
+        nvs_close(handle);
+        aos_prefs_kv_erase(key);
+        return true;
+    }
+    nvs_refused(key, err);
+    /* the file first; the NVS copy goes only once the file has the value,
+     * or a failed write would lose both (the first try on the board did:
+     * the watchface fell back to the factory one) */
+    bool ok = aos_prefs_kv_set_str(key, value);
+    if (ok) {
+        nvs_drop(handle, key);
+    }
     nvs_close(handle);
     return ok;
 }
 
 int aos_hal_pref_foreach(aos_hal_pref_visit_t visit, void *ctx)
 {
-    nvs_handle_t handle;
-    if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
-        return 0;
-    }
     int n = 0;
-    nvs_iterator_t it = NULL;
-    esp_err_t err = nvs_entry_find(NVS_DEFAULT_PART_NAME, NVS_NAMESPACE, NVS_TYPE_ANY, &it);
-    while (err == ESP_OK) {
-        nvs_entry_info_t info;
-        nvs_entry_info(it, &info);
-        /* The preferences are only ever i32 or strings (aos_hal_pref_*);
-         * anything else in the namespace is not ours to hand out. */
-        if (info.type == NVS_TYPE_I32) {
-            int32_t v;
-            if (nvs_get_i32(handle, info.key, &v) == ESP_OK) {
-                visit(info.key, false, v, NULL, ctx);
-                n++;
+    nvs_handle_t handle;
+    if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) == ESP_OK) {
+        nvs_iterator_t it = NULL;
+        esp_err_t err = nvs_entry_find(NVS_DEFAULT_PART_NAME, NVS_NAMESPACE, NVS_TYPE_ANY, &it);
+        while (err == ESP_OK) {
+            nvs_entry_info_t info;
+            nvs_entry_info(it, &info);
+            /* The preferences are only ever i32 or strings (aos_hal_pref_*);
+             * anything else in the namespace is not ours to hand out. */
+            if (info.type == NVS_TYPE_I32) {
+                int32_t v;
+                if (nvs_get_i32(handle, info.key, &v) == ESP_OK) {
+                    visit(info.key, false, v, NULL, ctx);
+                    n++;
+                }
+            } else if (info.type == NVS_TYPE_STR) {
+                char s[256];
+                size_t len = sizeof(s);
+                if (nvs_get_str(handle, info.key, s, &len) == ESP_OK) {
+                    visit(info.key, true, 0, s, ctx);
+                    n++;
+                }
             }
-        } else if (info.type == NVS_TYPE_STR) {
-            char s[256];
-            size_t len = sizeof(s);
-            if (nvs_get_str(handle, info.key, s, &len) == ESP_OK) {
-                visit(info.key, true, 0, s, ctx);
-                n++;
-            }
+            err = nvs_entry_next(&it);
         }
-        err = nvs_entry_next(&it);
+        nvs_release_iterator(it);
+        nvs_close(handle);
     }
-    nvs_release_iterator(it);
-    nvs_close(handle);
-    return n;
+    /* a key lives in one of the two, never both */
+    return n + aos_prefs_kv_foreach(visit, ctx);
 }
 
 bool aos_hal_pref_erase(const char *key)
 {
+    bool ok = false;
     nvs_handle_t handle;
-    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
-        return false;
+    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) == ESP_OK) {
+        ok = nvs_erase_key(handle, key) == ESP_OK && nvs_commit(handle) == ESP_OK;
+        nvs_close(handle);
     }
-    bool ok = nvs_erase_key(handle, key) == ESP_OK && nvs_commit(handle) == ESP_OK;
-    nvs_close(handle);
-    return ok;
+    return aos_prefs_kv_erase(key) || ok;
 }
 
 /* -------------------------------------------------------------------------- */
