@@ -95,7 +95,7 @@ int main(int argc, char **argv)
     }
     gk_render_t *r = gk_render_new();
     gk_render_themes(r, s_th);
-    gk_render_gecko(r, gk_render_gecko_shapes, NULL);
+    gk_render_gecko(r, getenv("GKB_NOGECKO") ? NULL : gk_render_gecko_shapes, NULL);
     uint32_t seed = (uint32_t)atoi(argv[2]);
     setup(seed);
     const char *cmd = argv[1];

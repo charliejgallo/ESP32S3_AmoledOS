@@ -399,7 +399,7 @@ void gk_render_prepare(gk_render_t *r, const gk_game_t *g)
         to_cam(r, gx, gz, &xc, &zc);
         if (zc > NEAR_Z) {
             bool over = gk_world_cell(w, gx, gz) != 0 && g->y > -0.3f;
-            if (over && g->state != GS_FALL) {
+            if (over && g->state != GS_FALL && r->gecko_fn) {
                 spr_t *s = spr_add(r, SP_SHADOW, zc + 0.01f);
                 if (s) {
                     s->sx = GK_CX + GK_F * xc / zc;
