@@ -3,10 +3,50 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Unreleased
+## v0.19.0 — 2026-11-29
 
-- **Settings that would not stay: the NVS was full.** The preferences share
-  a 24 KB NVS partition with the WiFi and the Bluetooth bonds, and by
+**Fifteen apps and six watchfaces, all in the Store, and settings that stay.**
+A firmware (the settings fix below; nothing else in it changed), and the
+biggest batch of apps since the first release. Each was designed in the
+simulator and played on the watch before it came in, and every one is in the
+portal's Store: a watch on v0.18.0 installs them from there, or updates the
+firmware from Settings → Update. The apps of earlier releases are unchanged.
+
+**Games**
+
+- **Gecko** — an endless runner in 3D: a gecko rendered in Blender, in four
+  skins, sprinting down causeways over a jungle, a lost temple and a desert;
+  three lanes, jumps, slides and bends taken with the wrist. 18.8 to 19.5 fps
+  on the board, after an optimisation that took the sprites from 34 to 17 ms
+  a frame and the floor from 28 to 19, with nothing in internal RAM.
+- **Fusión** (the 2048 of P4OS's *sumar*, remade for this screen), **Ruedas**
+  (wheels of beads that cross), **Vitral** (glass falling into lead; a row of
+  one colour is worth triple), **Parejas** (the memory game), **Cauce** (slide
+  the wooden pieces until the groove carries the ball), **Sudoku** (five
+  levels, 6×6, Diagonal, Killer and a daily board), **Solitario** (TriPeaks,
+  Golf, FreeCell and Pyramid), **Tablero** (four in a row, reversi and
+  draughts), **Hockey** (air hockey), **Asteroides** (neon rocks, a campaign of
+  twelve sectors), **Flipper** (a pinball upright like the screen) and
+  **Mate en dos** (chess puzzles from the Lichess database, CC0).
+- **Parejas, Tablero and Hockey** also play across two watches, over the
+  link: fourteen apps on it now. Their two-watch modes were tried with two
+  simulators linked over UDP, not on two boards.
+
+**Tools**: **Metrónomo** (30 to 250 BPM, tap tempo, nine time signatures;
+in the simulator no drift and no jitter over five minutes) and **Respirar**
+(guided breathing: 4-7-8, box, coherence and your own, and the days in a
+row).
+
+**Watchfaces**: **Moon** (the phase as your hemisphere sees it, the Sun's
+and the Moon's rising and setting worked out offline, the month's calendar),
+**Gecko** (the game's gecko living on the glass), **Photo** (a photo from the
+card, chosen and cut on its page), and **Rain**, **Fire** and **Plasma**
+(the time over code rain, the demoscene's fire and a plasma that follows the
+tilt).
+
+**Settings that would not stay: the NVS was full.**
+
+- The preferences share a 24 KB NVS partition with the WiFi and the Bluetooth bonds, and by
   2026-11-29 it held 365 keys (Monster Hop alone 95); every new write failed
   in silence. What showed was a watchface that went back to the old one
   after choosing another, and the WiFi failing to save its own settings.

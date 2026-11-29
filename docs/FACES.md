@@ -2,9 +2,11 @@
 
 Since v0.15.0 a watchface can come as a module of its own, a `.so` like the
 apps, instead of being compiled into the firmware. The firmware's seven are
-still there; the releases bring nine more on the card (five in v0.15.0, four
-in v0.16.0), and anyone can add one without building the firmware: [FACE-GUIDE.md](FACE-GUIDE.md) is how,
-starting from the template in `faces/face_hello`.
+still there; the releases bring fifteen more (five in v0.15.0, four in
+v0.16.0, six in v0.19.0), on the card or from the portal's Store
+([STORE.md](STORE.md)), and anyone can add one without building the
+firmware: [FACE-GUIDE.md](FACE-GUIDE.md) is how, starting from the template
+in `faces/face_hello`.
 
 | | | | | | |
 |---|---|---|---|---|---|
@@ -25,7 +27,7 @@ starting from the template in `faces/face_hello`.
 ## The faces from the card
 <img src="img/face-foto-variantes.png" width="760" alt="The photo face: the time at the top, the middle and the bottom, and dimmed with and without the photo">
 
-## The nine
+## The fifteen
 
 | Face | What it shows | What it does |
 | --- | --- | --- |
@@ -41,6 +43,9 @@ starting from the template in `faces/face_hello`.
 | **Moon** (`face.luna`) | today's Moon, the time, the rising and setting of the Sun and the Moon | The phase drawn large, its terminator curved, the lit side where your hemisphere sees it (south of the equator the Moon is upside down, a waxing one lit on the left). Under it the phase's name, the lit percentage, the days to the next new or full Moon, and today's risings and settings. All worked out on the watch from the clock and the Clima app's place (Buenos Aires without one), no network; within a minute of timeanddate.com ([its README](../faces/face_luna/README.md)). **A tap** shows the month's lunar calendar. Dimmed, only the Moon, faint, and the time. |
 | **Gecko** (`face.gecko`) | the Gecko game's gecko on the glass, round the time | Rendered frames from Blender, turned in real time to where it walks, with its shadow offset under it. **Tilt the watch** and it walks or slides to the low edge and clings there; **a tap** lets a fly go, which it catches with its tongue and is happy; still, it breathes, blinks and licks its eye; at night it sleeps curled up. **A tap on the time** changes its skin (four), as does its page, `/face_gecko`. Dimmed, a faint silhouette and the time. Its 147 KB of frames ride inside the `.so` ([its README](../faces/face_gecko/README.md)). |
 | **Photo** (`face.foto`) | a photo from the card behind the time | The photo fills the screen, cut round its centre. The time and the date go at the top, the middle or the bottom, with a dark halo round the digits and a soft dark veil behind them, so they read over any photo. It changes photo every hour, every day, every time the screen lights, or only with a tap, and **a tap** goes to the next one; or never, and then it keeps the one chosen on its page and a tap does nothing. Its page is `/face_foto`. |
+| **Rain** (`face.lluvia`) | the time amid falling code | Columns of characters fall at their own speed with a pale head, and light up where they cross the digits, which are made of the same characters. **A tap** changes the colour: green, amber, cyan. Paced at 15 steps a second ([its README](../faces/face_lluvia/README.md)). |
+| **Fire** (`face.fuego`) | the time with the demoscene's fire licking up round it | The flames rise from the bottom and burn round the digits, and lean when you tilt the watch. **A tap** changes the colour. 24 fps on the board ([its README](../faces/face_fuego/README.md)). |
+| **Plasma** (`face.plasma`) | the time over a plasma of colours | Sine waves of colour whose rings and palette follow the tilt; **a tap** changes the palette. 19 fps on the board ([its README](../faces/face_plasma/README.md)). |
 
 ### Home's list
 
