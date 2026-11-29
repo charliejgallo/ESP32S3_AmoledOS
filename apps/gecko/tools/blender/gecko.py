@@ -43,6 +43,46 @@ SKINS = {
 }
 
 
+POSE = arg('--pose', 'run')
+
+# poses: tubes as [(x, y, z, radius)], feet and hands as (base, toe directions,
+# toe length); 'lean' turns all but the legs forward about the hips
+POSES = {
+    'run': dict(
+        lean=-14, eyes='open', mouth='smile',
+        tail=[(0, -0.30, 0.50, 0.12), (0, -0.62, 0.44, 0.095), (0.05, -0.98, 0.40, 0.07),
+              (0.18, -1.30, 0.40, 0.045), (0.32, -1.48, 0.48, 0.028), (0.36, -1.50, 0.58, 0.012)],
+        leg_r=[(0.15, 0.02, 0.48, 0.105), (0.21, 0.24, 0.34, 0.08), (0.21, 0.20, 0.10, 0.055)],
+        foot_r=((0.21, 0.22, 0.05), [(-0.45, 1, -0.25), (-0.12, 1, -0.25), (0.22, 1, -0.25), (0.6, 0.75, -0.25),
+                                     (0.9, 0.1, -0.2)], 0.15),
+        leg_l=[(-0.15, -0.06, 0.48, 0.105), (-0.20, -0.16, 0.26, 0.08), (-0.22, -0.40, 0.16, 0.055)],
+        foot_l=((-0.22, -0.43, 0.13), [(-0.55, -0.45, -0.7), (-0.2, -0.55, -0.8), (0.15, -0.55, -0.8),
+                                       (0.5, -0.45, -0.75), (0.8, -0.1, -0.6)], 0.14),
+        arm_r=[(0.15, 0.10, 0.84, 0.055), (0.24, -0.04, 0.72, 0.045), (0.26, 0.06, 0.60, 0.036)],
+        hand_r=((0.26, 0.07, 0.58), [(0.35, 0.6, -0.7), (0.05, 0.8, -0.6), (-0.25, 0.75, -0.6), (0.6, 0.2, -0.8)], 0.08),
+        arm_l=[(-0.15, 0.12, 0.84, 0.055), (-0.25, 0.28, 0.78, 0.045), (-0.24, 0.40, 0.90, 0.036)],
+        hand_l=((-0.24, 0.41, 0.91), [(-0.25, 0.8, 0.5), (0, 0.9, 0.35), (0.25, 0.8, 0.5), (-0.55, 0.6, 0.4)], 0.08),
+    ),
+    # happy: standing on both feet, arms up in a V, the tail curled up, eyes
+    # shut with joy, a big open smile
+    'happy': dict(
+        lean=6, eyes='happy', mouth='open',
+        tail=[(0, -0.30, 0.50, 0.12), (0, -0.62, 0.50, 0.095), (0.06, -0.90, 0.66, 0.07),
+              (0.20, -0.98, 0.90, 0.05), (0.30, -0.84, 1.04, 0.032), (0.24, -0.72, 0.98, 0.014)],
+        leg_r=[(0.15, 0.02, 0.48, 0.105), (0.25, 0.08, 0.28, 0.08), (0.27, 0.05, 0.08, 0.055)],
+        foot_r=((0.28, 0.07, 0.04), [(-0.3, 1, -0.2), (0.05, 1, -0.2), (0.4, 0.9, -0.2), (0.75, 0.6, -0.2),
+                                     (1.0, 0.0, -0.2)], 0.15),
+        leg_l=[(-0.15, 0.02, 0.48, 0.105), (-0.25, 0.08, 0.28, 0.08), (-0.27, 0.05, 0.08, 0.055)],
+        foot_l=((-0.28, 0.07, 0.04), [(0.3, 1, -0.2), (-0.05, 1, -0.2), (-0.4, 0.9, -0.2), (-0.75, 0.6, -0.2),
+                                      (-1.0, 0.0, -0.2)], 0.15),
+        arm_r=[(0.15, 0.10, 0.86, 0.055), (0.30, 0.12, 1.00, 0.045), (0.40, 0.14, 1.17, 0.036)],
+        hand_r=((0.41, 0.15, 1.19), [(0.1, 0.3, 1), (0.45, 0.3, 0.9), (0.8, 0.3, 0.6), (-0.3, 0.4, 0.9)], 0.085),
+        arm_l=[(-0.15, 0.10, 0.86, 0.055), (-0.30, 0.12, 1.00, 0.045), (-0.40, 0.14, 1.17, 0.036)],
+        hand_l=((-0.41, 0.15, 1.19), [(-0.1, 0.3, 1), (-0.45, 0.3, 0.9), (-0.8, 0.3, 0.6), (0.3, 0.4, 0.9)], 0.085),
+    ),
+}
+
+
 def srgb(c):
     """0xRRGGBB to linear RGBA"""
     out = []
@@ -225,44 +265,49 @@ def build(sk):
 
     body_meta(skin_b)
 
-    # the tail: thick at the root, up behind for balance, curling at the tip
-    tube('tail', [(0, -0.30, 0.50, 0.12), (0, -0.62, 0.44, 0.095), (0.05, -0.98, 0.40, 0.07),
-                  (0.18, -1.30, 0.40, 0.045), (0.32, -1.48, 0.48, 0.028), (0.36, -1.50, 0.58, 0.012)], skin, res=6)
+    P = POSES[POSE]
+    tube('tail', P['tail'], skin, res=6)
+    limb('leg_r', P['leg_r'], skin)
+    toes('foot_r', *P['foot_r'], 0.024, skin, pad)
+    limb('leg_l', P['leg_l'], skin)
+    toes('foot_l', *P['foot_l'], 0.024, skin, pad)
+    limb('arm_r', P['arm_r'], skin)
+    toes('hand_r', *P['hand_r'], 0.017, skin, pad)
+    limb('arm_l', P['arm_l'], skin)
+    toes('hand_l', *P['hand_l'], 0.017, skin, pad)
 
-    # hind legs, short and strong: the right reaching forward, the left
-    # pushing off behind; big feet
-    limb('leg_r', [(0.15, 0.02, 0.48, 0.105), (0.21, 0.24, 0.34, 0.08), (0.21, 0.20, 0.10, 0.055)], skin)
-    toes('foot_r', (0.21, 0.22, 0.05), [(-0.45, 1, -0.25), (-0.12, 1, -0.25), (0.22, 1, -0.25), (0.6, 0.75, -0.25),
-                                       (0.9, 0.1, -0.2)], 0.15, 0.024, skin, pad)
-    limb('leg_l', [(-0.15, -0.06, 0.48, 0.105), (-0.20, -0.16, 0.26, 0.08), (-0.22, -0.40, 0.16, 0.055)], skin)
-    toes('foot_l', (-0.22, -0.43, 0.13), [(-0.55, -0.45, -0.7), (-0.2, -0.55, -0.8), (0.15, -0.55, -0.8),
-                                         (0.5, -0.45, -0.75), (0.8, -0.1, -0.6)], 0.14, 0.024, skin, pad)
-
-    # arms, swinging against the legs
-    limb('arm_r', [(0.15, 0.10, 0.84, 0.055), (0.24, -0.04, 0.72, 0.045), (0.26, 0.06, 0.60, 0.036)], skin)
-    toes('hand_r', (0.26, 0.07, 0.58), [(0.35, 0.6, -0.7), (0.05, 0.8, -0.6), (-0.25, 0.75, -0.6), (0.6, 0.2, -0.8)],
-         0.08, 0.017, skin, pad)
-    limb('arm_l', [(-0.15, 0.12, 0.84, 0.055), (-0.25, 0.28, 0.78, 0.045), (-0.24, 0.40, 0.90, 0.036)], skin)
-    toes('hand_l', (-0.24, 0.41, 0.91), [(-0.25, 0.8, 0.5), (0, 0.9, 0.35), (0.25, 0.8, 0.5), (-0.55, 0.6, 0.4)],
-         0.08, 0.017, skin, pad)
-
-    # the eyes: big, bulging from the top corners of the skull, looking ahead
+    # the eyes: big, bulging from the top corners of the skull
     for s in (-1, 1):
         c = V((0.19 * s, 0.33, 1.19))
-        ball('eye%d' % s, c, 0.095, eye)
         look = V((0.62 * s, 0.75, 0.22)).normalized()
-        p = ball('pupil%d' % s, c + look * 0.088, 0.03, black)
-        p.rotation_mode = 'QUATERNION'
-        p.rotation_quaternion = look.to_track_quat('Y', 'Z')
-        p.scale = (0.32, 0.3, 1.5)          # a vertical slit
-        ball('glint%d' % s, c + look * 0.075 + V((-0.025 * s, 0.0, 0.045)), 0.015, white)
+        if P['eyes'] == 'happy':
+            # shut with joy: the lids down over the eyes, a curved line
+            ball('eye%d' % s, c, 0.097, skin)
+            a = c + look * 0.094
+            side = V((-look.y, look.x, 0)).normalized() * 0.066
+            tube('shut%d' % s, [(*(a - side - V((0, 0, 0.02))), 0.012), (*(a + V((0, 0, 0.03))), 0.015),
+                                (*(a + side - V((0, 0, 0.02))), 0.012)], black, res=3)
+        else:
+            ball('eye%d' % s, c, 0.095, eye)
+            p = ball('pupil%d' % s, c + look * 0.088, 0.03, black)
+            p.rotation_mode = 'QUATERNION'
+            p.rotation_quaternion = look.to_track_quat('Y', 'Z')
+            p.scale = (0.32, 0.3, 1.5)          # a vertical slit
+            ball('glint%d' % s, c + look * 0.075 + V((-0.025 * s, 0.0, 0.045)), 0.015, white)
         # the lid over each eye, in skin
         tube('lid%d' % s, [(0.11 * s, 0.27, 1.25, 0.025), (0.19 * s, 0.32, 1.285, 0.032),
                            (0.27 * s, 0.37, 1.24, 0.018)], skin, res=3)
 
-    # the smile, wide, along the snout's sides
-    tube('mouth', [(-0.20, 0.34, 1.03, 0.008), (-0.15, 0.52, 1.0, 0.009), (0.0, 0.615, 0.99, 0.009),
-                   (0.15, 0.52, 1.0, 0.009), (0.20, 0.34, 1.03, 0.008)], mouth, res=2)
+    if P['mouth'] == 'open':
+        # a big open smile, the corners up, a pink tongue
+        tube('mouth', [(-0.21, 0.36, 1.07, 0.009), (-0.15, 0.52, 1.0, 0.01), (0.0, 0.615, 0.985, 0.01),
+                       (0.15, 0.52, 1.0, 0.01), (0.21, 0.36, 1.07, 0.009)], mouth, res=2)
+        # its top half is inside the snout: what shows is a D
+        ball('maw', (0, 0.525, 0.975), 0.1, mouth, scale=(1.5, 0.85, 0.52))
+        ball('tongue', (0, 0.578, 0.948), 0.06, principled('tongue', 0xF07890, rough=0.3), scale=(1.25, 0.8, 0.3))
+    else:
+        tube('mouth', [(-0.20, 0.34, 1.03, 0.008), (-0.15, 0.52, 1.0, 0.009), (0.0, 0.615, 0.99, 0.009),
+                       (0.15, 0.52, 1.0, 0.009), (0.20, 0.34, 1.03, 0.008)], mouth, res=2)
     for s in (-1, 1):
         ball('nostril%d' % s, (0.045 * s, 0.615, 1.075), 0.011, mouth)
 
@@ -275,7 +320,7 @@ def build(sk):
             continue
         o.parent = hip
         o.matrix_parent_inverse = hip.matrix_world.inverted()
-    hip.rotation_euler = (math.radians(-14), 0, 0)
+    hip.rotation_euler = (math.radians(P['lean']), 0, 0)
 
 
 # ---------------------------------------------------------------------------
@@ -375,6 +420,10 @@ def main():
             # three quarters from the front-left, a little above
             o = camera('cam', (-1.9, 2.6, 1.35), (0, 0, 0), 55, 600, 600)
             look_at(o, (0.0, -0.15, 0.68))
+        elif v == 'face':
+            # straight on, a little above: the watchface's portrait
+            o = camera('cam', (0.0, 3.4, 1.5), (0, 0, 0), 60, 600, 600)
+            look_at(o, (0.0, 0.0, 0.72))
         elif v == 'side':
             o = camera('cam', (3.6, -0.2, 0.75), (0, 0, 0), 55, 600, 600)
             look_at(o, (0, -0.2, 0.7))
@@ -384,7 +433,7 @@ def main():
             camera('cam', (0, -4.0, 2.5), (90, 0, 0), 36 * 300 / 368, 368, 448, shift_y=-(224 - 132) / 368)
         elif v == 'top':
             camera('cam', (0, -0.4, 6), (0, 0, 0), 0, 448, 448, ortho=2.4)
-        render(os.path.join(OUT, 'gecko_%s_%s.png' % (SKIN, v)))
+        render(os.path.join(OUT, 'gecko_%s_%s_%s.png' % (POSE, SKIN, v)))
 
 
 main()
