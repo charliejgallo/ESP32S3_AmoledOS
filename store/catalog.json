@@ -222,6 +222,12 @@
   {"file": "face_paisaje", "id": "face.paisaje", "shots": "face-paisaje",
    "about": {"es": "Un paisaje con el cielo de la hora y el tiempo del pronóstico, de ciudad o de playa.", "en": "A landscape with the hour's sky and the forecast's weather, of a city or a beach.", "de": "Eine Landschaft mit dem Himmel der Stunde und dem Wetter der Vorhersage, Stadt oder Strand."}},
   {"file": "face_luna", "id": "face.luna", "shots": "face-luna",
-   "about": {"es": "La Luna de hoy como la ves desde tu hemisferio, con la salida y la puesta del sol y de la luna.", "en": "Today's Moon as your hemisphere sees it, with the rising and setting of the Sun and the Moon.", "de": "Der heutige Mond, wie deine Halbkugel ihn sieht, mit Auf- und Untergang von Sonne und Mond."}}
+   "about": {"es": "La Luna de hoy como la ves desde tu hemisferio, con la salida y la puesta del sol y de la luna.", "en": "Today's Moon as your hemisphere sees it, with the rising and setting of the Sun and the Moon.", "de": "Der heutige Mond, wie deine Halbkugel ihn sieht, mit Auf- und Untergang von Sonne und Mond."}},
+  {"file": "face_lluvia", "id": "face.lluvia", "shots": "face-lluvia",
+   "about": {"es": "La hora entre una lluvia de código que se enciende al cruzar los dígitos.", "en": "The time amid falling code that lights up as it crosses the digits.", "de": "Die Uhrzeit in fallendem Code, der beim Kreuzen der Ziffern aufleuchtet."}},
+  {"file": "face_fuego", "id": "face.fuego", "shots": "face-fuego",
+   "about": {"es": "Llamas que suben y lamen la hora, y se inclinan con el reloj.", "en": "Flames that rise and lick the time, and lean with the watch.", "de": "Flammen, die aufsteigen, an der Uhrzeit lecken und sich mit der Uhr neigen."}},
+  {"file": "face_plasma", "id": "face.plasma", "shots": "face-plasma",
+   "about": {"es": "Colores que ondulan detrás de la hora y cambian al inclinar el reloj.", "en": "Colours that ripple behind the time and change as you tilt the watch.", "de": "Farben, die hinter der Uhrzeit wogen und sich beim Neigen der Uhr ändern."}}
  ]
 }
