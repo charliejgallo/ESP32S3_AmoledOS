@@ -22,7 +22,7 @@ starting from the template in `faces/face_hello`.
 
 <img src="img/face-paisaje-lugares.png" width="760" alt="The landscape's city and beach, three weathers each">
 
-## The nine
+## The faces from the card
 
 | Face | What it shows | What it does |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ starting from the template in `faces/face_hello`.
 | **Pet** (`face.mascota`) | a small animal under the time | Six animals (cat, dog, rabbit, bear, frog, penguin) in nine colours. It breathes, blinks, and leans with the watch; **stroke it** (a tap on it) and it is happy, tap beside it and it looks there, shake the watch and it is dizzy. It sleeps at night and when the battery is under 15 %, and eats while the watch charges. **A tap on the time** changes it: the left half the animal, the right half the colour. Its page is `/face_mascota`. |
 | **Aquarium** (`face.acuario`) | seven fish behind the time | Each fish wanders on its own; seaweed sways and bubbles rise towards wherever "up" is. **A tap on the water** drops food and the fish come for it; **a tap on a fish** makes it dart away; a shake scatters them all. At night the water is dark and they swim slowly. |
 | **Landscape** (`face.paisaje`) | a valley, a city or a beach under today's weather | The sky is the hour's, from the place's real sunrise and sunset, with the sun or the moon on its arc; clouds, rain, snow, fog and lightning are the weather's, and the wind moves the clouds. **The valley**: the wind bends the tree and cold whitens the hills. **The city**: windows and street lamps light as the day goes, the street shines when it rains, the chimney smokes when it is cold, snow stays on the roofs and the cars slow down on it. **The beach**: the sea takes the sky's colour, its edge runs further up the sand in a wind, the parasol is open only on a fine calm day and the sailing boat stays in when it rains. Under the time, the temperature and the day's range. **A tap on the time** goes to the next place; **a tap below it** shows tomorrow's weather for a few seconds. The place is also chosen at `<watch>.local/face_paisaje`. |
+| **Moon** (`face.luna`) | today's Moon, the time, the rising and setting of the Sun and the Moon | The phase drawn large, its terminator curved, the lit side where your hemisphere sees it (south of the equator the Moon is upside down, a waxing one lit on the left). Under it the phase's name, the lit percentage, the days to the next new or full Moon, and today's risings and settings. All worked out on the watch from the clock and the Clima app's place (Buenos Aires without one), no network; within a minute of timeanddate.com ([its README](../faces/face_luna/README.md)). **A tap** shows the month's lunar calendar. Dimmed, only the Moon, faint, and the time. |
 
 ### Home's list
 

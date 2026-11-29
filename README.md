@@ -84,6 +84,15 @@ weather is the forecast's, with tomorrow's a tap away.
   <em>The same weather seen from a city or from a beach, chosen on the watch or from the portal.</em>
 </p>
 
+The Moon face draws today's Moon as your hemisphere sees it, with the rising
+and setting of the Sun and the Moon worked out on the watch, offline; a tap
+shows the month's lunar calendar ([faces/face_luna](faces/face_luna/README.md)).
+
+| | | |
+|---|---|---|
+| <img src="docs/img/face-luna.png" width="110"> | <img src="docs/img/face-luna-calendario.png" width="110"> | <img src="docs/img/face-luna-hemisferios.png" width="330"> |
+| moon | its calendar | north, south, dimmed |
+
 The picker opens with a long press or a double tap on any face; its arrows
 or a swipe sideways go through the faces, with the real face behind it. A
 face from the card is removed from the portal's settings. Writing one of your
