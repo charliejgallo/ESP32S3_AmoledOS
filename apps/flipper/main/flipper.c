@@ -117,8 +117,10 @@ typedef struct {
     uint32_t   best;
     uint32_t   over_ms;
     bool       want_exit;
+    bool       leaving;                 /* Salir: back() lets the app go */
     bool       closing;
     bool       autoplay;
+    int        test;                    /* FLIP_TEST: 1 multiball, 2 lamps */
 
     /* measuring */
     uint64_t   fps_t0;
@@ -216,6 +218,7 @@ static void worker_fn(void *arg)
     while (!aos_hal_worker_should_stop()) {
         if (a->cmd == CMD_NEW) {
             fp_game_new(a->game);
+            if (a->test) fp_game_cheat(a->game, a->test);
             a->cam = (float)(FP_H - FP_SCR_H);
             a->w_last = aos_hal_uptime_ms();
             a->launch_seen = a->launch_seq;
@@ -624,6 +627,7 @@ static void quit_cb(lv_event_t *e)
 {
     app_t *a = app_of(e);
     a->playing = false;
+    a->leaving = true;
     a->want_exit = true;
 }
 
@@ -686,7 +690,7 @@ static void build_panels(app_t *a, lv_obj_t *root)
     {
         label(a->p_help, _("Cómo se juega"), aos_font_title, 0xFFB8F0, 34, 320);
         lv_obj_t *l = label(a->p_help,
-                            _("Tocá la mitad izquierda o la derecha para mover cada paleta; con dos dedos, las dos.\n"
+                            _("Tocá a la izquierda o a la derecha: las paletas. Con dos dedos, las dos.\n"
                               "Con la bola en el lanzador, arrastrá hacia abajo en el borde derecho y soltá.\n"
                               "Sacudí el reloj para mover la mesa: si te pasás, es TILT.\n"
                               "El botón pausa."),
@@ -706,7 +710,7 @@ static void build_panels(app_t *a, lv_obj_t *root)
         chip(a->p_pause, 332, sfx_cb, a, &a->l_sfx[1]);
     }
 
-    a->p_over = panel(root, 170);
+    a->p_over = panel(root, 205);
     {
         label(a->p_over, _("Fin del juego"), aos_font_title, 0xFFB8F0, 50, 320);
         a->l_over_score = label(a->p_over, "", &aos_montserrat_48, 0xFFFFFF, 98, 340);
@@ -841,6 +845,7 @@ static void read_imu(app_t *a)
         a->nudge_x = dx;
         a->nudge_y = dy;
         a->nudge_seq++;
+        aos_hal_log("flipper", "nudge %d,%d cg", (int)(dx * 100), (int)(dy * 100));
     }
 }
 
@@ -889,6 +894,7 @@ static void frame(lv_timer_t *t)
         if (a->baked) {
             if (!a->bake_ok) {
                 aos_ui_toast(_("No hay memoria para la mesa"), 2500);
+                a->leaving = true;
                 a->want_exit = true;
                 break;
             }
@@ -941,7 +947,8 @@ static bool app_back(aos_app_t *self, void *inst)
 {
     (void)self;
     app_t *a = (app_t *)inst;
-    if (!a) return false;
+    /* leaving: aos_ui_back() asks here first, and must be let through */
+    if (!a || a->leaving) return false;
     switch (a->state) {
     case ST_PLAY: pause_show(a); return true;
     case ST_PAUSE: resume(a); return true;
@@ -1055,6 +1062,10 @@ static void *app_create(aos_app_t *self, lv_obj_t *root)
      * on the board, "auto" in apps/flipper_dev.txt does the same */
     a->autoplay = env_on("FLIP_AUTO");
     {
+        const char *t = getenv("FLIP_TEST");
+        if (t && t[0]) a->test = atoi(t);
+    }
+    {
         char path[96], buf[32] = "";
         snprintf(path, sizeof path, "%s/flipper_dev.txt", aos_hal_path_apps());
         FILE *f = fopen(path, "r");
@@ -1117,16 +1128,18 @@ static void app_destroy(aos_app_t *self, void *inst)
     lv_free(a);
 }
 
-/* The launcher icon: two flippers under a ball, a bumper over them. */
+/* The launcher icon: two flippers under a ball, two bumpers over them. */
 static const uint8_t FLIPPER_ICON[] = {
     AIC_HEADER,
-    AIC_RECT(AIC_CENTER, -14, -22, 26, 26, AIC_CIRCLE, AIC_C_LIT(0xFF4FD8), 255),
-    AIC_RECT(AIC_CENTER, -14, -22, 12, 12, AIC_CIRCLE, AIC_C_BG,            255),
-    AIC_RECT(AIC_CENTER,  18,  -6, 18, 18, AIC_CIRCLE, AIC_C_TEXT,          255),
-    AIC_RECT(AIC_CENTER, -17,  26, 36, 10, 5,          AIC_C_LIT(0x7FF6FF), 255),
-    AIC_RECT(AIC_CENTER,  17,  26, 36, 10, 5,          AIC_C_LIT(0x7FF6FF), 255),
-    AIC_RECT(AIC_CENTER, -34,  26, 10, 10, AIC_CIRCLE, AIC_C_TEXT,          255),
-    AIC_RECT(AIC_CENTER,  34,  26, 10, 10, AIC_CIRCLE, AIC_C_TEXT,          255),
+    AIC_RECT(AIC_CENTER, -12, -24, 28, 28, AIC_CIRCLE, AIC_C_LIT(0xFF4FD8), 255),
+    AIC_RECT(AIC_CENTER, -12, -24, 12, 12, AIC_CIRCLE, AIC_C_BG,            255),
+    AIC_RECT(AIC_CENTER,  20, -16, 16, 16, AIC_CIRCLE, AIC_C_LIT(0x22E5FF), 255),
+    AIC_RECT(AIC_CENTER,  20, -16,  6,  6, AIC_CIRCLE, AIC_C_BG,            255),
+    AIC_RECT(AIC_CENTER,   0,   6, 16, 16, AIC_CIRCLE, AIC_C_TEXT,          255),
+    AIC_RECT(AIC_CENTER, -21,  28, 30,  9, 4,          AIC_C_LIT(0x7FF6FF), 255),
+    AIC_RECT(AIC_CENTER,  21,  28, 30,  9, 4,          AIC_C_LIT(0x7FF6FF), 255),
+    AIC_RECT(AIC_CENTER, -36,  28, 12, 12, AIC_CIRCLE, AIC_C_TEXT,          255),
+    AIC_RECT(AIC_CENTER,  36,  28, 12, 12, AIC_CIRCLE, AIC_C_TEXT,          255),
     AIC_END
 };
 

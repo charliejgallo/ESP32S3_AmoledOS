@@ -392,6 +392,17 @@ void fp_game_step(fp_game_t *g, float dt, const fp_input_t *in)
         if (g->msg_t <= 0) g->msg = MSG_NONE;
     }
     if (g->shake > 0) g->shake -= dt;
+    if (g->cheat_t > 0 && g->time >= g->cheat_t) {
+        int b = fp_phys_on_plunger(&g->ph);
+        g->cheat_t = 0;
+        if (b >= 0) {
+            fp_ball_t *bl = &g->ph.ball[b];
+            bl->state = BS_RAMP;
+            bl->rs = g->t->ramp.total * 0.40f;
+            bl->rv = 420.0f;
+            g->save_armed = false;
+        }
+    }
 
     if (g->state == GS_BALL_END) {
         g->end_t += dt;
@@ -500,6 +511,45 @@ bool fp_game_lamp(const fp_game_t *g, int l)
     case LA_X5: return g->mult >= 5;
     case LA_SAVE: return g->extra_balls > 0 || (g->save_t > 0 && (g->save_t > 2.0f || fast));
     default: return false;
+    }
+}
+
+void fp_game_cheat(fp_game_t *g, int what)
+{
+    fp_phys_t *p = &g->ph;
+    if (what == 1) {
+        /* the second lock made: the ball in the saucer starts multiball */
+        int b = fp_phys_on_plunger(p);
+        if (b < 0) return;
+        p->ball[b].state = BS_SAUCER;
+        p->ball[b].hold = p->saucer_hold;
+        g->save_armed = false;
+        g->locks = 1;
+        g->lock_lit = true;
+        if (p->nev < FP_MAX_EV) {
+            fp_event_t *e = &p->ev[p->nev++];
+            e->kind = EV_SAUCER;
+            e->ball = (int8_t)b;
+            e->obj = -1;
+            e->speed = 0;
+        }
+    } else if (what == 3) {
+        /* the last ball, gone: the end of a game */
+        int b = fp_phys_on_plunger(p);
+        if (b >= 0) p->ball[b].state = BS_OFF;
+        g->ball = 3;
+        g->score = 123450;
+    } else if (what == 4) {
+        /* in three seconds, a ball straight up the ramp (pictures of the top) */
+        g->cheat_t = g->time + 3.0f;
+        g->top_lit[1] = 1;
+        g->mult = 2;
+    } else if (what == 2) {
+        g->top_lit[0] = g->top_lit[2] = 1;
+        g->lane_lit[1] = g->lane_lit[2] = 1;
+        g->mult = 3;
+        g->extra_lit = true;
+        g->lock_lit = true;
     }
 }
 

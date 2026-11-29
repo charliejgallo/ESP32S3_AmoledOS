@@ -1023,6 +1023,22 @@ static void draw_hud(const fp_art_t *a, const fp_game_t *g, const fp_view_t *v, 
         bool show = true;
         if ((g->msg == MSG_TILT || g->msg == MSG_WARNING) && fmodf(g->time, 0.3f) > 0.2f) show = false;
         if (show) {
+            /* a dark band behind it, so it reads over the lit table */
+            int bh = m->h + 16 + (g->msg == MSG_BONUS || g->msg == MSG_JACKPOT || g->msg == MSG_SKILL ||
+                                  g->msg == MSG_COMBO || g->msg == MSG_BALL || g->msg == MSG_LOCKED ||
+                                  g->msg == MSG_MULT ? a->dig[0].h + 4 : 0);
+            int by0 = cy - m->h / 2 - 8;
+            for (int y = by0; y < by0 + bh; y++) {
+                if (y < 0 || y >= FP_SCR_H) continue;
+                int edge = y - by0 < 6 ? y - by0 : (by0 + bh - 1 - y < 6 ? by0 + bh - 1 - y : 6);
+                int k = 256 - (150 * (edge + 1)) / 7;
+                for (int x = 0; x < FP_SCR_W; x++) {
+                    uint16_t *px = &fb[(size_t)y * FP_SCR_W + x];
+                    int r, gg, b;
+                    px_get(px, &r, &gg, &b);
+                    px_put(px, (r * k) >> 8, (gg * k) >> 8, (b * k) >> 8);
+                }
+            }
             if (gm->a) scr_mask(fb, gm, FP_SCR_W / 2 - gm->w / 2, cy - gm->h / 2, col, 1.2f, true);
             scr_mask(fb, m, FP_SCR_W / 2 - m->w / 2, cy - m->h / 2, 0xFFFFFF, 1.0f, false);
         }
@@ -1039,11 +1055,30 @@ static void draw_hud(const fp_art_t *a, const fp_game_t *g, const fp_view_t *v, 
             draw_number(fb, x ? a->sdig : a->dig, val, FP_SCR_W / 2, cy + m->h / 2 + 4, 0xFFFFFF, col, !x,
                         x ? &a->sdig[10] : NULL);
     }
-    if (v->hint && a->word[W_HINT].a && fmodf(g->time, 1.2f) < 0.85f) {
+    if (v->hint && a->word[W_HINT].a) {
         const fp_mask_t *m = &a->word[W_HINT];
-        int y = FP_SCR_H - 86;
-        scr_mask(fb, &a->word_glow[W_HINT], 330 - m->w - 5, y - 5, 0xFF8A1E, 0.9f, true);
-        scr_mask(fb, m, 330 - m->w, y, 0xFFFFFF, 1.0f, false);
+        int cy = 292;
+        for (int y = cy - m->h / 2 - 6; y < cy + m->h / 2 + 6; y++) {
+            for (int x = 0; x < FP_SCR_W; x++) {
+                uint16_t *px = &fb[(size_t)y * FP_SCR_W + x];
+                int r, gg, b;
+                px_get(px, &r, &gg, &b);
+                px_put(px, (r * 90) >> 8, (gg * 90) >> 8, (b * 90) >> 8);
+            }
+        }
+        scr_mask(fb, &a->word_glow[W_HINT], FP_SCR_W / 2 - a->word_glow[W_HINT].w / 2,
+                 cy - a->word_glow[W_HINT].h / 2, 0xFF8A1E, 0.8f, true);
+        scr_mask(fb, m, FP_SCR_W / 2 - m->w / 2, cy - m->h / 2, 0xFFFFFF, 1.0f, false);
+        /* and an arrow down the lane, over the ball, moving */
+        float ph = fmodf(g->time, 0.9f) / 0.9f;
+        int ay = (int)(g->t->plunger_y - 62.0f + ph * 26.0f - v->cam);
+        float k = ph < 0.8f ? 1.0f : (1.0f - ph) * 5.0f;
+        for (int i = 0; i < 9; i++) {
+            int y = ay + i;
+            if (y < 0 || y >= FP_SCR_H) continue;
+            for (int x = 350 - (8 - i); x <= 350 + (8 - i); x++)
+                px_add8(&fb[(size_t)y * FP_SCR_W + x], 255 * k, 150 * k, 40 * k);
+        }
     }
 }
 

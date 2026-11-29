@@ -122,7 +122,7 @@ void fp_table_build(fp_table_t *t)
     memset(t, 0, sizeof(*t));
     t->grav = 900.0f;
     t->plunger_x = 350.0f;
-    t->plunger_y = 689.0f;
+    t->plunger_y = 662.0f;
     t->saucer_x = 177.0f;
     t->saucer_y = 292.0f;
     t->bump_r = 17.0f;
@@ -145,7 +145,7 @@ void fp_table_build(fp_table_t *t)
     seg(t, 338, 214, 338, 730, MAT_METAL, -1, VS_RAIL, C_CAB);    /* lane separator     */
     circ(t, 338, 214, 2.5f, MAT_METAL, -1, 0, C_CAB);
     /* the plunger's head: the ball rests on it */
-    seg(t, 339, 697, 361, 697, MAT_METAL, -1, VS_NONE, C_CAB);
+    seg(t, 339, 670, 361, 670, MAT_METAL, -1, VS_NONE, C_CAB);
     /* the flap at the top of the lane: lets the ball out, not back in.
      * Sloped, so a ball coming round the arch rolls off it into the right
      * orbit instead of resting on it. */

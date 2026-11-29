@@ -81,6 +81,7 @@ typedef struct {
     float    end_t;             /* GS_BALL_END: counting the bonus         */
     uint32_t bonus_left;
     float    tick_t;
+    float    cheat_t;           /* development: when the ball goes up the ramp */
     bool     new_best;
     float    time;
     float    shake;             /* seconds the table shakes (drawing)      */
@@ -101,5 +102,7 @@ void fp_game_step(fp_game_t *g, float dt, const fp_input_t *in);
 void fp_game_nudge(fp_game_t *g, float dx, float dy);
 /* 0 off, 1 lit; blinking ones alternate on time */
 bool fp_game_lamp(const fp_game_t *g, int lamp);
+/* development: 1 starts multiball now, 2 lights lamps, 3 ends the game, 4 a ball up the ramp */
+void fp_game_cheat(fp_game_t *g, int what);
 /* the bot: what a decent player would press now (harness, FLIP_AUTO) */
 void fp_game_bot(fp_game_t *g, fp_input_t *in, float dt);
