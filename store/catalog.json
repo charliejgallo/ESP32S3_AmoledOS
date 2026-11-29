@@ -90,6 +90,7 @@
    "about": {"es": "Dados de cualquier cantidad de caras, que se tiran sacudiendo el reloj.",
              "en": "Dice with any number of sides, rolled by shaking the watch.",
              "de": "Würfel mit beliebig vielen Seiten, geworfen durch Schütteln der Uhr."}},
+  {"file": "parejas", "id": "demo.parejas", "cat": "juegos", "shots": "app-parejas-", "about": {"es": "El memotest: das vuelta dos cartas y buscás los pares, contra reloj, contra la máquina o contra el otro reloj por el enlace.", "en": "The memory game: turn two cards over and find the pairs, against the clock, against the machine or against the other watch over the link.", "de": "Das Memory-Spiel: zwei Karten umdrehen und die Paare finden, gegen die Zeit, gegen die Maschine oder gegen die andere Uhr über die Verbindung."}},
   {"file": "truco", "id": "aos.truco", "cat": "enlace", "shots": "app-truco",
    "about": {"es": "Truco contra la máquina o contra el otro reloj, con las cartas dibujadas y los fósforos.",
              "en": "Argentine truco against the machine or the other watch, with the cards drawn and the matchsticks.",
