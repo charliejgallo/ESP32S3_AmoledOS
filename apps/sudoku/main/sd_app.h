@@ -124,7 +124,10 @@ uint32_t sd_ymd_days(uint32_t ymd);                 /* days since 1970-01-01 */
 /* ---- the generator's worker ----------------------------------------------------- */
 
 void sd_gen_start(void);
-void sd_gen_stop(void);         /* waits for the worker                    */
+void sd_gen_stop(void);         /* waits for the worker, writes the stock  */
+/* From the UI's timer: the file, the log, and the worker started when there
+ * is a board to make and collected when it has returned. */
+void sd_gen_pump(void);
 /* A board of that mode and level: true and 'out' at once when one is ready
  * in the stock; else false, and it is asked for (sd_gen_poll). */
 bool sd_gen_take(int mode, int level, uint32_t daily, sd_packed_t *out);

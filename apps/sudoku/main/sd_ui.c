@@ -81,6 +81,7 @@ static struct {
     int         level_mode;     /* LEVELS: of which mode                    */
     lv_timer_t *timer;
     uint32_t    last_ms;
+    int         pump_tick;
     bool        shown;
     /* game */
     lv_obj_t   *canvas, *lbl_time, *lbl_info;
@@ -896,6 +897,13 @@ static void timer_cb(lv_timer_t *t)
     uint32_t dt = now - U.last_ms;
     U.last_ms = now;
     if (dt > 1000) dt = 1000;
+
+    /* the generator: every 200 ms is plenty, and right away when a board
+     * was asked for */
+    if (++U.pump_tick >= 4 || U.screen == SCR_WAIT) {
+        U.pump_tick = 0;
+        sd_gen_pump();
+    }
 
     if (U.go != SCR_NONE) {
         int g = U.go;

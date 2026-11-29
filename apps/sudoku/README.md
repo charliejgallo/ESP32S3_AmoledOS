@@ -111,6 +111,22 @@ with the seconds). The engine yields a millisecond every 20 ms so the idle
 task feeds the watchdog. The handshake has no mutex (the HAL lends none):
 every field has one writer, a slot is full when `produced != taken`.
 
+**Internal RAM.** The HAL creates a worker's stack in internal RAM and an
+app cannot choose otherwise. The first version asked for 16 KB and kept the
+worker for as long as the app was open: the watch showed 17 KB less free
+internal heap with Sudoku in its menu (156 -> 139 KB, measured 2026-11-29).
+Now the worker **exists only while there is a board to make**: the UI's
+timer starts it when a slot empties or a board is asked for, and collects it
+once it has returned, so with the stock full it holds nothing. It only
+computes (`reserva.bin` and the log are handled from the UI's side), the
+engine's brute force is no longer recursive (it went ~60 levels deep; its
+levels are now in the search's malloc'ed block, and the same seeds give
+byte-identical boards), and its stack is **6 KB**: the deepest path,
+measured with `-fstack-usage`, is about 2.3 KB. Everything else - the
+canvas (330 KB), the stock, the game, the undo - is in PSRAM: the canvas
+and the engine's work areas by `malloc`, the statics because `aos_dynapp`
+loads a `.so`'s `.data`/`.bss` there.
+
 The first time the app opens, the stock is empty and fills in the order the
 boards are most likely wanted (Clásico Fácil, Medio, 6x6, Diagonal...).
 
@@ -188,5 +204,7 @@ lets the solver play n steps first, `SD_FILL=k` leaves only k cells empty,
 - **The redraw**: the whole canvas is repainted and flushed on every touch;
   if the pad feels slow to follow the finger, the next step is repainting
   only the cells that changed.
-- The internal heap with the app open (`/api/status` "heap"): the canvas and
-  the stock are in PSRAM; the worker's 16 KB stack is internal.
+- The internal heap with the app open (`/api/status` "heap"): with the stock
+  full it should be what it is without the app; while a board is being made
+  (the first run, a few seconds after a game starts) the worker's 6 KB stack
+  is the only internal RAM it takes.

@@ -1,6 +1,7 @@
 /*
  * SUDOKU - the engine (see sd_core.h). From P4OS (apps/sudoku), unchanged
- * but for the yield hook the AmoledOS worker needs and the tries a 6x6
+ * but for the yield hook the AmoledOS worker needs, a brute force without
+ * recursion (the worker's stack is internal RAM) and the tries a 6x6
  * Medium gets.
  */
 #include "sd_core.h"
@@ -153,6 +154,13 @@ typedef struct {
     uint32_t nodes, budget;
     bool     oob;
     uint32_t *rng;               /* random digit order, for sd_random_full */
+    /* AmoledOS: the search's levels, here and not on the stack (bf_t is
+     * malloc'ed, so PSRAM): the worker's stack is internal RAM and the
+     * recursion went up to ~60 levels of 80 bytes */
+    struct {
+        uint8_t cell, no, k;
+        uint8_t order[SD_MAXN];
+    } st[SD_MAXC + 1];
 } bf_t;
 
 /* can 'cnt' more distinct digits of 1..n, none in 'used', add up to 'sum'? */
@@ -220,47 +228,73 @@ static void bf_set(bf_t *b, int i, int d, bool on)
     }
 }
 
+/* The depth-first search, as P4OS's recursion did it (the same digits in
+ * the same order, the same random draws), with its levels in b->st. */
 static void bf_rec(bf_t *b)
 {
-    if (b->count >= b->limit || b->oob) return;
-    if (b->budget && ++b->nodes > b->budget) {
-        b->oob = true;
-        return;
-    }
     const sd_shape_t *s = b->s;
-    int best = -1, bestc = 99;
-    uint16_t bestm = 0;
-    for (int i = 0; i < s->ncells; i++) {
-        if (b->g[i]) continue;
-        uint16_t m = bf_cand(b, i);
-        int c = sd_popcount(m);
-        if (c == 0) return;
-        if (c < bestc) {
-            bestc = c;
-            best = i;
-            bestm = m;
-            if (c == 1) break;
+    int depth = 0;
+    for (;;) {
+        /* a level is entered: find the cell with the fewest candidates */
+        bool down = false;
+        if (!(b->count >= b->limit || b->oob)) {
+            if (b->budget && ++b->nodes > b->budget) {
+                b->oob = true;
+            } else {
+                int best = -1, bestc = 99;
+                uint16_t bestm = 0;
+                bool dead = false;
+                for (int i = 0; i < s->ncells; i++) {
+                    if (b->g[i]) continue;
+                    uint16_t m = bf_cand(b, i);
+                    int c = sd_popcount(m);
+                    if (c == 0) {
+                        dead = true;
+                        break;
+                    }
+                    if (c < bestc) {
+                        bestc = c;
+                        best = i;
+                        bestm = m;
+                        if (c == 1) break;
+                    }
+                }
+                if (!dead && best < 0) {
+                    b->count++;
+                    if (b->count == 1 && b->out) memcpy(b->out, b->g, s->ncells);
+                } else if (!dead) {
+                    uint8_t *order = b->st[depth].order;
+                    int no = 0;
+                    for (uint16_t t = bestm; t; t &= t - 1) order[no++] = (uint8_t)sd_lowest(t);
+                    if (b->rng) {
+                        for (int k = no - 1; k > 0; k--) {
+                            int j = (int)(sd_rand(b->rng) % (uint32_t)(k + 1));
+                            uint8_t tmp = order[k]; order[k] = order[j]; order[j] = tmp;
+                        }
+                    }
+                    b->st[depth].cell = (uint8_t)best;
+                    b->st[depth].no = (uint8_t)no;
+                    b->st[depth].k = 0;
+                    bf_set(b, best, order[0], true);
+                    depth++;
+                    down = true;
+                }
+            }
         }
-    }
-    if (best < 0) {
-        b->count++;
-        if (b->count == 1 && b->out) memcpy(b->out, b->g, s->ncells);
-        return;
-    }
-    uint8_t order[SD_MAXN];
-    int no = 0;
-    for (uint16_t t = bestm; t; t &= t - 1) order[no++] = (uint8_t)sd_lowest(t);
-    if (b->rng) {
-        for (int k = no - 1; k > 0; k--) {
-            int j = (int)(sd_rand(b->rng) % (uint32_t)(k + 1));
-            uint8_t tmp = order[k]; order[k] = order[j]; order[j] = tmp;
+        if (down) continue;
+        /* back up to the first level with another digit to try */
+        for (;;) {
+            if (depth == 0) return;
+            depth--;
+            int cell = b->st[depth].cell;
+            bf_set(b, cell, b->st[depth].order[b->st[depth].k], false);
+            if (b->count >= b->limit || b->oob) continue;
+            if (++b->st[depth].k < b->st[depth].no) {
+                bf_set(b, cell, b->st[depth].order[b->st[depth].k], true);
+                depth++;
+                break;
+            }
         }
-    }
-    for (int k = 0; k < no; k++) {
-        bf_set(b, best, order[k], true);
-        bf_rec(b);
-        bf_set(b, best, order[k], false);
-        if (b->count >= b->limit || b->oob) return;
     }
 }
 
