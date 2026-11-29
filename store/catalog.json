@@ -220,6 +220,8 @@
   {"file": "face_acuario", "id": "face.acuario", "shots": "face-acuario",
    "about": {"es": "Un acuario cuyos peces vienen a la comida que tirás con un toque.", "en": "An aquarium whose fish come for the food you drop with a tap.", "de": "Ein Aquarium, dessen Fische zum Futter kommen, das du antippst."}},
   {"file": "face_paisaje", "id": "face.paisaje", "shots": "face-paisaje",
-   "about": {"es": "Un paisaje con el cielo de la hora y el tiempo del pronóstico, de ciudad o de playa.", "en": "A landscape with the hour's sky and the forecast's weather, of a city or a beach.", "de": "Eine Landschaft mit dem Himmel der Stunde und dem Wetter der Vorhersage, Stadt oder Strand."}}
+   "about": {"es": "Un paisaje con el cielo de la hora y el tiempo del pronóstico, de ciudad o de playa.", "en": "A landscape with the hour's sky and the forecast's weather, of a city or a beach.", "de": "Eine Landschaft mit dem Himmel der Stunde und dem Wetter der Vorhersage, Stadt oder Strand."}},
+  {"file": "face_luna", "id": "face.luna", "shots": "face-luna",
+   "about": {"es": "La Luna de hoy como la ves desde tu hemisferio, con la salida y la puesta del sol y de la luna.", "en": "Today's Moon as your hemisphere sees it, with the rising and setting of the Sun and the Moon.", "de": "Der heutige Mond, wie deine Halbkugel ihn sieht, mit Auf- und Untergang von Sonne und Mond."}}
  ]
 }
