@@ -72,16 +72,16 @@ weather is the forecast's, with tomorrow's a tap away.
 | <img src="docs/img/face-palabras.png" width="110"> | <img src="docs/img/face-mascota.png" width="110"> | <img src="docs/img/face-acuario.png" width="110"> | <img src="docs/img/face-paisaje.png" width="110"> |
 | words | pet | aquarium | landscape |
 
-Rain puts the time amid one of three old screens, a tap going from one to the
-next: code rain whose characters light up as they cross the digits, the
+Three more put the time over the old screens, a tap changing their colours:
+code rain whose characters light up as they cross the digits, the
 demoscene's fire licking up the time and leaning when you tilt the watch, and
 a plasma whose rings and colours follow the tilt
 ([faces/face_lluvia](faces/face_lluvia)).
 
 | | | |
 |---|---|---|
-| <img src="docs/img/face-lluvia-codigo.png" width="110"> | <img src="docs/img/face-lluvia-fuego.png" width="110"> | <img src="docs/img/face-lluvia-plasma.png" width="110"> |
-| rain: code | rain: fire | rain: plasma |
+| <img src="docs/img/face-lluvia.png" width="110"> | <img src="docs/img/face-fuego.png" width="110"> | <img src="docs/img/face-plasma.png" width="110"> |
+| rain | fire | plasma |
 
 <p align="center">
   <img src="docs/img/face-mascota-animales.png" width="760" alt="The six pets: cat, dog, rabbit, bear, frog and penguin"><br>

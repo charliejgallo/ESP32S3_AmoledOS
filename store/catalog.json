@@ -195,6 +195,10 @@
   {"file": "face_paisaje", "id": "face.paisaje", "shots": "face-paisaje",
    "about": {"es": "Un paisaje con el cielo de la hora y el tiempo del pronóstico, de ciudad o de playa.", "en": "A landscape with the hour's sky and the forecast's weather, of a city or a beach.", "de": "Eine Landschaft mit dem Himmel der Stunde und dem Wetter der Vorhersage, Stadt oder Strand."}},
   {"file": "face_lluvia", "id": "face.lluvia", "shots": "face-lluvia",
-   "about": {"es": "La hora entre lluvia de código, fuego o plasma, elegido con un toque.", "en": "The time amid code rain, fire or plasma, chosen with a tap.", "de": "Die Uhrzeit in Code-Regen, Feuer oder Plasma, per Antippen gewählt."}}
+   "about": {"es": "La hora entre una lluvia de código que se enciende al cruzar los dígitos.", "en": "The time amid falling code that lights up as it crosses the digits.", "de": "Die Uhrzeit in fallendem Code, der beim Kreuzen der Ziffern aufleuchtet."}},
+  {"file": "face_fuego", "id": "face.fuego", "shots": "face-fuego",
+   "about": {"es": "Llamas que suben y lamen la hora, y se inclinan con el reloj.", "en": "Flames that rise and lick the time, and lean with the watch.", "de": "Flammen, die aufsteigen, an der Uhrzeit lecken und sich mit der Uhr neigen."}},
+  {"file": "face_plasma", "id": "face.plasma", "shots": "face-plasma",
+   "about": {"es": "Colores que ondulan detrás de la hora y cambian al inclinar el reloj.", "en": "Colours that ripple behind the time and change as you tilt the watch.", "de": "Farben, die hinter der Uhrzeit wogen und sich beim Neigen der Uhr ändern."}}
  ]
 }
