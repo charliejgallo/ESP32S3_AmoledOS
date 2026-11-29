@@ -86,7 +86,7 @@ weather is the forecast's, with tomorrow's a tap away.
 
 A photo from the card can be the face too: it is cut to the screen, the time
 goes over it at the top, the middle or the bottom, and it changes photo every
-hour, every day, every time you look or with a tap. Its portal page chooses
+hour, every day, every time you look, with a tap, or never. Its portal page chooses
 the folder and uploads photos the browser has already cut to 368x448.
 
 | |

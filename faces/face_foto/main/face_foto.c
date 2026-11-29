@@ -9,7 +9,8 @@
  * them, so they read over snow as well as over a night sky.
  *
  * It changes photo every hour, every day, every time the wrist is raised, or
- * only with a tap (a tap always changes it). Its page (/face_foto) chooses
+ * only with a tap (a tap changes it in all of those), or never: then it
+ * keeps the one chosen on its page, and a tap does nothing. Its page (/face_foto) chooses
  * all that, and uploads photos that the browser has already cut to 368x448.
  *
  * Decoding, with what the firmware lends a module (no code of its own):
@@ -77,7 +78,7 @@ extern void lv_image_cache_drop(const void *src);
 #define AOD_DIM     40
 
 enum { POS_TOP, POS_MIDDLE, POS_BOTTOM };
-enum { CH_TAP, CH_HOUR, CH_DAY, CH_WRIST };
+enum { CH_TAP, CH_HOUR, CH_DAY, CH_WRIST, CH_NEVER };
 
 typedef struct {
     char folder[96];        /* relative to the card's root */
@@ -184,6 +185,7 @@ static void cfg_load(cfg_t *c)
                        : strcmp(v, "centro") == 0 ? POS_MIDDLE : POS_BOTTOM;
             } else if (strcmp(k, "cambio") == 0) {
                 c->change = strcmp(v, "toque") == 0 ? CH_TAP
+                          : strcmp(v, "nunca") == 0 ? CH_NEVER
                           : strcmp(v, "dia") == 0 ? CH_DAY
                           : strcmp(v, "muneca") == 0 ? CH_WRIST : CH_HOUR;
             } else if (strcmp(k, "orden") == 0) {
@@ -892,7 +894,10 @@ static bool touch(void *ctx, aos_face_touch_t what, int x, int y)
     (void)x;
     (void)y;
     foto_t *p = ctx;
-    if (!p || what != AOS_FACE_TOUCH_TAP || p->aod) {
+    /* "never": the photo stays until the page chooses another, and a tap
+     * brushed by a sleeve does not change it ("only with a tap" is the
+     * choice for changing it by hand) */
+    if (!p || what != AOS_FACE_TOUCH_TAP || p->aod || p->cfg.change == CH_NEVER) {
         return false;
     }
     next_photo(p);

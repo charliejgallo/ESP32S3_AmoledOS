@@ -9,7 +9,7 @@
      esfera, face_foto.cfg en dir=faces, lineas clave=valor:
        carpeta=photos/esfera   la carpeta de la tarjeta (relativa a su raiz)
        lugar=arriba|centro|abajo
-       cambio=hora|dia|muneca|toque
+       cambio=hora|dia|muneca|toque|nunca   (nunca: fija, el toque no la cambia)
        orden=azar|nombre
        legible=velo|sombra
        atenuada=hora|foto
@@ -81,6 +81,7 @@
           <option value="dia" data-t="o_dia">Cada día</option>
           <option value="muneca" data-t="o_muneca">Cada vez que se mira el reloj</option>
           <option value="toque" data-t="o_toque">Solo con un toque</option>
+          <option value="nunca" data-t="o_nunca">Nunca: queda la elegida</option>
         </select>
         <label for="orden" data-t="l_orden">En qué orden</label>
         <select id="orden">
@@ -150,6 +151,7 @@ const TR = {
     l_lugar: "The time", o_arriba: "At the top", o_centro: "In the middle", o_abajo: "At the bottom",
     l_cambio: "Change the photo", o_hora: "Every hour", o_dia: "Every day",
     o_muneca: "Every time you look at the watch", o_toque: "Only with a tap",
+    o_nunca: "Never: the chosen one stays",
     l_orden: "In what order", o_azar: "At random", o_nombre: "By name",
     l_legible: "Behind the time", o_velo: "A dark veil and a shadow", o_sombra: "Only a shadow",
     l_atenuada: "With the screen dimmed", o_solo_hora: "Only the time, on black", o_tenue: "The time and the photo, very faint",
@@ -175,6 +177,7 @@ const TR = {
     l_lugar: "Die Uhrzeit", o_arriba: "Oben", o_centro: "In der Mitte", o_abajo: "Unten",
     l_cambio: "Foto wechseln", o_hora: "Jede Stunde", o_dia: "Jeden Tag",
     o_muneca: "Jedes Mal, wenn man auf die Uhr schaut", o_toque: "Nur mit einem Tippen",
+    o_nunca: "Nie: das gewählte bleibt",
     l_orden: "In welcher Reihenfolge", o_azar: "Zufällig", o_nombre: "Nach Name",
     l_legible: "Hinter der Uhrzeit", o_velo: "Ein dunkler Schleier und ein Schatten", o_sombra: "Nur ein Schatten",
     l_atenuada: "Bei gedimmtem Bildschirm", o_solo_hora: "Nur die Uhrzeit, auf Schwarz", o_tenue: "Die Uhrzeit und das Foto, ganz schwach",
