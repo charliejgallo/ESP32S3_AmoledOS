@@ -8,7 +8,9 @@
  *   /tmp/gkb bench <seed>                       Mac time per frame, by part
  *   /tmp/gkb corner <seed> out.ppm              frames through the first corner
  */
+#include "gk_art.h"
 #include "gk_game.h"
+#include "gk_pak.h"
 #include "gk_render.h"
 #include "gk_tex.h"
 #include "gk_world.h"
@@ -96,6 +98,12 @@ int main(int argc, char **argv)
     gk_render_t *r = gk_render_new();
     gk_render_themes(r, s_th);
     gk_render_gecko(r, getenv("GKB_NOGECKO") ? NULL : gk_render_gecko_shapes, NULL);
+    static gk_art_t art;
+    const char *pak = getenv("GKB_PAK");          /* GKB_PAK=../assets/gecko.pak: the rendered gecko */
+    if (pak && !getenv("GKB_NOGECKO") && gk_pak_open(pak) && gk_art_load(&art)) {
+        gk_art_skin(&art, getenv("GKB_SKIN") ? atoi(getenv("GKB_SKIN")) : 0);
+        gk_render_gecko(r, gk_art_draw_gecko, &art);
+    }
     uint32_t seed = (uint32_t)atoi(argv[2]);
     setup(seed);
     const char *cmd = argv[1];

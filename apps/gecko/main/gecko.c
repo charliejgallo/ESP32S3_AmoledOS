@@ -18,9 +18,11 @@
  * Every word on screen goes through _(): the panels directly, the words in
  * the frame rendered from _() into masks when the app opens.
  */
+#include "gk_art.h"
 #include "gk_game.h"
 #include "gk_gfx.h"
 #include "gk_hud.h"
+#include "gk_pak.h"
 #include "gk_render.h"
 #include "gk_tex.h"
 #include "gk_world.h"
@@ -49,10 +51,11 @@
 #define KEY_COINS   "gk_coins"
 #define KEY_AXIS    "gk_axis"
 #define KEY_SFX     "gk_sfx"
+#define KEY_SKIN    "gk_skin"
 
 enum { FB_FREE = 0, FB_BUSY, FB_READY, FB_SHOWN };
 enum { ST_BOOT = 0, ST_MENU, ST_SETTINGS, ST_RUN, ST_RESULT };
-enum { JOB_NONE = 0, JOB_BOOT, JOB_NEW };
+enum { JOB_NONE = 0, JOB_BOOT, JOB_NEW, JOB_SCENE };
 enum { AX_XP = 0, AX_XM, AX_YP, AX_YM, AX_N };
 
 typedef struct {
@@ -84,6 +87,7 @@ typedef struct {
     float       start_dist;
 
     gk_theme_t  th[TH_N];
+    gk_art_t    art;                /* the gecko from gecko.pak               */
     gk_world_t  *world;
     gk_game_t   game;
     gk_render_t *ren;
@@ -112,11 +116,12 @@ typedef struct {
     int32_t     best, coins;
     int         axis;
     bool        sfx;
+    int         skin;
 
     /* LVGL */
     lv_obj_t   *p_boot, *boot_bar;
     lv_obj_t   *p_menu, *m_best, *m_coins;
-    lv_obj_t   *p_settings, *chip_axis, *chip_sfx;
+    lv_obj_t   *p_settings, *chip_axis, *chip_sfx, *chip_skin;
     lv_obj_t   *p_pause, *chip_axis2;
     lv_obj_t   *p_result, *r_title, *r_body, *r_rec;
 
@@ -139,6 +144,7 @@ static void prefs_load(app_t *a)
     a->coins = aos_hal_pref_get_i32(KEY_COINS, &v) ? v : 0;
     a->axis = aos_hal_pref_get_i32(KEY_AXIS, &v) && v >= 0 && v < AX_N ? v : AX_YM;
     a->sfx = !(aos_hal_pref_get_i32(KEY_SFX, &v) && v == 0);
+    a->skin = aos_hal_pref_get_i32(KEY_SKIN, &v) && v >= 0 && v < GA_SKINS ? v : 0;
 }
 
 static void prefs_save(app_t *a)
@@ -147,6 +153,7 @@ static void prefs_save(app_t *a)
     aos_hal_pref_set_i32(KEY_COINS, a->coins);
     aos_hal_pref_set_i32(KEY_AXIS, a->axis);
     aos_hal_pref_set_i32(KEY_SFX, a->sfx ? 1 : 0);
+    aos_hal_pref_set_i32(KEY_SKIN, a->skin);
 }
 
 static void sounds(app_t *a, uint32_t ev)
@@ -218,6 +225,15 @@ static void run_job(app_t *a, int j)
 {
     if (j == JOB_BOOT) {
         uint64_t t0 = aos_hal_uptime_ms();
+        char path[96];
+        snprintf(path, sizeof path, "%s/gecko.pak", aos_hal_path_apps());
+        if (gk_pak_open(path) && gk_art_load(&a->art)) {
+            gk_art_skin(&a->art, a->skin);
+            gk_render_gecko(a->ren, gk_art_draw_gecko, &a->art);
+        }
+        aos_hal_log("gecko", "pack %s, the gecko %s in %u ms", gk_pak_ok() ? "open" : "MISSING",
+                    a->art.ok ? "rendered" : "in shapes", (unsigned)(uint32_t)(aos_hal_uptime_ms() - t0));
+        t0 = aos_hal_uptime_ms();
         for (int t = 0; t < TH_N; t++) {
             if (!a->th[t].ok && !gk_tex_make(&a->th[t], t)) aos_hal_log("gecko", "world %d: out of memory", t);
             worker_yield();
@@ -225,8 +241,9 @@ static void run_job(app_t *a, int j)
         aos_hal_log("gecko", "worlds made in %u ms", (unsigned)(uint32_t)(aos_hal_uptime_ms() - t0));
         gk_render_themes(a->ren, a->th);
     }
-    /* JOB_BOOT and JOB_NEW: a fresh path, the gecko waiting at its start */
-    new_run(a);
+    /* JOB_BOOT and JOB_NEW: a fresh path, the gecko waiting at its start;
+     * JOB_SCENE: the same, drawn again */
+    if (j != JOB_SCENE) new_run(a);
     gk_game_step(&a->game, 0.0f);
     a->fb_state[0] = FB_BUSY;
     render_into(a, a->fb[0], false);
@@ -514,6 +531,12 @@ static void chips_refresh(app_t *a)
     if (a->chip_axis) lv_label_set_text(lv_obj_get_child(a->chip_axis, 0), b);
     if (a->chip_axis2) lv_label_set_text(lv_obj_get_child(a->chip_axis2, 0), b);
     if (a->chip_sfx) lv_label_set_text(lv_obj_get_child(a->chip_sfx, 0), a->sfx ? _("Sonido: sí") : _("Sonido: no"));
+    if (a->chip_skin) {
+        static const char *const skins[] = { N_("Piel: leopardo"), N_("Piel: verde"), N_("Piel: naranja"), N_("Piel: azul") };
+        lv_label_set_text(lv_obj_get_child(a->chip_skin, 0), _(skins[a->skin & 3]));
+        if (a->art.ok) lv_obj_remove_flag(a->chip_skin, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(a->chip_skin, LV_OBJ_FLAG_HIDDEN);
+    }
 }
 
 static void set_state(app_t *a, int st)
@@ -787,6 +810,16 @@ static void sfx_cb(lv_event_t *e)
     prefs_save(a);
     chips_refresh(a);
 }
+static void skin_cb(lv_event_t *e)
+{
+    app_t *a = app_of(e);
+    if (!a->art.ok) return;
+    a->skin = (a->skin + 1) % (a->art.nskin ? a->art.nskin : 1);
+    gk_art_skin(&a->art, a->skin);
+    prefs_save(a);
+    chips_refresh(a);
+    if (a->job == JOB_NONE) job(a, JOB_SCENE);     /* the menu's gecko in its new skin */
+}
 static void resume_cb(lv_event_t *e) { resume(app_of(e)); }
 static void quit_cb(lv_event_t *e)
 {
@@ -840,11 +873,12 @@ static void build_panels(app_t *a, lv_obj_t *root)
     /* settings */
     a->p_settings = panel(root, 200);
     label(a->p_settings, _("Ajustes"), aos_font_title, 0xFFFFFF, 0, 40, W);
-    a->chip_axis = button(a->p_settings, "", 54, 110, W - 108, 48, axis_cb, a, NULL);
+    a->chip_skin = button(a->p_settings, "", 54, 96, W - 108, 46, skin_cb, a, NULL);
+    a->chip_axis = button(a->p_settings, "", 54, 152, W - 108, 46, axis_cb, a, NULL);
     label(a->p_settings, _("Para girar en las esquinas: el eje y el sentido del giro de la muñeca. Y- es inclinar a la derecha para girar a la derecha."),
-          aos_font_body, 0xB0B8B0, 30, 166, W - 60);
-    a->chip_sfx = button(a->p_settings, "", 54, 290, W - 108, 48, sfx_cb, a, NULL);
-    button(a->p_settings, _("Volver"), 104, 370, W - 208, 48, back_cb, a, NULL);
+          aos_font_body, 0xB0B8B0, 30, 204, W - 60);
+    a->chip_sfx = button(a->p_settings, "", 54, 318, W - 108, 46, sfx_cb, a, NULL);
+    button(a->p_settings, _("Volver"), 104, 380, W - 208, 46, back_cb, a, NULL);
 
     /* pause */
     a->p_pause = panel(root, 170);
@@ -903,9 +937,10 @@ static void frame(lv_timer_t *t)
         break;
     case ST_MENU:
     case ST_RESULT:
+    case ST_SETTINGS:
         if (a->job_done && a->job == JOB_NONE) {
             a->job_done = false;
-            if (a->state == ST_MENU) canvas_show(a, 0);
+            if (a->state != ST_RESULT) canvas_show(a, 0);
         }
         break;
     case ST_RUN:
@@ -992,6 +1027,8 @@ static void free_all(app_t *a)
     a->ren = NULL;
     gk_hud_free(&a->hud);
     for (int t = 0; t < TH_N; t++) gk_tex_free(&a->th[t]);
+    gk_art_free(&a->art);
+    gk_pak_close();
 }
 
 static void *gecko_create(aos_app_t *self, lv_obj_t *root)

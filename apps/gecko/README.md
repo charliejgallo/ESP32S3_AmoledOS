@@ -6,16 +6,15 @@ from just behind and above. Three lanes, logs to jump, beams to slide under,
 gaps, coins, and corners taken with a twist of the wrist. The speed keeps
 rising; the distance is the score.
 
-> **Status: stage 2 of 4.** The game plays in the simulator with simple
-> shapes: the causeway and its corners, the lanes, the controls, the camera,
-> obstacles, coins, the speed, distance and record. The gecko and the worlds
-> rendered in Blender (stages 3 and 4) are not done yet; the plan for them is
-> below. Not yet measured on the board.
+> **Status: stage 3 of 4.** The gecko is the one rendered in Blender, in
+> four skins; the worlds (the causeway's textures, the sky, obstacles and
+> scenery) are still the prototype's, made in code: they are stage 4. Not yet
+> measured on the board.
 
 | | | |
 |---|---|---|
-| <img src="../../docs/img/app-gecko-menu.png" width="200"><br>The menu, over the gecko waiting at the start. | <img src="../../docs/img/app-gecko-jungle.png" width="200"><br>A corner over the jungle: the camera swings round with the gecko. | <img src="../../docs/img/app-gecko-temple.png" width="200"><br>The temple: broken pillars rise from the abyss. |
-| <img src="../../docs/img/app-gecko-desert.png" width="200"><br>The desert: sliding under a beam. | <img src="../../docs/img/app-gecko-result.png" width="200"><br>The end of a run. | |
+| <img src="../../docs/img/app-gecko-menu.png" width="200"><br>The menu, over the gecko waiting at the start. | <img src="../../docs/img/app-gecko-jungle.png" width="200"><br>Over the jungle. | <img src="../../docs/img/app-gecko-temple.png" width="200"><br>The temple: a jump over a fallen beam, broken pillars rising from the abyss. |
+| <img src="../../docs/img/app-gecko-desert.png" width="200"><br>The desert: the first corners say TURN! with an arrow. | <img src="../../docs/img/app-gecko-result.png" width="200"><br>The end of a run. | |
 
 ## Playing
 
@@ -137,9 +136,10 @@ Without the pack the game runs with the prototype's shapes.
 
 ## Installing
 
-`gecko.so` (`tools/build_apps.sh gecko`) goes in `/apps` on the card; it
-needs firmware v0.4.10 or later (the worker on core 0). There is no pack
-yet: the worlds are made in code when the app opens (~0.2 s on the Mac).
+`gecko.so` (`tools/build_apps.sh gecko`) and `assets/gecko.pak` (442 KB:
+the gecko) go in `/apps` on the card; it needs firmware v0.4.10 or later
+(the worker on core 0). Without the pack the gecko is drawn in shapes. The
+worlds are still made in code when the app opens (~0.2 s on the Mac).
 The English and German texts are `demo.gecko.lang` in `lang/en` and
 `lang/de`.
 
@@ -153,6 +153,8 @@ The English and German texts are `demo.gecko.lang` in `lang/en` and
 | `gk_tex.c` | the prototype's textures and shapes, made in code |
 | `gk_hud.c` | distance, coins, the banners, in the frame |
 | `gk_gfx.c` | pixels: blends, discs, sprites with mips (Turbo's, renamed) |
+| `gk_pak.c` | `gecko.pak`: the table, LZ4, the parts read as one file |
+| `gk_art.c` | the gecko from the pack: 54 frames kept compressed in PSRAM (440 KB), the one on screen decoded when it changes; a skin is a 16 x 32 colour table |
 | `gecko.c` | the app: the worker, the timer that pushes frames, touch and the IMU, the panels |
 | `tools/gk_bench.c` | the test bench on the Mac (`tools/build.sh` -> `/tmp/gkb`): `frame`, `strip`, `corner` (frames through the first corner), `drive` (the bot runs: how far, how it ended), `bench`, `runs` |
 
@@ -172,10 +174,12 @@ the world changes every 750 m. The bot runs 2-5 km on most seeds.
 | `GK_DIST=m` | start that far along (the speed, the difficulty and the world of that distance) |
 | `GK_TRACE=1` | log every input and every event of the run |
 
+The simulator reads `sim/sim_fs/apps/gecko.pak` (copy it there).
+
 ## Preferences
 
 `gk_best` (metres), `gk_coins` (total), `gk_axis` (the twist: 0 X+, 1 X-,
-2 Y+, 3 Y-), `gk_sfx`.
+2 Y+, 3 Y-), `gk_sfx`, `gk_skin` (0 leopard, 1 green, 2 orange, 3 blue).
 
 ## The gecko in Blender
 
@@ -188,6 +192,37 @@ ending in round pads, amber eyes with slit pupils. Poses are data (`POSES`:
 ```bash
 cd apps/gecko/tools/blender
 /Applications/Blender.app/Contents/MacOS/Blender -b -P gecko.py -- --out /tmp/g --pose happy --view front,face,game,top
+```
+
+## The gecko of the game
+
+`tools/blender/game_renders.py` poses `gecko.py`'s model frame by frame and
+renders it from the game's own camera, the feet at the world's origin
+(which the camera sees at (184, 319.5)): a lighting pass on grey and a
+region pass, as for the watchface (the same ids and palettes). gecko.py is
+not changed by it, so the watchface's frames are not either.
+
+| Cycle | Frames | When |
+| --- | --- | --- |
+| `run_c` | 8 | running; the frame follows the distance (a stride is 3.6 m), so the legs keep pace with the ground |
+| `run_l`, `run_r` | 8 + 8 | the same turned 18 degrees: a lane change, and the camera catching up after a corner |
+| `jump` | 6 | 1-4 by the vertical speed: pushing off, rising, spread at the top, reaching for the ground |
+| `slide` | 4 | squatting low and skating on its feet under a beam (0.75 m tall; the beams are at 1.05 m) |
+| `fall` | 6 | pitching forward off the edge, arms flailing |
+| `crash` | 4 | thrown back, eyes squeezed shut |
+| `cheer` | 6 | the approved happy gecko, waving and hopping |
+| `idle` | 4 | the menu: standing, breathing |
+
+Arms and legs are plain and the spots are on the body and the tail only:
+spots in a moving limb's own space would slide over it between frames.
+`tools/pack_assets.py` packs the frames into `assets/gecko.pak` with the
+skins' palettes; the bench draws them too (`GKB_PAK=assets/gecko.pak
+GKB_SKIN=1 /tmp/gkb strip 3 60 out.ppm`).
+
+```bash
+cd apps/gecko/tools/blender
+/Applications/Blender.app/Contents/MacOS/Blender -b -P game_renders.py -- --out ../../assets/gecko
+cd .. && python3 pack_assets.py
 ```
 
 ## The watchface's pack

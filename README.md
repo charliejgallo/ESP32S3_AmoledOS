@@ -416,8 +416,8 @@ jump and slide, and corners taken with a twist of the wrist (or a swipe on
 the corner); the speed keeps rising and the distance is the score. The
 causeway is a real floor plan drawn the way Mode 7 draws a plane, so the
 corners are right angles you see coming and the camera swings round them.
-Today it plays with simple shapes; the gecko and the worlds rendered in
-Blender are the next stages. More in [apps/gecko/README.md](apps/gecko/README.md).
+The gecko is modelled and animated in Blender (four skins, one render);
+the worlds rendered in Blender are the next stage. More in [apps/gecko/README.md](apps/gecko/README.md).
 
 #### Doom
 
