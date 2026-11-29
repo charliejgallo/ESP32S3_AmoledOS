@@ -421,6 +421,25 @@ in the pack, so a new one needs no code. 25-26 fps on the board. More in
   <img src="docs/img/app-mila-loader.png" width="200" alt="The loading screen: the Mila logo, a gold-to-pink bar and a tip">
 </p>
 
+#### Gecko, an endless runner
+
+<p align="center">
+  <img src="docs/img/app-gecko-jungle.png" width="160" alt="Gecko: the gecko running on a mossy causeway high over the jungle canopy, giant trees beside it">
+  <img src="docs/img/app-gecko-temple.png" width="160" alt="Gecko: a grey causeway over a misty abyss, broken pillars rising from below">
+  <img src="docs/img/app-gecko-desert.png" width="160" alt="Gecko: the gecko ducking under a wooden beam on a sandstone causeway, between hoodoos">
+</p>
+
+A temple runner on the wrist, and the work in progress of the November
+batch: a gecko sprints down a causeway high over the jungle, a lost temple
+and the desert, seen from just behind. Three lanes, swipes to change lane,
+jump and slide, and corners taken with a twist of the wrist (or a swipe on
+the corner); the speed keeps rising and the distance is the score. The
+causeway is a real floor plan drawn the way Mode 7 draws a plane, so the
+corners are right angles you see coming and the camera swings round them.
+The gecko and the three worlds (textures, the horizon all round, obstacles
+and scenery) are modelled and rendered in Blender by script; the gecko
+comes in four skins from one render. More in [apps/gecko/README.md](apps/gecko/README.md).
+
 #### Doom
 
 <p align="center">
