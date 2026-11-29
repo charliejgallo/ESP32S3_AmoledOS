@@ -88,6 +88,7 @@ typedef struct {
 
     gk_theme_t  th[TH_N];
     gk_art_t    art;                /* the gecko from gecko.pak               */
+    gk_coins_t  coin_art;           /* the coins' sprites                     */
     gk_world_t  *world;
     gk_game_t   game;
     gk_render_t *ren;
@@ -234,11 +235,23 @@ static void run_job(app_t *a, int j)
         aos_hal_log("gecko", "pack %s, the gecko %s in %u ms", gk_pak_ok() ? "open" : "MISSING",
                     a->art.ok ? "rendered" : "in shapes", (unsigned)(uint32_t)(aos_hal_uptime_ms() - t0));
         t0 = aos_hal_uptime_ms();
+        int from_pak = 0;
         for (int t = 0; t < TH_N; t++) {
-            if (!a->th[t].ok && !gk_tex_make(&a->th[t], t)) aos_hal_log("gecko", "world %d: out of memory", t);
+            if (!a->th[t].ok) {
+                /* the rendered world, or (no pack, or not in it) the prototype's */
+                if (gk_pak_ok() && gk_tex_load(&a->th[t], t)) from_pak++;
+                else {
+                    gk_tex_free(&a->th[t]);
+                    if (!gk_tex_make(&a->th[t], t)) aos_hal_log("gecko", "world %d: out of memory", t);
+                }
+            }
             worker_yield();
         }
-        aos_hal_log("gecko", "worlds made in %u ms", (unsigned)(uint32_t)(aos_hal_uptime_ms() - t0));
+        if (gk_pak_ok() && gk_coins_load(&a->coin_art)) gk_render_coins(a->ren, &a->coin_art);
+        uint32_t hi = 0, hp = 0;
+        aos_hal_heap_info(&hi, &hp);
+        aos_hal_log("gecko", "worlds: %d of %d from the pack, in %u ms | internal %u, psram %u B free", from_pak, TH_N,
+                    (unsigned)(uint32_t)(aos_hal_uptime_ms() - t0), (unsigned)hi, (unsigned)hp);
         gk_render_themes(a->ren, a->th);
     }
     /* JOB_BOOT and JOB_NEW: a fresh path, the gecko waiting at its start;
@@ -1028,6 +1041,7 @@ static void free_all(app_t *a)
     gk_hud_free(&a->hud);
     for (int t = 0; t < TH_N; t++) gk_tex_free(&a->th[t]);
     gk_art_free(&a->art);
+    gk_coins_free(&a->coin_art);
     gk_pak_close();
 }
 

@@ -10,6 +10,9 @@
 #pragma GCC optimize("O2")
 #endif
 #include "gk_tex.h"
+#include "gk_pak.h"
+
+#include <stdio.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -226,6 +229,8 @@ static uint32_t mix(uint32_t a, uint32_t b, int k)   /* k 0..256 */
     return (uint32_t)(((ar + ((br - ar) * k >> 8)) << 16) | ((ag + ((bg - ag) * k >> 8)) << 8) | (ab + ((bb - ab) * k >> 8)));
 }
 
+static void make_pal_base(gk_theme_t *t, const theme_def_t *d, const uint32_t *base);
+
 static void make_pal(gk_theme_t *t, const theme_def_t *d)
 {
     uint32_t base[256];
@@ -236,6 +241,12 @@ static void make_pal(gk_theme_t *t, const theme_def_t *d)
             base[r * 64 + l] = c;
         }
     }
+    make_pal_base(t, d, base);
+}
+
+/* the palette through the fog's steps, and darker for the walls going down */
+static void make_pal_base(gk_theme_t *t, const theme_def_t *d, const uint32_t *base)
+{
     static const int dark[GK_SHADES] = { 0, 70, 120, 160, 196 };
     for (int sh = 0; sh < GK_SHADES; sh++) {
         for (int f = 0; f < GK_FOG; f++) {
@@ -406,8 +417,148 @@ bool gk_tex_make(gk_theme_t *t, int th)
     return true;
 }
 
+/* ---------------------------------------------------------------------------
+ * The worlds from gecko.pak (tools/pack_assets.py)
+ * ------------------------------------------------------------------------- */
+
+static const char *const s_theme_key[TH_N] = { "jungle", "temple", "desert" };
+
+static void *load_named(const char *name, uint16_t *w, uint16_t *h, const gk_pak_entry_t **out)
+{
+    const gk_pak_entry_t *e = gk_pak_find(name);
+    if (out) *out = e;
+    if (!e) return NULL;
+    if (w) *w = e->w;
+    if (h) *h = e->h;
+    return gk_pak_load(e);
+}
+
+/* a sprite entry (RGB565 little-endian + alpha) into mips, panel order */
+static bool load_sprite_mip(gk_mip_t *m, const char *name)
+{
+    const gk_pak_entry_t *e;
+    uint16_t w, h;
+    uint8_t *raw = (uint8_t *)load_named(name, &w, &h, &e);
+    if (!raw) return false;
+    gk_sprite_t s;
+    memset(&s, 0, sizeof s);
+    s.px = (uint16_t *)gk_malloc((size_t)w * h * 2);
+    s.a = (uint8_t *)gk_malloc((size_t)w * h);
+    if (!s.px || !s.a) {
+        free(s.px);
+        free(s.a);
+        free(raw);
+        return false;
+    }
+    for (int i = 0; i < w * h; i++) {
+        uint16_t c = (uint16_t)(raw[i * 3] | (raw[i * 3 + 1] << 8));
+        s.px[i] = gk_swap(c);
+        s.a[i] = raw[i * 3 + 2];
+    }
+    free(raw);
+    s.w = (int16_t)w;
+    s.h = (int16_t)h;
+    s.ox = e->ax;
+    s.oy = e->ay;
+    bool ok = gk_mip_build(m, &s);
+    m->ppm = (float)(e->extra ? e->extra : 64);
+    return ok;
+}
+
+bool gk_tex_load(gk_theme_t *t, int th)
+{
+    char nm[32];
+    snprintf(nm, sizeof nm, "%s_pal", s_theme_key[th]);
+    uint8_t *pal = (uint8_t *)load_named(nm, NULL, NULL, NULL);
+    if (!pal) return false;
+    memset(t, 0, sizeof *t);
+    const theme_def_t *d = &s_def[th];
+    t->sky_top = d->sky_top;
+    t->sky_hor = d->sky_hor;
+    t->hill_far = d->hill_far;
+    t->hill_near = d->hill_near;
+    t->fog0 = d->fog0;
+    t->fog1 = d->fog1;
+    t->gfog0 = d->gfog0;
+    t->gfog1 = d->gfog1;
+    uint32_t base[256];
+    for (int i = 0; i < 256; i++) base[i] = ((uint32_t)pal[i * 3] << 16) | ((uint32_t)pal[i * 3 + 1] << 8) | pal[i * 3 + 2];
+    free(pal);
+    t->pal = (uint16_t *)gk_malloc(GK_SHADES * GK_FOG * 256 * 2);
+    if (!t->pal) return false;
+    make_pal_base(t, d, base);
+    static const char *const key[CL_N] = { NULL, "t1", "t2", "t3", "t4" };
+    for (int c = 1; c < CL_N; c++) {
+        for (int m = 0; m < GK_MIPS; m++) {
+            snprintf(nm, sizeof nm, "%s_%s_%d", s_theme_key[th], key[c], m);
+            if (!(t->tex[c][m] = (uint8_t *)load_named(nm, NULL, NULL, NULL))) return false;
+        }
+    }
+    for (int m = 0; m < GK_MIPS; m++) {
+        snprintf(nm, sizeof nm, "%s_face_%d", s_theme_key[th], m);
+        if (!(t->face[m] = (uint8_t *)load_named(nm, NULL, NULL, NULL))) return false;
+        snprintf(nm, sizeof nm, "%s_ground_%d", s_theme_key[th], m);
+        if (!(t->ground[m] = (uint8_t *)load_named(nm, NULL, NULL, NULL))) return false;
+    }
+    uint16_t pw = 0, ph = 0;
+    snprintf(nm, sizeof nm, "%s_pano", s_theme_key[th]);
+    t->pano = (uint8_t *)load_named(nm, &pw, &ph, NULL);
+    snprintf(nm, sizeof nm, "%s_ppal", s_theme_key[th]);
+    uint8_t *pp = (uint8_t *)load_named(nm, NULL, NULL, NULL);
+    if (t->pano && pp) {
+        t->pano_w = (int16_t)pw;
+        t->pano_h = (int16_t)ph;
+        for (int i = 0; i < 256; i++) {
+            /* the horizon goes a little into the haze, like the rest */
+            uint32_t c = ((uint32_t)pp[i * 3] << 16) | ((uint32_t)pp[i * 3 + 1] << 8) | pp[i * 3 + 2];
+            t->pano_pal[i] = gk_hex(mix(c, d->sky_hor, 40));
+        }
+    } else {
+        free(t->pano);
+        t->pano = NULL;
+    }
+    free(pp);
+    static const char *const scen[GK_SCENERY] = { "scen0", "scen1", "scen2" };
+    for (int k = 0; k < GK_SCENERY; k++) {
+        snprintf(nm, sizeof nm, "%s_%s", s_theme_key[th], scen[k]);
+        if (!load_sprite_mip(&t->scenery[k], nm)) return false;
+        t->scen_h[k] = (float)t->scenery[k].lv[0].h / t->scenery[k].ppm;
+    }
+    static const char *const ob[GK_OBST] = { "ob_log", "ob_rock", "ob_beam", "ob_block" };
+    for (int k = 0; k < GK_OBST; k++) {
+        snprintf(nm, sizeof nm, "%s_%s", s_theme_key[th], ob[k]);
+        load_sprite_mip(&t->ob[k], nm);         /* missing: drawn as boxes */
+    }
+    t->from_pak = true;
+    t->ok = true;
+    return true;
+}
+
+bool gk_coins_load(gk_coins_t *c)
+{
+    memset(c, 0, sizeof *c);
+    for (int i = 0; i < 8; i++) {
+        char nm[16];
+        snprintf(nm, sizeof nm, "coin%d", i);
+        if (!load_sprite_mip(&c->f[i], nm)) {
+            gk_coins_free(c);
+            return false;
+        }
+    }
+    c->ok = true;
+    return true;
+}
+
+void gk_coins_free(gk_coins_t *c)
+{
+    for (int i = 0; i < 8; i++) gk_mip_free(&c->f[i]);
+    memset(c, 0, sizeof *c);
+}
+
 void gk_tex_free(gk_theme_t *t)
 {
+    free(t->pano);
+    for (int k = 0; k < GK_OBST; k++) gk_mip_free(&t->ob[k]);
     for (int c = 0; c < CL_N; c++)
         for (int m = 0; m < GK_MIPS; m++) free(t->tex[c][m]);
     for (int m = 0; m < GK_MIPS; m++) {

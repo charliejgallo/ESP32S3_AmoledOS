@@ -30,7 +30,7 @@ typedef struct {
     uint8_t shade, theme;
 } wall_t;
 
-enum { SP_COIN = 0, SP_BOX, SP_SCEN, SP_GECKO, SP_SHADOW };
+enum { SP_COIN = 0, SP_BOX, SP_SCEN, SP_GECKO, SP_SHADOW, SP_OBST };
 
 typedef struct {
     float   zc;
@@ -61,7 +61,11 @@ struct gk_render {
 
     /* sky */
     int16_t    aoff[GK_W];      /* the backdrop's column per screen column, at heading 0 */
+    float      ang[GK_W];       /* each column's angle off the heading      */
     uint8_t    col_hf[GK_W], col_hn[GK_W];
+    int16_t    pcol[GK_W];      /* the horizon's column for each screen column */
+    int16_t    prow[GK_HOR + 1];/* its row for each screen row, -1 the sky only */
+    const gk_coins_t *coins;
     uint16_t   sky_row[GK_HOR + 1];
     uint16_t   hill_far, hill_near, fog_c;
 
@@ -85,6 +89,7 @@ gk_render_t *gk_render_new(void)
     if (!r) return NULL;
     for (int x = 0; x < GK_W; x++) {
         float a = atan2f((float)x + 0.5f - GK_CX, GK_F);
+        r->ang[x] = a;
         r->aoff[x] = (int16_t)(a * (float)GK_SKY_W / (2.0f * PI_F));
     }
     return r;
@@ -92,6 +97,7 @@ gk_render_t *gk_render_new(void)
 
 void gk_render_free(gk_render_t *r) { free(r); }
 void gk_render_themes(gk_render_t *r, const gk_theme_t *themes) { r->th = themes; }
+void gk_render_coins(gk_render_t *r, const gk_coins_t *coins) { r->coins = coins && coins->ok ? coins : NULL; }
 void gk_render_gecko(gk_render_t *r, gk_gecko_fn fn, void *ctx)
 {
     r->gecko_fn = fn;
@@ -293,10 +299,26 @@ static void add_item(gk_render_t *r, const gk_run_t *run, const gk_item_t *it, f
         return;
     }
     if (it->type == IT_GAP) return;
-    /* obstacles: boxes in the run's frame, from the item's centre (its own
-     * lane for a block or a stone, the causeway's middle otherwise) */
     int h = run->h, rh = (h + 1) & 3;
     float hx = gk_hx(h), hz = gk_hz(h), rx = gk_hx(rh), rz = gk_hz(rh);
+    /* the rendered obstacles: a sprite standing at the middle of its length */
+    int ob = it->type == IT_LOW ? (it->var ? OB_ROCK : OB_LOG) : it->type == IT_HIGH ? OB_BEAM : OB_BLOCK;
+    if (th->ob[ob].n) {
+        float mx, mz;
+        to_cam(r, it->x + hx * it->len * 0.5f, it->z + hz * it->len * 0.5f, &mx, &mz);
+        if (mz < NEAR_Z) return;
+        spr_t *s = spr_add(r, SP_OBST, mz);
+        if (!s) return;
+        s->sx = GK_CX + GK_F * mx / mz;
+        s->sy = (float)GK_HOR + GK_F * r->h / mz;
+        s->scale = GK_F / mz;
+        s->theme = run->theme;
+        s->var = (uint8_t)ob;
+        s->fog = fog;
+        return;
+    }
+    /* the prototype's: boxes in the run's frame, from the item's centre (its
+     * own lane for a block or a stone, the causeway's middle otherwise) */
     part_t part[3];
     int np = 0;
     switch (it->type) {
@@ -366,13 +388,30 @@ void gk_render_prepare(gk_render_t *r, const gk_game_t *g)
         t = t * t;
         r->sky_row[y] = gk_hex(gk_mix(th->sky_top, th->sky_hor, (int)(t * 256.0f)));
     }
-    /* the hills, by heading */
+    /* the horizon, by heading: the rendered one, or the prototype's hills */
     float yaw = g->cam_yaw;
-    int base = (int)(yaw * (float)GK_SKY_W / (2.0f * PI_F));
-    for (int x = 0; x < GK_W; x++) {
-        int i = (base + r->aoff[x]) & (GK_SKY_W - 1);
-        r->col_hf[x] = th->hills[i];
-        r->col_hn[x] = th->hills[GK_SKY_W + i];
+    if (th->pano) {
+        const int pw = th->pano_w, ph = th->pano_h;
+        const float k = (float)pw / (2.0f * PI_F);
+        for (int x = 0; x < GK_W; x++) {
+            int i = (int)((yaw + r->ang[x]) * k + (float)pw * 64.5f) % pw;
+            r->pcol[x] = (int16_t)i;
+        }
+        for (int y = 0; y <= GK_HOR; y++) {
+            float up = (float)(GK_HOR - y) - 0.5f;
+            int row = ph - 1 - (int)(atan2f(up, GK_F) * k);     /* atanf is not exported */
+            r->prow[y] = (int16_t)(row < 0 ? -1 : row >= ph ? ph - 1 : row);
+        }
+    } else if (th->hills) {
+        int base = (int)(yaw * (float)GK_SKY_W / (2.0f * PI_F));
+        for (int x = 0; x < GK_W; x++) {
+            int i = (base + r->aoff[x]) & (GK_SKY_W - 1);
+            r->col_hf[x] = th->hills[i];
+            r->col_hn[x] = th->hills[GK_SKY_W + i];
+        }
+    } else {
+        memset(r->col_hf, 0, sizeof r->col_hf);
+        memset(r->col_hn, 0, sizeof r->col_hn);
     }
     /* textures by cell value and mip */
     for (int m = 0; m < GK_MIPS; m++) {
@@ -427,6 +466,25 @@ void gk_render_prepare(gk_render_t *r, const gk_game_t *g)
 static void draw_sky(gk_render_t *r, gk_img_t *im, int y0, int y1)
 {
     int ye = y1 < GK_HOR ? y1 : GK_HOR;
+    const gk_theme_t *th = &r->th[r->theme];
+    if (th->pano) {
+        for (int y = y0; y < ye; y++) {
+            uint16_t *d = im->px + (size_t)y * GK_W;
+            uint16_t sky = r->sky_row[y];
+            int pr = r->prow[y];
+            if (pr < 0) {
+                for (int x = 0; x < GK_W; x++) d[x] = sky;
+                continue;
+            }
+            const uint8_t *row = th->pano + (size_t)pr * th->pano_w;
+            const uint16_t *pal = th->pano_pal;
+            for (int x = 0; x < GK_W; x++) {
+                uint8_t i = row[r->pcol[x]];
+                d[x] = i ? pal[i] : sky;
+            }
+        }
+        return;
+    }
     for (int y = y0; y < ye; y++) {
         uint16_t *d = im->px + (size_t)y * GK_W;
         uint16_t sky = r->sky_row[y];
@@ -638,8 +696,19 @@ void gk_render_band(gk_render_t *r, gk_img_t *im, uint8_t *mask, int y0, int y1)
             break;
         }
         case SP_COIN:
-            draw_coin(im, s, r->fog_c);
+            if (r->coins) {
+                const gk_mip_t *m = &r->coins->f[s->var & 7];
+                /* the sprite's foot is 0.28 m under the coin's middle */
+                gk_mip_draw(im, m, s->sx, s->sy + 0.28f * s->scale, s->scale / m->ppm, GK_H, false, r->fog_c, s->fog, 256);
+            } else {
+                draw_coin(im, s, r->fog_c);
+            }
             break;
+        case SP_OBST: {
+            const gk_mip_t *m = &r->th[s->theme].ob[s->var];
+            gk_mip_draw(im, m, s->sx, s->sy, s->scale / m->ppm, GK_H, false, r->fog_c, s->fog, 256);
+            break;
+        }
         case SP_BOX:
             for (int b = 0; b < s->nbox; b++) {
                 const box_t *bx = &r->box[s->box + b];

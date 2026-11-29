@@ -6,15 +6,14 @@ from just behind and above. Three lanes, logs to jump, beams to slide under,
 gaps, coins, and corners taken with a twist of the wrist. The speed keeps
 rising; the distance is the score.
 
-> **Status: stage 3 of 4.** The gecko is the one rendered in Blender, in
-> four skins; the worlds (the causeway's textures, the sky, obstacles and
-> scenery) are still the prototype's, made in code: they are stage 4. Not yet
-> measured on the board.
+> **Status: the four stages are done.** The gecko and the three worlds are
+> rendered in Blender and come in `gecko.pak` (1.2 MB); measured in the
+> simulator and on the Mac's bench, not yet on the board.
 
 | | | |
 |---|---|---|
-| <img src="../../docs/img/app-gecko-menu.png" width="200"><br>The menu, over the gecko waiting at the start. | <img src="../../docs/img/app-gecko-jungle.png" width="200"><br>Over the jungle. | <img src="../../docs/img/app-gecko-temple.png" width="200"><br>The temple: a jump over a fallen beam, broken pillars rising from the abyss. |
-| <img src="../../docs/img/app-gecko-desert.png" width="200"><br>The desert: the first corners say TURN! with an arrow. | <img src="../../docs/img/app-gecko-result.png" width="200"><br>The end of a run. | |
+| <img src="../../docs/img/app-gecko-menu.png" width="200"><br>The menu, over the gecko waiting at the start. | <img src="../../docs/img/app-gecko-jungle.png" width="200"><br>The jungle: giant trees rising from the canopy, mountains all round. | <img src="../../docs/img/app-gecko-temple.png" width="200"><br>The temple at dusk: broken columns from the abyss, ruined towers on the horizon. |
+| <img src="../../docs/img/app-gecko-desert.png" width="200"><br>The desert: ducking under a beam between hoodoos. | <img src="../../docs/img/app-gecko-turn.png" width="200"><br>The first corners say TURN! with an arrow. | <img src="../../docs/img/app-gecko-result.png" width="200"><br>The end of a run. |
 
 ## Playing
 
@@ -90,7 +89,8 @@ causeway is a real floor plan, drawn the way Mode 7 draws a plane:
 | sprites | 6-10 ms | as Turbo's props: the gecko ~90 x 110 px coloured on the fly from id + light, obstacles and scenery with mips |
 | HUD and copy | 4 ms | |
 
-On the Mac the whole frame is 0.57 ms (`tools/build.sh`, `/tmp/gkb bench`).
+On the Mac the whole frame is 0.78 ms with the pack (`tools/build.sh`,
+`GKB_PAK=assets/gecko.pak /tmp/gkb bench 3`).
 On the board each run appends a line to `/sdcard/apps/gecko_stats.txt` and
 the log: the distance, frames, fps and the milliseconds of every part
 (step, prep, sky, wall, floor, sprite, hud, copy, wait).
@@ -136,10 +136,11 @@ Without the pack the game runs with the prototype's shapes.
 
 ## Installing
 
-`gecko.so` (`tools/build_apps.sh gecko`) and `assets/gecko.pak` (442 KB:
-the gecko) go in `/apps` on the card; it needs firmware v0.4.10 or later
-(the worker on core 0). Without the pack the gecko is drawn in shapes. The
-worlds are still made in code when the app opens (~0.2 s on the Mac).
+`gecko.so` (`tools/build_apps.sh gecko`) and `assets/gecko.pak` (1.2 MB,
+one part: the gecko and the three worlds) go in `/apps` on the card; it
+needs firmware v0.4.10 or later (the worker on core 0). Without the pack the
+game still plays, with the prototype's gecko in shapes and worlds made in
+code.
 The English and German texts are `demo.gecko.lang` in `lang/en` and
 `lang/de`.
 
@@ -150,7 +151,7 @@ The English and German texts are `demo.gecko.lang` in `lang/en` and
 | `gk_world.c` | the generator: runs, corners, gaps, obstacles, coins and scenery ahead; the cell map and the rectangles |
 | `gk_game.c` | the gecko: lanes, jump, slide, corners, collisions, the speed, the score; a bot |
 | `gk_render.c` | the camera, the two floor planes, the faces, the sprites, the sky, by bands |
-| `gk_tex.c` | the prototype's textures and shapes, made in code |
+| `gk_tex.c` | a world from the pack (its palette through the fog, textures with mips, the horizon, scenery and obstacles), or the prototype's made in code |
 | `gk_hud.c` | distance, coins, the banners, in the frame |
 | `gk_gfx.c` | pixels: blends, discs, sprites with mips (Turbo's, renamed) |
 | `gk_pak.c` | `gecko.pak`: the table, LZ4, the parts read as one file |
@@ -223,6 +224,31 @@ GKB_SKIN=1 /tmp/gkb strip 3 60 out.ppm`).
 cd apps/gecko/tools/blender
 /Applications/Blender.app/Contents/MacOS/Blender -b -P game_renders.py -- --out ../../assets/gecko
 cd .. && python3 pack_assets.py
+```
+
+## The worlds in Blender
+
+`tools/blender/worlds.py` renders, for each world:
+
+| | |
+| --- | --- |
+| textures | from straight above, lit by the game's sun, at twice their size: the lanes' flagstones, the curbs, a corner's mosaic, the side walls (from the side), the ground far below (canopy, abyss, dunes). They tile: every pattern is a function of whole cells or of the tile's UV through a torus (4D noise on (cos u, sin u, cos v, sin v)) |
+| the horizon | an equirectangular panorama, 1536 x 72, 360 degrees round and 17 up: mountains, ruined towers, mesas, lost in each world's haze with the distance; the sky is still the game's gradient |
+| obstacles | a log, a stone, a beam on two posts, a block (a mossy rock, a statue, a cactus), from a little above, 64 px a metre, the foot anchored |
+| scenery | three tall things that stand on the ground below (giant trees, broken columns, hoodoos), 9 px a metre |
+| coins | eight frames of a turn |
+
+`tools/pack_assets.py` quantises each world's textures together to its 256
+colours (each mip level resized from colour, then mapped), the horizon to
+255 and a transparent 0, the sprites to RGB565 and alpha. In PSRAM the three
+worlds take ~1.7 MB plus the sprites' mips, the gecko 0.44 MB (kept
+compressed): all of it stays loaded, so a world change never reads the card
+mid-run.
+
+```bash
+cd apps/gecko/tools/blender
+/Applications/Blender.app/Contents/MacOS/Blender -b -P worlds.py -- --out ../../assets/world
+cd .. && python3 pack_assets.py && cp ../assets/gecko.pak ../../../sim/sim_fs/apps/
 ```
 
 ## The watchface's pack

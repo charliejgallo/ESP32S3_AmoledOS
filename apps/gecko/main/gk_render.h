@@ -49,6 +49,7 @@ gk_render_t *gk_render_new(void);
 void gk_render_free(gk_render_t *r);
 void gk_render_themes(gk_render_t *r, const gk_theme_t *themes);   /* TH_N of them */
 void gk_render_gecko(gk_render_t *r, gk_gecko_fn fn, void *ctx);
+void gk_render_coins(gk_render_t *r, const gk_coins_t *coins);
 void gk_render_prepare(gk_render_t *r, const gk_game_t *g);
 /* rows [y0, y1) of the frame into im (whose rows are the frame's), the
  * mask's rows likewise (mask points at the band's first row) */

@@ -89,7 +89,11 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: gkb frame|strip|drive|bench|corner <seed> ...\n");
         return 1;
     }
+    const char *pak0 = getenv("GKB_PAK");
+    bool pak_ok = pak0 && gk_pak_open(pak0);
     for (int t = 0; t < TH_N; t++) {
+        if (pak_ok && gk_tex_load(&s_th[t], t)) continue;
+        gk_tex_free(&s_th[t]);
         if (!gk_tex_make(&s_th[t], t)) {
             fprintf(stderr, "textures failed\n");
             return 1;
@@ -99,8 +103,10 @@ int main(int argc, char **argv)
     gk_render_themes(r, s_th);
     gk_render_gecko(r, getenv("GKB_NOGECKO") ? NULL : gk_render_gecko_shapes, NULL);
     static gk_art_t art;
-    const char *pak = getenv("GKB_PAK");          /* GKB_PAK=../assets/gecko.pak: the rendered gecko */
-    if (pak && !getenv("GKB_NOGECKO") && gk_pak_open(pak) && gk_art_load(&art)) {
+    static gk_coins_t coins;
+    /* GKB_PAK=assets/gecko.pak: the rendered gecko and worlds */
+    if (pak_ok && gk_coins_load(&coins)) gk_render_coins(r, &coins);
+    if (pak_ok && !getenv("GKB_NOGECKO") && gk_art_load(&art)) {
         gk_art_skin(&art, getenv("GKB_SKIN") ? atoi(getenv("GKB_SKIN")) : 0);
         gk_render_gecko(r, gk_art_draw_gecko, &art);
     }
