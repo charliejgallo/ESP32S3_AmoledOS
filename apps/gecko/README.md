@@ -1,0 +1,178 @@
+# Gecko
+
+An endless runner in the manner of the temple runners: a gecko sprints down
+a stone causeway high over the jungle, a lost temple and the desert, seen
+from just behind and above. Three lanes, logs to jump, beams to slide under,
+gaps, coins, and corners taken with a twist of the wrist. The speed keeps
+rising; the distance is the score.
+
+> **Status: stage 2 of 4.** The game plays in the simulator with simple
+> shapes: the causeway and its corners, the lanes, the controls, the camera,
+> obstacles, coins, the speed, distance and record. The gecko and the worlds
+> rendered in Blender (stages 3 and 4) are not done yet; the plan for them is
+> below. Not yet measured on the board.
+
+| | | |
+|---|---|---|
+| <img src="../../docs/img/app-gecko-menu.png" width="200"><br>The menu, over the gecko waiting at the start. | <img src="../../docs/img/app-gecko-jungle.png" width="200"><br>A corner over the jungle: the camera swings round with the gecko. | <img src="../../docs/img/app-gecko-temple.png" width="200"><br>The temple: broken pillars rise from the abyss. |
+| <img src="../../docs/img/app-gecko-desert.png" width="200"><br>The desert: sliding under a beam. | <img src="../../docs/img/app-gecko-result.png" width="200"><br>The end of a run. | |
+
+## Playing
+
+- **Swipe left or right** to change lane.
+- **Swipe up** to jump, **swipe down** to slide.
+- **Corners**: the causeway ends in an L or a T. Turn with a **twist of the
+  wrist** towards the side the path goes, or with a **swipe** that way while
+  the gecko is on the corner (the swipe changes lane everywhere else). Miss
+  it and the gecko runs off the edge.
+- Jump over low things (roots, logs, fallen stones) and gaps, slide under
+  high ones (branches, beams), change lane round the ones that fill a lane.
+- **Pause**: the top-left corner, or BOOT.
+- The twist's axis and sign are one chip in Settings and in the pause
+  (`Y-` by default: the right edge of the watch going down turns right;
+  `X±` is the forearm's own twist). The zero is taken at the start of each
+  run, so hold the watch the way you are going to play.
+
+## Plan
+
+### Stage 1: what the other Blender games teach, and the technique
+
+**Turbo** (`apps/turbo`) draws a road one screen row at a time with no pitch
+in the camera (a lens shift puts the horizon at row 150) and puts Blender
+sprites on it, scaled with mips; its frame never goes through LVGL: a worker
+on core 0 renders into three or four PSRAM buffers in 64-row bands of
+internal RAM, and an LVGL timer pushes the newest with
+`aos_hal_display_blit()` (16.5 ms). 25-31 fps. Cars are one lighting pass
+plus one region-id pass, coloured on the watch through a 16 x 32 table.
+**Monster Hop** and **Mila** add per-pixel depth against a background cache,
+packs in parts under 8 MB read as one file, a loading bar that measures
+bytes, and the rule that everything a level does not use is let go before
+the level loads.
+
+A temple runner needs one thing Turbo's road cannot do: **right-angle
+corners** you can see coming, with the camera swinging round them. A
+pseudo-3D road bends; it cannot show a T junction 40 m ahead. So the
+causeway is a real floor plan, drawn the way Mode 7 draws a plane:
+
+- **The floor is two planes**, the causeway's top at y = 0 and the ground
+  far below at y = -H (canopy, abyss, dunes). With a level camera each
+  screen row meets a plane at one depth, so along a row the world
+  coordinates move by a constant step: two additions per pixel. The
+  causeway is a **toroidal cell map** (256 x 256 cells of 0.6 m, 64 KB),
+  written by the generator as it lays the path ahead and cleared behind;
+  a pixel whose cell is path takes the path's texture, any other the
+  ground's. Textures are 8-bit, 128 x 128 with mips, coloured through a
+  palette per fog step.
+- **Runs are axis-aligned rectangles**, six cells wide (three lanes of
+  1.2 m), their edges on the cell grid, so the map is exact. An L or T
+  corner is two rectangles that overlap in a 3.6 m square; a gap is a run
+  cut in two.
+- **The causeway's sides** are the rectangles' vertical faces, drawn column
+  by column (1/z is linear along a face), back faces culled. They hang from
+  the top to the ground; the top always wins over a face, a face over the
+  ground, and of two faces in a column the nearer, which with faces of one
+  height is a single row per column.
+- **Sprites** (the gecko, obstacles, coins, scenery) are drawn far to near
+  after the floor. Scenery that stands on the ground below (trees, pillars,
+  mesas) is hidden by a one-byte-per-pixel mask of the causeway, below the
+  row where its base meets the causeway's plane.
+- **The camera**: level, horizon by lens shift as in Turbo, F = 300 px,
+  2.5 m up and 4 m behind the gecko, following its lane at 60 %. At a
+  corner its heading swings 90 degrees in 0.3 s. The gecko itself is drawn
+  from renders made from exactly that camera, so it never floats.
+
+### Frame budget (target 25 fps, 40 ms on core 0)
+
+| part | estimate | |
+| --- | --- | --- |
+| floor, both planes | 10-13 ms | ~120 k pixels below the horizon, ~20 cycles each |
+| faces | 2-4 ms | up to ~12 visible, a division per column |
+| sky | 1 ms | a 360-degree backdrop by heading, a copy per row |
+| sprites | 6-10 ms | as Turbo's props: the gecko ~90 x 110 px coloured on the fly from id + light, obstacles and scenery with mips |
+| HUD and copy | 4 ms | |
+
+On the Mac the whole frame is 0.57 ms (`tools/build.sh`, `/tmp/gkb bench`).
+On the board each run appends a line to `/sdcard/apps/gecko_stats.txt` and
+the log: the distance, frames, fps and the milliseconds of every part
+(step, prep, sky, wall, floor, sprite, hud, copy, wait).
+
+### PSRAM budget
+
+| | |
+| --- | --- |
+| frame buffers | 3 x 330 KB, a fourth only if 600 KB stay free (Turbo's rule) |
+| the canvas under the panels | 330 KB |
+| cell map, face lists, masks | ~100 KB |
+| floor textures, three worlds | ~0.6 MB (8-bit, mips, palettes per fog step) |
+| backdrops | 3 x ~170 KB (1024 x 84, drawn at 2x: it is in the distance) |
+| the gecko | ~0.8 MB: 5 cycles, ~60 frames, 2 bytes a pixel (id, alpha, light), coloured as drawn: a skin is a palette, not a render |
+| obstacles and coins | ~1 MB, shared by the worlds where they can be |
+| scenery | ~0.5 MB a world, only the current world and the next in memory |
+
+About 5 MB, under what Turbo uses racing. Internal RAM: a 32-row band
+(23 KB) plus its mask (12 KB) and the worker's 12 KB stack.
+
+### Stage 3: the gecko in Blender
+
+`tools/blender/gecko.py` builds the gecko from code (no .blend): a cartoon
+gecko that sprints on its hind legs like a basilisk, big head, big eyes,
+toe pads, a long tail. Cycles: run (12 frames), jump (10), slide on its
+belly (8), fall off the edge (12), celebrate (12, it licks its eye), and a
+lean left and right for lane changes. A **lighting pass** on grey and a
+**region pass**: back, belly, pattern (spots and bands), eye, pupil, mouth,
+toe pads, crest. Skins are palettes: leopard gecko, day gecko, crested,
+tokay, albino, night. Stage S (the watchface gecko) reuses `gecko.py`.
+
+### Stage 4: the worlds and the pack
+
+`tools/blender/worlds.py` renders the textures (top views of the causeway's
+paving, curbs and junction mosaics, its side walls, the ground below), the
+backdrops, the obstacles and the scenery of three worlds that follow each
+other on one run: **jungle** (planks and mossy stone over the canopy, giant
+trees, roots and vines), **temple** (carved slabs over a misty abyss,
+pillars, statues, braziers, fallen beams) and **desert** (sandstone over
+dunes, mesas, obelisks, cacti, sand drifts). `tools/pack_assets.py` packs
+them, LZ4, into `assets/gecko.pak`: ~3-4 MB, one part (the limit is 8 MB).
+Without the pack the game runs with the prototype's shapes.
+
+## Installing
+
+`gecko.so` (`tools/build_apps.sh gecko`) goes in `/apps` on the card; it
+needs firmware v0.4.10 or later (the worker on core 0). There is no pack
+yet: the worlds are made in code when the app opens (~0.2 s on the Mac).
+The English and German texts are `demo.gecko.lang` in `lang/en` and
+`lang/de`.
+
+## How it is built
+
+| File | What |
+| --- | --- |
+| `gk_world.c` | the generator: runs, corners, gaps, obstacles, coins and scenery ahead; the cell map and the rectangles |
+| `gk_game.c` | the gecko: lanes, jump, slide, corners, collisions, the speed, the score; a bot |
+| `gk_render.c` | the camera, the two floor planes, the faces, the sprites, the sky, by bands |
+| `gk_tex.c` | the prototype's textures and shapes, made in code |
+| `gk_hud.c` | distance, coins, the banners, in the frame |
+| `gk_gfx.c` | pixels: blends, discs, sprites with mips (Turbo's, renamed) |
+| `gecko.c` | the app: the worker, the timer that pushes frames, touch and the IMU, the panels |
+| `tools/gk_bench.c` | the test bench on the Mac (`tools/build.sh` -> `/tmp/gkb`): `frame`, `strip`, `corner` (frames through the first corner), `drive` (the bot runs: how far, how it ended), `bench`, `runs` |
+
+The generator keeps the first 44 m and the first ~12 m after every corner
+clear, no obstacles in the last 9 m before a corner, the first two corners
+L-shaped (no T), and gaps only after 260 m. Difficulty (obstacle spacing,
+two-lane blocks) and speed (8.5 m/s rising towards 18) follow the distance;
+the world changes every 750 m. The bot runs 2-5 km on most seeds.
+
+## Simulator switches
+
+| | |
+| --- | --- |
+| `GK_PLAY=1` | straight into a run |
+| `GK_AUTO=1` | the bot runs |
+| `GK_SEED=n` | the same path every time |
+| `GK_DIST=m` | start that far along (the speed, the difficulty and the world of that distance) |
+| `GK_TRACE=1` | log every input and every event of the run |
+
+## Preferences
+
+`gk_best` (metres), `gk_coins` (total), `gk_axis` (the twist: 0 X+, 1 X-,
+2 Y+, 3 Y-), `gk_sfx`.
