@@ -23,6 +23,9 @@ starting from the template in `faces/face_hello`.
 <img src="img/face-paisaje-lugares.png" width="760" alt="The landscape's city and beach, three weathers each">
 
 ## The faces from the card
+<img src="img/face-foto-variantes.png" width="760" alt="The photo face: the time at the top, the middle and the bottom, and dimmed with and without the photo">
+
+## The nine
 
 | Face | What it shows | What it does |
 | --- | --- | --- |
@@ -37,6 +40,7 @@ starting from the template in `faces/face_hello`.
 | **Landscape** (`face.paisaje`) | a valley, a city or a beach under today's weather | The sky is the hour's, from the place's real sunrise and sunset, with the sun or the moon on its arc; clouds, rain, snow, fog and lightning are the weather's, and the wind moves the clouds. **The valley**: the wind bends the tree and cold whitens the hills. **The city**: windows and street lamps light as the day goes, the street shines when it rains, the chimney smokes when it is cold, snow stays on the roofs and the cars slow down on it. **The beach**: the sea takes the sky's colour, its edge runs further up the sand in a wind, the parasol is open only on a fine calm day and the sailing boat stays in when it rains. Under the time, the temperature and the day's range. **A tap on the time** goes to the next place; **a tap below it** shows tomorrow's weather for a few seconds. The place is also chosen at `<watch>.local/face_paisaje`. |
 | **Moon** (`face.luna`) | today's Moon, the time, the rising and setting of the Sun and the Moon | The phase drawn large, its terminator curved, the lit side where your hemisphere sees it (south of the equator the Moon is upside down, a waxing one lit on the left). Under it the phase's name, the lit percentage, the days to the next new or full Moon, and today's risings and settings. All worked out on the watch from the clock and the Clima app's place (Buenos Aires without one), no network; within a minute of timeanddate.com ([its README](../faces/face_luna/README.md)). **A tap** shows the month's lunar calendar. Dimmed, only the Moon, faint, and the time. |
 | **Gecko** (`face.gecko`) | the Gecko game's gecko on the glass, round the time | Rendered frames from Blender, turned in real time to where it walks, with its shadow offset under it. **Tilt the watch** and it walks or slides to the low edge and clings there; **a tap** lets a fly go, which it catches with its tongue and is happy; still, it breathes, blinks and licks its eye; at night it sleeps curled up. **A tap on the time** changes its skin (four), as does its page, `/face_gecko`. Dimmed, a faint silhouette and the time. Its 147 KB of frames ride inside the `.so` ([its README](../faces/face_gecko/README.md)). |
+| **Photo** (`face.foto`) | a photo from the card behind the time | The photo fills the screen, cut round its centre. The time and the date go at the top, the middle or the bottom, with a dark halo round the digits and a soft dark veil behind them, so they read over any photo. It changes photo every hour, every day, every time the screen lights, or only with a tap, and **a tap** goes to the next one; or never, and then it keeps the one chosen on its page and a tap does nothing. Its page is `/face_foto`. |
 
 ### Home's list
 
@@ -70,6 +74,43 @@ asks Open-Meteo for one small forecast (now, today and tomorrow, sunrise and
 sunset; under 1 KB) when the one it has is older than half an hour, only with
 the screen lit and the face on it, and keeps it in a file, so it comes up
 with the last one known.
+
+### The Photo's folder, and how it decodes
+
+The photos are a folder of the card: `photos/esfera` unless the page chose
+another, and the Photos app's folder while that one has none. JPEG, PNG and
+BMP, up to 200 of them, in the order of their names or at random. Its page
+(`<watch>.local/face_foto`) chooses the folder from the card's tree, shows
+the photos with a preview of the face, shows one now on the watch or deletes
+it, and uploads new ones: the browser turns each the way the camera's EXIF
+says, lets you drag it to frame it, cuts it to 368x448 and sends it as a
+JPEG of about 50 KB, so the watch decodes it 1:1.
+
+The face decodes with what the firmware already lends a module: JPEG with
+esp_new_jpeg (`jpeg_dec_*`, the decoder of Radio's covers), which shrinks a
+big photo by 1/2, 1/4 or 1/8 as it decodes, so a camera's 12 MP fits; PNG,
+BMP and any JPEG it refuses (a progressive one) with LVGL's decoders, drawn
+once into a canvas of the photo's size as the Photos app does. A file over
+3 MB, or a photo still over 2 MB decoded, is skipped for the next one. Then
+a box filter cuts and shrinks it into the screen's 368x448, in PSRAM, with
+the canvas beside it (330 KB each). Nothing moves, so it has no `frame()`:
+a new photo redraws the screen, a new minute only the rows of the time.
+
+Its settings are `face_foto.cfg` beside the face, `key=value` lines written
+by the page (`carpeta`, `lugar`, `cambio`, `orden`, `legible`, `atenuada`,
+`fecha`, and `ver=<name>|<stamp>` to show one photo now); the face reads it
+again every 10 s while the screen is lit and when it lights. The photo on the
+screen and the hour or day it was chosen in are preferences (`foto_cur`,
+`foto_per`), so the face mounted again after an app shows the same one. With
+"every time you look" the next photo is decoded as the screen dims, and is
+there when the wrist comes up.
+
+Dimmed it is the time in grey on black, or, if the page asks for it, with
+the photo behind at 40/255 of its brightness. Measured in the simulator as
+the mean light of the screen (linear, 0 to 1, four photos): lit 0.10-0.15;
+dimmed with the time alone 0.009, about what the Digital face costs dimmed
+(0.008); with the photo at 40, 0.011; at 64, 0.014-0.016. The time alone is
+the default; the faint photo adds a quarter to it.
 
 ## Choosing one
 

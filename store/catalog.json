@@ -250,6 +250,8 @@
   {"file": "face_plasma", "id": "face.plasma", "shots": "face-plasma",
    "about": {"es": "Colores que ondulan detrás de la hora y cambian al inclinar el reloj.", "en": "Colours that ripple behind the time and change as you tilt the watch.", "de": "Farben, die hinter der Uhrzeit wogen und sich beim Neigen der Uhr ändern."}},
   {"file": "face_gecko", "id": "face.gecko", "shots": "face-gecko",
-   "about": {"es": "El gecko del juego camina sobre el vidrio, se agarra al borde si inclinás el reloj y atrapa la mosca que soltás con un toque.", "en": "The game's gecko walks on the glass, clings to the edge when you tilt the watch and catches the fly a tap lets go.", "de": "Der Gecko aus dem Spiel läuft über das Glas, klammert sich beim Neigen an den Rand und fängt die Fliege, die ein Tippen freilässt."}}
+   "about": {"es": "El gecko del juego camina sobre el vidrio, se agarra al borde si inclinás el reloj y atrapa la mosca que soltás con un toque.", "en": "The game's gecko walks on the glass, clings to the edge when you tilt the watch and catches the fly a tap lets go.", "de": "Der Gecko aus dem Spiel läuft über das Glas, klammert sich beim Neigen an den Rand und fängt die Fliege, die ein Tippen freilässt."}},
+  {"file": "face_foto", "id": "face.foto", "shots": "face-foto",
+   "about": {"es": "Una foto de la tarjeta de fondo, con la hora encima; las fotos se suben desde su página.", "en": "A photo from the card behind the time; the photos are uploaded from its page.", "de": "Ein Foto von der Karte hinter der Uhrzeit; die Fotos lädt man über seine Seite hoch."}}
  ]
 }
