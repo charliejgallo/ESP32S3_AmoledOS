@@ -88,6 +88,25 @@ static inline void px_mix8(uint16_t *p, float r8, float g8, float b8, float k)
            clampi((int)(fb * (31.0f / 255.0f) + 0.5f), 0, 31));
 }
 
+/* darkens whole rows: by half (shift 1) or to a quarter (shift 2). A shift
+ * and a mask per pixel, not a multiply per channel: it runs on up to a
+ * hundred rows every frame */
+static void dark_rows(uint16_t *fb, int y0, int y1, int shift)
+{
+    const int mask = shift == 1 ? 0x7BEF : 0x39E7;
+    if (y0 < 0) y0 = 0;
+    if (y1 > FP_SCR_H) y1 = FP_SCR_H;
+    for (int y = y0; y < y1; y++) {
+        uint8_t *q = (uint8_t *)(fb + (size_t)y * FP_SCR_W);
+        for (int x = 0; x < FP_SCR_W; x++, q += 2) {
+            int v = ((int)q[0] << 8) | q[1];
+            v = (v >> shift) & mask;
+            q[0] = (uint8_t)(v >> 8);
+            q[1] = (uint8_t)v;
+        }
+    }
+}
+
 /* ---- the painting buffer: 8-bit RGB ---------------------------------------- */
 
 typedef struct {
@@ -995,15 +1014,7 @@ static uint32_t msg_color(int msg)
 static void draw_hud(const fp_art_t *a, const fp_game_t *g, const fp_view_t *v, uint16_t *fb)
 {
     /* darken the top strip so the score reads over the arch */
-    for (int y = 0; y < 40; y++) {
-        int k = y < 30 ? 128 : 128 + (y - 30) * 12;
-        for (int x = 0; x < FP_SCR_W; x++) {
-            uint16_t *px = &fb[(size_t)y * FP_SCR_W + x];
-            int r, gg, b;
-            px_get(px, &r, &gg, &b);
-            px_put(px, (r * k) >> 8, (gg * k) >> 8, (b * k) >> 8);
-        }
-    }
+    dark_rows(fb, 0, 34, 1);
     draw_number(fb, a->dig, g->score, FP_SCR_W / 2, 3, 0xFFFFFF, 0x22B8FF, true, NULL);
     /* the ball, left; the multiplier, right (clear of the glass's corners) */
     int bw = a->word[W_BALL].w;
@@ -1028,17 +1039,9 @@ static void draw_hud(const fp_art_t *a, const fp_game_t *g, const fp_view_t *v, 
                                   g->msg == MSG_COMBO || g->msg == MSG_BALL || g->msg == MSG_LOCKED ||
                                   g->msg == MSG_MULT ? a->dig[0].h + 4 : 0);
             int by0 = cy - m->h / 2 - 8;
-            for (int y = by0; y < by0 + bh; y++) {
-                if (y < 0 || y >= FP_SCR_H) continue;
-                int edge = y - by0 < 6 ? y - by0 : (by0 + bh - 1 - y < 6 ? by0 + bh - 1 - y : 6);
-                int k = 256 - (150 * (edge + 1)) / 7;
-                for (int x = 0; x < FP_SCR_W; x++) {
-                    uint16_t *px = &fb[(size_t)y * FP_SCR_W + x];
-                    int r, gg, b;
-                    px_get(px, &r, &gg, &b);
-                    px_put(px, (r * k) >> 8, (gg * k) >> 8, (b * k) >> 8);
-                }
-            }
+            dark_rows(fb, by0, by0 + 4, 1);
+            dark_rows(fb, by0 + 4, by0 + bh - 4, 2);
+            dark_rows(fb, by0 + bh - 4, by0 + bh, 1);
             if (gm->a) scr_mask(fb, gm, FP_SCR_W / 2 - gm->w / 2, cy - gm->h / 2, col, 1.2f, true);
             scr_mask(fb, m, FP_SCR_W / 2 - m->w / 2, cy - m->h / 2, 0xFFFFFF, 1.0f, false);
         }
@@ -1058,14 +1061,7 @@ static void draw_hud(const fp_art_t *a, const fp_game_t *g, const fp_view_t *v, 
     if (v->hint && a->word[W_HINT].a) {
         const fp_mask_t *m = &a->word[W_HINT];
         int cy = 292;
-        for (int y = cy - m->h / 2 - 6; y < cy + m->h / 2 + 6; y++) {
-            for (int x = 0; x < FP_SCR_W; x++) {
-                uint16_t *px = &fb[(size_t)y * FP_SCR_W + x];
-                int r, gg, b;
-                px_get(px, &r, &gg, &b);
-                px_put(px, (r * 90) >> 8, (gg * 90) >> 8, (b * 90) >> 8);
-            }
-        }
+        dark_rows(fb, cy - m->h / 2 - 6, cy + m->h / 2 + 6, 2);
         scr_mask(fb, &a->word_glow[W_HINT], FP_SCR_W / 2 - a->word_glow[W_HINT].w / 2,
                  cy - a->word_glow[W_HINT].h / 2, 0xFF8A1E, 0.8f, true);
         scr_mask(fb, m, FP_SCR_W / 2 - m->w / 2, cy - m->h / 2, 0xFFFFFF, 1.0f, false);
