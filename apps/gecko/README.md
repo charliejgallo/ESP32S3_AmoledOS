@@ -176,3 +176,99 @@ the world changes every 750 m. The bot runs 2-5 km on most seeds.
 
 `gk_best` (metres), `gk_coins` (total), `gk_axis` (the twist: 0 X+, 1 X-,
 2 Y+, 3 Y-), `gk_sfx`.
+
+## The gecko in Blender
+
+`tools/blender/gecko.py` builds the gecko from code (no .blend): a metaball
+torso and head, tapered tubes for the limbs and the tail, splayed toes
+ending in round pads, amber eyes with slit pupils. Poses are data (`POSES`:
+`run`, `happy`), skins are colours (`leopard`, `day`, `crested`, `tokay`).
+`sample.png` and `sample_happy.png` are the approved style sample.
+
+```bash
+cd apps/gecko/tools/blender
+/Applications/Blender.app/Contents/MacOS/Blender -b -P gecko.py -- --out /tmp/g --pose happy --view front,face,game,top
+```
+
+## The watchface's pack
+
+The gecko of the watchface (row S of the batch) walks on the glass, seen
+from above. `tools/blender/face_renders.py` makes its frames from the same
+shapes: the body is modelled straight and bent along a spine by a Curve
+modifier, each pose being a curvature along the body (a walk's wave, a curl
+to sleep, a wagging tail) plus where the feet, the eyes and the tongue are.
+`tools/pack_face.py` packs them into `assets/face_gecko.pak` (**147 KB**)
+and decodes the pack back into `assets/face_preview.png`, every frame in
+every skin, as the proof of the format below.
+
+```bash
+cd apps/gecko/tools/blender
+/Applications/Blender.app/Contents/MacOS/Blender -b -P face_renders.py -- --out ../../assets/face
+cd .. && python3 pack_face.py
+```
+
+**What the frames are.** 128 x 128, orthographic from above, the head
+towards the top of the canvas, the body's centre (the pivot, 0.8 m behind
+the nose) at the canvas's centre (64, 64): the watchface turns the sprite
+about it to where the gecko walks. 48 px a metre: 115 px from the nose to
+the tail's tip along the body; the tail curls to the gecko's left so that
+every frame stays inside the canvas. No shadow in the frames (the watchface
+draws it, offset). The light comes from the canvas's top left, high.
+
+| Pose | Frames | ms a frame | Loops | What |
+| --- | --- | --- | --- | --- |
+| `walk` | 8 (0-7) | 90 | yes | diagonal legs together, the spine's wave, the tail sweeping |
+| `idle` | 4 (8-11) | 260 | yes | breathing, the tail's tip moving; frame 2 blinks (10) |
+| `catch` | 6 (12-17) | 70 | no | a little lunge, the tongue out to 0.4 m ahead of the nose (frame 3, 15) and back |
+| `happy` | 4 (18-21) | 150 | yes | eyes shut with joy, the head turning right and left, the tail wagging |
+| `sleep` | 2 (22-23) | 1400 | yes | curled up, eyes shut, legs tucked, breathing |
+| `cling` | 2 (24-25) | 110 | yes | flattened to the glass, legs and toes spread wide, a slight tremble |
+| `lick` | 4 (26-29) | 150 | no | the tongue goes up to the right eye, which shuts (frame 2, 28) |
+| the fly | 4 | 40 | yes | 24 x 24 from above, the wings' beat; final colour |
+
+Frame numbers are their index in the frame table; the gecko's frames come
+first, in the order above, then the fly's.
+
+**The file**, little-endian:
+
+| Offset | Size | |
+| --- | --- | --- |
+| 0 | 4 | `GKFC` |
+| 4 | 2 | version, 1 |
+| 6 | 2 | canvas, 128 |
+| 8 | 1 | poses, 7 |
+| 9 | 1 | skins, 4 |
+| 10 | 1 | gecko frames, 30 |
+| 11 | 1 | fly frames, 4 |
+| 12 | 2 | the fly's size, 24 |
+| 14 | 2 | `one`: the light that shows a palette colour as it is, 196 |
+| 16 | 16 x poses | name (8 bytes, zero-padded ASCII), first frame (u8), frames (u8), ms a frame (u16), loops (u8), 3 bytes of padding |
+| ... | 56 x skins | name (8 bytes), then 16 colours RGB888 indexed by region id |
+| ... | 16 x frames | x, y, w, h (u16 each: where the crop sits in the canvas), offset of its data from the file's start (u32), its compressed size (u32) |
+| ... | | the data: one LZ4 block per frame (the standard block format, no frame header; any LZ4 block decoder reads it) |
+
+**A gecko pixel** is two bytes, rows of `w`, the crop's top left at
+(x, y) of the canvas: byte 0 is `alpha4 << 4 | id`, byte 1 the light. The
+colour is `palette[id] * light / one` per channel, clamped to 255 (a glint
+goes over 196 on purpose); the alpha is `alpha4 * 17`. Decompressed size
+`w * h * 2`.
+
+**A fly pixel** is three bytes: RGB565 little-endian, then alpha (8 bits).
+Decompressed size `w * h * 3` (its x, y are 0).
+
+| Id | Region | leopard | day | crested | tokay |
+| --- | --- | --- | --- | --- | --- |
+| 0 | empty | | | | |
+| 1 | back | F0BE48 | 52C83A | D8782E | 6A8CB8 |
+| 2 | belly (hardly seen from above) | F8ECCE | E8EE9A | F4DCB0 | D8E2EE |
+| 3 | spots | 3A2614 | D8301C | 7A3A16 | F08A30 |
+| 4 | eye | E89A1C | E8B020 | D86A18 | E8C030 |
+| 5 | pupil, shut-eye lines | 0C0A08 | the same | | |
+| 6 | mouth, nostrils | 3A1A14 | the same | | |
+| 7 | tongue | F07890 | the same | | |
+| 8 | toe pads | F2D2AE | C8E890 | F0C090 | B8C8DC |
+| 9 | glint | FFFFFF | the same | | |
+
+A new skin is a new row of colours, here and in the pack (`SKINS` in
+`pack_face.py`): no new render. For the dimmed watchface (AOD) there is no
+separate pass: the silhouette is the alpha, and an outline its edge.

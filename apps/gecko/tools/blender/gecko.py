@@ -436,4 +436,5 @@ def main():
         render(os.path.join(OUT, 'gecko_%s_%s_%s.png' % (POSE, SKIN, v)))
 
 
-main()
+if __name__ == '__main__':
+    main()
