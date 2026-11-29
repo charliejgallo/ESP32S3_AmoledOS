@@ -56,6 +56,7 @@ One finger, anywhere on the screen:
 | tap | turns it: clockwise on the right half, the other way on the left |
 | tap on the held box | swaps with the held piece |
 | the button | pause; on a panel, back |
+| swipe right | on the title, leave; on the levels, Options and Help, back |
 
 Options: **Mover: inclinando** moves the piece by tilting the watch
 sideways instead (past 0.16 g it steps a column, and keeps stepping, from
@@ -182,7 +183,10 @@ marathon and drags the piece four columns; each gesture logs what it did.
   (`/api/status` "heap") alongside.
 - **The title's rose window** (`title drawn in N ms`): ~90 000 pixels with
   `atan2f`, `sqrtf`, `cosf` per pixel; 3 ms on the Mac, maybe a second on
-  the S3. It is drawn each time the title opens.
+  the S3. Only the first time: its square (209x209, 87 KB in PSRAM) is kept,
+  and coming back to the title redraws just the wall and pastes it (the log
+  says `the rose from its copy`; in the simulator the result is identical to
+  the pixel).
 - **Building a puzzle** (`puzzle N built in N ms`): the generator's search
   takes up to 36 ms on the Mac (level 26, Árbol), so possibly half a second
   or more on the S3, with nothing on screen meanwhile.

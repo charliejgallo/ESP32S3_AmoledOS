@@ -564,6 +564,7 @@ static void free_all(vt_app_t *a)
 {
     free(a->bg);
     free(a->fb);
+    free(a->rose);
     free(a->g.undo);
     free(a);
 }

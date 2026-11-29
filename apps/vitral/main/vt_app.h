@@ -65,6 +65,7 @@ typedef struct {
     vt_layout_t L;
     uint16_t   *bg;                 /* what is behind what moves          */
     uint16_t   *fb;                 /* the canvas's buffer: what is shown */
+    uint16_t   *rose;               /* the title's rose window, once drawn */
     vt_surf_t   sbg, sfb;           /* both as whole-screen surfaces      */
     uint32_t    key[VT_ROWS][VT_COLS_MAX];   /* what bg holds per cell     */
     bool        board_all;          /* redraw every cell                  */

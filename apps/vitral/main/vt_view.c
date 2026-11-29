@@ -37,6 +37,11 @@
 #define GOLD    0xD9B45A
 #define INK     0xF4EEDC
 
+/* the rose window's square: centre (184, 112), radius 96 plus 8 of stone */
+#define ROSE_X  (VT_W / 2 - 104)
+#define ROSE_Y  (112 - 104)
+#define ROSE_S  209
+
 /* the levels' grid */
 #define LV_TW   56
 #define LV_TH   50
@@ -254,12 +259,26 @@ static void draw_previews(vt_app_t *a)
 
 void vt_view_title(vt_app_t *a)
 {
+    /* The rose window is ~90 000 pixels of atan2f, sqrtf and cosf: it is
+     * drawn once and its square kept (87 KB, PSRAM), so coming back to the
+     * title only redraws the wall, which is integers. */
     uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
     vt_wall(&a->sbg);
-    vt_rose(&a->sbg, VT_W / 2, 112, 96);
+    bool cached = a->rose != NULL;
+    if (cached) {
+        for (int y = 0; y < ROSE_S; y++)
+            memcpy(a->bg + (size_t)(ROSE_Y + y) * VT_W + ROSE_X, a->rose + (size_t)y * ROSE_S, ROSE_S * 2);
+    } else {
+        vt_rose(&a->sbg, VT_W / 2, 112, 96);
+        a->rose = (uint16_t *)malloc((size_t)ROSE_S * ROSE_S * 2);
+        if (a->rose)
+            for (int y = 0; y < ROSE_S; y++)
+                memcpy(a->rose + (size_t)y * ROSE_S, a->bg + (size_t)(ROSE_Y + y) * VT_W + ROSE_X, ROSE_S * 2);
+    }
     a->nparts = 0;
     vt_present_all(a);
-    aos_hal_log("vitral", "title drawn in %u ms", (unsigned)((uint32_t)aos_hal_uptime_ms() - t0));
+    aos_hal_log("vitral", "title drawn in %u ms%s", (unsigned)((uint32_t)aos_hal_uptime_ms() - t0),
+                cached ? " (the rose from its copy)" : "");
 }
 
 void vt_view_level_box(int i, int *x, int *y, int *w, int *h)
