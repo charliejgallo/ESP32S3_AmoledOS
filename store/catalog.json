@@ -197,6 +197,8 @@
   {"file": "face_acuario", "id": "face.acuario", "shots": "face-acuario",
    "about": {"es": "Un acuario cuyos peces vienen a la comida que tirás con un toque.", "en": "An aquarium whose fish come for the food you drop with a tap.", "de": "Ein Aquarium, dessen Fische zum Futter kommen, das du antippst."}},
   {"file": "face_paisaje", "id": "face.paisaje", "shots": "face-paisaje",
-   "about": {"es": "Un paisaje con el cielo de la hora y el tiempo del pronóstico, de ciudad o de playa.", "en": "A landscape with the hour's sky and the forecast's weather, of a city or a beach.", "de": "Eine Landschaft mit dem Himmel der Stunde und dem Wetter der Vorhersage, Stadt oder Strand."}}
+   "about": {"es": "Un paisaje con el cielo de la hora y el tiempo del pronóstico, de ciudad o de playa.", "en": "A landscape with the hour's sky and the forecast's weather, of a city or a beach.", "de": "Eine Landschaft mit dem Himmel der Stunde und dem Wetter der Vorhersage, Stadt oder Strand."}},
+  {"file": "face_gecko", "id": "face.gecko", "shots": "face-gecko",
+   "about": {"es": "El gecko del juego camina sobre el vidrio, se agarra al borde si inclinás el reloj y atrapa la mosca que soltás con un toque.", "en": "The game's gecko walks on the glass, clings to the edge when you tilt the watch and catches the fly a tap lets go.", "de": "Der Gecko aus dem Spiel läuft über das Glas, klammert sich beim Neigen an den Rand und fängt die Fliege, die ein Tippen freilässt."}}
  ]
 }

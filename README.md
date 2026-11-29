@@ -84,6 +84,17 @@ weather is the forecast's, with tomorrow's a tap away.
   <em>The same weather seen from a city or from a beach, chosen on the watch or from the portal.</em>
 </p>
 
+The Gecko face puts the Gecko game's gecko on the glass, round the time: it
+walks about with its shadow under it, clings to the low edge when you tilt the
+watch, catches with its tongue the fly a tap lets go, licks its eye, and
+sleeps curled up at night; four skins, a tap on the time away
+([faces/face_gecko](faces/face_gecko/README.md)).
+
+| | | |
+|---|---|---|
+| <img src="docs/img/face-gecko.png" width="110"> | <img src="docs/img/face-gecko-noche.png" width="110"> | <img src="docs/img/face-gecko-tenue.png" width="110"> |
+| gecko | asleep | dimmed |
+
 The picker opens with a long press or a double tap on any face; its arrows
 or a swipe sideways go through the faces, with the real face behind it. A
 face from the card is removed from the portal's settings. Writing one of your

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Gecko</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Gecko (faces/face_gecko/README.md). Escribe una sola
+     cosa, face_gecko.cfg en dir=faces: el numero de la piel (0 leopardo,
+     1 diurno, 2 crestado, 3 tokay). Es el mismo archivo que escribe la esfera
+     cuando se toca la hora; la esfera lo relee al encenderse la pantalla. -->
+<style>
+  .gk-pieles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .gk-pieles button { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+                      border: 3px solid transparent; text-align: left; }
+  .gk-pieles button.on { border-color: var(--text); }
+  .gk-muestra { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative; }
+  .gk-muestra i { position: absolute; width: 8px; height: 8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Gecko</h1></div>
+  <p class="sub" data-t="bajada">El gecko del juego vive sobre el vidrio del reloj: camina alrededor de la hora,
+  se agarra al borde de abajo si inclinás el reloj, atrapa la mosca que soltás con un toque y de noche duerme.</p>
+
+  <nav class="paginas"></nav>
+
+  <h2 data-t="t_piel">Piel</h2>
+  <section>
+    <div class="gk-pieles" id="pieles"></div>
+    <div class="fila" style="margin-top:16px">
+      <button id="guardar" data-t="guardar">Guardar</button>
+    </div>
+    <p class="sub" style="margin-top:12px" data-t="pie">En el reloj, tocar la hora también la cambia.</p>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Gecko",
+    bajada: "The game's gecko lives on the watch's glass: it walks round the time, clings to the low edge when you tilt the watch, catches the fly a tap lets go and sleeps at night.",
+    t_piel: "Skin", guardar: "Save",
+    pie: "On the watch, a tap on the time changes it too.",
+    guardado: "saved: it shows when the screen next lights",
+    p0: "Leopard gecko", p1: "Day gecko", p2: "Crested gecko", p3: "Tokay gecko"
+  },
+  de: {
+    titulo: "Gecko",
+    bajada: "Der Gecko aus dem Spiel lebt auf dem Glas der Uhr: Er läuft um die Uhrzeit, klammert sich an den unteren Rand, wenn du die Uhr neigst, fängt die Fliege, die ein Tippen freilässt, und schläft nachts.",
+    t_piel: "Haut", guardar: "Speichern",
+    pie: "Auf der Uhr ändert ein Tippen auf die Uhrzeit sie auch.",
+    guardado: "gespeichert: zu sehen, wenn der Bildschirm wieder angeht",
+    p0: "Leopardgecko", p1: "Taggecko", p2: "Kronengecko", p3: "Tokeh"
+  }
+};
+const $ = aos.$;
+const tx = (clave, es) => aos.idioma() === "es" ? es : aos.t(clave);
+const ARCHIVO = "face_gecko.cfg";
+/* las del pack, en su orden (apps/gecko/README.md): el lomo y las manchas */
+const PIELES = [
+  ["Gecko leopardo", "#F0BE48", "#3A2614"],
+  ["Gecko diurno", "#52C83A", "#D8301C"],
+  ["Gecko crestado", "#D8782E", "#7A3A16"],
+  ["Gecko tokay", "#6A8CB8", "#F08A30"]
+];
+let piel = 0;
+
+function pintar() {
+  const c = $("pieles");
+  c.innerHTML = "";
+  PIELES.forEach(([nombre, lomo, mancha], i) => {
+    const b = document.createElement("button");
+    if (i === piel) b.className = "on";
+    const m = document.createElement("span");
+    m.className = "gk-muestra";
+    m.style.background = lomo;
+    [[6, 8], [19, 6], [12, 20], [22, 19]].forEach(([x, y]) => {
+      const d = document.createElement("i");
+      d.style.left = x + "px"; d.style.top = y + "px"; d.style.background = mancha;
+      m.appendChild(d);
+    });
+    const t = document.createElement("span");
+    t.textContent = tx("p" + i, nombre);
+    b.append(m, t);
+    b.onclick = () => { piel = i; pintar(); };
+    c.appendChild(b);
+  });
+}
+
+function leer() {
+  fetch("/api/download?dir=faces&name=" + ARCHIVO).then(r => r.ok ? r.text() : "").then(t => {
+    const n = parseInt(t);
+    piel = (n >= 0 && n < PIELES.length) ? n : 0;
+    pintar();
+  }).catch(pintar);
+}
+
+$("guardar").onclick = () => {
+  fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: piel + "\n" })
+    .then(r => { if (!r.ok) throw new Error(r.status); aos.brindis(tx("guardado", "guardado: se ve al encenderse la pantalla")); })
+    .catch(e => aos.brindis(String(e.message || e)));
+};
+
+aos.init(TR).then(leer);
+</script>
+</body>
+</html>
