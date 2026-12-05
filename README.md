@@ -101,6 +101,8 @@ rain at the 15 steps a second it is paced to.
 |---|---|---|---|---|---|
 | <img src="docs/img/face-luna.png" width="110"> | <img src="docs/img/face-gecko.png" width="110"> | <img src="docs/img/face-foto.png" width="110"> | <img src="docs/img/face-lluvia.png" width="110"> | <img src="docs/img/face-fuego.png" width="110"> | <img src="docs/img/face-plasma.png" width="110"> |
 | [moon](faces/face_luna/README.md) | [gecko](faces/face_gecko/README.md) | [photo](faces/face_foto/README.md) | [rain](faces/face_lluvia/README.md) | [fire](faces/face_fuego/README.md) | [plasma](faces/face_plasma/README.md) |
+| <img src="docs/img/face-eco.png" width="110"> | | | | | |
+| [echo](faces/face_eco/README.md) | | | | | |
 
 <p align="center">
   <img src="docs/img/face-luna-hemisferios.png" width="330" alt="The Moon face: the same Moon seen from the north and from the south, and dimmed">

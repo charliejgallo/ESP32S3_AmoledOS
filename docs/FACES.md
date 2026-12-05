@@ -27,7 +27,7 @@ in `faces/face_hello`.
 ## The faces from the card
 <img src="img/face-foto-variantes.png" width="760" alt="The photo face: the time at the top, the middle and the bottom, and dimmed with and without the photo">
 
-## The fifteen
+## The sixteen
 
 | Face | What it shows | What it does |
 | --- | --- | --- |
@@ -46,6 +46,7 @@ in `faces/face_hello`.
 | **Rain** (`face.lluvia`) | the time amid falling code | Columns of characters fall at their own speed with a pale head, and light up where they cross the digits, which are made of the same characters. **A tap** changes the colour: green, amber, cyan. Paced at 15 steps a second ([its README](../faces/face_lluvia/README.md)). |
 | **Fire** (`face.fuego`) | the time with the demoscene's fire licking up round it | The flames rise from the bottom and burn round the digits, and lean when you tilt the watch. **A tap** changes the colour. 24 fps on the board ([its README](../faces/face_fuego/README.md)). |
 | **Plasma** (`face.plasma`) | the time over a plasma of colours | Sine waves of colour whose rings and palette follow the tilt; **a tap** changes the palette. 19 fps on the board ([its README](../faces/face_plasma/README.md)). |
+| **Echo** (`face.eco`) | the time with lines round it that move with the sound of the place | The microphone listens while the screen is lit and the face is in view; the lines answer the level and its bass and treble: **rings** round the time, where a sound travels outwards like an echo, **waves** above and below it, or **rays**, a spectrum all round it. A tap only wakes the watch: the style, the colours, the lines and the sensitivity are chosen on its page, `/face_eco` ([its README](../faces/face_eco/README.md)). |
 
 ### Home's list
 
@@ -116,6 +117,32 @@ the mean light of the screen (linear, 0 to 1, four photos): lit 0.10-0.15;
 dimmed with the time alone 0.009, about what the Digital face costs dimmed
 (0.008); with the photo at 40, 0.011; at 64, 0.014-0.016. The time alone is
 the default; the faint photo adds a quarter to it.
+
+### Echo's file, and its microphone
+
+<img src="img/face-eco-estilos.png" width="760" alt="Echo: rings, waves, rays, and dimmed with the still lines">
+
+Echo's settings are `face_eco.cfg` beside the face, `key=value` lines written
+by its page (`estilo`, `color1`, `color2`, `hora`, `lineas`, `grosor`,
+`sensibilidad`, `fecha`, `atenuada`); the face reads it when it is made,
+when the screen lights and every 10 s while it is lit. It keeps no
+preference.
+
+It is the first face that uses the microphone (`aos_hal_mic_open`, the
+tuner's and the walkie's). It opens it only while the face is live and
+nothing is over it, and closes it dimmed, off, under an app, the launcher or
+the control centre (a timer of its own, alive only while it listens,
+notices the last two, since the face gets neither frames nor refreshes
+there). The microphone and the speaker are one codec, so it also stays
+closed while the music plays (opening it would pause it), and stays deaf for
+10 s after a toast or a notification covered it: the alarm rings with beeps
+under its toast, and a beep is dropped while the microphone holds the codec.
+What it cannot avoid: a notification's own beep, played the moment the
+notification arrives, is lost if the face was listening then.
+
+Dimmed it is the time in grey, or with the lines still and faint if the page
+asks for it; mean light of the screen in the simulator (linear, as for the
+Photo): 0.0056 the time alone, 0.0065 with the lines; lit, 0.03-0.05.
 
 ## Choosing one
 

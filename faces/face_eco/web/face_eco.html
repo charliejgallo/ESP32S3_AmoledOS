@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Eco</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Eco (docs/FACES.md). Escribe una sola cosa,
+     face_eco.cfg en dir=faces, lineas clave=valor:
+       estilo=anillos|ondas|rayos
+       color1=#RRGGBB          las lineas de adentro (en rayos: en silencio)
+       color2=#RRGGBB          las de afuera (en rayos: con sonido fuerte)
+       hora=#RRGGBB            el color de la hora
+       lineas=3..8             (rayos: ocho rayos por cada una)
+       grosor=fino|medio|grueso
+       sensibilidad=baja|media|alta
+       fecha=1|0
+       atenuada=hora|lineas
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. La vista previa imita el dibujo del reloj con un sonido
+     inventado. -->
+<style>
+  [hidden] { display: none !important; }
+  .fe-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fe-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fe-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fe-ajustes { width: 100%; }
+  .fe-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fe-ajustes select { width: 100%; box-sizing: border-box; }
+  .fe-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fe-check input { accent-color: var(--accent); }
+  .fe-paletas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fe-paleta { width: 44px; height: 28px; border-radius: 8px; border: 0; padding: 0; cursor: pointer;
+               outline: 2px solid transparent; outline-offset: 2px; }
+  .fe-paleta.sel { outline-color: var(--accent); }
+  .fe-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 8px;
+                color: var(--dim); font-size: 13px; }
+  .fe-colores span { display: flex; gap: 6px; align-items: center; }
+  .fe-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fe-rango { display: flex; gap: 10px; align-items: center; }
+  .fe-rango input { flex: 1; }
+  .fe-rango b { min-width: 22px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Eco</h1></div>
+  <p class="sub" data-t="bajada">Líneas alrededor de la hora que se mueven con el sonido del lugar.
+  El reloj escucha solo con la pantalla encendida y la esfera a la vista; atenuado o apagado, el
+  micrófono está cerrado y nada se mueve.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fe-arriba">
+      <div>
+        <canvas id="previa" class="fe-previa" width="368" height="448"></canvas>
+        <div class="fe-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+        <div class="fe-check"><input type="checkbox" id="silencio"><span data-t="ver_silencio">En silencio</span></div>
+      </div>
+      <div class="fe-ajustes">
+        <label for="estilo" data-t="l_estilo">Las líneas</label>
+        <select id="estilo">
+          <option value="anillos" data-t="o_anillos">Anillos: el sonido sale de la hora como un eco</option>
+          <option value="ondas" data-t="o_ondas">Ondas: arriba y abajo de la hora</option>
+          <option value="rayos" data-t="o_rayos">Rayos: graves abajo, agudos arriba</option>
+        </select>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="fe-paletas" id="paletas"></div>
+        <div class="fe-colores">
+          <span><input type="color" id="color1"><span id="t_color1" data-t="c_adentro">Adentro</span></span>
+          <span><input type="color" id="color2"><span id="t_color2" data-t="c_afuera">Afuera</span></span>
+          <span><input type="color" id="hora"><span data-t="c_hora">La hora</span></span>
+        </div>
+
+        <label for="lineas"><span data-t="l_lineas">Cuántas líneas</span></label>
+        <div class="fe-rango"><input type="range" id="lineas" min="3" max="8" step="1"><b id="nLineas"></b></div>
+
+        <label for="grosor" data-t="l_grosor">Grosor</label>
+        <select id="grosor">
+          <option value="fino" data-t="o_fino">Fino</option>
+          <option value="medio" data-t="o_medio">Medio</option>
+          <option value="grueso" data-t="o_grueso">Grueso</option>
+        </select>
+
+        <label for="sensibilidad" data-t="l_sens">Sensibilidad</label>
+        <select id="sensibilidad">
+          <option value="baja" data-t="o_baja">Baja: solo voces y ruidos fuertes</option>
+          <option value="media" data-t="o_media">Media</option>
+          <option value="alta" data-t="o_alta">Alta: hasta un cuarto tranquilo se mueve</option>
+        </select>
+
+        <label for="atenuada" data-t="l_atenuada">Con la pantalla atenuada</label>
+        <select id="atenuada">
+          <option value="hora" data-t="o_solo_hora">Solo la hora</option>
+          <option value="lineas" data-t="o_lineas_tenues">La hora y las líneas quietas, muy tenues</option>
+        </select>
+
+        <div class="fe-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Echo",
+    bajada: "Lines round the time that move with the sound of the place. The watch listens only with the screen lit and the face in view; dimmed or off, the microphone is closed and nothing moves.",
+    ver_aod: "Show it dimmed", ver_silencio: "In silence",
+    l_estilo: "The lines",
+    o_anillos: "Rings: the sound leaves the time like an echo",
+    o_ondas: "Waves: above and below the time",
+    o_rayos: "Rays: bass at the bottom, treble at the top",
+    l_colores: "Colours", c_adentro: "Inside", c_afuera: "Outside", c_hora: "The time",
+    c_quieto: "Quiet", c_fuerte: "Loud",
+    l_lineas: "How many lines", l_grosor: "Thickness", o_fino: "Thin", o_medio: "Medium", o_grueso: "Thick",
+    l_sens: "Sensitivity", o_baja: "Low: only voices and loud noises", o_media: "Medium",
+    o_alta: "High: even a quiet room moves",
+    l_atenuada: "With the screen dimmed", o_solo_hora: "Only the time",
+    o_lineas_tenues: "The time and the still lines, very faint",
+    c_fecha: "Show the date",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    p_aurora: "Aurora", p_brasa: "Ember", p_menta: "Mint", p_neon: "Neon", p_mar: "Sea", p_luna: "Moon"
+  },
+  de: {
+    titulo: "Echo",
+    bajada: "Linien um die Uhrzeit, die sich mit den Geräuschen des Ortes bewegen. Die Uhr hört nur bei eingeschaltetem Bildschirm und sichtbarem Zifferblatt zu; gedimmt oder aus ist das Mikrofon zu und nichts bewegt sich.",
+    ver_aod: "Gedimmt ansehen", ver_silencio: "In der Stille",
+    l_estilo: "Die Linien",
+    o_anillos: "Ringe: der Klang geht wie ein Echo von der Uhrzeit aus",
+    o_ondas: "Wellen: über und unter der Uhrzeit",
+    o_rayos: "Strahlen: Bässe unten, Höhen oben",
+    l_colores: "Farben", c_adentro: "Innen", c_afuera: "Außen", c_hora: "Die Uhrzeit",
+    c_quieto: "Leise", c_fuerte: "Laut",
+    l_lineas: "Wie viele Linien", l_grosor: "Stärke", o_fino: "Dünn", o_medio: "Mittel", o_grueso: "Dick",
+    l_sens: "Empfindlichkeit", o_baja: "Niedrig: nur Stimmen und laute Geräusche", o_media: "Mittel",
+    o_alta: "Hoch: selbst ein ruhiger Raum bewegt sie",
+    l_atenuada: "Bei gedimmtem Bildschirm", o_solo_hora: "Nur die Uhrzeit",
+    o_lineas_tenues: "Die Uhrzeit und die ruhenden Linien, ganz schwach",
+    c_fecha: "Das Datum zeigen",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    p_aurora: "Polarlicht", p_brasa: "Glut", p_menta: "Minze", p_neon: "Neon", p_mar: "Meer", p_luna: "Mond"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ", c_quieto: "Quieto", c_fuerte: "Fuerte",
+  c_adentro: "Adentro", c_afuera: "Afuera",
+  p_aurora: "Aurora", p_brasa: "Brasa", p_menta: "Menta", p_neon: "Neón", p_mar: "Mar", p_luna: "Luna"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_eco.cfg";       /* beside the face, in the flash */
+const PALETAS = [
+  { id: "p_aurora", c1: "#22d3ee", c2: "#a855f7" },
+  { id: "p_brasa",  c1: "#ffb020", c2: "#e8261c" },
+  { id: "p_menta",  c1: "#7cf2b0", c2: "#16a0c8" },
+  { id: "p_neon",   c1: "#ff3fb4", c2: "#3a7bff" },
+  { id: "p_mar",    c1: "#d8f6ff", c2: "#1a4fd0" },
+  { id: "p_luna",   c1: "#ffffff", c2: "#5a6478" }
+];
+const CLAVES = ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "fecha", "atenuada"];
+let cfg = { estilo: "anillos", color1: "#22d3ee", color2: "#a855f7", hora: "#ffffff", lineas: "6",
+            grosor: "medio", sensibilidad: "media", fecha: "1", atenuada: "hora" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada"]) $(k).value = cfg[k];
+  $("fecha").checked = cfg.fecha !== "0";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada"]) cfg[k] = $(k).value;
+  cfg.fecha = $("fecha").checked ? "1" : "0";
+  pintarAjustes();
+}
+
+/* what depends on the settings besides the preview: the count, which
+   palette is chosen, and what the two colours mean for the rays */
+function pintarAjustes() {
+  const n = +cfg.lineas;
+  $("nLineas").textContent = cfg.estilo === "rayos" ? n * 8 : n;
+  $("t_color1").textContent = tx(cfg.estilo === "rayos" ? "c_quieto" : "c_adentro");
+  $("t_color2").textContent = tx(cfg.estilo === "rayos" ? "c_fuerte" : "c_afuera");
+  for (const b of document.querySelectorAll(".fe-paleta")) {
+    b.classList.toggle("sel", b.dataset.c1 === cfg.color1.toLowerCase() && b.dataset.c2 === cfg.color2.toLowerCase());
+  }
+}
+
+for (const p of PALETAS) {
+  const b = document.createElement("button");
+  b.className = "fe-paleta";
+  b.dataset.c1 = p.c1;
+  b.dataset.c2 = p.c2;
+  b.dataset.id = p.id;
+  b.style.background = "linear-gradient(90deg, " + p.c1 + ", " + p.c2 + ")";
+  b.onclick = () => { $("color1").value = p.c1; $("color2").value = p.c2; tomarAjustes(); };
+  $("paletas").appendChild(b);
+}
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada", "fecha"]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The same geometry as the face (face_eco.c), in its half-resolution
+   pixels, drawn twice as big. */
+const CX = 92, CY = 113, BOX_W = 56, BOX_H = 30, SY = 0.55, RAD = 14;
+const ctx = $("previa").getContext("2d");
+let t = 0, nivel = 0, bandas = new Array(16).fill(0), rayos = new Array(64).fill(0), hist = new Array(32).fill(0);
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mezcla(a, b, f) { f = Math.max(0, Math.min(1, f)); return a.map((v, i) => v * (1 - f) + b[i] * f); }
+function rgba(c, a) { return "rgba(" + c.map(Math.round).join(",") + "," + a + ")"; }
+
+/* a point of a rounded rectangle at distance d (squeezed units), u in 0..1
+   from the top middle, clockwise; and its outward normal */
+function contorno(d, u) {
+  const cx = BOX_W - RAD, cy = BOX_H * SY - RAD, R = RAD + d, arc = Math.PI / 2 * R;
+  const seg = [cx, arc, 2 * cy, arc, 2 * cx, arc, 2 * cy, arc, cx];
+  let per = seg.reduce((a, b) => a + b, 0), s = u * per, X, Y, nx, ny, a;
+  if (s < cx) { X = s; Y = -(cy + R); nx = 0; ny = -1; }
+  else if ((s -= cx) < arc) { a = Math.PI / 2 - s / R; X = cx + R * Math.cos(a); Y = -(cy + R * Math.sin(a)); nx = Math.cos(a); ny = -Math.sin(a); }
+  else if ((s -= arc) < 2 * cy) { X = cx + R; Y = -cy + s; nx = 1; ny = 0; }
+  else if ((s -= 2 * cy) < arc) { a = s / R; X = cx + R * Math.cos(a); Y = cy + R * Math.sin(a); nx = Math.cos(a); ny = Math.sin(a); }
+  else if ((s -= arc) < 2 * cx) { X = cx - s; Y = cy + R; nx = 0; ny = 1; }
+  else if ((s -= 2 * cx) < arc) { a = Math.PI / 2 + s / R; X = -cx + R * Math.cos(a); Y = cy + R * Math.sin(a); nx = Math.cos(a); ny = Math.sin(a); }
+  else if ((s -= arc) < 2 * cy) { X = -cx - R; Y = cy - s; nx = -1; ny = 0; }
+  else if ((s -= 2 * cy) < arc) { a = Math.PI + s / R; X = -cx + R * Math.cos(a); Y = -cy + R * Math.sin(a); nx = Math.cos(a); ny = Math.sin(a); }
+  else { s -= arc; X = -cx + s; Y = -(cy + R); nx = 0; ny = -1; }
+  return { x: CX + X, y: CY + Y / SY, nx: nx, ny: ny * SY };
+}
+
+/* an invented sound: syllables and pauses, the voice's bass and a hiss */
+function oir(dt) {
+  const quieto = $("silencio").checked;
+  const sil = Math.max(0, Math.sin(t * 2.3) * Math.sin(t * 0.7 + 1)) ;
+  const objetivo = quieto ? 0.05 + 0.03 * Math.sin(t * 3) : Math.min(1, 0.15 + 1.1 * sil + 0.1 * Math.random());
+  nivel += (objetivo - nivel) * (objetivo > nivel ? 0.55 : 0.16);
+  for (let b = 0; b < 16; b++) {
+    const forma = Math.exp(-Math.pow((b - 4 - 2 * Math.sin(t * 0.8)) / 4, 2));
+    const v = quieto ? 0.03 : nivel * (0.25 + 0.85 * forma) * (0.8 + 0.4 * Math.random());
+    bandas[b] += (v - bandas[b]) * (v > bandas[b] ? 0.6 : 0.2);
+  }
+  hist.unshift(nivel);
+  hist.length = 32;
+}
+
+function dibujar() {
+  const aod = $("verAod").checked, n = +cfg.lineas, c1 = hex(cfg.color1), c2 = hex(cfg.color2);
+  const grosor = { fino: 1.1, medio: 1.7, grueso: 2.6 }[cfg.grosor] || 1.7;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 368, 448);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const quietas = aod;
+  if (!aod || cfg.atenuada === "lineas") {
+    const avg = (a, b) => bandas.slice(a, b + 1).reduce((x, y) => x + y, 0) / (b - a + 1);
+    let wl = 0.35 + avg(0, 4), wm = 0.2 + avg(5, 10), wh = 0.08 + avg(11, 15);
+    const ws = wl + wm + wh; wl /= ws; wm /= ws; wh /= ws;
+    if (cfg.estilo === "rayos") {
+      const nr = Math.min(64, n * 8), w = { fino: 1.3, medio: 2, grueso: 3 }[cfg.grosor] || 2;
+      for (let j = 0; j < nr; j++) {
+        const p = contorno(5, (j + 0.5) / nr);
+        const gl = Math.hypot(p.nx, p.ny), nx = p.nx / gl, ny = p.ny / gl;
+        const banda = Math.round(Math.abs((j + 0.5) / nr - 0.5) * 2 * 15);
+        const mx = Math.max(...bandas);
+        const obj = quietas ? 0 : nivel * Math.max(0, 1 + (bandas[banda] - mx) * 1.6);
+        rayos[j] += (obj - rayos[j]) * (obj > rayos[j] ? 0.65 : 0.14);
+        const r = rayos[j], aire = quietas ? 0 : 0.5 + 0.5 * Math.sin(t * 1.1 + j * 0.45);
+        const largo = 1.5 + aire * 1.5 + r * (26 + 40 * Math.abs(ny));
+        const col = mezcla(c1, c2, r * 1.2).map(x => x * (quietas ? 0.18 : 0.45 + 0.55 * r));
+        ctx.strokeStyle = rgba(col, 1);
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + nx * largo, p.y + ny * largo);
+        ctx.stroke();
+      }
+    } else {
+      const anillos = cfg.estilo === "anillos";
+      const d0 = anillos ? 5 : 6, d1 = anillos ? (CX - 4) - BOX_W : (CY - 24) - BOX_H;
+      const gap = (d1 - d0) / (n - 1);
+      const amax = Math.min(14, gap * (anillos ? 1.0 : 2.0));
+      const m = anillos ? [3, 7, 13] : [3, 5, 8];
+      for (let k = 0; k < n; k++) {
+        const lk = hist[k * 2] || 0, aire = 0.5 + 0.5 * Math.sin(t * 0.9 - k * 0.6);
+        const amp = quietas ? 0 : 0.5 + 0.5 * aire + lk * amax;
+        const brillo = quietas ? 0.16 : 0.38 + 0.62 * lk;
+        const col = mezcla(c1, c2, k / (n - 1)).map(x => x * brillo);
+        const p0 = t * 0.5 + k * 0.55, p1 = -t * 0.8 - k * 0.8, p2 = t * 1.4 + k * 1.3;
+        ctx.strokeStyle = rgba(col, 1);
+        ctx.lineWidth = grosor;
+        ctx.shadowColor = rgba(col, 0.8);
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        const pasos = 240;
+        for (let i = 0; i <= pasos; i++) {
+          const u = i / pasos, th = u * 2 * Math.PI;
+          let v = wl * Math.sin(m[0] * th + p0) + wm * Math.sin(m[1] * th + p1) + wh * Math.sin(m[2] * th + p2);
+          let x, y;
+          if (anillos) {
+            const q = contorno(d0 + gap * k + v * amp, u);
+            x = q.x; y = q.y;
+          } else {
+            const env = Math.sin(u * Math.PI);
+            const sube = Math.abs(v) * env * env * 1.6 * amp;
+            x = u * 184;
+            y = CY - BOX_H - (d0 + gap * k + sube);
+          }
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        if (!anillos) {         /* the mirror below the time */
+          ctx.save();
+          ctx.translate(0, 2 * CY);
+          ctx.scale(1, -1);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.shadowBlur = 0;
+      }
+    }
+  }
+  /* the time and the date */
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
+  ctx.fillStyle = aod ? "#9a9a9a" : cfg.hora;
+  ctx.font = "bold 66px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hh + ":" + mm, 184, cfg.fecha !== "0" ? 214 : 232);
+  if (cfg.fecha !== "0") {
+    ctx.fillStyle = aod ? "#6a6a6a" : rgba(mezcla([184, 184, 184], hex(cfg.color1), 0.27), 1);
+    ctx.font = "20px Montserrat, system-ui, sans-serif";
+    const dias = { es: ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+                   de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] }[aos.idioma()] || ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+    ctx.fillText(dias[ahora.getDay()] + " " + ahora.getDate(), 184, 268);
+  }
+}
+
+let antes = 0;
+function bucle(ms) {
+  if (ms - antes >= 45) {        /* 20 frames a second, as the watch */
+    t += Math.min(0.1, (ms - antes) / 1000);
+    antes = ms;
+    if (!$("verAod").checked) oir();
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>
