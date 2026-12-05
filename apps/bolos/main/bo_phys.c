@@ -19,6 +19,7 @@
 #endif
 #include "bo_phys.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #define G           9.81f
@@ -540,14 +541,17 @@ int bo_phys_count_down(const bo_phys_t *ph, uint16_t standing)
 
 float bo_phys_predict(float x, float angle, float speed, float side)
 {
-    static bo_phys_t t;                 /* static: the stack of the caller is small */
-    t.ball.rot = m3_id();
-    t.rng = 1;
-    for (int i = 0; i < 10; i++) t.pin[i].gone = true;
-    bo_phys_launch(&t, x, angle, speed, side);
-    for (int i = 0; i < 6000 && t.ball.p.y < BO_HEAD_Y && t.ball.rolling; i++) ball_step(&t, 0.002f);
-    if (t.ball.gutter) return t.ball.p.x > 0 ? 1.0f : -1.0f;
-    return t.ball.p.x;
+    /* only the ball: a lane of its own on the heap, the caller's stack is small */
+    bo_phys_t *t = (bo_phys_t *)calloc(1, sizeof(bo_phys_t));
+    if (!t) return x;
+    t->ball.rot = m3_id();
+    t->rng = 1;
+    for (int i = 0; i < 10; i++) t->pin[i].gone = true;
+    bo_phys_launch(t, x, angle, speed, side);
+    for (int i = 0; i < 6000 && t->ball.p.y < BO_HEAD_Y && t->ball.rolling; i++) ball_step(t, 0.002f);
+    float r = t->ball.gutter ? (t->ball.p.x > 0 ? 1.0f : -1.0f) : t->ball.p.x;
+    free(t);
+    return r;
 }
 
 float bo_phys_aim(float x, float target_x, float speed, float side)

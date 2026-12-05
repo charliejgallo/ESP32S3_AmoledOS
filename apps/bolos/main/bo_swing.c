@@ -39,13 +39,14 @@
 #define V_MIN       4.2f                /* ball, m/s (15 km/h) */
 #define V_MAX       9.6f                /* (34.5 km/h) */
 #define SWEEP_MIN   20.0f               /* degrees of forward swing */
+#define TWIST_DEAD  6.0f                /* degrees of twist that do not hook */
 
 void bo_swing_defaults(bo_swing_cfg_t *c)
 {
     c->min_dps = 60.0f;
     c->full_dps = 220.0f;
     c->dir_gain = 0.20f;
-    c->spin_gain = 0.055f;
+    c->spin_gain = 0.040f;
     c->lift_lag_ms = 0.0f;
     c->gyro_sign = 0;
 }
@@ -195,7 +196,7 @@ static void read_at(const bo_swing_t *sw, const gyro_t *gy, int p, int lift, int
         if ((uint32_t)(tp - s->t) > 1000) break;
         if (i < p) psi += v3_dot(gyr(gy, at(sw, i + 1)), d) * dt_at(sw, i + 1);
         v3 w = gyr(gy, s);
-        if ((uint32_t)(tp - s->t) <= 60 || v3_len(w) < 30.0f * BO_DEG) continue;
+        if ((uint32_t)(tp - s->t) <= 180 || v3_len(w) < 30.0f * BO_DEG) continue;
         v3 wr = v3_rot(w, d, -psi);
         float k = clipped(s) ? 0.3f : 1.0f;
         U = v3_madd(U, wr, v3_dot(wr, u0) >= 0 ? k : -k);
@@ -300,7 +301,10 @@ static void read_at(const bo_swing_t *sw, const gyro_t *gy, int p, int lift, int
     float ang = out->dir_deg * sw->cfg.dir_gain;
     if (nclip == 99) ang *= 0.5f;
     out->angle = bo_clampf(ang, -5.0f, 5.0f) * BO_DEG;
-    float spin = out->twist_deg * sw->cfg.spin_gain;
+    /* a wrist that wobbles a few degrees does not hook: the twist counts
+     * past a small dead zone */
+    float twe = bo_absf(out->twist_deg) - TWIST_DEAD;
+    float spin = twe > 0 ? (out->twist_deg > 0 ? twe : -twe) * sw->cfg.spin_gain : 0.0f;
     out->spin = bo_clampf(spin, -3.2f, 3.2f);
 }
 
