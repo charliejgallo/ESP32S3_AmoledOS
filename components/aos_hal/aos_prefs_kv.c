@@ -26,21 +26,16 @@
  *
  * Nothing changes for the apps: same calls, same ABI, no .so rebuilt.
  *
- * The file is small text, one key a line: "i\t<key>\t<value>" or
- * "s\t<key>\t<value>" with \\, \t and \n escaped in strings. It is read once,
- * kept in PSRAM, and rewritten whole on every change (to <file>.p and then
- * renamed over it), so a power cut leaves the old file or the new one, never
- * half of either. A few hundred keys are a few KB: one SPIFFS write.
+ * The file and its format are aos_kvfile.c's (since 2026-12-04, when the
+ * card apps' preferences moved to files of their own with the same engine):
+ * read once, kept in PSRAM, rewritten whole on every change through a
+ * temporary file. A few hundred keys are a few KB: one SPIFFS write.
  */
 #include "aos_prefs_kv.h"
 
-#include <errno.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
-#include "esp_heap_caps.h"
+#include "aos_kvfile.h"
 #include "esp_log.h"
 #include "esp_spiffs.h"
 #include "sdkconfig.h"
@@ -48,42 +43,19 @@
 #include "freertos/semphr.h"
 
 #define TAG         "prefs"
-/* The BSP mounts the SPIFFS by its label: esp_spiffs_mounted(KV_LABEL) only
+/* The BSP mounts the SPIFFS by its label: esp_spiffs_mounted(NULL) only
  * finds a partition mounted without one, and answered false every time
  * (the first try on the board, 2026-11-29). */
 #define KV_LABEL    CONFIG_BSP_SPIFFS_PARTITION_LABEL
 #define KV_FILE     "/spiffs/prefs.kv"
-#define KV_TMP      "/spiffs/prefs.kv.p"
-#define KEY_MAX     16          /* NVS keys are 15 characters at most */
-#define STR_MAX     512
+/* What the NVS takes: a longer key never reached it, so it stays out of
+ * here too, as before the engine allowed 31 characters. */
+#define NVS_KEY_MAX 16
 
-typedef struct {
-    char     key[KEY_MAX];
-    bool     is_str;
-    int32_t  v;
-    char    *s;                 /* PSRAM, when is_str */
-} kv_t;
-
-static kv_t             *s_kv;      /* PSRAM */
-static int               s_n, s_cap;
+static aos_kvfile_t      s_kv;
 static bool              s_loaded;
 static SemaphoreHandle_t s_lock;
 static portMUX_TYPE      s_mux = portMUX_INITIALIZER_UNLOCKED;
-
-static void *psram_alloc(size_t n)
-{
-    return heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-}
-
-static char *psram_strdup(const char *s)
-{
-    size_t n = strlen(s) + 1;
-    char *d = psram_alloc(n);
-    if (d) {
-        memcpy(d, s, n);
-    }
-    return d;
-}
 
 static void lock(void)
 {
@@ -107,109 +79,18 @@ static void unlock(void)
     xSemaphoreGive(s_lock);
 }
 
-static kv_t *find(const char *key)
-{
-    for (int i = 0; i < s_n; i++) {
-        if (strcmp(s_kv[i].key, key) == 0) {
-            return &s_kv[i];
-        }
-    }
-    return NULL;
-}
-
-static kv_t *add(const char *key)
-{
-    if (strlen(key) >= KEY_MAX) {
-        return NULL;
-    }
-    if (s_n == s_cap) {
-        int cap = s_cap ? s_cap * 2 : 32;
-        kv_t *grown = psram_alloc((size_t)cap * sizeof(kv_t));
-        if (!grown) {
-            return NULL;
-        }
-        if (s_kv) {
-            memcpy(grown, s_kv, (size_t)s_n * sizeof(kv_t));
-            free(s_kv);
-        }
-        s_kv = grown;
-        s_cap = cap;
-    }
-    kv_t *e = &s_kv[s_n++];
-    memset(e, 0, sizeof(*e));
-    snprintf(e->key, sizeof(e->key), "%s", key);
-    return e;
-}
-
-/* Unescapes \\ \t \n in place. */
-static void unescape(char *s)
-{
-    char *w = s;
-    for (char *r = s; *r; r++) {
-        if (*r == '\\' && r[1]) {
-            r++;
-            *w++ = *r == 't' ? '\t' : *r == 'n' ? '\n' : *r;
-        } else {
-            *w++ = *r;
-        }
-    }
-    *w = 0;
-}
-
 /* Reads the file once the SPIFFS is mounted; before that, nothing is here
  * yet and the next call tries again. */
 static void load(void)
 {
-    if (s_loaded) {
-        return;
-    }
-    if (!esp_spiffs_mounted(KV_LABEL)) {
+    if (s_loaded || !esp_spiffs_mounted(KV_LABEL)) {
         return;
     }
     s_loaded = true;
-    FILE *f = fopen(KV_FILE, "r");
-    if (!f) {
-        return;
+    int n = aos_kvfile_load(&s_kv, KV_FILE);
+    if (n) {
+        ESP_LOGI(TAG, "%d preferences in %s (the NVS had no room for them)", n, KV_FILE);
     }
-    char *line = psram_alloc(STR_MAX + KEY_MAX + 8);
-    if (!line) {
-        fclose(f);
-        return;
-    }
-    while (fgets(line, STR_MAX + KEY_MAX + 8, f)) {
-        size_t l = strlen(line);
-        if (l && line[l - 1] == '\n') {
-            line[--l] = 0;
-        }
-        char *t1 = strchr(line, '\t');
-        char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-        if (!t1 || !t2 || (line[0] != 'i' && line[0] != 's') || t1 != line + 1) {
-            continue;
-        }
-        *t2 = 0;
-        const char *key = t1 + 1;
-        char *val = t2 + 1;
-        if (find(key)) {
-            continue;
-        }
-        kv_t *e = add(key);
-        if (!e) {
-            break;
-        }
-        if (line[0] == 'i') {
-            e->v = (int32_t)strtol(val, NULL, 10);
-        } else {
-            unescape(val);
-            e->is_str = true;
-            e->s = psram_strdup(val);
-            if (!e->s) {
-                s_n--;
-            }
-        }
-    }
-    free(line);
-    fclose(f);
-    ESP_LOGI(TAG, "%d preferences in %s (the NVS had no room for them)", s_n, KV_FILE);
 }
 
 static bool save(void)
@@ -217,40 +98,8 @@ static bool save(void)
     if (!esp_spiffs_mounted(KV_LABEL)) {
         return false;
     }
-    FILE *f = fopen(KV_TMP, "w");
-    if (!f) {
-        ESP_LOGE(TAG, "could not write %s: %s", KV_TMP, strerror(errno));
-        return false;
-    }
-    bool ok = true;
-    for (int i = 0; i < s_n && ok; i++) {
-        kv_t *e = &s_kv[i];
-        if (!e->is_str) {
-            ok = fprintf(f, "i\t%s\t%ld\n", e->key, (long)e->v) > 0;
-            continue;
-        }
-        ok = fprintf(f, "s\t%s\t", e->key) > 0;
-        for (const char *c = e->s; ok && *c; c++) {
-            if (*c == '\\' || *c == '\t' || *c == '\n') {
-                ok = fputc('\\', f) != EOF &&
-                     fputc(*c == '\t' ? 't' : *c == '\n' ? 'n' : '\\', f) != EOF;
-            } else {
-                ok = fputc(*c, f) != EOF;
-            }
-        }
-        ok = ok && fputc('\n', f) != EOF;
-    }
-    if (fclose(f) != 0) {
-        ok = false;
-    }
-    if (!ok) {
-        remove(KV_TMP);
-        ESP_LOGE(TAG, "could not write %s", KV_TMP);
-        return false;
-    }
-    remove(KV_FILE);
-    if (rename(KV_TMP, KV_FILE) != 0) {
-        ESP_LOGE(TAG, "could not rename %s: %s", KV_TMP, strerror(errno));
+    if (!aos_kvfile_save(&s_kv, KV_FILE)) {
+        ESP_LOGE(TAG, "could not write %s", KV_FILE);
         return false;
     }
     return true;
@@ -260,7 +109,7 @@ bool aos_prefs_kv_get_i32(const char *key, int32_t *out)
 {
     lock();
     load();
-    kv_t *e = find(key);
+    aos_kv_entry_t *e = aos_kvfile_find(&s_kv, key);
     bool ok = e && !e->is_str;
     if (ok) {
         *out = e->v;
@@ -273,7 +122,7 @@ bool aos_prefs_kv_get_str(const char *key, char *out, size_t out_len)
 {
     lock();
     load();
-    kv_t *e = find(key);
+    aos_kv_entry_t *e = aos_kvfile_find(&s_kv, key);
     /* the NVS refuses a buffer too short; so does this */
     bool ok = e && e->is_str && strlen(e->s) < out_len;
     if (ok) {
@@ -285,57 +134,26 @@ bool aos_prefs_kv_get_str(const char *key, char *out, size_t out_len)
 
 bool aos_prefs_kv_set_i32(const char *key, int32_t value)
 {
+    if (strlen(key) >= NVS_KEY_MAX) {
+        return false;
+    }
     lock();
     load();
-    kv_t *e = find(key);
-    if (e && !e->is_str && e->v == value) {
-        unlock();
-        return true;                /* nothing to write */
-    }
-    if (!e) {
-        e = add(key);
-    }
-    bool ok = false;
-    if (e) {
-        if (e->is_str) {
-            free(e->s);
-            e->s = NULL;
-            e->is_str = false;
-        }
-        e->v = value;
-        ok = save();
-    }
+    int r = aos_kvfile_put_i32(&s_kv, key, value);
+    bool ok = r == 0 || (r > 0 && save());
     unlock();
     return ok;
 }
 
 bool aos_prefs_kv_set_str(const char *key, const char *value)
 {
-    if (strlen(value) >= STR_MAX) {
+    if (strlen(key) >= NVS_KEY_MAX) {
         return false;
     }
     lock();
     load();
-    kv_t *e = find(key);
-    if (e && e->is_str && strcmp(e->s, value) == 0) {
-        unlock();
-        return true;
-    }
-    char *copy = psram_strdup(value);
-    bool ok = false;
-    if (copy) {
-        if (!e) {
-            e = add(key);
-        }
-        if (e) {
-            free(e->s);
-            e->s = copy;
-            e->is_str = true;
-            ok = save();
-        } else {
-            free(copy);
-        }
-    }
+    int r = aos_kvfile_put_str(&s_kv, key, value);
+    bool ok = r == 0 || (r > 0 && save());
     unlock();
     return ok;
 }
@@ -344,11 +162,8 @@ bool aos_prefs_kv_erase(const char *key)
 {
     lock();
     load();
-    kv_t *e = find(key);
-    bool had = e != NULL;
+    bool had = aos_kvfile_del(&s_kv, key);
     if (had) {
-        free(e->s);
-        *e = s_kv[--s_n];
         save();
     }
     unlock();
@@ -360,8 +175,8 @@ int aos_prefs_kv_foreach(aos_hal_pref_visit_t visit, void *ctx)
     lock();
     load();
     int n = 0;
-    for (int i = 0; i < s_n; i++) {
-        visit(s_kv[i].key, s_kv[i].is_str, s_kv[i].v, s_kv[i].s, ctx);
+    for (int i = 0; i < s_kv.n; i++) {
+        visit(s_kv.e[i].key, s_kv.e[i].is_str, s_kv.e[i].v, s_kv.e[i].s, ctx);
         n++;
     }
     unlock();
@@ -372,7 +187,7 @@ int aos_prefs_kv_count(void)
 {
     lock();
     load();
-    int n = s_n;
+    int n = s_kv.n;
     unlock();
     return n;
 }

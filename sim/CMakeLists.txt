@@ -58,6 +58,13 @@ file(GLOB AOS_FONT_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../componen
 # poder disenarlas sin la placa. AOS_SIM_BUILTIN hace que se auto-registren en
 # lugar de exportar el simbolo de entrada del .so.
 file(GLOB AOS_DYNAPP_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../apps/*/main/*.c)
+# Each one with its name, as apps/common.cmake does on the board: aos_hal.h
+# sends its preferences to sim_fs/data/<app>.prefs (aos_app_prefs.c). The
+# watchfaces below get nothing, like on the board: they stay in prefs.txt.
+foreach(_src ${AOS_DYNAPP_SRC})
+    string(REGEX REPLACE ".*/apps/([^/]+)/main/[^/]+$" "\\1" _app "${_src}")
+    set_property(SOURCE ${_src} APPEND PROPERTY COMPILE_DEFINITIONS "AOS_APP_STORE_ID=${_app}")
+endforeach()
 
 # And the watchfaces of faces/ (v0.15.0): modules on the board, compiled in
 # here, where AOS_FACE_ENTRY registers them at startup.
@@ -108,6 +115,8 @@ add_executable(amoledos_sim
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_radio.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_fetch.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_update.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_kvfile.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_app_prefs.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_notif.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_steps.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_device_name.c
