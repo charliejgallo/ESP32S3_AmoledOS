@@ -16,6 +16,9 @@
        sensibilidad=baja|media|alta
        fecha=1|0
        atenuada=hora|lineas
+       fluida=0|1              20 cuadros por segundo en vez de 12: gasta mas
+                               bateria; la esfera lo lee al montarse (al
+                               volver de una app, o al elegirla de nuevo)
      La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
      encendida. La vista previa imita el dibujo del reloj con un sonido
      inventado. -->
@@ -99,6 +102,8 @@
         </select>
 
         <div class="fe-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+        <div class="fe-check"><input type="checkbox" id="fluida"><span data-t="c_fluida">Más fluida: 20 cuadros por segundo en vez de 12, gasta más batería</span></div>
+        <p class="sub" style="margin:4px 0 0 26px" data-t="fluida_nota">Se nota la próxima vez que la esfera vuelve a la pantalla: al salir de una app, o al elegirla de nuevo.</p>
         <div class="fila" style="margin-top:14px">
           <button id="guardar" data-t="guardar">Guardar</button>
         </div>
@@ -126,6 +131,8 @@ const TR = {
     l_atenuada: "With the screen dimmed", o_solo_hora: "Only the time",
     o_lineas_tenues: "The time and the still lines, very faint",
     c_fecha: "Show the date",
+    c_fluida: "More fluid: 20 frames a second instead of 12, uses more battery",
+    fluida_nota: "It shows the next time the face comes back to the screen: on leaving an app, or choosing it again.",
     guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
     fallo: "failed: ",
     p_aurora: "Aurora", p_brasa: "Ember", p_menta: "Mint", p_neon: "Neon", p_mar: "Sea", p_luna: "Moon"
@@ -146,6 +153,8 @@ const TR = {
     l_atenuada: "Bei gedimmtem Bildschirm", o_solo_hora: "Nur die Uhrzeit",
     o_lineas_tenues: "Die Uhrzeit und die ruhenden Linien, ganz schwach",
     c_fecha: "Das Datum zeigen",
+    c_fluida: "Flüssiger: 20 Bilder pro Sekunde statt 12, braucht mehr Akku",
+    fluida_nota: "Das wirkt, sobald das Zifferblatt wieder auf den Bildschirm kommt: beim Verlassen einer App oder wenn man es neu wählt.",
     guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
     fallo: "fehlgeschlagen: ",
     p_aurora: "Polarlicht", p_brasa: "Glut", p_menta: "Minze", p_neon: "Neon", p_mar: "Meer", p_luna: "Mond"
@@ -169,9 +178,9 @@ const PALETAS = [
   { id: "p_mar",    c1: "#d8f6ff", c2: "#1a4fd0" },
   { id: "p_luna",   c1: "#ffffff", c2: "#5a6478" }
 ];
-const CLAVES = ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "fecha", "atenuada"];
+const CLAVES = ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "fecha", "atenuada", "fluida"];
 let cfg = { estilo: "anillos", color1: "#22d3ee", color2: "#a855f7", hora: "#ffffff", lineas: "6",
-            grosor: "medio", sensibilidad: "media", fecha: "1", atenuada: "hora" };
+            grosor: "medio", sensibilidad: "media", fecha: "1", atenuada: "hora", fluida: "0" };
 
 /* ------------------------------------------------------------ settings -- */
 
@@ -191,12 +200,14 @@ async function leerCfg() {
   } catch (e) {}
   for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada"]) $(k).value = cfg[k];
   $("fecha").checked = cfg.fecha !== "0";
+  $("fluida").checked = cfg.fluida === "1";
   pintarAjustes();
 }
 
 function tomarAjustes() {
   for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada"]) cfg[k] = $(k).value;
   cfg.fecha = $("fecha").checked ? "1" : "0";
+  cfg.fluida = $("fluida").checked ? "1" : "0";
   pintarAjustes();
 }
 
@@ -233,7 +244,7 @@ $("guardar").onclick = async () => {
     aos.brindis(tx("fallo") + (e.message || e));
   }
 };
-for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada", "fecha"]) {
+for (const k of ["estilo", "color1", "color2", "hora", "lineas", "grosor", "sensibilidad", "atenuada", "fecha", "fluida"]) {
   $(k).oninput = tomarAjustes;
   $(k).onchange = tomarAjustes;
 }
@@ -380,7 +391,7 @@ function dibujar() {
 
 let antes = 0;
 function bucle(ms) {
-  if (ms - antes >= 45) {        /* 20 frames a second, as the watch */
+  if (ms - antes >= (cfg.fluida === "1" ? 45 : 78)) {   /* 12 or 20 a second, as the watch */
     t += Math.min(0.1, (ms - antes) / 1000);
     antes = ms;
     if (!$("verAod").checked) oir();

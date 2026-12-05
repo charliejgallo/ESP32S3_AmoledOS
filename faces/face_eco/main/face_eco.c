@@ -53,15 +53,19 @@
 
 #define FACE_ID     "face.eco"
 #define CFG_FILE    "face_eco.cfg"
-#define STEP_MS     50              /* 20 frames a second */
+#define STEP_MS     83              /* 12 frames a second: the battery's */
+#define STEP_FLUID  50              /* 20, when the page asks for "more fluid" */
+#define HIST_MS     50              /* the levels heard are kept this far apart,
+                                     * whatever the frame rate */
 #define NPIX        (FC_SW * FC_SH)
 
 #define MAXL        8               /* lines, at most */
 #define NPAR        512             /* steps along a line */
 #define NBAND       16
 #define FFT_N       256
-#define HIST        32              /* levels kept, one a frame */
-#define ECHO_STEP   2               /* frames between one ring and the next */
+#define HIST        32              /* levels kept, one every HIST_MS */
+#define ECHO_STEP   2               /* of them between one ring and the next:
+                                     * 100 ms */
 #define MAXRAYS     64
 
 /* The box round the time, in the scene's half-resolution pixels. */
@@ -112,6 +116,7 @@ typedef struct {
     int      sens;                  /* 0 low, 1 medium, 2 high */
     bool     date;
     bool     aod_lines;             /* dimmed: faint still lines too */
+    bool     fluid;                 /* 20 frames a second instead of 12 */
 } cfg_t;
 
 typedef struct {
@@ -170,6 +175,10 @@ typedef struct {
     int       tail_w;
     float     dc;
     float     level;                /* 0..1, smoothed */
+    float     level_prev;           /* ... at the frame before */
+    uint32_t  hist_acc;             /* ms since the newest entry of hist */
+    float     k_up, k_down;         /* this frame's smoothing, for its length */
+    float     kb_up, kb_down, kr_up, kr_down;
     float     hist[HIST];
     int       hist_w;
     float     band[NBAND];          /* 0..1 by the sensitivity (up to 2: not
@@ -283,6 +292,8 @@ static bool cfg_load(eco_t *e)
                 c->date = atoi(v) != 0;
             } else if (strcmp(k, "atenuada") == 0) {
                 c->aod_lines = strcmp(v, "lineas") == 0;
+            } else if (strcmp(k, "fluida") == 0) {
+                c->fluid = atoi(v) != 0;
             }
         }
         line = next;
@@ -592,7 +603,47 @@ static bool want_mic(eco_t *e)
 }
 
 /* Drains what the microphone has and turns it into the level and the bands. */
-static void listen(eco_t *e)
+/* How much of the way a smoothing that went 'c' of it in 50 ms goes in
+ * 'dt' ms: the lines answer the sound as fast at 12 frames a second as at 20. */
+static float ease(float c, uint32_t dt)
+{
+    return 1.0f - powf(1.0f - c, dt / 50.0f);
+}
+
+/* The level heard 'age' ms ago, between the entries of hist: the rings
+ * further out hear it later, 100 ms a ring, whatever the frame rate. */
+static float level_at(const eco_t *e, uint32_t age)
+{
+    if (age < e->hist_acc) {            /* newer than the newest entry */
+        float f = (float)age / e->hist_acc;
+        return e->level + (e->hist[e->hist_w] - e->level) * f;
+    }
+    age -= e->hist_acc;
+    int i = (int)(age / HIST_MS);
+    float f = (float)(age % HIST_MS) / HIST_MS;
+    if (i >= HIST - 1) {
+        return e->hist[(e->hist_w + 1) % HIST];
+    }
+    float a = e->hist[(e->hist_w - i + HIST) % HIST];
+    float b = e->hist[(e->hist_w - i - 1 + HIST) % HIST];
+    return a + (b - a) * f;
+}
+
+/* Keeps the levels heard every HIST_MS: the ones that fell inside this
+ * frame, interpolated between the level before it and the one now. */
+static void hist_push(eco_t *e, uint32_t dt_ms)
+{
+    e->hist_acc += dt_ms;
+    while (e->hist_acc >= HIST_MS) {
+        e->hist_acc -= HIST_MS;
+        float f = dt_ms ? 1.0f - (float)e->hist_acc / dt_ms : 1.0f;
+        e->hist_w = (e->hist_w + 1) % HIST;
+        e->hist[e->hist_w] = e->level_prev + (e->level - e->level_prev) * f;
+    }
+    e->level_prev = e->level;
+}
+
+static void listen(eco_t *e, uint32_t dt_ms)
 {
     float lvl_t = 0;
     float band_t[NBAND];
@@ -621,10 +672,9 @@ static void listen(eco_t *e)
         }
         bool warm = (uint32_t)aos_hal_uptime_ms() - e->mic_ms >= WARM_MS;
         if (total == 0 && warm) {
-            /* no block came this frame (they are 50 ms, as the frames are):
-             * the lines keep what they heard, rather than flicker to zero */
-            e->hist_w = (e->hist_w + 1) % HIST;
-            e->hist[e->hist_w] = e->level;
+            /* no block came this frame (they are 50 ms): the lines keep what
+             * they heard, rather than flicker to zero */
+            hist_push(e, dt_ms);
             return;
         }
         if (total > 0 && warm) {
@@ -661,13 +711,13 @@ static void listen(eco_t *e)
 
     lvl_t = lvl_t < 0 ? 0 : lvl_t > 1 ? 1 : lvl_t;
     /* quick to rise, slower to fall: a clap is seen, and lingers a little */
-    e->level += (lvl_t - e->level) * (lvl_t > e->level ? 0.55f : (heard ? 0.16f : 0.08f));
+    float up = e->k_up, down = heard ? e->k_down : ease(0.08f, dt_ms);
+    e->level += (lvl_t - e->level) * (lvl_t > e->level ? up : down);
     for (int b = 0; b < NBAND; b++) {
         float v = band_t[b] < 0 ? 0 : band_t[b] > 2 ? 2 : band_t[b];
-        e->band[b] += (v - e->band[b]) * (v > e->band[b] ? 0.6f : (heard ? 0.2f : 0.08f));
+        e->band[b] += (v - e->band[b]) * (v > e->band[b] ? e->kb_up : (heard ? e->kb_down : down));
     }
-    e->hist_w = (e->hist_w + 1) % HIST;
-    e->hist[e->hist_w] = e->level;
+    hist_push(e, dt_ms);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -729,7 +779,7 @@ static void lines_prepare(eco_t *e, bool still)
     memset(e->cand1, 0, sizeof(e->cand1));
     int16_t off[NPAR];
     for (int k = 0; k < n; k++) {
-        float lk = e->hist[(e->hist_w - k * ECHO_STEP + HIST * 4) % HIST];
+        float lk = level_at(e, (uint32_t)(k * ECHO_STEP * HIST_MS));
         float breath = 0.5f + 0.5f * sinf(e->t * 0.9f - k * 0.6f);
         CNT(sins, 1);
         float amp = still ? 0 : 0.5f + 0.5f * breath + lk * amax;
@@ -1003,7 +1053,7 @@ static void draw_rays(eco_t *e, bool still, int *y0, int *y1)
         rel = rel < 0 ? 0 : rel;
         float target = still ? 0 : e->level * rel;
         /* each ray its own falloff, so they settle like a meter's needles */
-        e->ray[j] += (target - e->ray[j]) * (target > e->ray[j] ? 0.65f : 0.14f);
+        e->ray[j] += (target - e->ray[j]) * (target > e->ray[j] ? e->kr_up : e->kr_down);
         float v = e->ray[j];
         float breath = still ? 0 : 0.5f + 0.5f * sinf(e->t * 1.1f + j * 0.45f);
         float len = 1.5f + breath * 1.5f + v * e->rlen[j];
@@ -1150,6 +1200,9 @@ static void fixed_sound(eco_t *e)
         e->band[b] = 0.9f * expf(-(b - 4) * (b - 4) / 18.0f) + 0.05f * b / NBAND;
         e->ray[b] = e->ray[b + 16] = e->ray[b + 32] = e->ray[b + 48] = 0.3f + 0.04f * b;
     }
+    e->hist_acc = 0;
+    e->kr_up = 0.65f;
+    e->kr_down = 0.14f;
     e->t = 3.3f;
     e->ph[0] = 1.1f;
     e->ph[1] = -2.3f;
@@ -1171,8 +1224,17 @@ static void frame(void *ctx, uint32_t dt_ms)
     }
 #endif
     mic_set(e, want_mic(e));
-    listen(e);
-    float dt = LV_MIN(dt_ms, 2 * STEP_MS) / 1000.0f;
+    /* the smoothings for this frame's length: as quick in seconds at 12
+     * frames a second as they were at 20 */
+    dt_ms = LV_MIN(dt_ms, 200);
+    e->k_up = ease(0.55f, dt_ms);
+    e->k_down = ease(0.16f, dt_ms);
+    e->kb_up = ease(0.6f, dt_ms);
+    e->kb_down = ease(0.2f, dt_ms);
+    e->kr_up = ease(0.65f, dt_ms);
+    e->kr_down = ease(0.14f, dt_ms);
+    listen(e, dt_ms);
+    float dt = dt_ms / 1000.0f;
     e->t += dt;
     /* the lines turn slowly by themselves, faster with sound */
     float sp = 0.35f + 2.2f * e->level;
@@ -1262,6 +1324,7 @@ static void set_aod(void *ctx, bool aod)
     if (aod) {
         mic_set(e, false);
         e->level = 0;
+        e->level_prev = 0;
         memset(e->hist, 0, sizeof(e->hist));
         memset(e->band, 0, sizeof(e->band));
         memset(e->ray, 0, sizeof(e->ray));
@@ -1289,6 +1352,26 @@ static void destroy(void *ctx)
     lv_free(e);
 }
 
+/* The frame rate is the face's description, which the host reads when it
+ * mounts the face (on the watch the module is opened, and this called, every
+ * time): so "more fluid" is read from the file here, and a change from the
+ * page shows the next time the face is mounted (back from an app, or chosen
+ * again), not while it is on the screen. */
+static bool cfg_fluid(void)
+{
+    char path[128], txt[256];
+    cfg_path(path, sizeof(path));
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        return false;
+    }
+    size_t got = fread(txt, 1, sizeof(txt) - 1, f);
+    fclose(f);
+    txt[got] = '\0';
+    const char *p = strstr(txt, "fluida=");
+    return p && (p == txt || p[-1] == '\n') && p[7] == '1';
+}
+
 static bool eco_get(aos_watchface_t *face)
 {
     face->id       = FACE_ID;
@@ -1298,7 +1381,7 @@ static bool eco_get(aos_watchface_t *face)
     face->set_aod  = set_aod;
     face->destroy  = destroy;
     face->frame    = frame;
-    face->frame_ms = STEP_MS;
+    face->frame_ms = cfg_fluid() ? STEP_FLUID : STEP_MS;
     return true;
 }
 
