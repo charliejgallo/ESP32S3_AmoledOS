@@ -698,6 +698,8 @@ static void open_day(cr_t *c, int32_t day)
         }
         c->g.r.secs = 95;
         c->g.r.flags |= CR_F_STARTED;
+        c->dirty = true;
+        save_now(c);
         cr_play_start(&c->g);
     }
     set_keyboard(c);

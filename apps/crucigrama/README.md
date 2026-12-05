@@ -131,12 +131,18 @@ the generator manages with them, using more 4 and 5.
 shapes that are symmetric under a half turn, have every white square in an
 across word and a down word (all crossed, as in a mini), no word shorter
 than three letters, and all the white squares connected. The open ones are
-tried more often (none to four black squares; six and eight are rarer). It
-fills by backtracking, the most constrained word first, its candidates in
-order of how little they were used. A puzzle is kept only if no word in it
-came up in the last 90 puzzles of its language, no word is used more than
-three times in the whole year, and no clue names another answer of the
-same grid. The same seed gives the same pack.
+tried more often (none to four black squares; six and eight are rarer, and
+a shape with many three-letter words is tried less, because those words are
+the scarce ones). It fills by backtracking, the most constrained word
+first, over an index of only the words allowed at that moment, its
+candidates at random with the less used a little ahead. A puzzle is kept
+only if none of its words came up recently in its language (10 puzzles for
+a 3-letter word, 30 for a 4, 90 for a 5), no word passes its yearly cap
+(12, 5, 3), and no clue names another answer of 4 letters or more of the
+same grid. When the end of the year gets stuck (300 grids in a row that do
+not fill), the caps ease by a quarter and the build log says so: Spanish
+and German needed it once or twice near the end. The same seed gives the
+same pack; a build takes about 25 minutes.
 
 **Reviewed by hand:** three whole puzzles per language (es #17, #140, #301; en and de #33, #190, #352) and random lexicon samples were read for correctness, clarity and taste. Taken out or rewritten after that review: VINOS (alcohol, `lex/es_drop.txt`), GRAPE and GABEN (clues). The rarest fill is verb forms such as ROÍ or REÍ, clued with "(yo)".
 
@@ -185,6 +191,10 @@ Development switches (simulator only): `CR_LANG=xx`, `CR_SCREEN=n` (1 the
 puzzle, 2 the calendar, 3 the hints, 4 solved), `CR_FILL=k` (all but k
 squares written), `CR_DAY=n` (today moved n days), `CR_PUZ=i` (today's is
 puzzle i), `CR_HELP=1` (screen 4 solves it with help).
+
+Checked in the simulator: a touch script through the whole app (typing,
+erasing, the hints, the calendar, a past day, back to the menu and out of
+the app to the launcher) runs clean under AddressSanitizer.
 
 ## To measure on the watch
 
