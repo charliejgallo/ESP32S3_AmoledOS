@@ -124,9 +124,12 @@ the default; the faint photo adds a quarter to it.
 
 Echo's settings are `face_eco.cfg` beside the face, `key=value` lines written
 by its page (`estilo`, `color1`, `color2`, `hora`, `lineas`, `grosor`,
-`sensibilidad`, `fecha`, `atenuada`); the face reads it when it is made,
+`sensibilidad`, `fecha`, `atenuada`, `fluida`); the face reads it when it is made,
 when the screen lights and every 10 s while it is lit. It keeps no
-preference.
+preference. It draws 12 frames a second (at 19 it drained the battery
+lit at 40-60 %/h against Digital's 34-35), and 20 with `fluida=1`: the frame rate
+is the face's description, which the host reads when it mounts the face, so
+that key is read there and shows the next time it is mounted.
 
 It is the first face that uses the microphone (`aos_hal_mic_open`, the
 tuner's and the walkie's). It opens it only while the face is live and
