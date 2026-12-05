@@ -553,9 +553,9 @@ static bool module_open(const char *filename, uint32_t index,
     }
 
     uint32_t abi = abi_fn();
-    if (abi != AOS_ABI_VERSION) {
-        ESP_LOGE(TAG, "%s uses ABI %u and the firmware expects %u: rebuild it",
-                 filename, (unsigned)abi, (unsigned)AOS_ABI_VERSION);
+    if (abi < AOS_ABI_MIN || abi > AOS_ABI_VERSION) {
+        ESP_LOGE(TAG, "%s uses ABI %u and the firmware takes %u to %u: rebuild it",
+                 filename, (unsigned)abi, (unsigned)AOS_ABI_MIN, (unsigned)AOS_ABI_VERSION);
         module_release(handle, NULL);
         return false;
     }

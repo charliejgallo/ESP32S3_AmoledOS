@@ -38,6 +38,9 @@ WANT=("$@")
 
 files=()
 dirs=()                 # where each one goes: dir=apps, or dir=faces
+cuts=()                 # temporary directories with a pack's parts
+stale=()                # dest/name.N: the first part number a pack no longer has
+PART=7340032            # 7 MB: the portal takes 8 MB per upload
 pages=0
 for d in $ROOT/apps/*(/) $ROOT/faces/face_*(/N); do
     name=${d:t}
@@ -49,14 +52,36 @@ for d in $ROOT/apps/*(/) $ROOT/faces/face_*(/N); do
     so=($d/build/*.so(.N))
     (( ${#so[@]} )) && { files+=($so[1]); dirs+=($dest); }
     # an app's own data pack (golf's art): it goes next to the .so. A pack
-    # over the portal's 8 MB per upload comes in parts under assets/card/
-    # (monsterhop.pak, monsterhop.pak.1...), which the app reads as one file
-    if [ -d $d/assets/card ]; then
-        for pak in $d/assets/card/*.pak*(.N); do files+=($pak); dirs+=($dest); done
-    else
-        for pak in $d/assets/*.pak(.N); do files+=($pak); dirs+=($dest); done
-    fi
+    # over the portal's 8 MB per upload goes in 7 MB parts (monsterhop.pak,
+    # monsterhop.pak.1...), which the app reads as one file. The parts are
+    # cut here from assets/<name>.pak, every time: the ones pack_assets.py
+    # leaves in assets/card/ are not in git, and a checkout that got a new
+    # pack through a merge kept the old parts (2026-12-05: Monster Hop's of
+    # 22/9 against the pack of 28/9; the upload of the first part failed and
+    # the portal left it empty on the card).
+    paks=($d/assets/*.pak(.N))
+    (( ${#paks[@]} )) || paks=($d/assets/card/*.pak*(.N))      # a card-only pack
+    for pak in $paks; do
+        size=$(wc -c < $pak | tr -d ' ')
+        if [[ $pak == */card/* ]] || (( size <= 8000000 )); then
+            files+=($pak); dirs+=($dest)
+            continue
+        fi
+        cut=$(mktemp -d)
+        cuts+=($cut)
+        n=$(( (size + PART - 1) / PART ))
+        for (( i = 0; i < n; i++ )); do
+            part=$cut/${pak:t}
+            (( i )) && part=$part.$i
+            dd if=$pak of=$part bs=$PART skip=$i count=1 2>/dev/null
+            files+=($part); dirs+=($dest)
+        done
+        # a pack that shrank: the parts after the last must go, or the app
+        # reads them as the rest of the file
+        stale+=("$dest/${pak:t}.$n")
+    done
 done
+(( ${#cuts[@]} )) && trap "rm -rf ${(j: :)cuts}" EXIT
 (( ${#files[@]} )) || { echo "no .so found - run ./tools/build_apps.sh first"; exit 1; }
 
 echo "== ${#files[@]} files ($pages pages) -> $HOST =="
@@ -65,7 +90,8 @@ for (( k = 1; k <= ${#files[@]}; k++ )); do
     f=$files[$k]
     name=${f:t}
     size=$(wc -c < $f | tr -d ' ')
-    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+    # 7 MB took 70 s on 2026-12-05: a minute plus 50 KB/s
+    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time $(( 60 + size / 50000 )) \
         -X POST "http://$HOST/api/upload?dir=$dirs[$k]&name=$name" --data-binary "@$f") || code=000
     if [[ $code == 2* ]]; then
         printf "   %-18s %7s B  ok\n" $name $size
@@ -76,6 +102,12 @@ for (( k = 1; k <= ${#files[@]}; k++ )); do
     fi
 done
 echo "   $total bytes in total"
+for s in $stale; do
+    base=${s:t:r} k=${s:e}
+    for (( j = k; j < k + 4; j++ )); do
+        curl -s -o /dev/null --max-time 10 -X POST "http://$HOST/api/delete?dir=${s:h}&name=$base.$j"
+    done
+done
 echo
 if (( ${#files[@]} == pages )); then
     echo "only pages: no restart, reload the page in the browser"

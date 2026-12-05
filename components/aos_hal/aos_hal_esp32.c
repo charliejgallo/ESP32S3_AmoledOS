@@ -326,6 +326,7 @@ static char            s_net_ip[16] = "0.0.0.0";
 /* -------------------------------------------------------------------------- */
 
 #include "aos_prefs_kv.h"
+#include "aos_app_prefs_internal.h"
 
 /* One line in the log the first time the NVS refuses, not one per write. */
 static void nvs_refused(const char *key, esp_err_t err)
@@ -732,6 +733,7 @@ void aos_hal_shutdown(void)
     ESP_LOGI(TAG, "powering off through the PMU");
     battery_stats_save();
     aos_steps_flush();
+    aos_app_prefs_flush();
     aos_board_pmu_shutdown();
 }
 
@@ -1251,6 +1253,8 @@ bool aos_hal_sd_release(void)
     }
     /* the player reads the card: an open file under an unmount does not end well */
     aos_hal_player_stop();
+    /* the apps' preferences waiting to be written, while there is a card */
+    aos_app_prefs_forget();
     /* esp_vfs_fat_sdcard_unmount() also deinits the SDMMC host and frees the
      * card: whoever takes over starts from a cold host. */
     esp_err_t e = bsp_sdcard_unmount();
@@ -1269,6 +1273,7 @@ bool aos_hal_sd_reclaim(void)
         return true;
     }
     s_sd_mounted = (bsp_sdcard_mount() == ESP_OK);
+    aos_app_prefs_forget();
     ESP_LOGI(TAG, "microSD %s", s_sd_mounted ? "mounted again" : "did not come back");
     return s_sd_mounted;
 }
@@ -1276,6 +1281,7 @@ bool aos_hal_sd_reclaim(void)
 void aos_hal_sd_mark_mounted(bool mounted)
 {
     s_sd_mounted = mounted;
+    aos_app_prefs_forget();     /* the computer may have changed the files */
 }
 
 /* -------------------------------------------------------------------------- */
@@ -6279,6 +6285,7 @@ static void night_enter(int64_t now, int64_t wake_at, bool test)
     battery_stats_save();
     aos_steps_flush();
     aos_stats_flush();
+    aos_app_prefs_flush();
     s_night.magic      = NIGHT_MAGIC;
     s_night.wake_at    = wake_at;
     s_night.nights++;

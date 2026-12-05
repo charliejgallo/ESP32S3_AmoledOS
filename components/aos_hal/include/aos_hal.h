@@ -546,6 +546,25 @@ typedef void (*aos_hal_pref_visit_t)(const char *key, bool is_str, int32_t v,
                                      const char *s, void *ctx);
 int  aos_hal_pref_foreach(aos_hal_pref_visit_t visit, void *ctx);
 
+/* A card app's own preferences: the same calls with the app's name first,
+ * kept in <card>/data/<app>.prefs instead of the NVS (aos_app_prefs.c).
+ * A key the file lacks is moved there from the NVS the first time it is
+ * read; a few system keys (Radio's) stay in the NVS; without a card it is
+ * aos_hal_pref_* again. An app does not call these by hand: the build turns
+ * its aos_hal_pref_* into them (docs/internal/PLAN-PREFS-SD.md). */
+bool aos_hal_app_pref_get_i32(const char *app, const char *key, int32_t *out);
+bool aos_hal_app_pref_set_i32(const char *app, const char *key, int32_t value);
+bool aos_hal_app_pref_get_str(const char *app, const char *key, char *out, size_t out_len);
+bool aos_hal_app_pref_set_str(const char *app, const char *key, const char *value);
+bool aos_hal_app_pref_erase(const char *app, const char *key);
+
+/* Every card app's preferences, file by file (an app's keys come together),
+ * for the portal's backup; what is waiting to be written is written first.
+ * Returns how many keys. Without a card, none. */
+typedef void (*aos_hal_app_pref_visit_t)(const char *app, const char *key, bool is_str,
+                                         int32_t v, const char *s, void *ctx);
+int  aos_hal_app_pref_foreach(aos_hal_app_pref_visit_t visit, void *ctx);
+
 /* -------------------------------------------------------------------------- */
 /* Audio (ES8311 + speaker + microphone)                                       */
 /* -------------------------------------------------------------------------- */
@@ -1950,6 +1969,29 @@ bool aos_hal_ftm_responder(bool on);                          /* softAP up/down 
 bool aos_hal_ftm_responder_info(uint8_t mac[6], uint8_t *channel); /* what the initiator needs */
 bool aos_hal_ftm_measure(const uint8_t mac[6], uint8_t channel, uint8_t frames);
 bool aos_hal_ftm_result(aos_ftm_result_t *out);
+
+/* -------------------------------------------------------------------------- */
+/* A card app's preferences go to its own file (aos_app_prefs.c)              */
+/*                                                                            */
+/* apps/common.cmake builds every card app with -DAOS_APP_STORE_ID=<its       */
+/* name> (sim/CMakeLists.txt does the same for the apps it builds in), and    */
+/* here its aos_hal_pref_* become aos_hal_app_pref_* with that name: the app  */
+/* keeps its code and its records go to <card>/data/<name>.prefs. The         */
+/* firmware and the watchfaces never define it: they stay in the NVS, which   */
+/* works without a card. Last in the file, after every prototype, so the      */
+/* declarations above are left alone.                                         */
+/* -------------------------------------------------------------------------- */
+
+#ifdef AOS_APP_STORE_ID
+#define AOS_APP_STORE_STR2(x) #x
+#define AOS_APP_STORE_STR(x)  AOS_APP_STORE_STR2(x)
+#define AOS_APP_STORE         AOS_APP_STORE_STR(AOS_APP_STORE_ID)
+#define aos_hal_pref_get_i32(k, o)    aos_hal_app_pref_get_i32(AOS_APP_STORE, (k), (o))
+#define aos_hal_pref_set_i32(k, v)    aos_hal_app_pref_set_i32(AOS_APP_STORE, (k), (v))
+#define aos_hal_pref_get_str(k, o, n) aos_hal_app_pref_get_str(AOS_APP_STORE, (k), (o), (n))
+#define aos_hal_pref_set_str(k, v)    aos_hal_app_pref_set_str(AOS_APP_STORE, (k), (v))
+#define aos_hal_pref_erase(k)         aos_hal_app_pref_erase(AOS_APP_STORE, (k))
+#endif
 
 #ifdef __cplusplus
 }

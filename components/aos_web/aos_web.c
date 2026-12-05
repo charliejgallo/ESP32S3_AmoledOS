@@ -3733,7 +3733,10 @@ static esp_err_t menu_post_handler(httpd_req_t *req)
  * the portal saves; the WiFi credentials only when asked for. POST
  * /api/respaldo takes them back as plain lines, "i<TAB>key<TAB>value" or
  * "s<TAB>key<TAB>value": the page reads the JSON and sends that, so the
- * firmware never needs a JSON parser. menu.txt travels in the same file and
+ * firmware never needs a JSON parser. The card apps' own preferences
+ * (<card>/data/<app>.prefs, since v0.20.0) come after them, under "apps",
+ * and go back as the same lines with "@<app><TAB>" in front.
+ * menu.txt travels in the same file and
  * goes back through /api/menu. Most preferences are read at boot, so the page
  * offers the restart afterwards.
  * -------------------------------------------------------------------------- */
@@ -3794,6 +3797,39 @@ static void respaldo_visit(const char *key, bool is_str, int32_t v, const char *
     c->n++;
 }
 
+typedef struct {
+    httpd_req_t *req;
+    char app[32];               /* the one whose array is open */
+    int  n;
+} respaldo_apps_t;
+
+static void respaldo_app_visit(const char *app, const char *key, bool is_str, int32_t v,
+                               const char *s, void *ctx)
+{
+    respaldo_apps_t *c = (respaldo_apps_t *)ctx;
+    char item[700];
+    int len = 0;
+    if (strcmp(c->app, app) != 0) {
+        char a[40];
+        json_escape(a, sizeof(a), app);
+        len = snprintf(item, sizeof(item), "%s\"%s\":[", c->app[0] ? "]," : "", a);
+        snprintf(c->app, sizeof(c->app), "%s", app);
+    } else {
+        item[len++] = ',';
+    }
+    char k[40];
+    json_escape(k, sizeof(k), key);
+    if (is_str) {
+        char val[512];
+        json_escape(val, sizeof(val), s);
+        snprintf(item + len, sizeof(item) - (size_t)len, "{\"k\":\"%s\",\"s\":\"%s\"}", k, val);
+    } else {
+        snprintf(item + len, sizeof(item) - (size_t)len, "{\"k\":\"%s\",\"i\":%ld}", k, (long)v);
+    }
+    httpd_resp_sendstr_chunk(c->req, item);
+    c->n++;
+}
+
 static esp_err_t respaldo_get_handler(httpd_req_t *req)
 {
     char query[32] = "", v[4] = "";
@@ -3812,13 +3848,16 @@ static esp_err_t respaldo_get_handler(httpd_req_t *req)
     httpd_resp_sendstr_chunk(req, item);
     respaldo_ctx_t ctx = { .req = req, .wifi = v[0] == '1', .n = 0 };
     aos_hal_pref_foreach(respaldo_visit, &ctx);
-    httpd_resp_sendstr_chunk(req, "]}");
+    httpd_resp_sendstr_chunk(req, "],\"apps\":{");
+    respaldo_apps_t apps = { .req = req };
+    aos_hal_app_pref_foreach(respaldo_app_visit, &apps);
+    httpd_resp_sendstr_chunk(req, apps.app[0] ? "]}}" : "}}");
     return httpd_resp_sendstr_chunk(req, NULL);
 }
 
 static esp_err_t respaldo_post_handler(httpd_req_t *req)
 {
-    if (req->content_len <= 0 || req->content_len > 32 * 1024) {
+    if (req->content_len <= 0 || req->content_len > 64 * 1024) {
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "respaldo vacio o demasiado grande");
         return ESP_FAIL;
     }
@@ -3844,6 +3883,24 @@ static esp_err_t respaldo_post_handler(httpd_req_t *req)
     int aplicados = 0, omitidos = 0;
     char *save = NULL;
     for (char *line = strtok_r(body, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        /* "@<app><TAB>" first: one of a card app's own preferences, back to
+         * its file; with no card it is skipped, not sent to the NVS */
+        const char *app = NULL;
+        if (line[0] == '@') {
+            char *tab = strchr(line, '\t');
+            bool ok = tab && tab - line > 1 && tab - line < 32 && aos_hal_sd_present();
+            for (char *c = line + 1; ok && c < tab; c++) {
+                ok = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') ||
+                     (*c >= '0' && *c <= '9') || *c == '_' || *c == '-';
+            }
+            if (!ok) {
+                omitidos++;
+                continue;
+            }
+            *tab = '\0';
+            app = line + 1;
+            line = tab + 1;
+        }
         char *t1 = strchr(line, '\t');
         char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
         if (!t1 || !t2 || t1 - line != 1) {
@@ -3854,8 +3911,16 @@ static esp_err_t respaldo_post_handler(httpd_req_t *req)
         *t2 = '\0';
         const char *key = t1 + 1, *val = t2 + 1;
         size_t kl = strlen(key);
-        if (kl == 0 || kl > 15 || pref_de_este_reloj(key) || pref_del_acceso(key)) {     /* 15: NVS's key limit */
+        if (kl == 0 || kl > (app ? 31u : 15u) ||           /* 15: NVS's key limit */
+            pref_de_este_reloj(key) || pref_del_acceso(key)) {
             omitidos++;
+            continue;
+        }
+        if (app) {
+            bool ok = line[0] == 'i' ? aos_hal_app_pref_set_i32(app, key, (int32_t)strtol(val, NULL, 10))
+                    : line[0] == 's' ? aos_hal_app_pref_set_str(app, key, val)
+                    : line[0] == 'x' ? aos_hal_app_pref_erase(app, key) : false;
+            ok ? aplicados++ : omitidos++;
             continue;
         }
         /* 'x' erases the key: a backup can take a preference away, and

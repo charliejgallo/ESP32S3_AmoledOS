@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 2933 simbolos.
+ * Total: 2968 simbolos.
  */
 
 #include <stddef.h>
@@ -55,6 +55,8 @@ extern int aos_app_pato_get;
 extern int aos_app_pcremote_get;
 extern int aos_app_photos_get;
 extern int aos_app_pomodoro_get;
+extern int aos_app_prefs_flush;
+extern int aos_app_prefs_forget;
 extern int aos_app_remote_get;
 extern int aos_app_settings_get;
 extern int aos_app_stopwatch_get;
@@ -125,6 +127,10 @@ extern int aos_face_flip_get;
 extern int aos_face_minimal_get;
 extern int aos_face_nixie_get;
 extern int aos_face_rings_get;
+extern int aos_fetch_clock;
+extern int aos_fetch_get;
+extern int aos_fetch_reason;
+extern int aos_fetch_text;
 extern int aos_folder_font;
 extern int aos_folder_glyph_codepoint;
 extern int aos_folder_glyph_count;
@@ -142,6 +148,12 @@ extern int aos_hal_aod_brightness_get;
 extern int aos_hal_aod_brightness_set;
 extern int aos_hal_aod_enable;
 extern int aos_hal_aod_enabled;
+extern int aos_hal_app_pref_erase;
+extern int aos_hal_app_pref_foreach;
+extern int aos_hal_app_pref_get_i32;
+extern int aos_hal_app_pref_get_str;
+extern int aos_hal_app_pref_set_i32;
+extern int aos_hal_app_pref_set_str;
 extern int aos_hal_audio_foreground;
 extern int aos_hal_audio_is_playing;
 extern int aos_hal_audio_stop;
@@ -488,6 +500,13 @@ extern int aos_icon_set_ops;
 extern int aos_icon_source;
 extern int aos_icon_tables;
 extern int aos_imu_start;
+extern int aos_kvfile_clear;
+extern int aos_kvfile_del;
+extern int aos_kvfile_find;
+extern int aos_kvfile_load;
+extern int aos_kvfile_put_i32;
+extern int aos_kvfile_put_str;
+extern int aos_kvfile_save;
 extern int aos_label;
 extern int aos_label_boxed;
 extern int aos_label_scaled;
@@ -537,6 +556,13 @@ extern int aos_pair_ui_cancel;
 extern int aos_pair_ui_suppress;
 extern int aos_pair_ui_tick;
 extern int aos_pair_ui_visible;
+extern int aos_prefs_kv_count;
+extern int aos_prefs_kv_erase;
+extern int aos_prefs_kv_foreach;
+extern int aos_prefs_kv_get_i32;
+extern int aos_prefs_kv_get_str;
+extern int aos_prefs_kv_set_i32;
+extern int aos_prefs_kv_set_str;
 extern int aos_quick_set_bt;
 extern int aos_quick_set_dnd;
 extern int aos_quick_set_wifi;
@@ -615,6 +641,15 @@ extern int aos_ui_touch_map;
 extern int aos_ui_touch_raw;
 extern int aos_ui_touch_stats;
 extern int aos_ui_unregister_app;
+extern int aos_update_cancel;
+extern int aos_update_check;
+extern int aos_update_install;
+extern int aos_update_newer;
+extern int aos_update_notes;
+extern int aos_update_rollback;
+extern int aos_update_set_source;
+extern int aos_update_source;
+extern int aos_update_status;
 extern int aos_usb_console_on_cdc;
 extern int aos_usb_copy;
 extern int aos_usb_disk_card_away;
@@ -2991,6 +3026,8 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_app_pcremote_get),
     ESP_ELFSYM_EXPORT(aos_app_photos_get),
     ESP_ELFSYM_EXPORT(aos_app_pomodoro_get),
+    ESP_ELFSYM_EXPORT(aos_app_prefs_flush),
+    ESP_ELFSYM_EXPORT(aos_app_prefs_forget),
     ESP_ELFSYM_EXPORT(aos_app_remote_get),
     ESP_ELFSYM_EXPORT(aos_app_settings_get),
     ESP_ELFSYM_EXPORT(aos_app_stopwatch_get),
@@ -3061,6 +3098,10 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_face_minimal_get),
     ESP_ELFSYM_EXPORT(aos_face_nixie_get),
     ESP_ELFSYM_EXPORT(aos_face_rings_get),
+    ESP_ELFSYM_EXPORT(aos_fetch_clock),
+    ESP_ELFSYM_EXPORT(aos_fetch_get),
+    ESP_ELFSYM_EXPORT(aos_fetch_reason),
+    ESP_ELFSYM_EXPORT(aos_fetch_text),
     ESP_ELFSYM_EXPORT(aos_folder_font),
     ESP_ELFSYM_EXPORT(aos_folder_glyph_codepoint),
     ESP_ELFSYM_EXPORT(aos_folder_glyph_count),
@@ -3078,6 +3119,12 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_aod_brightness_set),
     ESP_ELFSYM_EXPORT(aos_hal_aod_enable),
     ESP_ELFSYM_EXPORT(aos_hal_aod_enabled),
+    ESP_ELFSYM_EXPORT(aos_hal_app_pref_erase),
+    ESP_ELFSYM_EXPORT(aos_hal_app_pref_foreach),
+    ESP_ELFSYM_EXPORT(aos_hal_app_pref_get_i32),
+    ESP_ELFSYM_EXPORT(aos_hal_app_pref_get_str),
+    ESP_ELFSYM_EXPORT(aos_hal_app_pref_set_i32),
+    ESP_ELFSYM_EXPORT(aos_hal_app_pref_set_str),
     ESP_ELFSYM_EXPORT(aos_hal_audio_foreground),
     ESP_ELFSYM_EXPORT(aos_hal_audio_is_playing),
     ESP_ELFSYM_EXPORT(aos_hal_audio_stop),
@@ -3424,6 +3471,13 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_icon_source),
     ESP_ELFSYM_EXPORT(aos_icon_tables),
     ESP_ELFSYM_EXPORT(aos_imu_start),
+    ESP_ELFSYM_EXPORT(aos_kvfile_clear),
+    ESP_ELFSYM_EXPORT(aos_kvfile_del),
+    ESP_ELFSYM_EXPORT(aos_kvfile_find),
+    ESP_ELFSYM_EXPORT(aos_kvfile_load),
+    ESP_ELFSYM_EXPORT(aos_kvfile_put_i32),
+    ESP_ELFSYM_EXPORT(aos_kvfile_put_str),
+    ESP_ELFSYM_EXPORT(aos_kvfile_save),
     ESP_ELFSYM_EXPORT(aos_label),
     ESP_ELFSYM_EXPORT(aos_label_boxed),
     ESP_ELFSYM_EXPORT(aos_label_scaled),
@@ -3473,6 +3527,13 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_pair_ui_suppress),
     ESP_ELFSYM_EXPORT(aos_pair_ui_tick),
     ESP_ELFSYM_EXPORT(aos_pair_ui_visible),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_count),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_erase),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_foreach),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_get_i32),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_get_str),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_set_i32),
+    ESP_ELFSYM_EXPORT(aos_prefs_kv_set_str),
     ESP_ELFSYM_EXPORT(aos_quick_set_bt),
     ESP_ELFSYM_EXPORT(aos_quick_set_dnd),
     ESP_ELFSYM_EXPORT(aos_quick_set_wifi),
@@ -3551,6 +3612,15 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_ui_touch_raw),
     ESP_ELFSYM_EXPORT(aos_ui_touch_stats),
     ESP_ELFSYM_EXPORT(aos_ui_unregister_app),
+    ESP_ELFSYM_EXPORT(aos_update_cancel),
+    ESP_ELFSYM_EXPORT(aos_update_check),
+    ESP_ELFSYM_EXPORT(aos_update_install),
+    ESP_ELFSYM_EXPORT(aos_update_newer),
+    ESP_ELFSYM_EXPORT(aos_update_notes),
+    ESP_ELFSYM_EXPORT(aos_update_rollback),
+    ESP_ELFSYM_EXPORT(aos_update_set_source),
+    ESP_ELFSYM_EXPORT(aos_update_source),
+    ESP_ELFSYM_EXPORT(aos_update_status),
     ESP_ELFSYM_EXPORT(aos_usb_console_on_cdc),
     ESP_ELFSYM_EXPORT(aos_usb_copy),
     ESP_ELFSYM_EXPORT(aos_usb_disk_card_away),

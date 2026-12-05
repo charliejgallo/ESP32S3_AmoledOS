@@ -73,3 +73,18 @@ foreach(_comp ${_aos_components})
         endif()
     endforeach()
 endforeach()
+
+# Las preferencias de una app de la tarjeta van a su propio archivo,
+# <tarjeta>/data/<app>.prefs, y no a la NVS (aos_app_prefs.c,
+# docs/internal/PLAN-PREFS-SD.md). Con este -D, aos_hal.h convierte sus
+# aos_hal_pref_* en aos_hal_app_pref_* con el nombre de la app; el codigo de la
+# app no cambia. Solo para lo que esta en apps/: las esferas tambien incluyen
+# este archivo y se quedan en la NVS, porque andan sin tarjeta. Un nombre
+# pelado, sin comillas: project_so() arma la linea de comandos a mano (ver
+# arriba, las fuentes) y aos_hal.h lo pasa a texto.
+get_filename_component(_aos_apps_dir "${AOS_ROOT}/apps" REALPATH)
+get_filename_component(_aos_parent "${CMAKE_SOURCE_DIR}" DIRECTORY)
+get_filename_component(_aos_parent "${_aos_parent}" REALPATH)
+if(_aos_parent STREQUAL _aos_apps_dir)
+    idf_build_set_property(COMPILE_DEFINITIONS "AOS_APP_STORE_ID=${CMAKE_PROJECT_NAME}" APPEND)
+endif()
