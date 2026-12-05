@@ -21,13 +21,16 @@
  *   - rays: short bars all round the time, one per band (the bass at the
  *     bottom, the treble at the top, the same on both sides), a spectrum.
  *
- * Rings and waves are drawn per pixel from three tables made once (the
- * distance to the box round the time, where along it, and how much a step
- * of that distance is on the screen), so a line of any shape costs the same:
- * each pixel asks the few lines near it how far it is from them. Rays are
- * thick lines (face_draw.h). The scene is at half resolution and only the
- * rows that changed go to the panel (fk_show); the time and the date are
- * masks at full resolution over it (face_clock.h).
+ * Rings and waves are drawn per pixel: the rings from a table made once for
+ * a quarter of the scene (the distance to the box round the time, where
+ * along it, and how much a step of that distance is on the screen), the
+ * waves from the row and the column; so a line of any shape costs the same.
+ * Each pixel asks only the lines that can reach it, from a table of them per
+ * distance and sixteenth of the way along, made each frame. Rays are thick
+ * lines, in one pass. It draws straight into the scene, at half resolution,
+ * and presents only the rows with a line now or last frame; the time and the
+ * date are masks at full resolution over it (face_clock.h). What a frame
+ * costs, before and after making it fast, is in its README.
  *
  * Settings: face_eco.cfg beside the face, key=value lines written by its page
  * in the portal (estilo, color1, color2, hora, lineas, grosor, sensibilidad,
@@ -75,11 +78,28 @@
 #define TIME_SCALE  1.5f
 
 #define GLOW_N      80              /* the glow's table, 1/16 px: 5 px */
+#define QW          CX              /* rings: a quarter of the scene, the */
+#define QH          CY              /* rest is its mirror */
+#define RQ          160             /* the candidates' table, one per px out */
+#define NSEC        16              /* ... and per sixteenth of the way along */
+#define SEC_SHIFT   5               /* NPAR / NSEC = 32 */
+#define SINL        1024            /* the sine table */
 
 #define HOLD_MS     10000           /* deaf this long after a toast or a
                                      * notification: an alarm rings with beeps,
                                      * which the codec drops while listening */
 #define WARM_MS     300             /* the first samples: the tap that woke it */
+
+/* The simulator's bench (ECO_BENCH=1): what a frame costs in the operations
+ * that are dear on the S3, since the Mac's times say nothing about the board:
+ * pixel x line evaluations, sinf and sqrtf calls, and bytes moved through
+ * PSRAM (tables read, buffers written, compared and copied). */
+#ifdef AOS_SIM_BUILTIN
+static struct { bool on; uint32_t frames, evals, sins, sqrts, bytes, t0; } s_cnt;
+#define CNT(f, n) (s_cnt.f += (uint32_t)(n))
+#else
+#define CNT(f, n) ((void)0)
+#endif
 
 enum { ST_RINGS = 0, ST_WAVES, ST_RAYS };
 enum { TH_THIN = 0, TH_MID, TH_THICK };
@@ -100,22 +120,36 @@ typedef struct {
     uint32_t  cfg_ms;
     char      cfg_sig[256];         /* the file as last read */
 
-    /* per pixel of the scene, PSRAM */
-    int16_t  *rho;                  /* distance outwards, 1/16 px */
-    uint16_t *par;                  /* where along the line, 0..NPAR-1 */
-    uint8_t  *invg;                 /* screen px per unit of rho, Q6 */
+    /* rings: per pixel of a quarter of the scene (the other three are its
+     * mirror), PSRAM: the distance outwards, 1/16 px (low 16 bits, signed);
+     * where along the line within the quarter, 0..NPAR/4 (bits 16-23); and
+     * screen px per unit of that distance, Q6 (bits 24-31) */
+    uint32_t *quad;
+    /* waves: the distance is the row's, the place along the column's */
+    int16_t   rowrho[FC_SH];
+    uint16_t  colpar[FC_SW];
     int       built;                /* the style the tables are for, -1 none */
 
     /* the lines of this frame */
-    int16_t   off[MAXL][NPAR];      /* each line's displacement, 1/16 px */
-    uint8_t   slope[MAXL][NPAR];    /* 1/sqrt(1 + its slope^2), Q8: a steep
-                                     * stretch of a line is nearer than its
-                                     * distance outwards says */
+    /* each line at each step along it: its displacement, 1/16 px (low 16
+     * bits, signed), and 1/sqrt(1 + its slope^2), Q8 (bits 16-23): a steep
+     * stretch of a line is nearer than its distance outwards says */
+    int32_t   line[MAXL][NPAR];
     int32_t   base[MAXL];           /* each line's distance, 1/16 px */
     uint8_t   lr[MAXL], lg[MAXL], lb[MAXL];
     uint8_t   glow[GLOW_N];
-    int32_t   rmin, rmax;           /* where any line can reach, 1/16 px */
-    float     sinT[NPAR];
+    int       glow_n;               /* where the glow stops showing */
+    /* each line's colour times the glow, three 10-bit lanes of half the
+     * 8-bit value, so a pixel adds them in one go */
+    uint32_t  glowc[MAXL][GLOW_N];
+    /* which lines can reach a pixel this far out (px), in this sixteenth of
+     * the way along: [cand0, cand1) */
+    uint8_t   cand0[NSEC][RQ], cand1[NSEC][RQ];
+    float     sinT[NPAR];           /* half a sine across the waves */
+    float     sinL[SINL];           /* a whole one, for the shapes */
+    uint8_t   slopeL[256];          /* 1/sqrt(1 + x^2), Q8, x in steps of 1/32 */
+    int16_t   shown0, shown1;       /* the rows the last frame drew lines in */
+    bool      full;                 /* present every row next time */
 
     /* rays: where each starts and which way it points, screen half-px */
     int       nrays;
@@ -270,45 +304,40 @@ static void build_rings(eco_t *e)
     const float reff = RAD + 18.0f;             /* the middle line's corner */
     const float arc = FC_PI / 2 * reff;
     const float lq = cx + arc + (cy > 0 ? cy : 0);
-    for (int y = 0; y < FC_SH; y++) {
-        float Y = (y + 0.5f - CY) * SY;
-        float ay = fabsf(Y);
-        for (int x = 0; x < FC_SW; x++) {
-            float X = x + 0.5f - CX;
-            float ax = fabsf(X);
+    /* the top right quarter: x = CX + i, y = CY - 1 - j */
+    for (int j = 0; j < QH; j++) {
+        float ay = (j + 0.5f) * SY;
+        for (int i = 0; i < QW; i++) {
+            float ax = i + 0.5f;
             float qx = ax - cx, qy = ay - cy;
-            float d, nx, ny, s;
+            float d, nx, ny, sq;
             if (qx > 0 && qy > 0) {
                 float l = sqrtf(qx * qx + qy * qy);
                 d = l - RAD;
                 nx = qx / l;
                 ny = qy / l;
-                s = cx + (FC_PI / 2 - atan2f(qy, qx)) * reff;
+                sq = cx + (FC_PI / 2 - atan2f(qy, qx)) * reff;
             } else if (qx > qy) {
                 d = qx - RAD;
                 nx = 1;
                 ny = 0;
-                s = cx + arc + (cy - ay);
+                sq = cx + arc + (cy - ay);
             } else {
                 d = qy - RAD;
                 nx = 0;
                 ny = 1;
-                s = ax;
+                sq = ax;
             }
-            float S;
-            if (Y < 0) {
-                S = X >= 0 ? s : 4 * lq - s;
-            } else {
-                S = X >= 0 ? 2 * lq - s : 2 * lq + s;
-            }
-            int p = (int)(S / (4 * lq) * NPAR);
-            int i = y * FC_SW + x;
-            e->par[i] = (uint16_t)(((p % NPAR) + NPAR) % NPAR);
+            /* floor, as the whole-screen table had it: the other quarters
+             * are then 255 - p, 256 + p and 511 - p exactly */
+            int p = (int)(sq / (4 * lq) * NPAR);
+            p = p < 0 ? 0 : p > NPAR / 4 ? NPAR / 4 : p;
             float g = sqrtf(nx * nx + ny * ny * SY * SY);   /* the gradient on the screen */
             float ig = 64.0f / g;
-            e->invg[i] = (uint8_t)(ig > 255 ? 255 : ig);
+            uint32_t gq = (uint32_t)(ig > 255 ? 255 : ig);
             float r = d * 16;
-            e->rho[i] = (int16_t)(r > 32000 ? 32000 : r < -32000 ? -32000 : r);
+            int16_t rq = (int16_t)(r > 32000 ? 32000 : r < -32000 ? -32000 : r);
+            e->quad[j * QW + i] = (uint16_t)rq | ((uint32_t)p << 16) | (gq << 24);
         }
     }
 }
@@ -317,13 +346,10 @@ static void build_rings(eco_t *e)
 static void build_waves(eco_t *e)
 {
     for (int y = 0; y < FC_SH; y++) {
-        float d = fabsf(y + 0.5f - CY) - BOX_H;
-        for (int x = 0; x < FC_SW; x++) {
-            int i = y * FC_SW + x;
-            e->rho[i] = (int16_t)(d * 16);
-            e->par[i] = (uint16_t)(x * NPAR / FC_SW);
-            e->invg[i] = 64;
-        }
+        e->rowrho[y] = (int16_t)((fabsf(y + 0.5f - CY) - BOX_H) * 16);
+    }
+    for (int x = 0; x < FC_SW; x++) {
+        e->colpar[x] = (uint16_t)(x * NPAR / FC_SW);
     }
 }
 
@@ -421,6 +447,12 @@ static void build_glow(eco_t *e)
         }
         float v = core > halo ? core : halo;
         e->glow[i] = (uint8_t)(v * 255);
+    }
+    /* past this the glow adds less than one step of the 8-bit colour, which
+     * RGB565 does not show: no pixel needs to ask that far */
+    e->glow_n = GLOW_N;
+    while (e->glow_n > 1 && e->glow[e->glow_n - 1] < 8) {
+        e->glow_n--;
     }
 }
 
@@ -661,7 +693,8 @@ static float band_avg(const eco_t *e, int b0, int b1)
 }
 
 /* Each line's place, colour and shape for this frame. 'still': dimmed, the
- * lines as they are with no sound, faint. */
+ * lines as they are with no sound, faint. And which lines can reach how far
+ * out, so that a pixel asks only those (one or two, not all eight). */
 static void lines_prepare(eco_t *e, bool still)
 {
     const cfg_t *c = &e->cfg;
@@ -688,12 +721,17 @@ static void lines_prepare(eco_t *e, bool still)
     static const int M_RING[3] = { 3, 7, 13 };
     static const int M_WAVE[3] = { 3, 5, 8 };
     const int *m = c->style == ST_RINGS ? M_RING : M_WAVE;
+    const bool waves = c->style == ST_WAVES;
+    const float tsc = SINL / (2 * FC_PI);       /* radians to the table's steps */
+    const int m0 = m[0] * (SINL / NPAR), m1 = m[1] * (SINL / NPAR), m2 = m[2] * (SINL / NPAR);
 
-    e->rmin = 32767;
-    e->rmax = -32768;
+    memset(e->cand0, 255, sizeof(e->cand0));
+    memset(e->cand1, 0, sizeof(e->cand1));
+    int16_t off[NPAR];
     for (int k = 0; k < n; k++) {
         float lk = e->hist[(e->hist_w - k * ECHO_STEP + HIST * 4) % HIST];
         float breath = 0.5f + 0.5f * sinf(e->t * 0.9f - k * 0.6f);
+        CNT(sins, 1);
         float amp = still ? 0 : 0.5f + 0.5f * breath + lk * amax;
         float bright = still ? 0.16f : 0.38f + 0.62f * lk;
         uint32_t col = mix_rgb(c->c1, c->c2, n > 1 ? (float)k / (n - 1) : 0);
@@ -701,78 +739,256 @@ static void lines_prepare(eco_t *e, bool still)
         e->lg[k] = (uint8_t)(((col >> 8) & 255) * bright);
         e->lb[k] = (uint8_t)((col & 255) * bright);
         e->base[k] = (int32_t)((d0 + gap * k) * 16);
+        for (int d = 0; d < e->glow_n; d++) {
+            uint32_t gl = e->glow[d];
+            e->glowc[k][d] = ((e->lr[k] * gl >> 9) << 20) | ((e->lg[k] * gl >> 9) << 10) |
+                             (e->lb[k] * gl >> 9);
+        }
+
         float a16 = amp * 16;
-        float p0 = e->ph[0] + k * 0.55f, p1 = e->ph[1] - k * 0.8f, p2 = e->ph[2] + k * 1.3f;
+        int p0 = (int)((e->ph[0] + k * 0.55f) * tsc);
+        int p1 = (int)((e->ph[1] - k * 0.8f) * tsc);
+        int p2 = (int)((e->ph[2] + k * 1.3f) * tsc);
+        int maxoff[NSEC];
+        uint32_t smin[NSEC];
+        for (int q = 0; q < NSEC; q++) {
+            maxoff[q] = 0;
+            smin[q] = 255;
+        }
         for (int s = 0; s < NPAR; s++) {
-            float th = s * (2 * FC_PI / NPAR);
-            float v = wl * sinf(m[0] * th + p0) + wm * sinf(m[1] * th + p1) + wh * sinf(m[2] * th + p2);
-            if (c->style == ST_WAVES) {
+            float v = wl * e->sinL[(m0 * s + p0) & (SINL - 1)] +
+                      wm * e->sinL[(m1 * s + p1) & (SINL - 1)] +
+                      wh * e->sinL[(m2 * s + p2) & (SINL - 1)];
+            if (waves) {
                 float env = e->sinT[s];         /* 0 at the edges, 1 in the middle */
                 v = fabsf(v) * env * env * 1.6f;    /* the peaks rise outwards */
             }
-            e->off[k][s] = (int16_t)(v * a16);
+            int o = (int)(v * a16);
+            off[s] = (int16_t)o;
+            o = o < 0 ? -o : o;
+            int sec = s >> SEC_SHIFT;
+            maxoff[sec] = o > maxoff[sec] ? o : maxoff[sec];
         }
         /* the length of a step along the line, screen px, roughly */
-        float ds = c->style == ST_RINGS
+        float ds = !waves
                  ? (4 * (BOX_W - RAD) + 4 * BOX_H + 2 * FC_PI * (RAD + d0 + gap * k)) / NPAR
                  : (float)FC_SW / NPAR;
+        float isl = 32.0f / (16.0f * 2 * ds);   /* a difference of offsets to slope steps */
         for (int s = 0; s < NPAR; s++) {
             int sa = s - 1, sb = s + 1;
-            if (c->style == ST_RINGS) {             /* round: it wraps */
+            if (!waves) {                           /* round: it wraps */
                 sa = (sa + NPAR) % NPAR;
                 sb %= NPAR;
             } else {                                /* across: it ends */
                 sa = sa < 0 ? 0 : sa;
                 sb = sb >= NPAR ? NPAR - 1 : sb;
             }
-            float sl = (e->off[k][sb] - e->off[k][sa]) / 16.0f / (2 * ds);
-            e->slope[k][s] = (uint8_t)(255.0f / sqrtf(1 + sl * sl));
+            float sl = fabsf((float)(off[sb] - off[sa]) * isl);
+            uint32_t q = sl < 256.0f ? e->slopeL[(int)sl] : (uint32_t)(255.0f * 32.0f / sl);
+            q = q < 1 ? 1 : q;
+            int sec = s >> SEC_SHIFT;
+            smin[sec] = q < smin[sec] ? q : smin[sec];
+            e->line[k][s] = (int32_t)((uint16_t)off[s] | (q << 16));
         }
-        int32_t reach = (int32_t)(a16 * 1.7f) + GLOW_N * 2;
-        if (e->base[k] - reach < e->rmin) e->rmin = e->base[k] - reach;
-        if (e->base[k] + reach > e->rmax) e->rmax = e->base[k] + reach;
-    }
-}
-
-/* Rings and waves: every pixel asks the lines near it how far it is. */
-static void draw_field(eco_t *e)
-{
-    uint16_t *out = e->k.work;
-    const int n = e->cfg.lines;
-    const int16_t *rho = e->rho;
-    const uint16_t *par = e->par;
-    const uint8_t *invg = e->invg;
-    const int32_t rmin = e->rmin, rmax = e->rmax;
-    for (int i = 0; i < NPIX; i++) {
-        int32_t r = rho[i];
-        if (r < rmin || r > rmax) {
-            out[i] = 0;
-            continue;
-        }
-        int s = par[i];
-        uint32_t g = invg[i];
-        uint32_t ar = 0, ag = 0, ab = 0;
-        for (int k = 0; k < n; k++) {
-            int32_t d = r - e->base[k] - e->off[k][s];
-            if (d < 0) d = -d;
-            d = (int32_t)(((uint32_t)d * g * e->slope[k][s]) >> 14);
-            if (d < GLOW_N) {
-                uint32_t v = e->glow[d];
-                ar += e->lr[k] * v;
-                ag += e->lg[k] * v;
-                ab += e->lb[k] * v;
+        /* how far from its place a pixel can still see it: its own sway, and
+         * the glow, longest where the line is steepest (a pixel's distance is
+         * scaled by at least 64/64 for the squeeze, times the slope) */
+        for (int sec = 0; sec < NSEC; sec++) {
+            int32_t reach = maxoff[sec] +
+                            (int32_t)((e->glow_n * 256 + smin[sec] - 1) / smin[sec]);
+            int qlo = (e->base[k] - reach) >> 4, qhi = (e->base[k] + reach) >> 4;
+            qlo = qlo < 0 ? 0 : qlo;
+            qhi = qhi >= RQ ? RQ - 1 : qhi;
+            uint8_t *c0 = e->cand0[sec], *c1 = e->cand1[sec];
+            for (int q = qlo; q <= qhi; q++) {
+                if (c0[q] > k) c0[q] = (uint8_t)k;
+                c1[q] = (uint8_t)(k + 1);
             }
         }
-        ar >>= 8; ag >>= 8; ab >>= 8;
-        out[i] = fc_rgb((uint8_t)(ar > 255 ? 255 : ar), (uint8_t)(ag > 255 ? 255 : ag),
-                        (uint8_t)(ab > 255 ? 255 : ab));
     }
 }
 
-static void draw_rays(eco_t *e, bool still)
+/* One pixel 'r' out (1/16 px), 's' along, 'g' screen px per unit out (Q6):
+ * it asks the lines that can reach it there. */
+static inline uint16_t eco_px(const eco_t *e, int32_t r, int s, uint32_t g)
 {
-    uint16_t *out = e->k.work;
-    memset(out, 0, NPIX * sizeof(uint16_t));
+    int q = r >> 4;
+    q = q < 0 ? 0 : q;
+    if (q >= RQ) {
+        return 0;
+    }
+    int sec = s >> SEC_SHIFT;
+    int k0 = e->cand0[sec][q], k1 = e->cand1[sec][q];
+    CNT(evals, k1 > k0 ? k1 - k0 : 0);
+    uint32_t acc = 0;
+    const int32_t gn = e->glow_n;
+    for (int k = k0; k < k1; k++) {
+        int32_t lv = e->line[k][s];
+        int32_t d = r - e->base[k] - (int16_t)lv;
+        d = d < 0 ? -d : d;
+        d = (int32_t)(((uint32_t)d * g * (((uint32_t)lv >> 16) & 255)) >> 14);
+        if (d < gn) {
+            acc += e->glowc[k][d];
+        }
+    }
+    if (!acc) {
+        return 0;
+    }
+    uint32_t r8 = (acc >> 19) & 0x7FE, g8 = (acc >> 9) & 0x7FE, b8 = (acc << 1) & 0x7FE;
+    return fc_rgb((uint8_t)(r8 > 255 ? 255 : r8), (uint8_t)(g8 > 255 ? 255 : g8),
+                  (uint8_t)(b8 > 255 ? 255 : b8));
+}
+
+/* Rings, straight into the scene: a quarter's table read once for the four
+ * pixels it mirrors. Returns the rows drawn in, [*y0, *y1). */
+static void draw_rings(eco_t *e, int *y0, int *y1)
+{
+    uint16_t *out = e->k.fc.small;
+    const int H = NPAR / 2;
+    *y0 = FC_SH;
+    *y1 = 0;
+    CNT(bytes, QW * QH * 4 + NPIX * 2);
+    for (int j = 0; j < QH; j++) {
+        int yt = CY - 1 - j, yb = CY + j;
+        bool hb = yb < FC_SH;
+        uint16_t *ot = out + yt * FC_SW, *ob = out + (hb ? yb : yt) * FC_SW;
+        const uint32_t *q = e->quad + j * QW;
+        uint16_t lt = 0, lb = 0;            /* anything lit on the row */
+        for (int i = 0; i < QW; i++) {
+            uint32_t v = q[i];
+            int32_t r = (int16_t)(v & 0xFFFF);
+            int pq = (int)((v >> 16) & 255);
+            uint32_t g = v >> 24;
+            uint16_t c;
+            c = eco_px(e, r, pq, g);
+            ot[CX + i] = c;
+            lt |= c;
+            c = eco_px(e, r, (NPAR - 1 - pq) & (NPAR - 1), g);
+            ot[CX - 1 - i] = c;
+            lt |= c;
+            if (hb) {
+                c = eco_px(e, r, H - 1 - pq, g);
+                ob[CX + i] = c;
+                lb |= c;
+                c = eco_px(e, r, H + pq, g);
+                ob[CX - 1 - i] = c;
+                lb |= c;
+            }
+        }
+        if (lt) {
+            *y0 = LV_MIN(*y0, yt);
+            *y1 = LV_MAX(*y1, yt + 1);
+        }
+        if (lb) {
+            *y0 = LV_MIN(*y0, yb);
+            *y1 = LV_MAX(*y1, yb + 1);
+        }
+    }
+}
+
+/* Waves: the distance is the row's, so its lines are asked for once a row;
+ * a row no line reaches is left alone if it is already black. */
+static void draw_waves(eco_t *e, int *y0, int *y1)
+{
+    uint16_t *out = e->k.fc.small;
+    *y0 = FC_SH;
+    *y1 = 0;
+    for (int y = 0; y < FC_SH; y++) {
+        uint16_t *o = out + y * FC_SW;
+        int32_t r = e->rowrho[y];
+        int q = r >> 4;
+        q = q < 0 ? 0 : q;
+        bool near = false;                  /* any line in any sixteenth */
+        if (q < RQ) {
+            for (int sec = 0; sec < NSEC && !near; sec++) {
+                near = e->cand1[sec][q] > e->cand0[sec][q];
+            }
+        }
+        if (!near) {
+            if (y >= e->shown0 && y < e->shown1) {
+                memset(o, 0, FC_SW * sizeof(uint16_t));
+                CNT(bytes, FC_SW * 2);
+            }
+            continue;
+        }
+        CNT(bytes, FC_SW * 2);
+        uint16_t lit = 0;
+        for (int x = 0; x < FC_SW; x++) {
+            uint16_t c = eco_px(e, r, e->colpar[x], 64);
+            o[x] = c;
+            lit |= c;
+        }
+        if (lit) {
+            *y0 = LV_MIN(*y0, y);
+            *y1 = y + 1;
+        }
+    }
+}
+
+/* A ray: what fd_line() drew twice, the glow (w + 2.6 wide, alpha 55) and
+ * then the core (w, opaque), in one pass and the same pixels, but asking only
+ * the pixels of each row that can be near it, not its whole box. */
+static void ray_draw(uint16_t *b, float x0, float y0, float ux, float uy, float len,
+                     float w, uint16_t c, bool glow, int *ry0, int *ry1)
+{
+    float x1 = x0 + ux * len, y1 = y0 + uy * len;
+    float hwc = w * 0.5f, hwg = (w + 2.6f) * 0.5f;
+    float hw = glow ? hwg : hwc;
+    int ax = LV_MAX(0, (int)(LV_MIN(x0, x1) - hw - 1)), bx = LV_MIN(FC_SW - 1, (int)(LV_MAX(x0, x1) + hw + 1));
+    int ay = LV_MAX(0, (int)(LV_MIN(y0, y1) - hw - 1)), by = LV_MIN(FC_SH - 1, (int)(LV_MAX(y0, y1) + hw + 1));
+    if (ax > bx || ay > by) {
+        return;
+    }
+    *ry0 = LV_MIN(*ry0, ay);
+    *ry1 = LV_MAX(*ry1, by + 1);
+    float vx = x1 - x0, vy = y1 - y0;
+    float len2 = vx * vx + vy * vy;
+    float il2 = len2 > 1e-4f ? 1.0f / len2 : 0;
+    /* a pixel further than this from the line's axis is outside both */
+    float R = hw + 0.5f;
+    bool by_rows = fabsf(uy) > 0.2f;
+    float kx = by_rows ? ux / uy : 0, half = by_rows ? R / fabsf(uy) : 0;
+    for (int y = ay; y <= by; y++) {
+        float py = y + 0.5f - y0;
+        int xa = ax, xb = bx;
+        if (by_rows) {
+            float xc = x0 + py * kx;
+            int lo = (int)floorf(xc - half - 0.5f) - 1, hi = (int)(xc + half - 0.5f) + 2;
+            xa = LV_MAX(xa, lo);
+            xb = LV_MIN(xb, hi);
+        }
+        CNT(sqrts, xb >= xa ? xb - xa + 1 : 0);
+        for (int x = xa; x <= xb; x++) {
+            float px = x + 0.5f - x0;
+            float t = (px * vx + py * vy) * il2;
+            t = t < 0 ? 0 : t > 1 ? 1 : t;
+            float dx = px - t * vx, dy = py - t * vy;
+            float dist = sqrtf(dx * dx + dy * dy);
+            uint16_t *p = &b[y * FC_SW + x];
+            if (glow) {
+                float in = hwg - dist + 0.5f;
+                if (in > 0) {
+                    *p = fc_mix(*p, c, in >= 1.0f ? 55 : (uint32_t)(in * 55));
+                }
+            }
+            float in = hwc - dist + 0.5f;
+            if (in > 0) {
+                *p = fc_mix(*p, c, in >= 1.0f ? 255 : (uint32_t)(in * 255));
+            }
+        }
+    }
+}
+
+static void draw_rays(eco_t *e, bool still, int *y0, int *y1)
+{
+    uint16_t *out = e->k.fc.small;
+    /* only the rows the last rays were in can have anything */
+    if (e->shown1 > e->shown0) {
+        memset(out + e->shown0 * FC_SW, 0, (size_t)(e->shown1 - e->shown0) * FC_SW * sizeof(uint16_t));
+        CNT(bytes, (e->shown1 - e->shown0) * FC_SW * 2);
+    }
+    *y0 = FC_SH;
+    *y1 = 0;
     const cfg_t *c = &e->cfg;
     static const float W[3] = { 1.3f, 2.0f, 3.0f };
     float w = W[c->thick];
@@ -796,13 +1012,37 @@ static void draw_rays(eco_t *e, bool still)
         uint16_t c16 = fc_rgb((uint8_t)(((col >> 16) & 255) * bright),
                               (uint8_t)(((col >> 8) & 255) * bright),
                               (uint8_t)((col & 255) * bright));
-        float x0 = e->rx[j], y0 = e->ry[j];
-        float x1 = x0 + e->rnx[j] * len, y1 = y0 + e->rny[j] * len;
-        if (!still) {
-            fd_line(out, x0, y0, x1, y1, w + 2.6f, c16, 55);
-        }
-        fd_line(out, x0, y0, x1, y1, w, c16, 255);
+        ray_draw(out, e->rx[j], e->ry[j], e->rnx[j], e->rny[j], len, w, c16, !still, y0, y1);
     }
+}
+
+/* Shows the rows drawn in now and the ones drawn in last time (those may
+ * have gone black): the panel takes whole rows anyway. */
+static void present_rows(eco_t *e, int y0, int y1)
+{
+    int a = y0, b = y1;
+    if (e->shown1 > e->shown0) {
+        if (a >= b) {
+            a = e->shown0;
+            b = e->shown1;
+        } else {
+            a = LV_MIN(a, e->shown0);
+            b = LV_MAX(b, e->shown1);
+        }
+    }
+    if (e->full) {
+        a = 0;
+        b = FC_SH;
+        e->full = false;
+    }
+    if (a < b) {
+        fc_present(&e->k.fc, 0, a, FC_SW, b);
+    }
+    e->shown0 = (int16_t)(y0 < y1 ? y0 : 0);
+    e->shown1 = (int16_t)(y0 < y1 ? y1 : 0);
+#ifdef AOS_SIM_BUILTIN
+    fk_bench_end(&e->k, a < b ? b - a : 0);
+#endif
 }
 
 static void render(eco_t *e)
@@ -810,15 +1050,35 @@ static void render(eco_t *e)
     fk_t *k = &e->k;
     fk_bench_begin(k);
     bool aod = k->aod;
+    int y0 = FC_SH, y1 = 0;
     if (aod && !e->cfg.aod_lines) {
-        memset(k->work, 0, NPIX * sizeof(uint16_t));
+        memset(k->fc.small, 0, NPIX * sizeof(uint16_t));
+        e->full = true;
     } else if (e->cfg.style == ST_RAYS) {
-        draw_rays(e, aod);
+        draw_rays(e, aod, &y0, &y1);
     } else {
         lines_prepare(e, aod);
-        draw_field(e);
+        if (e->cfg.style == ST_RINGS) {
+            draw_rings(e, &y0, &y1);
+        } else {
+            draw_waves(e, &y0, &y1);
+        }
     }
-    fk_show(k);
+    present_rows(e, y0, y1);
+#ifdef AOS_SIM_BUILTIN
+    if (s_cnt.on && !aod) {
+        s_cnt.frames++;
+        uint32_t now = (uint32_t)aos_hal_uptime_ms();
+        if (now - s_cnt.t0 >= 2000) {
+            uint32_t f = s_cnt.frames;
+            printf("[eco] a frame: %u evals, %u sinf, %u sqrtf, %u KB through PSRAM\n",
+                   s_cnt.evals / f, s_cnt.sins / f, s_cnt.sqrts / f, s_cnt.bytes / f / 1024);
+            memset(&s_cnt, 0, sizeof(s_cnt));
+            s_cnt.on = true;
+            s_cnt.t0 = now;
+        }
+    }
+#endif
 }
 
 static void text(eco_t *e, bool force)
@@ -871,10 +1131,31 @@ static void apply_cfg(eco_t *e)
         build_tables(e);
     }
     build_glow(e);
+    e->full = true;             /* the other style's pixels go */
     text(e, true);
 }
 
 /* -------------------------------------------------------------------------- */
+
+#ifdef AOS_SIM_BUILTIN
+/* ECO_FIXED=1: the same sound, the same moment, every frame, so two builds
+ * can be compared pixel by pixel */
+static void fixed_sound(eco_t *e)
+{
+    e->level = 0.62f;
+    for (int i = 0; i < HIST; i++) {
+        e->hist[i] = 0.5f + 0.4f * sinf(i * 0.7f);
+    }
+    for (int b = 0; b < NBAND; b++) {
+        e->band[b] = 0.9f * expf(-(b - 4) * (b - 4) / 18.0f) + 0.05f * b / NBAND;
+        e->ray[b] = e->ray[b + 16] = e->ray[b + 32] = e->ray[b + 48] = 0.3f + 0.04f * b;
+    }
+    e->t = 3.3f;
+    e->ph[0] = 1.1f;
+    e->ph[1] = -2.3f;
+    e->ph[2] = 4.7f;
+}
+#endif
 
 static void frame(void *ctx, uint32_t dt_ms)
 {
@@ -882,6 +1163,13 @@ static void frame(void *ctx, uint32_t dt_ms)
     if (!e || e->k.aod) {
         return;
     }
+#ifdef AOS_SIM_BUILTIN
+    if (getenv("ECO_FIXED")) {
+        fixed_sound(e);
+        render(e);
+        return;
+    }
+#endif
     mic_set(e, want_mic(e));
     listen(e);
     float dt = LV_MIN(dt_ms, 2 * STEP_MS) / 1000.0f;
@@ -900,20 +1188,34 @@ static void *create(lv_obj_t *root)
     if (!e) {
         return NULL;
     }
-    /* 206 KB of tables, PSRAM (malloc of more than 1 KB goes there) */
-    e->rho = malloc(NPIX * sizeof(int16_t));
-    e->par = malloc(NPIX * sizeof(uint16_t));
-    e->invg = malloc(NPIX);
-    if (!e->rho || !e->par || !e->invg || !fk_init(&e->k, root, "eco")) {
-        free(e->rho);
-        free(e->par);
-        free(e->invg);
+    /* the rings' quarter table, 41 KB, PSRAM (malloc of more than 1 KB goes
+     * there) */
+    e->quad = malloc(QW * QH * sizeof(uint32_t));
+    if (!e->quad || !fk_init(&e->k, root, "eco")) {
+        free(e->quad);
         lv_free(e);
         return NULL;
     }
+    /* it draws straight into the scene: face_clock.h's next-frame buffer
+     * and digit mask are not used */
+    free(e->k.work);
+    free(e->k.tmask);
+    e->k.work = NULL;
+    e->k.tmask = NULL;
+    e->full = true;
     e->built = -1;
+#ifdef AOS_SIM_BUILTIN
+    s_cnt.on = getenv("ECO_BENCH") != NULL;
+#endif
     for (int i = 0; i < NPAR; i++) {
         e->sinT[i] = sinf(i * FC_PI / NPAR);    /* half a sine: 0..1..0 */
+    }
+    for (int i = 0; i < SINL; i++) {
+        e->sinL[i] = sinf(i * 2 * FC_PI / SINL);
+    }
+    for (int i = 0; i < 256; i++) {
+        float x = (i + 0.5f) / 32.0f;
+        e->slopeL[i] = (uint8_t)(255.0f / sqrtf(1 + x * x));
     }
     fft_init(e);
     e->t = (float)(aos_hal_uptime_ms() % 100000) / 1000.0f;
@@ -983,9 +1285,7 @@ static void destroy(void *ctx)
     }
     mic_set(e, false);
     fk_deinit(&e->k);
-    free(e->rho);
-    free(e->par);
-    free(e->invg);
+    free(e->quad);
     lv_free(e);
 }
 
