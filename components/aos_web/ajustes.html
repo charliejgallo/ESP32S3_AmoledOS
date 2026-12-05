@@ -565,6 +565,15 @@ $("archivo-resp").onchange = async e => {
     if (typeof p.s === "string") lineas.push("s\t" + p.k + "\t" + p.s.replace(/[\t\n]/g, " "));
     else if (typeof p.i === "number") lineas.push("i\t" + p.k + "\t" + Math.trunc(p.i));
   }
+  /* las apps de la tarjeta (v0.20.0): cada una a su archivo, "@app" adelante */
+  for (const [app, prefs] of Object.entries(d.apps && typeof d.apps === "object" ? d.apps : {})) {
+    if (!/^[A-Za-z0-9_-]{1,31}$/.test(app) || !Array.isArray(prefs)) continue;
+    for (const p of prefs) {
+      if (!p || typeof p.k !== "string" || /[\t\n]/.test(p.k)) continue;
+      if (typeof p.s === "string") lineas.push("@" + app + "\ts\t" + p.k + "\t" + p.s.replace(/[\t\n]/g, " "));
+      else if (typeof p.i === "number") lineas.push("@" + app + "\ti\t" + p.k + "\t" + Math.trunc(p.i));
+    }
+  }
   try {
     const r = await fetch("/api/respaldo", { method: "POST", body: lineas.join("\n") + "\n" });
     if (!r.ok) throw new Error(await r.text());

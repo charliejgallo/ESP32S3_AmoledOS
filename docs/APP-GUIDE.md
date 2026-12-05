@@ -182,6 +182,24 @@ you at build time if you use something that is not there.
 State between sessions goes in preferences, **with a prefix of your own**:
 `aos_hal_pref_set_i32("myapp_best", value)`.
 
+**Where they live (since v0.20.0).** A card app's preferences are a file of
+its own on the card, `<card>/data/<app>.prefs`, not the NVS: the NVS is 24 KB
+shared with the WiFi and every app, and it filled up in v0.19.0. Nothing
+changes in your code: `apps/common.cmake` builds the app with
+`-DAOS_APP_STORE_ID=<name>` and `aos_hal.h` turns the same calls into
+`aos_hal_app_pref_*` with that name. What it means for you:
+
+- Writes are deferred: a change stays in memory and the file is written half
+  a second after the last one (one write on the card costs about 120 ms).
+  Write as often as you like; a burst is one write.
+- Keys from before move from the NVS by themselves, the first time the app
+  reads each one.
+- **A key the firmware, the portal or a watchface also reads or writes**
+  must be in `SYSTEM_KEYS` in `components/aos_hal/aos_app_prefs.c`, which
+  keeps it in the NVS where both sides look. Otherwise the portal writes the
+  NVS and the app reads its file, and neither sees the other.
+- An app built this way needs ABI 3 (v0.20.0 or later) and says so.
+
 ## 5. Memory: where each thing lives
 
 The board has three memories with different prices, and they run out for
@@ -826,6 +844,10 @@ computer's keyboard. The mould is `/clima`:
    Clima's and Radio's are; only add one when a file will not do.
 2. **Portal and app talk through preferences.** The firmware does not know
    your `.so`; the only thing they share is a few NVS keys with your prefix.
+   Since v0.20.0 those keys go in `SYSTEM_KEYS` in
+   `components/aos_hal/aos_app_prefs.c` (section 4): the rest of the app's
+   preferences live in its own file on the card, where the portal does not
+   look.
 3. **To notice a change with the app open, re-read the preference every few
    seconds from `tick` and compare.** Crude, and right: any notification
    mechanism between firmware and a `.so` would cost far more, and there is
@@ -1480,9 +1502,12 @@ out of bounds and the whole firmware goes down. An app is closer to a kernel
 module than to a phone app. That is what AddressSanitizer in the simulator
 is for.
 
-**The ABI number.** `AOS_ABI_VERSION` is in `aos_app.h` (2 today). If the
-contract changes, it goes up and the loader refuses old `.so` files with a
-clear message. And a field added to `aos_app_t` goes at the **end**: in the
+**The ABI number.** `AOS_ABI_VERSION` is in `aos_app.h` (3 since v0.20.0).
+If the contract changes, it goes up and the loader refuses `.so` files
+outside `AOS_ABI_MIN`..`AOS_ABI_VERSION` with a clear message. ABI 3 changed
+no structure, only where the preferences go, so 2 is still taken: an old
+`.so` keeps its preferences in the NVS. The Store does the same check, so a
+watch on an older firmware is told to update before it installs anything. And a field added to `aos_app_t` goes at the **end**: in the
 middle it shifts every callback after it, and an old `.so` writes one where
 the firmware reads another - which does not fail, it does something odd in
 silence.

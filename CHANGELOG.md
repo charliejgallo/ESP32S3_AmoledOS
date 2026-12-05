@@ -3,6 +3,31 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+**The card apps keep their preferences on the card.** The NVS (24 KB, shared
+with the WiFi and the Bluetooth bonds) was full in v0.19.0, which only
+patched it by sending what did not fit to a file in the flash. Now each card
+app has a file of its own, `<card>/data/<app>.prefs`; the firmware, its own
+apps and the watchfaces stay in the NVS, which works without a card.
+
+- **Nothing to do:** a record from before moves to the card the first time
+  its app reads it, and leaves the NVS once it is written there. On the
+  test watch the NVS went from 373 keys to 253 after three apps.
+- **No app changed a line:** the build sends their `aos_hal_pref_*` to the
+  new `aos_hal_app_pref_*`. Keys shared with the portal or a watchface
+  (Radio's stations, the cameras, the weather, Home Assistant) stay in the
+  NVS.
+- **Writes wait half a second** and go in one: a write on the card costs
+  about 120 ms, against a few ms in the NVS. Power-off, the night's deep
+  sleep, restarts and disk mode write what is pending first.
+- **The portal's backup** carries the apps' files too, and restores them.
+- **App ABI 3.** Apps built now need this firmware; the Store of an older
+  one says "update the watch first". Apps from before (ABI 2) still load and
+  keep using the NVS until they are updated.
+- `tools/install_apps.sh` cuts a big pack into parts from the current pack
+  every time, and waits longer for each part: it used to upload an old copy.
+
 ## v0.19.0 — 2026-11-29
 
 **Fifteen apps and six watchfaces, all in the Store, and settings that stay.**

@@ -23,7 +23,17 @@ extern "C" {
  * the firmware now reads button: it would be called on every button press and
  * its real tick would never run, silently. None of the apps of the time used
  * tick, so we got away with it, but this is what the number is for. */
-#define AOS_ABI_VERSION     2
+#define AOS_ABI_VERSION     3
+
+/* The oldest ABI the loader still takes.
+ *
+ * v3 (2026-12-05): the card apps' preferences moved to a file per app on the
+ * card (aos_app_prefs.c). An app built since calls aos_hal_app_pref_*, which
+ * an older firmware does not have: it would fail at load. The number goes up
+ * so that such a firmware's Store says "update the watch first" instead of
+ * installing apps it cannot run. Nothing in aos_app_desc_t moved, so a v2
+ * .so still loads here and keeps its preferences in the NVS as before. */
+#define AOS_ABI_MIN         2
 
 typedef enum {
     AOS_APP_FLAG_NONE       = 0,

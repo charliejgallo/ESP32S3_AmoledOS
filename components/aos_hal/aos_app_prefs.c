@@ -47,6 +47,7 @@
 #include "aos_app_prefs_internal.h"
 #include "aos_kvfile.h"
 
+#include <dirent.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -505,4 +506,45 @@ bool aos_hal_app_pref_erase(const char *app, const char *key)
         had = arm();
     }
     return had || nvs;
+}
+
+int aos_hal_app_pref_foreach(aos_hal_app_pref_visit_t visit, void *ctx)
+{
+    const char *root = aos_hal_path_sd_root();
+    if (!root) {
+        return 0;
+    }
+    aos_app_prefs_flush();          /* the files say what memory says */
+    char path[PATH_MAX_LEN];
+    snprintf(path, sizeof(path), "%s/data", root);
+    DIR *dir = opendir(path);
+    if (!dir) {
+        return 0;
+    }
+    int n = 0;
+    struct dirent *de;
+    while ((de = readdir(dir)) != NULL) {
+        char app[NAME_MAX_LEN];
+        size_t len = strlen(de->d_name);
+        if (len <= 6 || len - 6 >= sizeof(app) || strcmp(de->d_name + len - 6, ".prefs") != 0) {
+            continue;
+        }
+        memcpy(app, de->d_name, len - 6);
+        app[len - 6] = 0;
+        if (!valid_name(app)) {
+            continue;
+        }
+        /* read apart from the stores: visit() may be slow (the portal sends
+         * as it goes) and the apps must not wait for it */
+        aos_kvfile_t kv = { 0 };
+        snprintf(path, sizeof(path), "%s/data/%s.prefs", root, app);
+        aos_kvfile_load(&kv, path);
+        for (int i = 0; i < kv.n; i++) {
+            visit(app, kv.e[i].key, kv.e[i].is_str, kv.e[i].v, kv.e[i].s, ctx);
+            n++;
+        }
+        aos_kvfile_clear(&kv);
+    }
+    closedir(dir);
+    return n;
 }

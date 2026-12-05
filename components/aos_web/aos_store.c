@@ -758,13 +758,13 @@ esp_err_t aos_store_get_handler(httpd_req_t *req)
              "\"count\":%d,\"got\":%u,\"total\":%u,\"jobs_done\":%u,\"last_ok\":%s,\"last\":\"%s\","
              "\"last_job\":\"%s\",\"last_item\":\"%s\",\"restart\":%s,\"verified\":%d,\"adopted\":%d,"
              "\"catalog\":%s,\"catalog_bytes\":%ld,\"catalog_age_s\":%ld,\"custom_source\":%s,"
-             "\"source\":\"%s\",\"abi_here\":%d,\"running\":\"%s\"}",
+             "\"source\":\"%s\",\"abi_here\":%d,\"abi_min\":%d,\"running\":\"%s\"}",
              sd ? "true" : "false", s_job ? "true" : "false",
              s_job == J_REFRESH ? "refresh" : s_job == J_INSTALL ? "install" : s_job == J_VERIFY ? "verify" : "",
              s_job ? s_item : "", piece, s_index, s_count, (unsigned)got, (unsigned)total,
              (unsigned)s_jobs_done, s_last_ok ? "true" : "false", s_last, s_last_job, s_last_item,
              s_restart ? "true" : "false", s_verified, s_adopted, have ? "true" : "false", size, age,
-             s_source[0] ? "true" : "false", src, AOS_STORE_ABI, aos_hal_firmware_version());
+             s_source[0] ? "true" : "false", src, AOS_STORE_ABI, AOS_ABI_MIN, aos_hal_firmware_version());
     unlock();
     esp_err_t r = reply(req, 200, out);
     free(out);

@@ -558,6 +558,13 @@ bool aos_hal_app_pref_get_str(const char *app, const char *key, char *out, size_
 bool aos_hal_app_pref_set_str(const char *app, const char *key, const char *value);
 bool aos_hal_app_pref_erase(const char *app, const char *key);
 
+/* Every card app's preferences, file by file (an app's keys come together),
+ * for the portal's backup; what is waiting to be written is written first.
+ * Returns how many keys. Without a card, none. */
+typedef void (*aos_hal_app_pref_visit_t)(const char *app, const char *key, bool is_str,
+                                         int32_t v, const char *s, void *ctx);
+int  aos_hal_app_pref_foreach(aos_hal_app_pref_visit_t visit, void *ctx);
+
 /* -------------------------------------------------------------------------- */
 /* Audio (ES8311 + speaker + microphone)                                       */
 /* -------------------------------------------------------------------------- */

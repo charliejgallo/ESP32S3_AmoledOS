@@ -142,6 +142,38 @@ static bool exists(const char *rel)
     return stat(path, &st) == 0;
 }
 
+typedef struct {
+    int  n, apps, apps_switches;
+    char last[32];
+    char seen[32][32];
+    int32_t deferida_best;
+    bool mh_name_ok;
+} bv_t;
+
+static void backup_visit(const char *app, const char *key, bool is_str, int32_t v,
+                         const char *s, void *ctx)
+{
+    bv_t *b = ctx;
+    b->n++;
+    if (strcmp(b->last, app) != 0) {
+        b->apps_switches++;
+        bool again = false;
+        for (int i = 0; i < b->apps && i < 32; i++) {
+            again |= strcmp(b->seen[i], app) == 0;
+        }
+        if (!again && b->apps < 32) {
+            snprintf(b->seen[b->apps++], 32, "%s", app);
+        }
+        snprintf(b->last, sizeof(b->last), "%s", app);
+    }
+    if (strcmp(app, "deferida") == 0 && strcmp(key, "best") == 0 && !is_str) {
+        b->deferida_best = v;
+    }
+    if (strcmp(app, "monsterhop") == 0 && strcmp(key, "mh_name") == 0 && is_str) {
+        b->mh_name_ok = strcmp(s, "Charlie\tthe\\best\n") == 0;
+    }
+}
+
 int main(void)
 {
     snprintf(s_root, sizeof(s_root), "/tmp/prefs_harness_%d", (int)getpid());
@@ -342,6 +374,22 @@ int main(void)
         CHECK(aos_app_prefs_flush() && nvs_find("dz") == NULL);
         aos_app_prefs_defer = false;
         (void)sum;
+    }
+
+    puts("17. the backup walks every app's file, pending writes included");
+    {
+        aos_app_prefs_defer = true;
+        CHECK(aos_hal_app_pref_set_i32("deferida", "best", 11));   /* still in memory */
+        bv_t bv = { 0 };
+        int n = aos_hal_app_pref_foreach(backup_visit, &bv);
+        CHECK(n == bv.n && n > 40);
+        CHECK(bv.deferida_best == 11);
+        CHECK(bv.mh_name_ok);
+        CHECK(bv.apps_switches == bv.apps);   /* each app's keys together */
+        s_card = NULL;
+        CHECK(aos_hal_app_pref_foreach(backup_visit, &bv) == 0);
+        s_card = s_root;
+        aos_app_prefs_defer = false;
     }
 
     printf("\n%d checks, %d failed\n", s_checks, s_fails);
