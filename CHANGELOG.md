@@ -3,7 +3,30 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.20.0 — 2026-12-05
+
+**Five apps, a watchface that listens, and the apps' settings on the card.**
+A firmware and every app together: the apps are rebuilt for the new
+firmware (app ABI 3), so update the watch first (Settings → Update) and then
+the apps from the portal's Store.
+
+**New apps**, each designed in the simulator and played on the watch:
+
+- **Lumbre** — a turn-based roguelike in pixel art, ported from P4OS: twelve
+  floors of a well, four heroes, fourteen monsters and four guardians.
+- **Palabra** — guess the five-letter word in six tries, in Spanish, English
+  or German: the word of the day is the same on every watch.
+- **Caños** — join the tank to the drain before the liquid runs: six plants
+  with their own liquid, turning pipes or completing the run.
+- **Bolos** — ten-pin bowling thrown with a swing of the arm: hold the ball
+  with the thumb, swing and let go, and the accelerometer reads the throw.
+- **Crucigrama** — a 5×5 mini crossword a day in Spanish, English or German,
+  the same on every watch, with a calendar of the past ones.
+
+**New watchface: Eco**, lines round the time that move with the sound of the
+room while the screen is lit; style and colours from its page in the portal.
+12 frames a second (20 with "more fluid"); the microphone is closed while the
+screen is dimmed or off.
 
 **The card apps keep their preferences on the card.** The NVS (24 KB, shared
 with the WiFi and the Bluetooth bonds) was full in v0.19.0, which only
