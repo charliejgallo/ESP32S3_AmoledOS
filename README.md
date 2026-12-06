@@ -844,7 +844,9 @@ at the latest published release when it opens and says whether it is newer
 than what runs, with a few lines about it. **Download and install** writes it
 into the idle one of the two 5 MB app slots, checking it against the size and
 the SHA-256 the release publishes; **hold** the button to restart into it.
-Your wifi, language, settings and app data stay. The new version boots on
+Your wifi, language, settings and app data stay. A version that rebuilds the
+apps (v0.20.0, app ABI 3) says so on the offer: install the firmware first,
+then **Update all** in the Store. The apps you had keep working meanwhile. The new version boots on
 trial, and goes back to the previous one by itself if it does not come up;
 the same page also goes back by hand ("Previous version"). The portal has the
 same at `/api/update`. More in [docs/UPDATE.md](docs/UPDATE.md).
@@ -879,8 +881,11 @@ FAT32 only: the ESP32's FatFs is built without exFAT, and a card over 32 GB
 comes formatted exFAT, so reformat it as FAT32 first (any size works once it
 is). Long file names are fine. Everything on the card is optional: without
 one the watch runs, with the built-in apps and its internal flash. The
-settings and the apps' own data (saves, scores, preferences) live in the
-internal flash, not on the card; the `/ajustes` backup covers them.
+watch's settings, the watchfaces' and the built-in apps' live in the internal
+flash; since v0.20.0 a card app keeps its preferences on the card, in
+`data/<app>.prefs`, since it does not run without one (its records moved
+there by themselves the first time it opened). The `/ajustes` backup covers
+both.
 
 The watch creates the folders it writes to; you only make the ones you copy
 into. The portal serves each one by name.
@@ -888,6 +893,7 @@ into. The portal serves each one by name.
 | folder | what goes in it | where from |
 |---|---|---|
 | `apps/` | the dynamic apps (`.so`), their portal pages (`.html`) and the big games' assets (`golf.pak`, `turbo.pak`, `monsterhop.pak`, `mila.pak`) | the portal's Store, or `apps.zip`; read at startup |
+| `data/` | the card apps' preferences, one `<app>.prefs` per app (v0.20.0); small text files the watch writes half a second after a change | the watch itself |
 | `faces/` | watchfaces (`face_*.so`) and their pages, copied by hand; installed into the flash at boot, so the card is only how they arrive ([FACES.md](docs/FACES.md)) | `apps.zip`'s `faces/`; the Store puts them straight into the flash |
 | `lang/<code>/` | translation packs (`en/`, `de/`), one `.lang` per app plus `_sistema.lang`; a pack on the card wins over the copy in the binary, and what it lacks comes from the binary | `lang.zip`, the Store (each app's), or `tools/install_lang.sh` ([I18N.md](docs/I18N.md)) |
 | `lua/` | Lua scripts, each one an app in the launcher | `lua-scripts.zip`, or written in the portal's `/lua` |
@@ -1072,8 +1078,8 @@ there ([FACES.md](docs/FACES.md)).
 The firmware has updated itself from GitHub and gone back to the previous
 version on the board, and the Store has installed, updated and removed apps
 and watchfaces from the published v0.18.0 ([UPDATE.md](docs/UPDATE.md),
-[STORE.md](docs/STORE.md)); updating from one published version to the next
-from the watch waits for the release after v0.18.0.
+[STORE.md](docs/STORE.md)), and the watch has updated itself from one
+published version to the next (v0.18.0 to v0.19.0 in 62 s).
 USB host mode (a pendrive on the watch) works but is parked: the board cannot
 power a peripheral ([USB.md](docs/USB.md)).
 

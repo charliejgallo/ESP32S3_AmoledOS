@@ -27,7 +27,8 @@ a hold makes the one that starts at the next restart.
 
 When the new version needs other apps (its app interface, `AOS_ABI_VERSION`,
 is not this one's), an orange line says so before installing: the `.so` files
-on the card have to follow it.
+on the card have to follow it. Since v0.20.0 (ABI 3) the firmware still loads
+the apps of ABI 2, so they keep working until the Store updates them.
 
 ## What keeps it safe
 

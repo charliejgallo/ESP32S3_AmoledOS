@@ -108,8 +108,10 @@ Where each part comes from:
 
 A new app goes into `store/catalog.json` with its line; `gen_store.py` says
 which `.so` of the card it does not describe. `abi` is the firmware's
-`AOS_ABI_VERSION`: a watch whose own is another is told to update the
-firmware first, and the buttons are off.
+`AOS_ABI_VERSION`. Since v0.20.0 a watch takes any catalog from its
+`AOS_ABI_MIN` to its own (`/api/store` says `abi_min` and `abi_here`); one
+outside that range, as a v0.19.0 watch sees v0.20.0's ABI 3, is told to
+update the firmware first, and the buttons are off.
 
 ## Trying it without publishing
 
