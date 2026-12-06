@@ -45,24 +45,34 @@ almost nothing to leave lit.
 | <img src="docs/img/face-digital.png" width="110"> | <img src="docs/img/face-analog.png" width="110"> | <img src="docs/img/face-nixie.png" width="110"> | <img src="docs/img/face-flip.png" width="110"> | <img src="docs/img/face-rings.png" width="110"> | <img src="docs/img/face-binary.png" width="110"> | <img src="docs/img/face-minimal.png" width="110"> |
 | digital | analog | nixie | flip | rings | binary | minimal |
 
-**Watchfaces from the card** (v0.15.0, [docs/FACES.md](docs/FACES.md)). A
-face can be a module of its own, delivered on the card and installed into the
-flash at boot, so the face you chose is there with or without a card. The
-release brings five, and they move: the battery as water that stays level
-when you tilt the watch and sloshes when you move it, a kaleidoscope that
-turns with the wrist and changes colour under your finger, four things of
-your house from Home Assistant with a tap to switch a light, an hourglass of
-sand that piles on the digits, and a solar system with stars in parallax.
-When nothing is drawn over them, the animated ones push their frames straight
-to the panel: 29 fps for the water and the sand, 24 for the orbits, 19 for
-the kaleidoscope, which changes every pixel.
+**Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
+A face can be a module of its own, delivered on the card or by the Store and
+installed into the flash at boot, so the face you chose is there with or
+without a card. There are sixteen, most of them moved by the accelerometer.
+The picker opens with a long press or a double tap on any face; its arrows or
+a swipe sideways go through the faces, with the real face behind it. A face
+from the card is removed from the portal's settings, and writing one of your
+own starts from a template: [docs/FACE-GUIDE.md](docs/FACE-GUIDE.md).
 
-| | | | | | |
-|---|---|---|---|---|---|
-| <img src="docs/img/face-agua.png" width="110"> | <img src="docs/img/face-kaleido.png" width="110"> | <img src="docs/img/face-casa.png" width="110"> | <img src="docs/img/face-arena.png" width="110"> | <img src="docs/img/face-orbitas.png" width="110"> | <img src="docs/img/face-picker.png" width="110"> |
-| water | kaleidoscope | home | sand | orbits | the picker |
+<p align="center">
+  <img src="docs/img/face-picker.png" width="110" alt="The watchface picker">
+</p>
 
-Four more came in v0.16.0: the time written out in words, in Spanish, English or
+**v0.15.0: five that move.** The battery as water that stays level when you
+tilt the watch and sloshes when you move it, a kaleidoscope that turns with
+the wrist and changes colour under your finger, four things of your house
+from Home Assistant with a tap to switch a light, an hourglass of sand that
+piles on the digits, and a solar system with stars in parallax. When nothing
+is drawn over them, the animated ones push their frames straight to the
+panel: 29 fps for the water and the sand, 24 for the orbits, 19 for the
+kaleidoscope, which changes every pixel.
+
+| | | | | |
+|---|---|---|---|---|
+| <img src="docs/img/face-agua.png" width="110"> | <img src="docs/img/face-kaleido.png" width="110"> | <img src="docs/img/face-casa.png" width="110"> | <img src="docs/img/face-arena.png" width="110"> | <img src="docs/img/face-orbitas.png" width="110"> |
+| water | kaleidoscope | home | sand | orbits |
+
+**v0.16.0: four more.** The time written out in words, in Spanish, English or
 German; a pet you can stroke, in six animals and nine colours, that sleeps at
 night and eats while the watch charges; an aquarium whose fish come for the
 food you drop with a tap; and a landscape whose sky is the hour's and whose
@@ -85,26 +95,14 @@ weather is the forecast's, with tomorrow's a tap away.
   <em>The same weather seen from a city or from a beach, chosen on the watch or from the portal.</em>
 </p>
 
-**Eco came in v0.20.0.** Lines round the time that move with the sound of
-the room: the watch listens while the screen is lit, and the lines answer how
-loud it is and where its sound sits, bass, middle or treble. Rings, waves or
-rays, and their colours, are chosen on its page in the portal; a tap only
-wakes the watch. Measured on the board: 12 frames a second by default, 20
-with its page's "more fluid", and the microphone closed whenever the screen
-is dimmed or off.
-
-<p align="center">
-  <img src="docs/img/face-eco-estilos.png" width="560" alt="Eco's three styles: rings, waves and rays">
-</p>
-
-**Six more came in v0.19.0.** Today's Moon as your hemisphere sees it, with
-the rising and setting of the Sun and the Moon worked out on the watch,
-offline, and the month's lunar calendar a tap away; the Gecko game's gecko
-living on the glass, walking round the time, clinging to the low edge when you
-tilt the watch, catching with its tongue the fly a tap lets go and sleeping
-curled up at night; a photo from the card, cut to the screen on the portal,
-with the time over it; and three that put the time over the old screens: code
-rain whose characters light up as they cross the digits, the demoscene's fire
+**v0.19.0: six more.** Today's Moon as your hemisphere sees it, with the
+rising and setting of the Sun and the Moon worked out on the watch, offline,
+and the month's lunar calendar a tap away; the Gecko game's gecko living on
+the glass, walking round the time, clinging to the low edge when you tilt the
+watch, catching with its tongue the fly a tap lets go and sleeping curled up
+at night; a photo from the card, cut to the screen on the portal, with the
+time over it; and three that put the time over the old screens: code rain
+whose characters light up as they cross the digits, the demoscene's fire
 leaning when you tilt the watch, and a plasma whose rings follow the tilt.
 Measured on the board: the fire at 24 fps, the plasma and the gecko at 19, the
 rain at the 15 steps a second it is paced to.
@@ -120,10 +118,18 @@ rain at the 15 steps a second it is paced to.
   <img src="docs/img/face-gecko-tenue.png" width="110" alt="The Gecko face dimmed: the gecko's silhouette">
 </p>
 
-The picker opens with a long press or a double tap on any face; its arrows
-or a swipe sideways go through the faces, with the real face behind it. A
-face from the card is removed from the portal's settings. Writing one of your
-own starts from a template: [docs/FACE-GUIDE.md](docs/FACE-GUIDE.md).
+**v0.20.0: Eco, which listens.** Lines round the time that move with the
+sound of the room: the watch listens while the screen is lit, and the lines
+answer how loud it is and where its sound sits, bass, middle or treble.
+Rings, waves or rays, and their colours, are chosen on its page in the
+portal; a tap only wakes the watch. Measured on the board: 12 frames a second
+by default, 20 with its page's "more fluid", and the microphone closed
+whenever the screen is dimmed or off.
+
+| | |
+|---|---|
+| <img src="docs/img/face-eco.png" width="110"> | <img src="docs/img/face-eco-estilos.png" width="420" alt="Eco's three styles: rings, waves and rays"> |
+| [eco](faces/face_eco/README.md) | rings, waves and rays |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.
