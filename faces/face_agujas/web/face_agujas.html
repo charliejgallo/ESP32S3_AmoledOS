@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Agujas</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Agujas (docs/FACES.md). Escribe una sola cosa,
+     face_agujas.cfg en dir=faces, lineas clave=valor:
+       agujas=#RRGGBB                        el color de las agujas
+       esfera=oscura|contorno|nada|blanca    como son los relojitos
+       baile=variado|ola|juntas|remolino|azar   como cambian de minuto
+       segundos=0|1                          un punto que da la vuelta cada minuto
+       cuelgan=1|0                           los relojes libres cuelgan con la gravedad
+       sacudir=1|0                           una sacudida desarma la hora
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. La vista previa baila un cambio de minuto cada pocos segundos,
+     con las mismas coreografias que el reloj. -->
+<style>
+  [hidden] { display: none !important; }
+  .fa-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fa-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fa-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fa-ajustes { width: 100%; }
+  .fa-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fa-ajustes select { width: 100%; box-sizing: border-box; }
+  .fa-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fa-check input { accent-color: var(--accent); }
+  .fa-paletas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fa-paleta { min-width: 44px; height: 28px; border-radius: 14px; border: 0; padding: 0 10px; cursor: pointer;
+               font-size: 12px; outline: 2px solid transparent; outline-offset: 2px; }
+  .fa-paleta.sel { outline-color: var(--accent); }
+  .fa-color { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--dim); font-size: 13px; }
+  .fa-color input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Agujas</h1></div>
+  <p class="sub" data-t="bajada">La hora escrita por veinticuatro relojes chicos: las agujas de cada uno son los
+  trazos de los números. Cuando cambia el minuto, todas giran a la vez hasta su lugar nuevo.
+  Un toque muestra la fecha (el día arriba, el mes abajo).</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fa-arriba">
+      <div>
+        <canvas id="previa" class="fa-previa" width="368" height="448"></canvas>
+        <div class="fa-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="fa-ajustes">
+        <label data-t="l_colores">Colores</label>
+        <div class="fa-paletas" id="paletas"></div>
+        <div class="fa-color"><input type="color" id="agujas"><span data-t="c_agujas">Las agujas</span></div>
+
+        <label for="esfera" data-t="l_esfera">Los relojes</label>
+        <select id="esfera">
+          <option value="oscura" data-t="o_oscura">Gris muy oscuro</option>
+          <option value="contorno" data-t="o_contorno">Solo el borde</option>
+          <option value="nada" data-t="o_nada">Nada: solo las agujas</option>
+          <option value="blanca" data-t="o_blanca">Blancos, como en la pared (gasta más batería)</option>
+        </select>
+
+        <label for="baile" data-t="l_baile">Al cambiar el minuto</label>
+        <select id="baile">
+          <option value="variado" data-t="o_variado">Variado: uno distinto cada vez, el remolino a la hora en punto</option>
+          <option value="ola" data-t="o_ola">Ola: los relojes arrancan uno tras otro</option>
+          <option value="juntas" data-t="o_juntas">Todas juntas: se abren y se cierran como tijeras</option>
+          <option value="remolino" data-t="o_remolino">Remolino: círculos, después rayos</option>
+          <option value="azar" data-t="o_azar">Al azar: cada aguja por su lado</option>
+        </select>
+
+        <div class="fa-check"><input type="checkbox" id="segundos"><span data-t="c_segundos">Los segundos: un punto que da la vuelta a cada reloj</span></div>
+        <div class="fa-check"><input type="checkbox" id="cuelgan"><span data-t="c_cuelgan">Los relojes que sobran cuelgan con la gravedad</span></div>
+        <div class="fa-check"><input type="checkbox" id="sacudir"><span data-t="c_sacudir">Una sacudida desarma la hora</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Hands",
+    bajada: "The time written by twenty-four small clocks: the hands of each one are the strokes of the digits. When the minute changes they all turn at once to their new place. A tap shows the date (the day above, the month below).",
+    ver_aod: "Show it dimmed",
+    l_colores: "Colours", c_agujas: "The hands",
+    l_esfera: "The clocks", o_oscura: "Very dark grey", o_contorno: "Only the rim",
+    o_nada: "Nothing: only the hands", o_blanca: "White, like on a wall (uses more battery)",
+    l_baile: "When the minute changes",
+    o_variado: "Mixed: a different one each time, the swirl on the hour",
+    o_ola: "Wave: the clocks set off one after another",
+    o_juntas: "All together: they open and close like scissors",
+    o_remolino: "Swirl: circles, then rays",
+    o_azar: "At random: each hand its own way",
+    c_segundos: "The seconds: a dot that goes round every clock",
+    c_cuelgan: "The clocks left over hang with gravity",
+    c_sacudir: "A shake undoes the time",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    p_noche: "Night", p_pared: "Wall", p_ambar: "Amber", p_menta: "Mint", p_cielo: "Sky", p_solas: "Bare"
+  },
+  de: {
+    titulo: "Zeiger",
+    bajada: "Die Uhrzeit, geschrieben von vierundzwanzig kleinen Uhren: ihre Zeiger sind die Striche der Ziffern. Wechselt die Minute, drehen sich alle zugleich an ihren neuen Platz. Ein Tippen zeigt das Datum (oben der Tag, unten der Monat).",
+    ver_aod: "Gedimmt ansehen",
+    l_colores: "Farben", c_agujas: "Die Zeiger",
+    l_esfera: "Die Uhren", o_oscura: "Sehr dunkles Grau", o_contorno: "Nur der Rand",
+    o_nada: "Nichts: nur die Zeiger", o_blanca: "Weiß, wie an der Wand (braucht mehr Akku)",
+    l_baile: "Beim Minutenwechsel",
+    o_variado: "Gemischt: jedes Mal ein anderer, zur vollen Stunde der Wirbel",
+    o_ola: "Welle: die Uhren starten eine nach der anderen",
+    o_juntas: "Alle zusammen: sie öffnen und schließen sich wie Scheren",
+    o_remolino: "Wirbel: Kreise, dann Strahlen",
+    o_azar: "Zufällig: jeder Zeiger auf seinem Weg",
+    c_segundos: "Die Sekunden: ein Punkt, der um jede Uhr läuft",
+    c_cuelgan: "Die übrigen Uhren hängen mit der Schwerkraft",
+    c_sacudir: "Schütteln bringt die Uhrzeit durcheinander",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    p_noche: "Nacht", p_pared: "Wand", p_ambar: "Bernstein", p_menta: "Minze", p_cielo: "Himmel", p_solas: "Pur"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_noche: "Noche", p_pared: "Pared", p_ambar: "Ámbar", p_menta: "Menta", p_cielo: "Cielo", p_solas: "Solas"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+const ARCHIVO = "face_agujas.cfg";    /* beside the face, in the flash */
+const PALETAS = [
+  { id: "p_noche", agujas: "#ffffff", esfera: "oscura" },
+  { id: "p_pared", agujas: "#161616", esfera: "blanca" },
+  { id: "p_ambar", agujas: "#ffb020", esfera: "oscura" },
+  { id: "p_menta", agujas: "#7cf2b0", esfera: "contorno" },
+  { id: "p_cielo", agujas: "#7cc8ff", esfera: "contorno" },
+  { id: "p_solas", agujas: "#ffffff", esfera: "nada" }
+];
+const CLAVES = ["agujas", "esfera", "baile", "segundos", "cuelgan", "sacudir"];
+let cfg = { agujas: "#ffffff", esfera: "oscura", baile: "variado", segundos: "0", cuelgan: "1", sacudir: "1" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["agujas", "esfera", "baile"]) $(k).value = cfg[k];
+  for (const k of ["segundos", "cuelgan", "sacudir"]) $(k).checked = cfg[k] === "1";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  for (const k of ["agujas", "esfera", "baile"]) cfg[k] = $(k).value;
+  for (const k of ["segundos", "cuelgan", "sacudir"]) cfg[k] = $(k).checked ? "1" : "0";
+  pintarAjustes();
+  hacerEsfera();
+}
+
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".fa-paleta")) {
+    b.classList.toggle("sel", b.dataset.agujas === cfg.agujas.toLowerCase() && b.dataset.esfera === cfg.esfera);
+  }
+}
+
+for (const p of PALETAS) {
+  const b = document.createElement("button");
+  b.className = "fa-paleta";
+  b.dataset.agujas = p.agujas;
+  b.dataset.esfera = p.esfera;
+  b.dataset.id = p.id;
+  const fondo = { oscura: "#1a1a1a", contorno: "#000", nada: "#000", blanca: "#e9e6e0" }[p.esfera];
+  b.style.background = fondo;
+  b.style.color = p.agujas;
+  b.style.border = "1px solid #3a3a3a";
+  b.onclick = () => { $("agujas").value = p.agujas; $("esfera").value = p.esfera; tomarAjustes(); };
+  $("paletas").appendChild(b);
+}
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+for (const k of CLAVES) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+$("verAod").onchange = () => { reposo = 0; };
+
+/* ------------------------------------------------------------- preview -- */
+/* The same grid, digits and dances as the face (face_agujas.c). */
+
+const COLS = 4, ROWS = 6, CELL = 74, GX = 36, GY = 2;
+const U = 0, R = 90, D = 180, L = 270, X = -1, LIBRE = 225;
+const DIG = [
+  [[R, D], [L, D], [U, D], [U, D], [U, R], [U, L]],
+  [[X, X], [D, D], [X, X], [U, D], [X, X], [U, U]],
+  [[R, R], [L, D], [R, D], [U, L], [U, R], [L, L]],
+  [[R, R], [L, D], [R, R], [U, D], [R, R], [U, L]],
+  [[D, D], [D, D], [U, R], [U, D], [X, X], [U, U]],
+  [[R, D], [L, L], [U, R], [L, D], [R, R], [U, L]],
+  [[R, D], [L, L], [U, D], [L, D], [U, R], [U, L]],
+  [[R, R], [L, D], [X, X], [U, D], [X, X], [U, U]],
+  [[R, D], [L, D], [U, R], [U, L], [U, R], [U, L]],
+  [[R, D], [L, D], [U, R], [U, D], [R, R], [U, L]]
+];
+const ctx = $("previa").getContext("2d");
+const esfera = document.createElement("canvas");
+esfera.width = esfera.height = CELL;
+
+function hacerEsfera() {
+  const e = esfera.getContext("2d");
+  e.clearRect(0, 0, CELL, CELL);
+  const c = { oscura: ["#121212", "#2a2a2a", "#3a3a3a"], contorno: ["#000", "#3a3a3a", "#262626"],
+              nada: null, blanca: ["#e9e6e0", "#ffffff", "#a9a59e"] }[cfg.esfera];
+  if (!c) return;
+  e.fillStyle = c[0];
+  e.beginPath(); e.arc(37, 37, 35.5, 0, 2 * Math.PI); e.fill();
+  e.strokeStyle = c[1]; e.lineWidth = 1.5;
+  e.beginPath(); e.arc(37, 37, 34.6, 0, 2 * Math.PI); e.stroke();
+  e.fillStyle = c[2];
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    e.beginPath(); e.arc(37 + 30.5 * Math.sin(a), 37 - 30.5 * Math.cos(a), i % 3 ? 1 : 1.5, 0, 2 * Math.PI); e.fill();
+  }
+}
+
+function objetivos(arriba, abajo) {
+  const d = [Math.floor(arriba / 10) % 10, arriba % 10, Math.floor(abajo / 10) % 10, abajo % 10];
+  const out = [], libre = [];
+  for (let k = 0; k < 24; k++) {
+    const col = k % COLS, row = Math.floor(k / COLS);
+    const p = DIG[d[Math.floor(row / 3) * 2 + Math.floor(col / 2)]][(row % 3) * 2 + col % 2];
+    libre.push(p[0] === X);
+    out.push(p[0] === X ? LIBRE : p[0], p[1] === X ? LIBRE : p[1]);
+  }
+  return { out, libre };
+}
+
+const w360 = a => ((a % 360) + 360) % 360;
+const cw = (a, b, n) => a + w360(b - a) + 360 * n;
+const ccw = (a, b, n) => a - w360(a - b) - 360 * n;
+const cerca = (a, b) => { const d = w360(b - a); return d > 180 ? a + d - 360 : a + d; };
+function suave(x) { return 0.5 - 0.5 * Math.cos(Math.PI * x); }
+function atras(x) {
+  const c2 = 0.8 * 1.525;
+  if (x < 0.5) { const u = 2 * x; return u * u * ((c2 + 1) * u - c2) / 2; }
+  const u = 2 * x - 2; return (u * u * ((c2 + 1) * u + c2) + 2) / 2;
+}
+
+let ang = [], libres = [], plan = null, t0 = 0, mostrado = 0, reposo = 0, ultimo = "";
+
+function planear(tg, ahora) {
+  let tipo = cfg.baile;
+  if (tipo === "variado") {
+    const op = ["ola", "juntas", "remolino", "azar"].filter(x => x !== ultimo);
+    tipo = op[Math.floor(Math.random() * op.length)];
+  }
+  ultimo = tipo;
+  const ola = Math.floor(Math.random() * 4);
+  plan = ang.map((a, h) => {
+    const k = h >> 1, j = h & 1, col = k % COLS, row = Math.floor(k / COLS);
+    const dx = col - 1.5, dy = row - 2.5, dist = Math.hypot(dx, dy), pol = w360(Math.atan2(dx, -dy) * 180 / Math.PI);
+    const s = [];
+    if (tipo === "ola") {
+      const d = [(col + row) * 95, (7 - col - row) * 95, dist * 230, row * 140 + col * 30][ola];
+      s.push([d, 1900, a, j ? ccw(a, tg[h], 1) : cw(a, tg[h], 1), atras]);
+    } else if (tipo === "juntas") {
+      const v = cerca(a, j ? 180 : 0), v2 = j ? v - 360 : v + 360;
+      s.push([0, 800, a, v, suave], [950, 1700, v, v2, suave], [2800, 1300, v2, j ? ccw(v2, tg[h], 0) : cw(v2, tg[h], 0), atras]);
+    } else if (tipo === "remolino") {
+      const v = cw(a, pol + 90 + (j ? 180 : 0), 0), d = dist * 140, v2 = v + 450;
+      s.push([d, 1000, a, v, suave], [1500 + d, 1500, v, v2, suave], [3300 + (3 - dist) * 120, 1400, v2, cw(v2, tg[h], 0), atras]);
+    } else {
+      const c = Math.random() < 0.5, n = 1 + (Math.random() < 0.35 ? 1 : 0);
+      s.push([Math.random() * 600, 1700 + Math.random() * 800, a, c ? cw(a, tg[h], n) : ccw(a, tg[h], n), atras]);
+    }
+    return s;
+  });
+  t0 = ahora;
+}
+
+function paso(ahora) {
+  if (!plan) return;
+  const t = ahora - t0;
+  let fin = true;
+  ang = ang.map((a, h) => {
+    const s = plan[h];
+    let v = s[0][2];
+    for (const g of s) {
+      if (t < g[0]) { fin = false; break; }
+      const x = Math.min(1, (t - g[0]) / g[1]);
+      if (x < 1) fin = false;
+      v = g[2] + (g[3] - g[2]) * g[4](x);
+    }
+    return v;
+  });
+  if (fin) { ang = ang.map(w360); plan = null; reposo = ahora; }
+}
+
+function dibujar(ahora) {
+  const aod = $("verAod").checked;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 368, 448);
+  ctx.lineCap = "round";
+  const seg = new Date().getSeconds();
+  for (let k = 0; k < 24; k++) {
+    const ox = GX + (k % COLS) * CELL, oy = GY + Math.floor(k / COLS) * CELL, cx = ox + 37, cy = oy + 37;
+    if (!aod) ctx.drawImage(esfera, ox, oy);
+    if (aod && libres[k]) continue;
+    const hw = aod ? 2.4 : 3.6, largo = 34 - hw;
+    ctx.strokeStyle = aod ? "#8e8e8e" : cfg.agujas;
+    ctx.globalAlpha = !aod && libres[k] ? 0.38 : 1;   /* a free clock, dimmed */
+    ctx.lineWidth = 2 * hw;
+    ctx.beginPath();
+    for (let j = 0; j < 2; j++) {
+      const a = ang[2 * k + j] * Math.PI / 180;
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + largo * Math.sin(a), cy - largo * Math.cos(a));
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (cfg.segundos === "1" && !aod) {
+      const a = seg * Math.PI / 30;
+      ctx.fillStyle = "#ff4b2b";
+      ctx.beginPath(); ctx.arc(cx + 29.5 * Math.sin(a), cy - 29.5 * Math.cos(a), 2.6, 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+}
+
+/* the preview shows the real time, and turns to the next minute every few
+   seconds to show the dance */
+function bucle(ahora) {
+  if (!plan && !$("verAod").checked && ahora - reposo > 3500) {
+    mostrado = (mostrado + 1) % 1440;
+    const tg = objetivos(Math.floor(mostrado / 60), mostrado % 60);
+    libres = tg.libre;
+    planear(tg.out, ahora);
+  }
+  paso(ahora);
+  dibujar(ahora);
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".fa-paleta")) b.textContent = tx(b.dataset.id);
+  await leerCfg();
+  hacerEsfera();
+  const d = new Date();
+  mostrado = d.getHours() * 60 + d.getMinutes();
+  const tg = objetivos(d.getHours(), d.getMinutes());
+  ang = tg.out.slice();
+  libres = tg.libre;
+  reposo = performance.now();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>

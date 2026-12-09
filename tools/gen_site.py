@@ -118,6 +118,8 @@ FACE_EXTRAS = {
                    ("face-gecko-pieles.png", "The four skins: day gecko, crested, tokay, leopard")],
     "face.foto": [("face-foto-variantes.png", "The time at the top, the middle and the bottom, and dimmed with and without the photo")],
     "face.eco": [("face-eco-estilos.png", "Its three styles: rings, waves and rays")],
+    "face.agujas": [("face-agujas-baile.png", "A change of minute in the swirl: circles, then rays, then the time"),
+                    ("face-agujas-variantes.png", "In the hand, Wall with the seconds, Amber, Sky, Bare, the date, dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
