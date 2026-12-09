@@ -36,8 +36,9 @@
  * the chronograph's minutes when it is not at zero. Once a minute.
  *
  * Settings: face_crono.cfg beside the face (written by its page,
- * /face_crono): paleta=medianoche|ebano|panda, forma=redonda|pantalla,
- * segundero=salto|barrido.
+ * /face_crono): fondo=blanco|azul|verde|rojo|naranja|negro, metal=acero|oro,
+ * forma=redonda|pantalla, segundero=salto|barrido. (paleta= of the first
+ * Crono still reads: medianoche, ebano, panda.)
  */
 #include "lvgl.h"
 #include "aos_watchface.h"
@@ -107,23 +108,80 @@ typedef struct {
     uint32_t sub_hand;
     uint32_t accent;        /* the chronograph's hand */
     uint32_t date_bg, date_fg;
+    float    tex_k;         /* how deep the clous de Paris is cut, 1 = the black's */
 } pal_t;
 
-static const pal_t PALS[] = {
-    /* Midnight: a blue sunburst, steel, an orange-red chronograph hand */
-    { "medianoche", TEX_SUNBURST, 0x123472, 0xE6EAF2, 0x0B2050, 0xDDE3EE,
-      0x0C1428, 0xDCE2EC, 0xC9CED6, 0xDCE0E6, 0xE8ECF2, 0xF0562E,
-      0xF2F2EE, 0x15181C },
-    /* Ebony: a black dial in clous de Paris, yellow gold */
-    { "ebano", TEX_CLOUS, 0x1C1914, 0xE3CC92, 0x0C0B09, 0xE3CC92,
-      0x0A0908, 0xE3CC92, 0xD9B46A, 0xE6C27A, 0xE6C27A, 0xE6C27A,
-      0x0E0D0B, 0xE3CC92 },
-    /* Panda: a silver dial with black subdials, a red chronograph hand */
-    { "panda", TEX_SUNBURST, 0xD5D8DC, 0x1A1D22, 0x15171A, 0xECEEF0,
-      0x0C0D0F, 0xECEEF0, 0xC9CED6, 0x2A2E34, 0xECEEF0, 0xD8261E,
-      0xF6F6F2, 0x15181C },
+/* The dial's colour, chosen on its own (fondo=): deep colours, each with its
+ * texture; the print, the hands and the subdials follow it so they read. */
+typedef struct {
+    const char *key;
+    uint8_t  texture;
+    uint32_t dial, sub, bezel;
+    uint32_t accent;        /* the chronograph's hand on it */
+    bool     light;         /* a light dial: dark print and hands */
+} fondo_t;
+
+static const fondo_t FONDOS[] = {
+    /* white: an opaline silver sunburst, black subdials (a panda) */
+    { "blanco",  TEX_SUNBURST, 0xE2E4E7, 0x15171A, 0x0C0D0F, 0xD8261E, true },
+    /* blue: the first Crono's midnight blue */
+    { "azul",    TEX_SUNBURST, 0x123472, 0x0B2050, 0x0C1428, 0xF0562E, false },
+    /* green: a deep racing green */
+    { "verde",   TEX_SUNBURST, 0x0E4630, 0x082E1F, 0x07150E, 0xF2C14E, false },
+    /* red: an oxblood guilloché */
+    { "rojo",    TEX_CLOUS,    0x741020, 0x3E0810, 0x16070A, 0xF2F2EE, false },
+    /* orange: a burnt-orange sunburst with black subdials, a racing one */
+    { "naranja", TEX_SUNBURST, 0xB84A10, 0x141414, 0x0E0E0E, 0xF2F2EE, false },
+    /* black: the clous de Paris of the first Ebony */
+    { "negro",   TEX_CLOUS,    0x1C1914, 0x0C0B09, 0x0A0908, 0xD8261E, false },
 };
-#define NPALS ((int)(sizeof(PALS) / sizeof(PALS[0])))
+#define NFONDOS ((int)(sizeof(FONDOS) / sizeof(FONDOS[0])))
+
+enum { METAL_ACERO = 0, METAL_ORO };
+
+/* The colours of one dial: its fondo and its metal, resolved. */
+static void palette(pal_t *p, int fondo, int metal)
+{
+    const fondo_t *f = &FONDOS[fondo];
+    bool oro = metal == METAL_ORO;
+    memset(p, 0, sizeof(*p));
+    p->key = f->key;
+    p->texture = f->texture;
+    /* on a coloured dial the pyramids catch less: a full cut looked like a
+     * mesh; the black needs it all to show at all */
+    p->tex_k = strcmp(f->key, "negro") == 0 ? 1.0f : 0.45f;
+    p->dial = f->dial;
+    p->sub = f->sub;
+    p->bezel = f->bezel;
+    p->metal = oro ? 0xD9B46A : 0xC9CED6;
+    p->bezel_print = oro ? 0xE3CC92 : 0xDCE2EC;
+    if (f->light) {
+        /* dark on white: black print, black polished hands; the subdials are
+         * black, so what is on them is light again */
+        p->dial_print = 0x1A1D22;
+        p->hand = 0x2A2E34;
+        p->sub_print = oro ? 0xE3CC92 : 0xECEEF0;
+        p->sub_hand = oro ? 0xE6C27A : 0xECEEF0;
+    } else {
+        p->dial_print = oro ? 0xE3CC92 : 0xE6EAF2;
+        p->hand = oro ? 0xE6C27A : 0xDCE0E6;
+        p->sub_print = p->dial_print;
+        p->sub_hand = oro ? 0xE6C27A : 0xE8ECF2;
+    }
+    p->accent = f->accent;
+    if (oro && strcmp(f->key, "negro") == 0) {
+        p->accent = 0xE6C27A;       /* the Ebony: all gold */
+    }
+    if (strcmp(f->key, "negro") == 0) {
+        p->date_bg = 0x0E0D0B;
+        p->date_fg = p->dial_print;
+    } else {
+        p->date_bg = f->light ? 0xF6F6F2 : 0xF2F2EE;
+        p->date_fg = 0x15181C;
+    }
+}
+
+
 
 /* -------------------------------------------------------------------------- */
 /* The items: what moves                                                      */
@@ -145,7 +203,8 @@ typedef struct {
     uint16_t  *strip[2];        /* rows on their way to the panel */
     uint8_t    flip;
 
-    int        pal;
+    pal_t      P;               /* the colours, from fondo and metal */
+    int        fondo, metal;
     int        forma;           /* FORMA_*: the dial round, or the screen's shape */
     bool       sweep;           /* small seconds in beats even when stopped */
     bool       aod;
@@ -704,58 +763,95 @@ static inline float fast_atan2(float y, float x)
     return r;
 }
 
-/* The dial's own surface at (dx, dy) from the centre; 'in' is how far inside
- * the dial's edge it is. */
-static uint16_t dial_px(const pal_t *p, float dx, float dy, float in)
+/* Light 0..2 in 256 steps, to a colour: lit() is three float conversions a
+ * channel, too much to pay a pixel. LUT_L(l) is the step for 'l'. */
+#define LUT_N       256
+static inline int LUT_L(float l)
 {
-    float l;
-    float edge = clampf(in / 10.0f, 0, 1);              /* the flange's shadow */
-    if (p->texture == TEX_CLOUS) {
-        /* clous de Paris: little pyramids on a grid turned 45 degrees, each
-         * of their four faces lit by where it looks */
-        int u = (int)(dx + dy + 1024), v = (int)(dx - dy + 1024);
-        int pu = u % 9, pv = v % 9;
-        int fu = pu - 4, fv = pv - 4;
-        if (pu == 0 || pv == 0) {
-            l = 0.45f;                              /* the groove */
-        } else if (abs(fu) >= abs(fv)) {
-            l = fu > 0 ? 1.75f : 0.75f;             /* faces towards +u / -u */
-        } else {
-            l = fv > 0 ? 1.0f : 1.35f;
-        }
-        l *= 0.72f + 0.28f * edge;
-        uint32_t d = p->dial;
-        return rgb((uint8_t)LV_MIN(255.0f, ((d >> 16) & 0xFF) * l), (uint8_t)LV_MIN(255.0f, ((d >> 8) & 0xFF) * l),
-                   (uint8_t)LV_MIN(255.0f, (d & 0xFF) * l));
+    int i = (int)(l * 128.0f);
+    return i < 0 ? 0 : i > LUT_N - 1 ? LUT_N - 1 : i;
+}
+
+static void lut_lit(uint16_t *lut, uint32_t c)
+{
+    for (int i = 0; i < LUT_N; i++) {
+        lut[i] = lit(c, i / 128.0f);
     }
-    /* sunburst: brushed from the centre, so the light picks out two opposite
-     * wedges; fine streaks of the brush over it */
-    float r2 = dx * dx + dy * dy;
-    float a = fast_atan2(dx, -dy);                      /* clockwise from 12 */
-    /* cos(2(a - 0.35)) from the position, without a cosine */
-    float c2 = ((dy * dy - dx * dx) * 0.7648f + (-2.0f * dx * dy) * 0.6442f) / (r2 + 1e-3f);
-    float band = c2 > 0 ? c2 * c2 : 0;
-    uint32_t bin = (uint32_t)((a + PI_F) * (900.0f / PI_F));
-    float streak = (float)(hash32(bin) & 255) / 255.0f - 0.5f;
-    l = 0.80f + 0.42f * band + 0.10f * streak;
-    l *= 0.72f + 0.28f * edge;
-    l *= 1.0f + 0.05f * clampf(1 - r2 * (1.0f / (190.0f * 190.0f)), 0, 1);
-    return lit(p->dial, l);
+}
+
+/* the colour scaled (the clous: dark dials keep their hue), 0..2 */
+static void lut_mul(uint16_t *lut, uint32_t c)
+{
+    for (int i = 0; i < LUT_N; i++) {
+        float l = i / 128.0f;
+        lut[i] = rgb((uint8_t)LV_MIN(255.0f, ((c >> 16) & 0xFF) * l), (uint8_t)LV_MIN(255.0f, ((c >> 8) & 0xFF) * l),
+                     (uint8_t)LV_MIN(255.0f, (c & 0xFF) * l));
+    }
+}
+
+#define SUN_BINS    1800                /* the sunburst's streaks: 0.2 degree */
+
+/* The sunburst's light by angle, worked out once: the two wedges the light
+ * picks out of the brushing, and its fine streaks. */
+static void sun_table(uint8_t *t)
+{
+    for (int i = 0; i < SUN_BINS; i++) {
+        float a = (i + 0.5f) * (2 * PI_F / SUN_BINS) - PI_F;    /* as fast_atan2 gives it */
+        float c2 = cosf(2.0f * (a - 0.35f));
+        float band = c2 > 0 ? c2 * c2 : 0;
+        float streak = (float)(hash32((uint32_t)i) & 255) / 255.0f - 0.5f;
+        float l = 0.80f + 0.42f * band + 0.10f * streak;
+        t[i] = (uint8_t)LV_MIN(255.0f, l * 128.0f);
+    }
 }
 
 /* The bezel, the gap and the dial's surface with the track's rail: one pass
- * over the screen. Outside the edge stays black. */
+ * over the screen. Outside the edge stays black. Per pixel only what the
+ * pixel needs: the distance to the edge is exact (a square root) only near
+ * the edges, the sunburst is a table by angle, the colours are tables. */
 static void draw_body(crono_t *c, const pal_t *p)
 {
     uint16_t *bg = c->bg;
     uint16_t rail = hex(p->dial_print);
     float rail_at = G.dial_in + 3.3f;
+    uint16_t *lut = malloc(3 * LUT_N * sizeof(uint16_t));
+    uint8_t *sun = malloc(SUN_BINS);
+    if (!lut || !sun) {
+        free(lut);
+        free(sun);
+        return;
+    }
+    uint16_t *l_dial = lut, *l_bez = lut + LUT_N, *l_step = lut + 2 * LUT_N;
+    bool clous = p->texture == TEX_CLOUS;
+    float tex_k = p->tex_k;
+    if (clous) lut_mul(l_dial, p->dial); else lut_lit(l_dial, p->dial);
+    lut_lit(l_bez, p->bezel);
+    lut_lit(l_step, p->metal);
+    sun_table(sun);
+    /* inside this the dial needs no distance: past the edge's shadow (10 px)
+     * and the rail */
+    float deep = G.dial_in + 11.0f;
+    float rr_deep = G.hw - deep;                    /* round: the radius */
+    float rr2 = rr_deep * rr_deep;
+    float bin_k = SUN_BINS / (2 * PI_F);
+    float inv_r2max = 1.0f / (190.0f * 190.0f);
+
     for (int y = 0; y < H; y++) {
         float dy = y + 0.5f - CY;
         uint16_t *row = bg + y * W;
         for (int x = 0; x < W; x++) {
             float dx = x + 0.5f - CX;
-            float d = edge_d(dx, dy);
+            float r2 = dx * dx + dy * dy;
+            float d;
+            bool inner;
+            if (G.forma == FORMA_REDONDA) {
+                inner = r2 < rr2;
+                d = inner ? deep : G.hw - sqrtf(r2);
+            } else {
+                inner = fabsf(dx) < G.hw - deep && fabsf(dy) < G.hh - deep &&
+                        (fabsf(dx) < G.hw - G.rc || fabsf(dy) < G.hh - G.rc || edge_d(dx, dy) > deep);
+                d = inner ? deep : edge_d(dx, dy);
+            }
             if (d <= -0.5f) continue;
             uint16_t col;
             if (d < G.bez) {
@@ -765,11 +861,11 @@ static void draw_body(crono_t *c, const pal_t *p)
                 float nx, ny;
                 edge_n(dx, dy, &nx, &ny);
                 if (t > 0.93f) {
-                    col = lit(p->metal, metal_light(-nx * 0.7f, -ny * 0.7f, 0.7f) * 0.85f);
+                    col = l_step[LUT_L(metal_light(-nx * 0.7f, -ny * 0.7f, 0.7f) * 0.85f)];
                 } else {
                     float a = nx * 0.6f - ny * 0.8f;    /* towards upper right */
                     float gl = 0.9f + 0.25f * (1 - fabsf(t - 0.5f) * 2) + 0.18f * a * a;
-                    col = lit(p->bezel, gl);
+                    col = l_bez[LUT_L(gl)];
                     float sheen = -(nx * LX + ny * LY);
                     if (sheen > 0.6f) col = mix(col, 0xFFFF, (uint32_t)((sheen - 0.6f) * 40));
                 }
@@ -777,13 +873,45 @@ static void draw_body(crono_t *c, const pal_t *p)
             } else if (d < G.dial_in) {
                 col = rgb(6, 6, 6);                     /* the gap, in shadow */
             } else {
-                col = dial_px(p, dx, dy, d - G.dial_in);
-                float rd = fabsf(d - rail_at);
-                if (rd < 0.9f) col = mix(col, rail, (uint32_t)((0.9f - rd) / 0.9f * 200));
+                /* the dial: the flange's shadow round its edge */
+                float edge = clampf((d - G.dial_in) / 10.0f, 0, 1);
+                float l;
+                if (clous) {
+                    /* clous de Paris: little pyramids on a grid turned 45
+                     * degrees, each of their four faces lit by where it looks */
+                    int u = (int)(dx + dy + 1024), v = (int)(dx - dy + 1024);
+                    int pu = u % 9, pv = v % 9;
+                    int fu = pu - 4, fv = pv - 4;
+                    if (pu == 0 || pv == 0) {
+                        l = 0.45f;                      /* the groove */
+                    } else if (abs(fu) >= abs(fv)) {
+                        l = fu > 0 ? 1.75f : 0.75f;     /* faces towards +u / -u */
+                    } else {
+                        l = fv > 0 ? 1.0f : 1.35f;
+                    }
+                    l = 1.0f + (l - 1.0f) * tex_k;
+                    l *= 0.72f + 0.28f * edge;
+                } else {
+                    /* sunburst: its light by angle from the table, a lighter
+                     * middle */
+                    int bin = (int)((fast_atan2(dx, -dy) + PI_F) * bin_k);
+                    if (bin >= SUN_BINS) bin = SUN_BINS - 1;
+                    l = sun[bin] * (1.0f / 128.0f);
+                    l *= 0.72f + 0.28f * edge;
+                    float cl = 1 - r2 * inv_r2max;
+                    l *= 1.0f + 0.05f * (cl > 0 ? cl : 0);
+                }
+                col = l_dial[LUT_L(l)];
+                if (!inner) {
+                    float rd = fabsf(d - rail_at);
+                    if (rd < 0.9f) col = mix(col, rail, (uint32_t)((0.9f - rd) / 0.9f * 200));
+                }
             }
             row[x] = col;
         }
     }
+    free(lut);
+    free(sun);
 }
 
 /* the tachymeter: the scale for a mile (or anything) timed from the start */
@@ -907,6 +1035,15 @@ static void draw_subdial(crono_t *c, const pal_t *p, int which, scratch_t *s)
     const subdial_t *sd = &SUBS[which];
     uint16_t *bg = c->bg;
     float cx = G.sub_x[which], cy = G.sub_y[which], R = G.sub_r, k = G.k;
+    /* the colours and the grooves' sine as tables, not per pixel */
+    uint16_t l_sub[LUT_N], l_wall[LUT_N];
+    lut_lit(l_sub, p->sub);
+    lut_lit(l_wall, p->metal);
+    int8_t groove[32];
+    for (int i = 0; i < 32; i++) {
+        groove[i] = (int8_t)(127 * sinf(i * (2 * PI_F / 32)));
+    }
+    const float g_k = 32 / 2.4f;                    /* table steps a pixel of radius */
     /* the recess: snailed (azurage) rings, its wall lit on the far side */
     for (int y = (int)(cy - R - 2); y <= (int)(cy + R + 2); y++) {
         float dy = y + 0.5f - cy;
@@ -920,16 +1057,16 @@ static void draw_subdial(crono_t *c, const pal_t *p, int which, scratch_t *s)
                 /* the wall: faces inwards, so the side away from the light
                  * catches it */
                 float kk = -(ux * LX + uy * LY);
-                col = lit(p->metal, 0.55f + 0.6f * kk);
+                col = l_wall[LUT_L(0.55f + 0.6f * kk)];
                 float cov = R + 0.5f - r;
                 if (cov < 1) col = mix(bg[y * W + x], col, (uint32_t)(LV_MAX(0, cov) * 255));
             } else {
-                float g = sinf(r * (2 * PI_F / 2.4f));
+                float g = groove[(int)(r * g_k) & 31] * (1.0f / 127);
                 float shade = 0.92f + 0.14f * g;
                 /* the recess darkens towards the lit wall's foot */
                 float kk = (ux * LX + uy * LY);
                 shade *= 1.0f - 0.10f * clampf(kk, 0, 1) * clampf((r - R * 0.6f) / (R * 0.4f), 0, 1);
-                col = lit(p->sub, shade);
+                col = l_sub[LUT_L(shade)];
             }
             bg[y * W + x] = col;
         }
@@ -991,17 +1128,37 @@ static void draw_date(crono_t *c, const pal_t *p, scratch_t *s, int mday)
     text(c->bg, s, num, aos_font_body, 0, G.date_cx + 0.5f, G.date_cy + 0.5f, 0, 0.78f * G.k, hex(p->date_fg), 255);
 }
 
+/* A clock for the dial's parts: microseconds in the simulator, the uptime's
+ * milliseconds on the board (the dial takes hundreds there). */
+static uint32_t part_us(void)
+{
+#ifdef AOS_SIM_BUILTIN
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint32_t)(ts.tv_sec * 1000000u + ts.tv_nsec / 1000);
+#else
+    return (uint32_t)aos_hal_uptime_ms() * 1000u;
+#endif
+}
+
 static void draw_bg(crono_t *c)
 {
-    uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
-    const pal_t *p = &PALS[c->pal];
+    /* how long each part takes, for the log: the dial is drawn at every
+     * mount, so it is the face's cost to come back from an app */
+    uint32_t t[8];
+    int nt = 0;
+    t[nt++] = part_us();
+    const pal_t *p = &c->P;
     memset(c->bg, 0, W * H * sizeof(uint16_t));
     draw_body(c, p);
+    t[nt++] = part_us();
 
     scratch_t s = { 0 };
     scratch_open(&s, c->root);
     draw_bezel_print(c, p, &s);
+    t[nt++] = part_us();
     draw_track(c, p);
+    t[nt++] = part_us();
 
     /* the indices: two at 12, one at each hour the subdials leave */
     float k = G.k;
@@ -1016,9 +1173,11 @@ static void draw_bg(crono_t *c)
             draw_index(c->bg, p, a, 0, r1 - 22 * k, r1, 7.0f * k);
         }
     }
+    t[nt++] = part_us();
     for (int i = 0; i < 3; i++) {
         draw_subdial(c, p, i, &s);
     }
+    t[nt++] = part_us();
     /* the shadow of the date window's frame, then the window */
     {
         rect_t b = date_box();
@@ -1040,7 +1199,18 @@ static void draw_bg(crono_t *c)
     text(c->bg, &s, "AmoledOS", aos_font_body, 1, CX, G.brand_y, 0, 0.78f * k, pc, 255);
     text(c->bg, &s, _("CRONÓGRAFO"), aos_font_small, 2, CX, G.word_y, 0, 0.5f * k, pc, 220);
     scratch_close(&s);
-    aos_hal_log("crono", "dial drawn in %u ms", (unsigned)((uint32_t)aos_hal_uptime_ms() - t0));
+    t[nt++] = part_us();
+    aos_hal_log("crono", "dial drawn in %u ms (body %u, bezel %u, track %u, indices %u, subdials %u, date+name %u)",
+                (unsigned)((t[6] - t[0]) / 1000), (unsigned)((t[1] - t[0]) / 1000), (unsigned)((t[2] - t[1]) / 1000),
+                (unsigned)((t[3] - t[2]) / 1000), (unsigned)((t[4] - t[3]) / 1000), (unsigned)((t[5] - t[4]) / 1000),
+                (unsigned)((t[6] - t[5]) / 1000));
+#ifdef AOS_SIM_BUILTIN
+    if (getenv("CRONO_PROF")) {
+        printf("[crono] us: body %u, bezel %u, track %u, indices %u, subdials %u, date+name %u\n",
+               (unsigned)(t[1] - t[0]), (unsigned)(t[2] - t[1]), (unsigned)(t[3] - t[2]),
+               (unsigned)(t[4] - t[3]), (unsigned)(t[5] - t[4]), (unsigned)(t[6] - t[5]));
+    }
+#endif
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1151,7 +1321,7 @@ static rect_t push_box(int it)
 /* Draws one item (and its shadow) into 'big', clipped. */
 static void item_draw(crono_t *c, int it, rect_t clip, int pass)
 {
-    const pal_t *p = &PALS[c->pal];
+    const pal_t *p = &c->P;
     uint16_t *b = c->big;
     float k = G.k;
     if (c->aod) {
@@ -1605,7 +1775,8 @@ static void cfg_path(char *out, size_t n)
 /* Reads the file; true if the palette changed. */
 static bool cfg_load(crono_t *c)
 {
-    int pal = 0, forma = FORMA_REDONDA;
+    int fondo = 1, metal = METAL_ACERO, forma = FORMA_REDONDA;
+    bool fondo_set = false;
     bool sweep = false;
     char path[128];
     cfg_path(path, sizeof(path));
@@ -1625,10 +1796,17 @@ static bool cfg_load(crono_t *c)
             if (eq) {
                 *eq = '\0';
                 const char *v = eq + 1;
-                if (strcmp(line, "paleta") == 0) {
-                    for (int i = 0; i < NPALS; i++) {
-                        if (strcmp(v, PALS[i].key) == 0) pal = i;
+                if (strcmp(line, "fondo") == 0) {
+                    for (int i = 0; i < NFONDOS; i++) {
+                        if (strcmp(v, FONDOS[i].key) == 0) { fondo = i; fondo_set = true; }
                     }
+                } else if (strcmp(line, "metal") == 0) {
+                    metal = strcmp(v, "oro") == 0 ? METAL_ORO : METAL_ACERO;
+                } else if (strcmp(line, "paleta") == 0 && !fondo_set) {
+                    /* the first Crono's three palettes */
+                    if (strcmp(v, "ebano") == 0) { fondo = 5; metal = METAL_ORO; }
+                    else if (strcmp(v, "panda") == 0) { fondo = 0; metal = METAL_ACERO; }
+                    else { fondo = 1; metal = METAL_ACERO; }
                 } else if (strcmp(line, "forma") == 0) {
                     forma = strcmp(v, "pantalla") == 0 ? FORMA_PANTALLA : FORMA_REDONDA;
                 } else if (strcmp(line, "segundero") == 0) {
@@ -1639,11 +1817,15 @@ static bool cfg_load(crono_t *c)
         }
     }
 #ifdef AOS_SIM_BUILTIN
-    const char *e = getenv("CRONO_PALETA");
+    const char *e = getenv("CRONO_FONDO");
     if (e) {
-        for (int i = 0; i < NPALS; i++) {
-            if (strcmp(e, PALS[i].key) == 0) pal = i;
+        for (int i = 0; i < NFONDOS; i++) {
+            if (strcmp(e, FONDOS[i].key) == 0) fondo = i;
         }
+    }
+    e = getenv("CRONO_METAL");
+    if (e) {
+        metal = strcmp(e, "oro") == 0 ? METAL_ORO : METAL_ACERO;
     }
     e = getenv("CRONO_FORMA");
     if (e) {
@@ -1651,8 +1833,10 @@ static bool cfg_load(crono_t *c)
     }
 #endif
     c->sweep = sweep;
-    bool changed = pal != c->pal || forma != c->forma;
-    c->pal = pal;
+    bool changed = fondo != c->fondo || metal != c->metal || forma != c->forma;
+    c->fondo = fondo;
+    c->metal = metal;
+    palette(&c->P, fondo, metal);
     if (forma != c->forma) {
         c->forma = forma;
         geo_set(forma);
@@ -1764,7 +1948,8 @@ static void *create(lv_obj_t *root)
         c->strip[0] = c->strip[1] = NULL;
     }
 #endif
-    c->pal = -1;
+    c->fondo = -1;
+    c->metal = -1;
     c->forma = -1;
     cfg_load(c);
     c->cfg_ms = up_ms();
@@ -1836,7 +2021,7 @@ static void refresh(void *ctx, const struct tm *now)
             scratch_t s = { 0 };
             scratch_open(&s, c->root);
             c->date_mday = c->now.tm_mday;
-            draw_date(c, &PALS[c->pal], &s, c->now.tm_mday);
+            draw_date(c, &c->P, &s, c->now.tm_mday);
             scratch_close(&s);
             dirty_add(c, date_box());
         }
@@ -1879,7 +2064,7 @@ static void set_aod(void *ctx, bool aod)
             scratch_t s = { 0 };
             scratch_open(&s, c->root);
             c->date_mday = c->now.tm_mday;
-            draw_date(c, &PALS[c->pal], &s, c->now.tm_mday);
+            draw_date(c, &c->P, &s, c->now.tm_mday);
             scratch_close(&s);
         }
     }
