@@ -1,21 +1,23 @@
 /*
  * AmoledOS - Crono, a watchface: a dress chronograph that works.
  *
- * A round steel (or gold) case with its lugs, a tachymeter bezel, a dial with
- * a texture (sunburst or clous de Paris), applied faceted indices, three
- * recessed subdials (the running seconds at 9, the chronograph's 30 minutes
- * at 3 and its 12 hours at 6), a date window at 6 and faceted dauphine hands
- * that catch the light as they turn. The chronograph is the real thing: the
- * pusher at 2 starts and stops it, the one at 4 sets it back to zero (only
- * stopped, as on a mechanical one). Its state is a preference, so it keeps
- * running under an app, through a restart, without a card.
+ * The dial alone, on the whole screen: no case, no lugs. Round and as wide as
+ * the screen, or in the screen's own rounded rectangle (geo_set). A
+ * tachymeter bezel, a dial with a texture (sunburst or clous de Paris),
+ * applied faceted indices, three recessed subdials (the running seconds at
+ * 9, the chronograph's 30 minutes at 3 and its 12 hours at 6), a date window
+ * at 6 and faceted dauphine hands that catch the light as they turn. The
+ * chronograph is the real thing: the mark on the right edge at 2 starts and
+ * stops it, the one at 4 sets it back to zero (only stopped, as on a
+ * mechanical one). Its state is a preference, so it keeps running under an
+ * app, through a restart, without a card.
  *
  * Drawing, the whole point of the design:
  *   - everything is at the screen's full resolution: a dial at half of it
  *     looked like a print of a watch, not a watch;
- *   - the still part (case, bezel, dial, indices, subdials, date) is drawn
- *     ONCE into 'bg' (368x448 RGB565, PSRAM) when the face is made, when the
- *     palette changes and, the date window only, at midnight;
+ *   - the still part (bezel, dial, indices, subdials, date) is drawn ONCE
+ *     into 'bg' (368x448 RGB565, PSRAM) when the face is made, when the
+ *     palette or the shape changes and, the date window only, at midnight;
  *   - the hands are "items": each knows the box it covered when last drawn.
  *     When one moves, the old box and the new one are copied back from 'bg'
  *     into 'big' (the canvas) and every item crossing them is drawn again,
@@ -34,7 +36,8 @@
  * the chronograph's minutes when it is not at zero. Once a minute.
  *
  * Settings: face_crono.cfg beside the face (written by its page,
- * /face_crono): paleta=medianoche|ebano|panda, segundero=salto|barrido.
+ * /face_crono): paleta=medianoche|ebano|panda, forma=redonda|pantalla,
+ * segundero=salto|barrido.
  */
 #include "lvgl.h"
 #include "aos_watchface.h"
@@ -64,29 +67,9 @@
 #define PI_F        3.14159265f
 #define DEG         (PI_F / 180.0f)
 
-/* the case, from the outside in */
-#define R_CASE      172.0f
-#define R_BEZ_O     164.0f
-#define R_BEZ_I     138.0f
-#define R_DIAL      135.0f
-/* the subdials: their centres at SUB_D from the dial's */
-#define SUB_D       64
-#define SUB_R       34.0f
-/* the date window, at 6 under the hours' subdial */
-#define DATE_CX     184
-#define DATE_CY     337
-#define DATE_W      30
-#define DATE_H      20
-
-/* the pushers: 2 o'clock starts and stops, 4 o'clock resets */
-#define PUSH_ANG_A  60.0f
-#define PUSH_ANG_B  120.0f
-#define PUSH_OUT    191.0f              /* its end, at rest */
-#define PUSH_IN     183.0f              /* pressed */
-#define PUSH_HW     11.0f
-#define HIT_R0      148.0f              /* where a press on it counts */
-#define HIT_R1      230.0f
-#define HIT_DANG    17.0f
+/* the pushers: a press near the right edge, by the 2 and 4 o'clock marks */
+#define HIT_X       42                  /* px from the right edge */
+#define HIT_DY      38                  /* px above or below its mark */
 #define HIT_MOVE    20                  /* px the finger may slide */
 #define HIT_MS      650                 /* longer is not a push */
 #define WAKE_MS     500                 /* the touch that lit the screen */
@@ -119,7 +102,7 @@ typedef struct {
     uint32_t sub;           /* the subdials */
     uint32_t sub_print;
     uint32_t bezel, bezel_print;
-    uint32_t metal;         /* case, lugs, crown, pushers, indices */
+    uint32_t metal;         /* indices, the pushers' marks, steps and rims */
     uint32_t hand;          /* hour and minute hands */
     uint32_t sub_hand;
     uint32_t accent;        /* the chronograph's hand */
@@ -163,6 +146,7 @@ typedef struct {
     uint8_t    flip;
 
     int        pal;
+    int        forma;           /* FORMA_*: the dial round, or the screen's shape */
     bool       sweep;           /* small seconds in beats even when stopped */
     bool       aod;
 
@@ -562,6 +546,147 @@ static void text(uint16_t *buf, scratch_t *s, const char *str, const lv_font_t *
 }
 
 /* -------------------------------------------------------------------------- */
+/* The shape: a round dial, or one the shape of the screen                    */
+/* -------------------------------------------------------------------------- */
+
+/* There is no case: the dial is the whole screen. Either a circle as wide as
+ * the screen on black, or the screen's own rounded rectangle, with the
+ * tachymeter round its edge. Everything that follows the edge (the bezel,
+ * its print, the minute track, the indices, the dimmed marks) is placed by
+ * edge_d() and track(), so it serves both. */
+
+enum { FORMA_REDONDA = 0, FORMA_PANTALLA };
+
+typedef struct {
+    int   forma;
+    float hw, hh, rc;       /* the outer edge: half width, half height, corner radius */
+    float bez;              /* the bezel's width */
+    float dial_in;          /* from the edge to the dial: bezel and gap */
+    float k;                /* the size of the rest: 1 was the first Crono's 135 px dial */
+    float sub_r;
+    float sub_x[3], sub_y[3];
+    float date_cx, date_cy, date_w, date_h;
+    float brand_y, word_y;
+    float push_y[2];        /* where the pushers' marks are, on the right edge */
+} geo_t;
+
+static geo_t G;
+
+static void geo_set(int forma)
+{
+    memset(&G, 0, sizeof(G));
+    G.forma = forma;
+    /* the pushers where the case's were, at 2 and 4: where those rays meet
+     * the right edge */
+    G.push_y[0] = CY - 106;
+    G.push_y[1] = CY + 106;
+    if (forma == FORMA_PANTALLA) {
+        G.hw = W / 2.0f; G.hh = H / 2.0f; G.rc = 56;
+        G.bez = 30; G.dial_in = 33;
+        G.k = 1.14f;
+        G.sub_r = 39;
+        G.sub_x[0] = CX - 76; G.sub_y[0] = CY;
+        G.sub_x[1] = CX + 76; G.sub_y[1] = CY;
+        G.sub_x[2] = CX;      G.sub_y[2] = CY + 98;
+        G.date_cx = CX; G.date_cy = CY + 166; G.date_w = 34; G.date_h = 22;
+        G.brand_y = CY - 80; G.word_y = CY - 59;
+    } else {
+        G.hw = G.hh = G.rc = W / 2.0f;
+        G.bez = 28; G.dial_in = 31;
+        G.k = (G.hw - G.dial_in) / 135.0f;
+        G.sub_r = 34 * G.k;
+        G.sub_x[0] = CX - 64 * G.k; G.sub_y[0] = CY;
+        G.sub_x[1] = CX + 64 * G.k; G.sub_y[1] = CY;
+        G.sub_x[2] = CX;            G.sub_y[2] = CY + 64 * G.k;
+        G.date_cx = CX; G.date_cy = CY + 113 * G.k; G.date_w = 34; G.date_h = 22;
+        G.brand_y = CY - 64 * G.k; G.word_y = CY - 47 * G.k;
+    }
+}
+
+/* How far inside the outer edge a point is (negative outside), the point
+ * given from the centre. A rounded rectangle's signed distance; a circle's. */
+static inline float edge_d(float dx, float dy)
+{
+    if (G.forma == FORMA_REDONDA) {
+        return G.hw - sqrtf(dx * dx + dy * dy);
+    }
+    float qx = fabsf(dx) - (G.hw - G.rc), qy = fabsf(dy) - (G.hh - G.rc);
+    float ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0;
+    return G.rc - sqrtf(ox * ox + oy * oy) - LV_MIN(LV_MAX(qx, qy), 0.0f);
+}
+
+/* The outward normal of the edge nearest (dx, dy). */
+static void edge_n(float dx, float dy, float *nx, float *ny)
+{
+    float qx = fabsf(dx) - (G.hw - G.rc), qy = fabsf(dy) - (G.hh - G.rc);
+    float sx = dx < 0 ? -1.0f : 1.0f, sy = dy < 0 ? -1.0f : 1.0f;
+    if (G.forma == FORMA_REDONDA || (qx > 0 && qy > 0)) {
+        float ux = G.forma == FORMA_REDONDA ? dx : sx * qx;
+        float uy = G.forma == FORMA_REDONDA ? dy : sy * qy;
+        float l = sqrtf(ux * ux + uy * uy) + 1e-6f;
+        *nx = ux / l; *ny = uy / l;
+    } else if (qx > qy) {
+        *nx = sx; *ny = 0;
+    } else {
+        *nx = 0; *ny = sy;
+    }
+}
+
+/* Where the ray at 'a' degrees (clockwise from 12) is 'inset' px inside the
+ * edge; optionally the edge's normal there, as an angle like 'a'. */
+static void track(float a, float inset, float *x, float *y, float *n_ang)
+{
+    float s = sinf(a * DEG), c = -cosf(a * DEG);
+    float t;
+    if (G.forma == FORMA_REDONDA) {
+        t = G.hw - inset;
+    } else {
+        float lo = 0, hi = 320;
+        for (int i = 0; i < 20; i++) {
+            float mid = (lo + hi) * 0.5f;
+            if (edge_d(s * mid, c * mid) > inset) lo = mid; else hi = mid;
+        }
+        t = (lo + hi) * 0.5f;
+    }
+    *x = CX + s * t;
+    *y = CY + c * t;
+    if (n_ang) {
+        float nx, ny;
+        edge_n(s * t, c * t, &nx, &ny);
+        *n_ang = atan2f(nx, -ny) / DEG;
+        if (*n_ang < 0) *n_ang += 360;
+    }
+}
+
+/* The angle that is 'dist' px further along the track (negative: back). */
+static float track_walk(float a, float dist, float inset)
+{
+    float x0, y0, x, y, done = 0, step = dist < 0 ? -0.2f : 0.2f;
+    track(a, inset, &x0, &y0, NULL);
+    for (int i = 0; i < 2000 && done < fabsf(dist); i++) {
+        a += step;
+        track(a, inset, &x, &y, NULL);
+        done += sqrtf((x - x0) * (x - x0) + (y - y0) * (y - y0));
+        x0 = x; y0 = y;
+    }
+    return a;
+}
+
+/* A mark across the edge: from 'inset' inwards 'len' px along the edge's
+ * normal (a circle's radius), at the ray 'a'. */
+static void edge_tick(uint16_t *buf, float a, float inset, float len, float w,
+                      uint16_t col, uint32_t alpha, rect_t clip)
+{
+    float x, y, n;
+    track(a, inset, &x, &y, &n);
+    float nx = sinf(n * DEG), ny = -cosf(n * DEG);
+    float px = -ny * w * 0.5f, py = nx * w * 0.5f;
+    float xs[4] = { x + px, x - px, x - nx * len - px, x - nx * len + px };
+    float ys[4] = { y + py, y - py, y - ny * len - py, y - ny * len + py };
+    poly(buf, xs, ys, 4, col, alpha, 1.0f, clip);
+}
+
+/* -------------------------------------------------------------------------- */
 /* The still dial                                                             */
 /* -------------------------------------------------------------------------- */
 
@@ -579,10 +704,12 @@ static inline float fast_atan2(float y, float x)
     return r;
 }
 
-/* The dial's own surface at (dx, dy) from the centre, r = its distance. */
-static uint16_t dial_px(const pal_t *p, float dx, float dy, float r)
+/* The dial's own surface at (dx, dy) from the centre; 'in' is how far inside
+ * the dial's edge it is. */
+static uint16_t dial_px(const pal_t *p, float dx, float dy, float in)
 {
     float l;
+    float edge = clampf(in / 10.0f, 0, 1);              /* the flange's shadow */
     if (p->texture == TEX_CLOUS) {
         /* clous de Paris: little pyramids on a grid turned 45 degrees, each
          * of their four faces lit by where it looks */
@@ -596,149 +723,65 @@ static uint16_t dial_px(const pal_t *p, float dx, float dy, float r)
         } else {
             l = fv > 0 ? 1.0f : 1.35f;
         }
-        float edge = clampf((R_DIAL - r) / 10.0f, 0, 1);
         l *= 0.72f + 0.28f * edge;
         uint32_t d = p->dial;
         return rgb((uint8_t)LV_MIN(255.0f, ((d >> 16) & 0xFF) * l), (uint8_t)LV_MIN(255.0f, ((d >> 8) & 0xFF) * l),
                    (uint8_t)LV_MIN(255.0f, (d & 0xFF) * l));
-    } else {
-        /* sunburst: brushed from the centre, so the light picks out two
-         * opposite wedges; fine streaks of the brush over it */
-        float a = fast_atan2(dx, -dy);              /* clockwise from 12 */
-        /* cos(2(a - 0.35)) from the position, without a cosine */
-        float ir2 = 1.0f / (r * r + 1e-3f);
-        float c2 = ((dy * dy - dx * dx) * 0.7648f + (-2.0f * dx * dy) * 0.6442f) * ir2;
-        float band = c2 > 0 ? c2 * c2 : 0;
-        uint32_t bin = (uint32_t)((a + PI_F) * (900.0f / PI_F));
-        float streak = (float)(hash32(bin) & 255) / 255.0f - 0.5f;
-        l = 0.80f + 0.42f * band + 0.10f * streak;
     }
-    /* the flange's shadow round the edge, and a lighter middle */
-    float edge = clampf((R_DIAL - r) / 10.0f, 0, 1);
+    /* sunburst: brushed from the centre, so the light picks out two opposite
+     * wedges; fine streaks of the brush over it */
+    float r2 = dx * dx + dy * dy;
+    float a = fast_atan2(dx, -dy);                      /* clockwise from 12 */
+    /* cos(2(a - 0.35)) from the position, without a cosine */
+    float c2 = ((dy * dy - dx * dx) * 0.7648f + (-2.0f * dx * dy) * 0.6442f) / (r2 + 1e-3f);
+    float band = c2 > 0 ? c2 * c2 : 0;
+    uint32_t bin = (uint32_t)((a + PI_F) * (900.0f / PI_F));
+    float streak = (float)(hash32(bin) & 255) / 255.0f - 0.5f;
+    l = 0.80f + 0.42f * band + 0.10f * streak;
     l *= 0.72f + 0.28f * edge;
-    l *= 1.0f + 0.05f * (1 - r / R_DIAL);
+    l *= 1.0f + 0.05f * clampf(1 - r2 * (1.0f / (190.0f * 190.0f)), 0, 1);
     return lit(p->dial, l);
 }
 
-/* The case, the bezel and the dial's surface, one pass over the circle. */
+/* The bezel, the gap and the dial's surface with the track's rail: one pass
+ * over the screen. Outside the edge stays black. */
 static void draw_body(crono_t *c, const pal_t *p)
 {
     uint16_t *bg = c->bg;
-    float rc2 = (R_CASE + 1) * (R_CASE + 1);
+    uint16_t rail = hex(p->dial_print);
+    float rail_at = G.dial_in + 3.3f;
     for (int y = 0; y < H; y++) {
         float dy = y + 0.5f - CY;
-        if (dy * dy > rc2) continue;
-        int half = (int)sqrtf(rc2 - dy * dy) + 1;
-        int x0 = LV_MAX(0, CX - half), x1 = LV_MIN(W, CX + half);
         uint16_t *row = bg + y * W;
-        for (int x = x0; x < x1; x++) {
+        for (int x = 0; x < W; x++) {
             float dx = x + 0.5f - CX;
-            float r = sqrtf(dx * dx + dy * dy);
-            if (r >= R_CASE + 0.5f) continue;
-            float ux = dx / (r + 1e-3f), uy = dy / (r + 1e-3f);
+            float d = edge_d(dx, dy);
+            if (d <= -0.5f) continue;
             uint16_t col;
-            if (r >= R_BEZ_O) {
-                /* the case's edge: a rounded band of polished metal */
-                float s = (r - (R_BEZ_O + R_CASE) * 0.5f) / ((R_CASE - R_BEZ_O) * 0.5f);
-                s = clampf(s, -1, 1);
-                float nz = sqrtf(1 - s * s * 0.85f);
-                col = lit(p->metal, metal_light(ux * s * 0.92f, uy * s * 0.92f, nz));
-                float cov = R_CASE + 0.5f - r;
-                if (cov < 1) col = mix(row[x], col, (uint32_t)(cov * 255));
-            } else if (r >= R_BEZ_I) {
+            if (d < G.bez) {
                 /* the bezel's insert: a gentle dome, glossy, with a polished
-                 * step inside and out */
-                float t = (r - R_BEZ_I) / (R_BEZ_O - R_BEZ_I);   /* 0 inside, 1 out */
-                if (t < 0.07f || t > 0.95f) {
-                    float s = t < 0.5f ? -0.7f : 0.7f;
-                    col = lit(p->metal, metal_light(ux * s, uy * s, 0.7f) * 0.85f);
+                 * step on the inside */
+                float t = d / G.bez;                    /* 0 outside, 1 in */
+                float nx, ny;
+                edge_n(dx, dy, &nx, &ny);
+                if (t > 0.93f) {
+                    col = lit(p->metal, metal_light(-nx * 0.7f, -ny * 0.7f, 0.7f) * 0.85f);
                 } else {
-                    float a = ux * 0.6f - uy * 0.8f;            /* towards upper right */
+                    float a = nx * 0.6f - ny * 0.8f;    /* towards upper right */
                     float gl = 0.9f + 0.25f * (1 - fabsf(t - 0.5f) * 2) + 0.18f * a * a;
                     col = lit(p->bezel, gl);
-                    /* a faint sheen along the light's side */
-                    float sheen = -(ux * LX + uy * LY);
+                    float sheen = -(nx * LX + ny * LY);
                     if (sheen > 0.6f) col = mix(col, 0xFFFF, (uint32_t)((sheen - 0.6f) * 40));
                 }
-            } else if (r >= R_DIAL) {
-                col = rgb(6, 6, 6);                             /* the gap, in shadow */
+                if (d < 0.5f) col = mix(0, col, (uint32_t)((d + 0.5f) * 255));
+            } else if (d < G.dial_in) {
+                col = rgb(6, 6, 6);                     /* the gap, in shadow */
             } else {
-                col = dial_px(p, dx, dy, r);
+                col = dial_px(p, dx, dy, d - G.dial_in);
+                float rd = fabsf(d - rail_at);
+                if (rd < 0.9f) col = mix(col, rail, (uint32_t)((0.9f - rd) / 0.9f * 200));
             }
             row[x] = col;
-        }
-    }
-}
-
-/* The lugs, top and bottom: horns with a brushed top between two polished
- * bevels, curving down at their ends. */
-static void draw_lugs(crono_t *c, const pal_t *p)
-{
-    const float Y0 = 16, Y1 = 112;                  /* the end; under the case */
-    for (int side = 0; side < 2; side++) {          /* left, right */
-        for (int end = 0; end < 2; end++) {         /* top, bottom */
-            float xs = side ? -1.0f : 1.0f, ys = end ? -1.0f : 1.0f;
-            for (int yy = (int)Y0 - 1; yy < (int)Y1; yy++) {
-                float t = (yy + 0.5f - Y0) / (Y1 - Y0);         /* 0 at the end */
-                float xo = 92 - 22 * t, xi = 116 + 12 * t;      /* outer, inner edge */
-                int y = end ? H - 1 - yy : yy;
-                for (int xx = (int)xo - 1; xx <= (int)xi + 1; xx++) {
-                    float fx = xx + 0.5f;
-                    float cov = LV_MIN(fx - xo, xi - fx) + 0.5f;
-                    /* the end, rounded at its corners */
-                    float de = yy + 0.5f - Y0;
-                    float corner = LV_MIN(fx - xo, xi - fx);
-                    if (corner < 5 && de < 5) {
-                        float ex = 5 - corner, ey = 5 - de;
-                        cov = LV_MIN(cov, 5.5f - sqrtf(ex * ex + ey * ey));
-                    }
-                    cov = LV_MIN(cov, de + 0.5f);
-                    if (cov <= 0) continue;
-                    float s = (fx - (xo + xi) * 0.5f) / ((xi - xo) * 0.5f);    /* -1..1 across */
-                    s = clampf(s, -1, 1);
-                    float nx, ny, nz;
-                    if (fabsf(s) > 0.62f) {             /* a bevel */
-                        nx = (s > 0 ? 0.62f : -0.62f) * xs;
-                        ny = -0.15f * ys;
-                    } else {                            /* the top, curving down at the end */
-                        nx = s * 0.12f * xs;
-                        ny = -0.55f * (1 - LV_MIN(1.0f, t * 2.2f)) * ys;
-                    }
-                    nz = sqrtf(LV_MAX(0.05f, 1 - nx * nx - ny * ny));
-                    float l = metal_light(nx, ny, nz);
-                    if (fabsf(s) <= 0.62f) {
-                        /* brushed: a soft sheen and fine lines along it */
-                        l = 0.55f + 0.45f * l + 0.04f * (float)((hash32((uint32_t)(xx * 7 + side)) & 7) - 3.5f) / 3.5f;
-                    }
-                    uint16_t col = lit(p->metal, l * 0.86f);
-                    int x = side ? W - 1 - xx : xx;
-                    if (x < 0 || x >= W || y < 0 || y >= H) continue;
-                    uint16_t *px = c->bg + y * W + x;
-                    *px = mix(*px, col, cov >= 1 ? 255 : (uint32_t)(cov * 255));
-                }
-            }
-        }
-    }
-}
-
-/* The crown at 3: a knurled cylinder on a short neck. */
-static void draw_crown(crono_t *c, const pal_t *p)
-{
-    for (int y = CY - 19; y < CY + 19; y++) {
-        for (int x = (int)R_CASE + CX - 6; x < W; x++) {
-            float fx = x + 0.5f, fy = y + 0.5f - CY;
-            bool neck = fx < CX + R_CASE + 4;
-            float hh = neck ? 8.0f : 17.0f;
-            float x_end = CX + R_CASE + 12;
-            float cov = LV_MIN(hh - fabsf(fy), x_end - fx) + 0.5f;
-            if (cov <= 0) continue;
-            float s = clampf(fy / hh, -1, 1);
-            float ny = s * 0.9f, nz = sqrtf(1 - ny * ny);
-            float l = metal_light(0.0f, ny, nz);
-            if (!neck && ((y + 64) % 4) == 0) l *= 0.55f;       /* the knurling */
-            if (!neck && fx > x_end - 2) l *= 0.8f;
-            uint16_t *px = c->bg + y * W + x;
-            *px = mix(*px, lit(p->metal, l), cov >= 1 ? 255 : (uint32_t)(cov * 255));
         }
     }
 }
@@ -749,34 +792,35 @@ static const int16_t TACHY_NUM[] = { 500, 400, 300, 250, 200, 170, 150, 130, 120
 static void draw_bezel_print(crono_t *c, const pal_t *p, scratch_t *s)
 {
     uint16_t col = hex(p->bezel_print);
-    float rt0 = R_BEZ_O - 7.5f, rt1 = R_BEZ_O - 2.5f;
     /* minor ticks */
     for (int v = 60; v <= 500; ) {
-        float a = 3600.0f / v * 6.0f;
-        tick(c->bg, CX, CY, a, rt0 + 2.5f, rt1, 0.9f, col, 200, SCREEN);
+        edge_tick(c->bg, 3600.0f / v * 6.0f, 2.5f, 3.0f, 0.9f, col, 200, SCREEN);
         v += v < 100 ? 5 : v < 200 ? 10 : v < 300 ? 25 : 50;
     }
+    float num_in = G.bez * 0.5f;
     for (unsigned i = 0; i < sizeof(TACHY_NUM) / sizeof(TACHY_NUM[0]); i++) {
         int v = TACHY_NUM[i];
         float a = 3600.0f / v * 6.0f;
-        tick(c->bg, CX, CY, a, rt0, rt1, 1.4f, col, 255, SCREEN);
+        edge_tick(c->bg, a, 2.5f, 5.0f, 1.4f, col, 255, SCREEN);
         char num[8];
         snprintf(num, sizeof(num), "%d", v);
-        float x, y;
-        float an = a - 3.6f;                                    /* beside its tick */
-        if (v == 60) an = 360 - 5.0f;
-        polar(CX, CY, R_BEZ_I + 11.5f, an, &x, &y);
-        text(c->bg, s, num, aos_font_small, 0, x, y, an, 0.66f, col, 255);
+        /* beside its tick, before it */
+        float an = track_walk(a, v == 60 ? -13.0f : -9.5f, num_in), x, y, n;
+        track(an, num_in, &x, &y, &n);
+        if (G.forma == FORMA_PANTALLA && n > 100 && n < 260) {
+            n -= 180;           /* along the bottom and its corners: read upright */
+        }
+        text(c->bg, s, num, aos_font_small, 0, x, y, n, 0.66f * G.k, col, 255);
     }
-    /* the word, in the gap before 500, one letter at a time along the arc */
+    /* the word, in the gap after 60, one letter at a time along the edge */
     const char *word = "TACHYMETER";
-    int n = (int)strlen(word);
-    float a0 = 5.0f, step = 2.85f;
-    for (int i = 0; i < n; i++) {
+    float a = track_walk(0, 13.0f * G.k, num_in + 2);
+    for (int i = 0; word[i]; i++) {
         char ch[2] = { word[i], 0 };
-        float a = a0 + i * step, x, y;
-        polar(CX, CY, R_BEZ_I + 13.5f, a, &x, &y);
-        text(c->bg, s, ch, aos_font_small, 0, x, y, a, 0.52f, col, 230);
+        float x, y, n;
+        track(a, num_in + 2, &x, &y, &n);
+        text(c->bg, s, ch, aos_font_small, 0, x, y, n, 0.52f * G.k, col, 230);
+        a = track_walk(a, 7.6f * G.k, num_in + 2);
     }
 }
 
@@ -784,34 +828,15 @@ static void draw_bezel_print(crono_t *c, const pal_t *p, scratch_t *s)
 static void draw_track(crono_t *c, const pal_t *p)
 {
     uint16_t col = hex(p->dial_print);
-    float ro = R_DIAL - 3.0f;
+    float in = G.dial_in + 3.0f, k = G.k;
     for (int i = 0; i < 240; i++) {
         float a = i * 1.5f;
         if (i % 20 == 0) {
-            tick(c->bg, CX, CY, a, ro - 8.5f, ro, 1.7f, col, 255, SCREEN);
+            edge_tick(c->bg, a, in, 8.5f * k, 1.7f * k, col, 255, SCREEN);
         } else if (i % 4 == 0) {
-            tick(c->bg, CX, CY, a, ro - 5.5f, ro, 1.0f, col, 235, SCREEN);
+            edge_tick(c->bg, a, in, 5.5f * k, 1.0f, col, 235, SCREEN);
         } else {
-            tick(c->bg, CX, CY, a, ro - 3.0f, ro, 0.7f, col, 170, SCREEN);
-        }
-    }
-    /* the rail's outer line: only the pixels near the circle, row by row */
-    float rr = ro + 0.3f;
-    for (int y = CY - (int)rr - 2; y <= CY + (int)rr + 2; y++) {
-        float dy = y + 0.5f - CY;
-        float in2 = (rr - 1.5f) * (rr - 1.5f) - dy * dy, out2 = (rr + 1.5f) * (rr + 1.5f) - dy * dy;
-        if (out2 < 0) continue;
-        int xo = (int)sqrtf(out2) + 1, xi = in2 > 0 ? (int)sqrtf(in2) : 0;
-        for (int side = -1; side <= 1; side += 2) {
-            for (int k = xi - 1; k <= xo; k++) {
-                int x = CX + side * k - (side < 0 ? 1 : 0);
-                float dx = x + 0.5f - CX;
-                float d = fabsf(sqrtf(dx * dx + dy * dy) - rr);
-                if (d < 0.9f) {
-                    uint16_t *px = c->bg + y * W + x;
-                    *px = mix(*px, col, (uint32_t)((0.9f - d) / 0.9f * 200));
-                }
-            }
+            edge_tick(c->bg, a, in, 3.0f * k, 0.7f, col, 170, SCREEN);
         }
     }
 }
@@ -846,7 +871,7 @@ static void draw_index(uint16_t *buf, const pal_t *p, float a, float off, float 
         x[3] = ox + s * r0 + qx * hw * sg;  y[3] = oy + cc * r0 + qy * hw * sg;
         poly(buf, x, y, 4, col, 255, 1.0f, SCREEN);
     }
-    /* the ridge's glint, and the ends' bevels */
+    /* the ridge's glint */
     {
         float x[4], y[4], g = 0.45f;
         x[0] = ox + s * r0 + qx * g; y[0] = oy + cc * r0 + qy * g;
@@ -857,22 +882,31 @@ static void draw_index(uint16_t *buf, const pal_t *p, float a, float off, float 
     }
 }
 
+/* The distance from the centre of the ray at 'a' where it is 'inset' inside
+ * the edge. */
+static float track_r(float a, float inset)
+{
+    float x, y;
+    track(a, inset, &x, &y, NULL);
+    return sqrtf((x - CX) * (x - CX) + (y - CY) * (y - CY));
+}
+
 typedef struct {
-    int cx, cy;
     int ticks, major;           /* how many marks, every how many a long one */
     const char *nums[4];        /* at 12, 3, 6, 9 (or NULL) */
 } subdial_t;
 
 static const subdial_t SUBS[3] = {
-    { CX - SUB_D, CY, 60, 5,  { "60", "15", "30", "45" } },    /* small seconds */
-    { CX + SUB_D, CY, 30, 5,  { "30", NULL, "15", NULL } },    /* chronograph minutes */
-    { CX, CY + SUB_D, 12, 3,  { "12", "3", "6", "9" } },        /* chronograph hours */
+    { 60, 5,  { "60", "15", "30", "45" } },     /* small seconds, at 9 */
+    { 30, 5,  { "30", NULL, "15", NULL } },     /* chronograph minutes, at 3 */
+    { 12, 3,  { "12", "3", "6", "9" } },         /* chronograph hours, at 6 */
 };
 
-static void draw_subdial(crono_t *c, const pal_t *p, const subdial_t *sd, scratch_t *s, int which)
+static void draw_subdial(crono_t *c, const pal_t *p, int which, scratch_t *s)
 {
+    const subdial_t *sd = &SUBS[which];
     uint16_t *bg = c->bg;
-    float cx = sd->cx, cy = sd->cy, R = SUB_R;
+    float cx = G.sub_x[which], cy = G.sub_y[which], R = G.sub_r, k = G.k;
     /* the recess: snailed (azurage) rings, its wall lit on the far side */
     for (int y = (int)(cy - R - 2); y <= (int)(cy + R + 2); y++) {
         float dy = y + 0.5f - cy;
@@ -885,16 +919,16 @@ static void draw_subdial(crono_t *c, const pal_t *p, const subdial_t *sd, scratc
             if (r > R - 2.0f) {
                 /* the wall: faces inwards, so the side away from the light
                  * catches it */
-                float k = -(ux * LX + uy * LY);
-                col = lit(p->metal, 0.55f + 0.6f * k);
+                float kk = -(ux * LX + uy * LY);
+                col = lit(p->metal, 0.55f + 0.6f * kk);
                 float cov = R + 0.5f - r;
                 if (cov < 1) col = mix(bg[y * W + x], col, (uint32_t)(LV_MAX(0, cov) * 255));
             } else {
                 float g = sinf(r * (2 * PI_F / 2.4f));
                 float shade = 0.92f + 0.14f * g;
                 /* the recess darkens towards the lit wall's foot */
-                float k = (ux * LX + uy * LY);
-                shade *= 1.0f - 0.10f * clampf(k, 0, 1) * clampf((r - R * 0.6f) / (R * 0.4f), 0, 1);
+                float kk = (ux * LX + uy * LY);
+                shade *= 1.0f - 0.10f * clampf(kk, 0, 1) * clampf((r - R * 0.6f) / (R * 0.4f), 0, 1);
                 col = lit(p->sub, shade);
             }
             bg[y * W + x] = col;
@@ -904,21 +938,21 @@ static void draw_subdial(crono_t *c, const pal_t *p, const subdial_t *sd, scratc
     for (int i = 0; i < sd->ticks; i++) {
         float a = 360.0f * i / sd->ticks;
         bool maj = i % sd->major == 0;
-        tick(bg, cx, cy, a, maj ? R - 8.5f : R - 5.5f, R - 2.6f, maj ? 1.4f : 0.8f, pc, maj ? 255 : 200, SCREEN);
+        tick(bg, cx, cy, a, maj ? R - 8.5f * k : R - 5.5f * k, R - 2.6f, maj ? 1.4f : 0.8f, pc, maj ? 255 : 200, SCREEN);
     }
     /* the chronograph's minutes: a longer mark at 3, 6 and 9 (a call's
      * billing, on the old ones) */
     if (which == 1) {
         for (int i = 3; i < 30; i += 3) {
             if (i % 5 == 0) continue;
-            tick(bg, cx, cy, i * 12.0f, R - 8.0f, R - 2.6f, 1.6f, hex(p->accent), 255, SCREEN);
+            tick(bg, cx, cy, i * 12.0f, R - 8.0f * k, R - 2.6f, 1.6f, hex(p->accent), 255, SCREEN);
         }
     }
     for (int q = 0; q < 4; q++) {
         if (!sd->nums[q]) continue;
         float x, y;
-        polar(cx, cy, R - 15.5f, q * 90.0f, &x, &y);
-        text(bg, s, sd->nums[q], aos_font_small, 0, x, y, 0, 0.58f, pc, 255);
+        polar(cx, cy, R - 15.5f * k, q * 90.0f, &x, &y);
+        text(bg, s, sd->nums[q], aos_font_small, 0, x, y, 0, 0.58f * k, pc, 255);
     }
 }
 
@@ -926,25 +960,26 @@ static void draw_subdial(crono_t *c, const pal_t *p, const subdial_t *sd, scratc
  * opaque over its whole box, so it can be drawn again over itself. */
 static rect_t date_box(void)
 {
-    rect_t r = { DATE_CX - DATE_W / 2 - 3, DATE_CY - DATE_H / 2 - 3,
-                 DATE_CX + DATE_W / 2 + 3, DATE_CY + DATE_H / 2 + 3 };
+    rect_t r = { (int16_t)(G.date_cx - G.date_w / 2 - 3), (int16_t)(G.date_cy - G.date_h / 2 - 3),
+                 (int16_t)(G.date_cx + G.date_w / 2 + 3), (int16_t)(G.date_cy + G.date_h / 2 + 3) };
     return r;
 }
 
 static void draw_date(crono_t *c, const pal_t *p, scratch_t *s, int mday)
 {
     rect_t b = date_box();
+    int x0 = (int)(G.date_cx - G.date_w / 2), y0 = (int)(G.date_cy - G.date_h / 2);
     for (int y = b.y0; y < b.y1; y++) {
         for (int x = b.x0; x < b.x1; x++) {
-            int ix = x - (DATE_CX - DATE_W / 2), iy = y - (DATE_CY - DATE_H / 2);
+            int ix = x - x0, iy = y - y0;
             uint16_t col;
-            if (ix >= 0 && ix < DATE_W && iy >= 0 && iy < DATE_H) {
+            if (ix >= 0 && ix < (int)G.date_w && iy >= 0 && iy < (int)G.date_h) {
                 /* the disc, with the frame's shadow over its top and left */
                 float sh = 1.0f - 0.35f * clampf((3.0f - iy) / 3.0f, 0, 1) - 0.25f * clampf((2.0f - ix) / 2.0f, 0, 1);
                 col = lit(p->date_bg, sh);
             } else {
                 /* the frame: a polished bevel, lit on top-left facing parts */
-                bool top = iy < 0, left = ix < 0, right = ix >= DATE_W;
+                bool top = iy < 0, left = ix < 0, right = ix >= (int)G.date_w;
                 float l = top ? 0.55f : left ? 0.7f : right ? 1.35f : 1.5f;
                 col = lit(p->metal, l);
             }
@@ -953,7 +988,7 @@ static void draw_date(crono_t *c, const pal_t *p, scratch_t *s, int mday)
     }
     char num[4];
     snprintf(num, sizeof(num), "%d", mday);
-    text(c->bg, s, num, aos_font_body, 0, DATE_CX + 0.5f, DATE_CY + 0.5f, 0, 0.78f, hex(p->date_fg), 255);
+    text(c->bg, s, num, aos_font_body, 0, G.date_cx + 0.5f, G.date_cy + 0.5f, 0, 0.78f * G.k, hex(p->date_fg), 255);
 }
 
 static void draw_bg(crono_t *c)
@@ -961,8 +996,6 @@ static void draw_bg(crono_t *c)
     uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
     const pal_t *p = &PALS[c->pal];
     memset(c->bg, 0, W * H * sizeof(uint16_t));
-    draw_lugs(c, p);
-    draw_crown(c, p);
     draw_body(c, p);
 
     scratch_t s = { 0 };
@@ -971,18 +1004,20 @@ static void draw_bg(crono_t *c)
     draw_track(c, p);
 
     /* the indices: two at 12, one at each hour the subdials leave */
+    float k = G.k;
     for (int h = 0; h < 12; h++) {
         if (h == 3 || h == 6 || h == 9) continue;
         float a = h * 30.0f;
+        float r1 = track_r(a, G.dial_in + 13 * k);
         if (h == 0) {
-            draw_index(c->bg, p, a, -5.2f, R_DIAL - 37, R_DIAL - 13, 6.5f);
-            draw_index(c->bg, p, a, 5.2f, R_DIAL - 37, R_DIAL - 13, 6.5f);
+            draw_index(c->bg, p, a, -5.2f * k, r1 - 24 * k, r1, 6.5f * k);
+            draw_index(c->bg, p, a, 5.2f * k, r1 - 24 * k, r1, 6.5f * k);
         } else {
-            draw_index(c->bg, p, a, 0, R_DIAL - 35, R_DIAL - 13, 7.0f);
+            draw_index(c->bg, p, a, 0, r1 - 22 * k, r1, 7.0f * k);
         }
     }
     for (int i = 0; i < 3; i++) {
-        draw_subdial(c, p, &SUBS[i], &s, i);
+        draw_subdial(c, p, i, &s);
     }
     /* the shadow of the date window's frame, then the window */
     {
@@ -1002,8 +1037,8 @@ static void draw_bg(crono_t *c)
 
     /* the name, under 12 */
     uint16_t pc = hex(p->dial_print);
-    text(c->bg, &s, "AmoledOS", aos_font_body, 1, CX, CY - 64, 0, 0.78f, pc, 255);
-    text(c->bg, &s, _("CRONÓGRAFO"), aos_font_small, 2, CX, CY - 47, 0, 0.5f, pc, 220);
+    text(c->bg, &s, "AmoledOS", aos_font_body, 1, CX, G.brand_y, 0, 0.78f * k, pc, 255);
+    text(c->bg, &s, _("CRONÓGRAFO"), aos_font_small, 2, CX, G.word_y, 0, 0.5f * k, pc, 220);
     scratch_close(&s);
     aos_hal_log("crono", "dial drawn in %u ms", (unsigned)((uint32_t)aos_hal_uptime_ms() - t0));
 }
@@ -1094,54 +1129,71 @@ static float st_angle(int it, int32_t st)
 
 static const int SUB_OF[IT_N] = { -1, -1, 0, 1, 2, -1, -1, -1, -1 };
 
+/* the hands' sizes, at k = 1 */
+#define HOUR_LEN    80.0f
+#define MIN_LEN     122.0f
+#define CHR_LEN     126.0f
+#define CHR_TAIL    34.0f
+
+/* The pushers' marks: a short polished bar standing out of the right edge,
+ * as much of a pusher as a case-less dial keeps. In by PUSH_IN when pressed. */
+#define PUSH_VIS    8.0f                /* how much of it shows, at rest */
+#define PUSH_IN     4.0f
+#define PUSH_HH     14.0f               /* half its height */
+
+static rect_t push_box(int it)
+{
+    float py = G.push_y[it == IT_PUSH_A ? 0 : 1];
+    rect_t r = { (int16_t)(W - PUSH_VIS - 3), (int16_t)(py - PUSH_HH - 3), W, (int16_t)(py + PUSH_HH + 4) };
+    return r;
+}
+
 /* Draws one item (and its shadow) into 'big', clipped. */
 static void item_draw(crono_t *c, int it, rect_t clip, int pass)
 {
     const pal_t *p = &PALS[c->pal];
     uint16_t *b = c->big;
+    float k = G.k;
     if (c->aod) {
         /* dimmed: grey hands, no shadows */
         if (pass != 1) return;
         if (it == IT_HOUR || it == IT_MIN) {
             frame_t f = hframe(CX, CY, st_angle(it, c->st[it]));
             bool hr = it == IT_HOUR;
-            float len = hr ? 78 : 118, w = hr ? 5.5f : 4.5f;
-            float u[5] = { len, 18, -12, -12, 18 }, v[5] = { 0, w, w * 0.5f, -w * 0.5f, -w };
+            float len = (hr ? 78 : 118) * k, w = (hr ? 5.5f : 4.5f) * k;
+            float u[5] = { len, 18 * k, -12 * k, -12 * k, 18 * k }, v[5] = { 0, w, w * 0.5f, -w * 0.5f, -w };
             float x[5], y[5];
             for (int i = 0; i < 5; i++) hpt(&f, u[i], v[i], &x[i], &y[i]);
             poly(b, x, y, 5, hr ? rgb(96, 96, 96) : rgb(120, 120, 120), 255, 1.0f, clip);
         } else if (it == IT_SUB_M && c->st[IT_SUB_M] >= 0) {
-            const subdial_t *sd = &SUBS[1];
-            frame_t f = hframe(sd->cx, sd->cy, st_angle(it, c->st[it]));
-            hand_needle(b, &f, SUB_R - 5, 6, 2.2f, 1.2f, mix(0, hex(p->accent), 150), false, clip, 0, 0);
+            frame_t f = hframe(G.sub_x[1], G.sub_y[1], st_angle(it, c->st[it]));
+            hand_needle(b, &f, G.sub_r - 5 * k, 6 * k, 2.2f, 1.2f, mix(0, hex(p->accent), 150), false, clip, 0, 0);
         } else if (it == IT_CAP) {
-            disc(b, CX, CY, 4.0f, rgb(110, 110, 110), 255, 1.0f, clip, false, 0);
+            disc(b, CX, CY, 4.0f * k, rgb(110, 110, 110), 255, 1.0f, clip, false, 0);
         }
         return;
     }
 
     if (it == IT_PUSH_A || it == IT_PUSH_B) {
         if (pass != 1) return;
-        float a = it == IT_PUSH_A ? PUSH_ANG_A : PUSH_ANG_B;
-        float out = c->st[it] ? PUSH_IN : PUSH_OUT;
-        frame_t f = hframe(CX, CY, a);
-        /* a cylinder seen from the side: shaded across its width */
-        float r0 = R_CASE - 3;
-        rect_t box = c->box[it];
-        rect_t cl = r_and(clip, box);
+        float py = G.push_y[it == IT_PUSH_A ? 0 : 1];
+        float x0 = W - (c->st[it] ? PUSH_VIS - PUSH_IN : PUSH_VIS);
+        rect_t cl = r_and(clip, push_box(it));
         for (int y = cl.y0; y < cl.y1; y++) {
+            float dy = y + 0.5f - py;
             for (int x = cl.x0; x < cl.x1; x++) {
-                float dx = x + 0.5f - CX, dy = y + 0.5f - CY;
-                float u = dx * f.s + dy * f.c;                  /* along */
-                float v = -dx * f.c + dy * f.s;                 /* across */
-                float cov = LV_MIN(PUSH_HW - fabsf(v), out - u) + 0.5f;
-                if (u < r0 || cov <= 0) continue;
-                float sv = clampf(v / PUSH_HW, -1, 1);
-                float nx = -f.c * sv * 0.9f, ny = f.s * sv * 0.9f;
-                float nz = sqrtf(LV_MAX(0.05f, 1 - sv * sv * 0.81f));
-                float l = metal_light(nx, ny, nz);
-                if (out - u < 2.2f) l *= 0.75f;                 /* its end */
-                if (u < R_CASE + 3 && u > R_CASE) l *= 0.6f;    /* the joint */
+                float fx = x + 0.5f;
+                /* a bar with round ends, its far end off the screen */
+                float ey = fabsf(dy) - (PUSH_HH - 3), ex = x0 + 3 - fx;
+                float dd = (ey > 0 && ex > 0) ? 3 - sqrtf(ex * ex + ey * ey)
+                                              : LV_MIN(PUSH_HH - fabsf(dy), fx - x0);
+                float cov = dd + 0.5f;
+                if (cov <= 0) continue;
+                /* shaded as a cylinder lying across the edge */
+                float sy = clampf(dy / PUSH_HH, -1, 1);
+                float l = metal_light(0, sy * 0.85f, sqrtf(1 - sy * sy * 0.72f));
+                if (fx - x0 < 1.6f) l *= 0.7f;                  /* its end */
+                if (c->st[it]) l *= 0.75f;
                 uint16_t *px = b + y * W + x;
                 *px = mix(*px, lit(p->metal, l), cov >= 1 ? 255 : (uint32_t)(cov * 255));
             }
@@ -1151,15 +1203,16 @@ static void item_draw(crono_t *c, int it, rect_t clip, int pass)
 
     int sub = SUB_OF[it];
     if (sub >= 0) {
-        const subdial_t *sd = &SUBS[sub];
-        frame_t f = hframe(sd->cx, sd->cy, st_angle(it, c->st[it]));
+        float sx = G.sub_x[sub], sy = G.sub_y[sub];
+        frame_t f = hframe(sx, sy, st_angle(it, c->st[it]));
         uint16_t col = hex(it == IT_SUB_S ? p->sub_hand : p->accent);
+        float len = G.sub_r - 5 * k;
         if (pass == 0) {
-            hand_needle(b, &f, SUB_R - 5, 8, 2.6f, 1.3f, col, true, clip, 1.5f, 2.0f);
-            disc(b, sd->cx + 1.5f, sd->cy + 2.0f, 3.6f, 0, 110, 2.0f, clip, false, 0);
+            hand_needle(b, &f, len, 8 * k, 2.6f * k, 1.3f, col, true, clip, 1.5f, 2.0f);
+            disc(b, sx + 1.5f, sy + 2.0f, 3.6f * k, 0, 110, 2.0f, clip, false, 0);
         } else if (pass == 1) {
-            hand_needle(b, &f, SUB_R - 5, 8, 2.6f, 1.3f, col, false, clip, 0, 0);
-            disc(b, sd->cx, sd->cy, 3.4f, col, 255, 1.0f, clip, true, it == IT_SUB_S ? p->sub_hand : p->accent);
+            hand_needle(b, &f, len, 8 * k, 2.6f * k, 1.3f, col, false, clip, 0, 0);
+            disc(b, sx, sy, 3.4f * k, col, 255, 1.0f, clip, true, it == IT_SUB_S ? p->sub_hand : p->accent);
         }
         return;
     }
@@ -1167,7 +1220,8 @@ static void item_draw(crono_t *c, int it, rect_t clip, int pass)
     if (it == IT_HOUR || it == IT_MIN) {
         bool hr = it == IT_HOUR;
         frame_t f = hframe(CX, CY, st_angle(it, c->st[it]));
-        float len = hr ? 80 : 122, tail = hr ? 14 : 17, w = hr ? 7.0f : 5.6f, wid = hr ? 17 : 20;
+        float len = (hr ? HOUR_LEN : MIN_LEN) * k, tail = (hr ? 14 : 17) * k;
+        float w = (hr ? 7.0f : 5.6f) * k, wid = (hr ? 17 : 20) * k;
         if (pass == 0) {
             hand_dauphine(b, &f, len, tail, w, wid, p->hand, true, clip, hr ? 120 : 110);
         } else if (pass == 1) {
@@ -1179,26 +1233,24 @@ static void item_draw(crono_t *c, int it, rect_t clip, int pass)
     if (it == IT_CHR) {
         frame_t f = hframe(CX, CY, st_angle(it, c->st[it]));
         uint16_t col = hex(p->accent);
+        float x, y;
+        hpt(&f, -26 * k, 0, &x, &y);
         if (pass == 0) {
-            hand_needle(b, &f, 126, 34, 2.6f, 1.2f, col, true, clip, 2.5f, 3.5f);
-            float x, y;
-            hpt(&f, -26, 0, &x, &y);
-            disc(b, x + 2.5f, y + 3.5f, 4.5f, 0, 110, 2.5f, clip, false, 0);
+            hand_needle(b, &f, CHR_LEN * k, CHR_TAIL * k, 2.6f * k, 1.2f, col, true, clip, 2.5f, 3.5f);
+            disc(b, x + 2.5f, y + 3.5f, 4.5f * k, 0, 110, 2.5f, clip, false, 0);
         } else if (pass == 2) {
-            hand_needle(b, &f, 126, 34, 2.6f, 1.2f, col, false, clip, 0, 0);
+            hand_needle(b, &f, CHR_LEN * k, CHR_TAIL * k, 2.6f * k, 1.2f, col, false, clip, 0, 0);
             /* the counterweight, a ring */
-            float x, y;
-            hpt(&f, -26, 0, &x, &y);
-            disc(b, x, y, 4.6f, col, 255, 1.0f, clip, false, 0);
-            disc(b, x, y, 2.2f, lit(p->accent, 0.45f), 255, 1.0f, clip, false, 0);
+            disc(b, x, y, 4.6f * k, col, 255, 1.0f, clip, false, 0);
+            disc(b, x, y, 2.2f * k, lit(p->accent, 0.45f), 255, 1.0f, clip, false, 0);
         }
         return;
     }
 
     if (it == IT_CAP && pass == 2) {
-        disc(b, CX + 1.5f, CY + 2.0f, 7.0f, 0, 90, 2.5f, clip, false, 0);
-        disc(b, CX, CY, 6.5f, 0, 255, 1.0f, clip, true, p->accent);
-        disc(b, CX, CY, 2.6f, 0, 255, 1.0f, clip, true, p->metal);
+        disc(b, CX + 1.5f, CY + 2.0f, 7.0f * k, 0, 90, 2.5f, clip, false, 0);
+        disc(b, CX, CY, 6.5f * k, 0, 255, 1.0f, clip, true, p->accent);
+        disc(b, CX, CY, 2.6f * k, 0, 255, 1.0f, clip, true, p->metal);
     }
 }
 
@@ -1206,50 +1258,44 @@ static void item_draw(crono_t *c, int it, rect_t clip, int pass)
 static rect_t item_box(const crono_t *c, int it)
 {
     float x[8], y[8];
+    float k = G.k;
+    rect_t none = { 0, 0, 0, 0 };
     if (c->aod) {
         if (it == IT_HOUR || it == IT_MIN) {
             frame_t f = hframe(CX, CY, st_angle(it, c->st[it]));
-            float len = it == IT_HOUR ? 78 : 118;
+            float len = (it == IT_HOUR ? 78 : 118) * k;
             hpt(&f, len, 0, &x[0], &y[0]);
-            hpt(&f, 18, 6, &x[1], &y[1]);
-            hpt(&f, 18, -6, &x[2], &y[2]);
-            hpt(&f, -12, 3, &x[3], &y[3]);
-            hpt(&f, -12, -3, &x[4], &y[4]);
+            hpt(&f, 18 * k, 6 * k, &x[1], &y[1]);
+            hpt(&f, 18 * k, -6 * k, &x[2], &y[2]);
+            hpt(&f, -12 * k, 3 * k, &x[3], &y[3]);
+            hpt(&f, -12 * k, -3 * k, &x[4], &y[4]);
             return r_points(x, y, 5, 2);
         }
         if (it == IT_SUB_M) {
             if (c->st[it] < 0) {
-                rect_t e = { 0, 0, 0, 0 };
-                return e;
+                return none;
             }
-            const subdial_t *sd = &SUBS[1];
-            rect_t r = { (int16_t)(sd->cx - SUB_R), (int16_t)(sd->cy - SUB_R),
-                         (int16_t)(sd->cx + SUB_R + 1), (int16_t)(sd->cy + SUB_R + 1) };
+            rect_t r = { (int16_t)(G.sub_x[1] - G.sub_r), (int16_t)(G.sub_y[1] - G.sub_r),
+                         (int16_t)(G.sub_x[1] + G.sub_r + 1), (int16_t)(G.sub_y[1] + G.sub_r + 1) };
             return r;
         }
         if (it == IT_CAP) {
-            rect_t r = { CX - 6, CY - 6, CX + 7, CY + 7 };
+            rect_t r = { (int16_t)(CX - 6 * k), (int16_t)(CY - 6 * k), (int16_t)(CX + 7 * k), (int16_t)(CY + 7 * k) };
             return r;
         }
-        rect_t e = { 0, 0, 0, 0 };
-        return e;
+        return none;
     }
     if (it == IT_PUSH_A || it == IT_PUSH_B) {
-        frame_t f = hframe(CX, CY, it == IT_PUSH_A ? PUSH_ANG_A : PUSH_ANG_B);
-        hpt(&f, R_CASE - 3, PUSH_HW, &x[0], &y[0]);
-        hpt(&f, R_CASE - 3, -PUSH_HW, &x[1], &y[1]);
-        hpt(&f, PUSH_OUT, PUSH_HW, &x[2], &y[2]);
-        hpt(&f, PUSH_OUT, -PUSH_HW, &x[3], &y[3]);
-        return r_points(x, y, 4, 2);
+        return push_box(it);
     }
     int sub = SUB_OF[it];
     if (sub >= 0) {
-        const subdial_t *sd = &SUBS[sub];
-        frame_t f = hframe(sd->cx, sd->cy, st_angle(it, c->st[it]));
-        hpt(&f, SUB_R - 5, 0, &x[0], &y[0]);
-        hpt(&f, -8, 0, &x[1], &y[1]);
-        x[2] = sd->cx - 4; y[2] = sd->cy - 4;
-        x[3] = sd->cx + 6; y[3] = sd->cy + 6.5f;
+        float sx = G.sub_x[sub], sy = G.sub_y[sub];
+        frame_t f = hframe(sx, sy, st_angle(it, c->st[it]));
+        hpt(&f, G.sub_r - 5 * k, 0, &x[0], &y[0]);
+        hpt(&f, -8 * k, 0, &x[1], &y[1]);
+        x[2] = sx - 4 * k; y[2] = sy - 4 * k;
+        x[3] = sx + 6 * k; y[3] = sy + 6.5f * k;
         x[4] = x[0] + 1.5f; y[4] = y[0] + 2.0f;
         x[5] = x[1] + 1.5f; y[5] = y[1] + 2.0f;
         return r_points(x, y, 6, 4);
@@ -1257,7 +1303,8 @@ static rect_t item_box(const crono_t *c, int it)
     if (it == IT_HOUR || it == IT_MIN) {
         bool hr = it == IT_HOUR;
         frame_t f = hframe(CX, CY, st_angle(it, c->st[it]));
-        float len = hr ? 80 : 122, tail = hr ? 14 : 17, w = hr ? 7.0f : 5.6f, wid = hr ? 17 : 20;
+        float len = (hr ? HOUR_LEN : MIN_LEN) * k, tail = (hr ? 14 : 17) * k;
+        float w = (hr ? 7.0f : 5.6f) * k, wid = (hr ? 17 : 20) * k;
         hpt(&f, len, 0, &x[0], &y[0]);
         hpt(&f, wid, w, &x[1], &y[1]);
         hpt(&f, wid, -w, &x[2], &y[2]);
@@ -1269,18 +1316,17 @@ static rect_t item_box(const crono_t *c, int it)
     }
     if (it == IT_CHR) {
         frame_t f = hframe(CX, CY, st_angle(it, c->st[it]));
-        hpt(&f, 126, 0, &x[0], &y[0]);
-        hpt(&f, -34, 0, &x[1], &y[1]);
-        rect_t r = r_points(x, y, 2, 6);
+        hpt(&f, CHR_LEN * k, 0, &x[0], &y[0]);
+        hpt(&f, -CHR_TAIL * k, 0, &x[1], &y[1]);
+        rect_t r = r_points(x, y, 2, 6 * k);
         x[0] += 2.5f; y[0] += 3.5f; x[1] += 2.5f; y[1] += 3.5f;
-        return r_or(r, r_points(x, y, 2, 8));
+        return r_or(r, r_points(x, y, 2, 8 * k));
     }
     if (it == IT_CAP) {
-        rect_t r = { CX - 8, CY - 8, CX + 12, CY + 12 };
+        rect_t r = { (int16_t)(CX - 8 * k), (int16_t)(CY - 8 * k), (int16_t)(CX + 12 * k), (int16_t)(CY + 12 * k) };
         return r;
     }
-    rect_t e = { 0, 0, 0, 0 };
-    return e;
+    return none;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1293,23 +1339,26 @@ static void aod_base(crono_t *c, rect_t r)
     for (int y = r.y0; y < r.y1; y++) {
         memset(c->big + y * W + r.x0, 0, (size_t)(r.x1 - r.x0) * sizeof(uint16_t));
     }
+    float k = G.k;
     for (int h = 0; h < 12; h++) {
         uint16_t col = h == 0 ? rgb(110, 110, 110) : rgb(70, 70, 70);
+        float a = h * 30.0f;
+        float r1 = track_r(a, G.dial_in + 12 * k), r0 = r1 - 18 * k;
         if (h == 0) {
-            for (int k = -1; k <= 1; k += 2) {
-                float x[4] = { CX + k * 5 - 1.5f, CX + k * 5 + 1.5f, CX + k * 5 + 1.5f, CX + k * 5 - 1.5f };
-                float y[4] = { CY - R_DIAL + 12, CY - R_DIAL + 12, CY - R_DIAL + 30, CY - R_DIAL + 30 };
+            for (int s = -1; s <= 1; s += 2) {
+                float x[4] = { CX + s * 5 * k - 1.5f, CX + s * 5 * k + 1.5f, CX + s * 5 * k + 1.5f, CX + s * 5 * k - 1.5f };
+                float y[4] = { CY - r1, CY - r1, CY - r0, CY - r0 };
                 poly(c->big, x, y, 4, col, 255, 1.0f, r);
             }
         } else {
-            tick(c->big, CX, CY, h * 30.0f, R_DIAL - 28, R_DIAL - 12, 3.0f, col, 255, r);
+            tick(c->big, CX, CY, a, r0 + 2 * k, r1, 3.0f, col, 255, r);
         }
     }
     if (c->st[IT_SUB_M] >= 0) {
         /* the chronograph is not at zero: its minutes' ring, faint */
-        const subdial_t *sd = &SUBS[1];
         for (int i = 0; i < 6; i++) {
-            tick(c->big, sd->cx, sd->cy, i * 60.0f, SUB_R - 7, SUB_R - 2, 1.6f, rgb(60, 60, 60), 255, r);
+            tick(c->big, G.sub_x[1], G.sub_y[1], i * 60.0f, G.sub_r - 7 * k, G.sub_r - 2, 1.6f,
+                 rgb(60, 60, 60), 255, r);
         }
     }
 }
@@ -1556,7 +1605,7 @@ static void cfg_path(char *out, size_t n)
 /* Reads the file; true if the palette changed. */
 static bool cfg_load(crono_t *c)
 {
-    int pal = 0;
+    int pal = 0, forma = FORMA_REDONDA;
     bool sweep = false;
     char path[128];
     cfg_path(path, sizeof(path));
@@ -1580,6 +1629,8 @@ static bool cfg_load(crono_t *c)
                     for (int i = 0; i < NPALS; i++) {
                         if (strcmp(v, PALS[i].key) == 0) pal = i;
                     }
+                } else if (strcmp(line, "forma") == 0) {
+                    forma = strcmp(v, "pantalla") == 0 ? FORMA_PANTALLA : FORMA_REDONDA;
                 } else if (strcmp(line, "segundero") == 0) {
                     sweep = strcmp(v, "barrido") == 0;
                 }
@@ -1594,10 +1645,18 @@ static bool cfg_load(crono_t *c)
             if (strcmp(e, PALS[i].key) == 0) pal = i;
         }
     }
+    e = getenv("CRONO_FORMA");
+    if (e) {
+        forma = strcmp(e, "pantalla") == 0 ? FORMA_PANTALLA : FORMA_REDONDA;
+    }
 #endif
     c->sweep = sweep;
-    bool changed = pal != c->pal;
+    bool changed = pal != c->pal || forma != c->forma;
     c->pal = pal;
+    if (forma != c->forma) {
+        c->forma = forma;
+        geo_set(forma);
+    }
     return changed;
 }
 
@@ -1706,6 +1765,7 @@ static void *create(lv_obj_t *root)
     }
 #endif
     c->pal = -1;
+    c->forma = -1;
     cfg_load(c);
     c->cfg_ms = up_ms();
     load(c);
@@ -1839,18 +1899,20 @@ static void set_aod(void *ctx, bool aod)
     repaint(c);
 }
 
-/* Which pusher (1 or 2) a point is on, 0 for none. Only the pusher and the
- * case right round it: a press anywhere on the dial is never a push. */
+/* Which pusher (1 or 2) a point is on, 0 for none: only a band along the
+ * right edge, by the marks at 2 and 4 o'clock. In the round dial that is the
+ * black corner and the bezel's rim; in the screen's shape the bezel. The dial
+ * itself never is. */
 static int hit(int x, int y)
 {
-    float dx = x + 0.5f - CX, dy = y + 0.5f - CY;
-    float r = sqrtf(dx * dx + dy * dy);
-    if (r < HIT_R0 || r > HIT_R1) {
+    if (x < W - HIT_X) {
         return 0;
     }
-    float a = fast_atan2(dx, -dy) / DEG;
-    if (fabsf(a - PUSH_ANG_A) <= HIT_DANG) return 1;
-    if (fabsf(a - PUSH_ANG_B) <= HIT_DANG) return 2;
+    for (int i = 0; i < 2; i++) {
+        if (abs(y - (int)G.push_y[i]) <= HIT_DY) {
+            return i + 1;
+        }
+    }
     return 0;
 }
 
