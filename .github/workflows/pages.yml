@@ -1,0 +1,75 @@
+# The project page, https://charliejgallo.github.io/ESP32S3_AmoledOS/ (site/,
+# tools/gen_site.py): built against the latest published release and put on
+# GitHub Pages. It runs when a release is published (a draft does not count),
+# when the page or what feeds it changes on main, and by hand.
+#
+# The page's browser installer (ESP Web Tools) needs the firmware on the
+# page's own site: GitHub's release downloads send no CORS headers. So each
+# run copies the bootloader, the partition table, the OTA data and the app
+# out of the release's amoledos-firmware-files.zip.
+#
+# Needs Settings → Pages → Source: "GitHub Actions", once.
+name: pages
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'tools/gen_site.py'
+      - 'docs/img/**'
+      # the apps' icons and descriptors: the portal's interpreter and the firmware's own tables
+      - 'components/aos_web/aic.js'
+      - 'components/aos_ui/aos_icon_tables.c'
+      - 'components/aos_apps/aos_app_*.c'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one deployment at a time, and the last one wins
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Pillow makes the photos smaller for the page
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: the latest published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          echo "tag=$tag" >> "$GITHUB_ENV"
+          mkdir -p rel
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" -D rel \
+            -p 'amoledos-firmware-files.zip' -p 'amoledos-store.json'
+          unzip -q rel/amoledos-firmware-files.zip -d rel/fw
+      - name: the page
+        run: python3 tools/gen_site.py --release "$tag" --store rel/amoledos-store.json --fw rel/fw --out _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
