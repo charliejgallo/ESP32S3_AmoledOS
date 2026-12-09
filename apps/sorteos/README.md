@@ -135,8 +135,8 @@ in `/api/status` on the watch.
 | `web/sorteos.html` | the portal page that edits `data/sorteos.txt` |
 | `tools/sl_test.c` | tests for the parser and the wheel, plain `cc` (command at its top) |
 
-Preferences (`data/sorteos.prefs` on the card, since v0.20.0): `mode`,
-`slices`, `list`, `norep`, and `pool<N>_lo/_hi/_sig` per list. Translations:
+Preferences (`data/sorteos.prefs` on the card, since v0.20.0), all with the app's own `so_` prefix: `so_mode`,
+`so_slices`, `so_list`, `so_norep`, and `so_pool<N>_lo/_hi/_sig` per list (13 characters at most). Translations:
 `sim/sim_fs/lang/{en,de}/demo.sorteos.lang` (22 strings) and the name in
 `_sistema.lang` (*Draws*, *Auslosen*).
 

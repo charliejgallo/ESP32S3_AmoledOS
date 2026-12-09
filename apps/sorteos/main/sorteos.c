@@ -602,7 +602,7 @@ static int32_t list_signature(void)
  * another list and back does not lose who is still to come out. */
 static void pool_key(char *out, size_t n, const char *what)
 {
-    snprintf(out, n, "pool%d_%s", S->list_idx, what);
+    snprintf(out, n, "so_pool%d_%s", S->list_idx, what);
 }
 
 static void pool_save(void)
@@ -736,7 +736,7 @@ static void names_load(void)
     }
     if (idx < 0) {
         int32_t v = 0;
-        idx = (aos_hal_pref_get_i32("list", &v) && v >= 0 && v < list_count()) ? (int)v : 0;
+        idx = (aos_hal_pref_get_i32("so_list", &v) && v >= 0 && v < list_count()) ? (int)v : 0;
     }
     aos_hal_log("sorteos", "%d lists, %d names%s", list_count(),
                 S->lists->n_names, S->lists->truncated ? " (some did not fit)" : "");
@@ -1060,7 +1060,7 @@ static void tab_cb(lv_event_t *e)
         return;
     }
     set_mode(m);
-    aos_hal_pref_set_i32("mode", m);
+    aos_hal_pref_set_i32("so_mode", m);
 }
 
 static void main_cb(lv_event_t *e)
@@ -1082,12 +1082,12 @@ static void side_cb(lv_event_t *e)
         }
         S->slices = n;
         S->wheel_hist_n = 0;
-        aos_hal_pref_set_i32("slices", n);
+        aos_hal_pref_set_i32("so_slices", n);
         wheel_layout();
         refresh_info();
     } else if (S->mode == MODE_NAMES && list_count() > 1) {
         int n = (S->list_idx + d + list_count()) % list_count();
-        aos_hal_pref_set_i32("list", n);
+        aos_hal_pref_set_i32("so_list", n);
         names_select_list(n);
         refresh_info();
     }
@@ -1100,7 +1100,7 @@ static void norep_cb(lv_event_t *e)
         return;
     }
     S->norep = !S->norep;
-    aos_hal_pref_set_i32("norep", S->norep);
+    aos_hal_pref_set_i32("so_norep", S->norep);
     if (S->norep && pool_empty(S->pool)) {
         S->pool = full_pool();
         pool_save();
@@ -1243,9 +1243,9 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     snprintf(S->path, sizeof S->path, "%s/sorteos.txt", data ? data : ".");
 
     int32_t v = 0;
-    S->mode   = (aos_hal_pref_get_i32("mode", &v) && v >= 0 && v < N_MODES) ? (int)v : MODE_COIN;
-    S->slices = (aos_hal_pref_get_i32("slices", &v) && v >= MIN_SLICES && v <= MAX_SLICES) ? (int)v : 6;
-    S->norep  = aos_hal_pref_get_i32("norep", &v) ? (v != 0) : false;
+    S->mode   = (aos_hal_pref_get_i32("so_mode", &v) && v >= 0 && v < N_MODES) ? (int)v : MODE_COIN;
+    S->slices = (aos_hal_pref_get_i32("so_slices", &v) && v >= MIN_SLICES && v <= MAX_SLICES) ? (int)v : 6;
+    S->norep  = aos_hal_pref_get_i32("so_norep", &v) ? (v != 0) : false;
     const char *mode_env = getenv("SORTEOS_MODE");  /* simulator only */
     if (mode_env && atoi(mode_env) >= 0 && atoi(mode_env) < N_MODES) {
         S->mode = atoi(mode_env);
