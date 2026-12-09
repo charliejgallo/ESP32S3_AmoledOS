@@ -166,7 +166,3 @@ draw, as does a jump of the mouse tilt in that posture.
   with the internal heap of `/api/status`.
 - The portal page: save a list with the app open on *Nombres* and see it
   arrive within 3 s.
-
-## Row for the general README
-
-| <img src="docs/img/app-sorteos.png" width="200"><br>**Sorteos** — leaving things to chance: a coin, a wheel of 2 to 12 numbered slices and names drawn from your lists. Draw with the button, the side button or by shaking the watch, on the wrist or in the hand. | <img src="docs/img/app-sorteos-moneda.png" width="200"><br>The coin turns by changing its width, the wheel's needle spins over a canvas drawn once: nothing is rotated, so LVGL never needs a layer. | <img src="docs/img/app-sorteos-nombres.png" width="200"><br>The lists are a text file on the card written from the app's own portal page, `/sorteos`, and the app reloads it by itself. *Sin repetir* keeps who already came out aside until everyone has. More in [apps/sorteos/README.md](apps/sorteos/README.md). |

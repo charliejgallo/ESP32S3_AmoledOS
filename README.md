@@ -3,7 +3,7 @@
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
 368x448 AMOLED you can hold in your hand. Twenty-five watchfaces — eighteen of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, sixty-two more loaded from the microSD
+accelerometer — twenty built-in apps, sixty-three more loaded from the microSD
 as shared objects — one of them a Lua interpreter, so a text file on the card
 is an app too, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
@@ -546,6 +546,7 @@ on the watch before it came in, and all of them in the portal's Store.
 |---|---|---|
 | <img src="docs/img/app-vuelos.png" width="200"><br>**Vuelos** — the aircraft passing near, live on a wrist radar: altitude, speed and route, from adsb.fi's open data. | <img src="docs/img/app-vuelos-tarjeta.png" width="200"><br>A finger on an aircraft opens its card: callsign, type and registration, route, altitude and climb, speed, distance and direction. − and + set the range, from 4 to 200 km. | <img src="docs/img/app-vuelos-lista.png" width="200"><br>The list, nearest first, in aviation or metric units. The place is Clima's city, and the airports come in a pack on the card. More in [apps/vuelos/README.md](apps/vuelos/README.md). |
 | <img src="docs/img/app-marcador.png" width="200"><br>**Marcador** — a scorekeeper for the wrist: truco's matches dropping into squares of five in malas and buenas, beans on straw mats for two to four, tennis and padel on a court with flip cards and their rules (deuce or golden point, tie-break, serve, sets), and a chrome tally counter the side button clicks. | <img src="docs/img/app-marcador-tenis.png" width="200"><br>A tap anywhere on your side is your point; taking one off is its own button; undo goes back 80 changes, the winning point included. | <img src="docs/img/app-marcador-contador.png" width="200"><br>The five scores and their undo live in one file on the card and survive closing the app. Ported from P4OS; more in [apps/marcador/README.md](apps/marcador/README.md). |
+| <img src="docs/img/app-sorteos.png" width="200"><br>**Sorteos** — leaving things to chance: a coin, a wheel of 2 to 12 numbered slices and names drawn from your lists. Draw with the button, the side button or by shaking the watch, on the wrist or in the hand. | <img src="docs/img/app-sorteos-moneda.png" width="200"><br>The coin turns by changing its width, the wheel's needle spins over a canvas drawn once: nothing is rotated, so LVGL never needs a layer. | <img src="docs/img/app-sorteos-nombres.png" width="200"><br>The lists are a text file on the card written from the app's own portal page, `/sorteos`, and the app reloads it by itself. *Sin repetir* keeps who already came out aside until everyone has. More in [apps/sorteos/README.md](apps/sorteos/README.md). |
 
 #### New in v0.20.0
 

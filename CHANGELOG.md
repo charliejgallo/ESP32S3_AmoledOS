@@ -8,6 +8,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **New apps: Vuelos**, the aircraft passing near on a wrist radar, with
   each one's card and route (adsb.fi's open data), and **Marcador**, a
   scorekeeper for truco, beans, tennis, padel and a tally counter.
+- **New app: Sorteos**, a coin, a wheel and names drawn from your lists,
+  drawn by shaking the watch; the lists come from its page in the portal.
 - **New watchface: Agujas**, the time written by twenty-four small clocks
   whose hands turn together when the minute changes.
 - **New watchface: Crono**, a chronograph that works: the dial of an
