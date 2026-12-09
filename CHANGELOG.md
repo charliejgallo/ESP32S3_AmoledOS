@@ -3,6 +3,19 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+- **Updates no longer cut by the watchdog.** On v0.20.0 two uploads in a row
+  reset the watch halfway: a read of the accelerometer over I2C waited out
+  the flash write and kept CPU 1 from its idle task for over 5 s. The I2C
+  interrupt now runs from IRAM during flash writes
+  (`CONFIG_I2C_ISR_IRAM_SAFE`, about 3.5 KB of internal RAM), and nothing in
+  the background talks I2C while an update is being written. Two uploads with
+  the screen on and an animated face went in.
+- **Room for 48 watchfaces** (24 before: seven built in and seventeen
+  modules filled it, and the eighteenth never showed). The table moved to
+  PSRAM.
+
 ## v0.20.0 — 2026-12-05
 
 **Five apps, a watchface that listens, and the apps' settings on the card.**
