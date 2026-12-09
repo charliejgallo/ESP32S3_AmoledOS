@@ -188,17 +188,3 @@ threshold is a guess: three changes of more than 0.7 g within a few hundred
 ms); and how the free clocks swing in the hand and in the pocket-watch case.
 
 `face_agujas.so`: 16 KB, face ABI 1, 46 symbols.
-
-## For the general README
-
-**Hands, a watchface.** The time written by twenty-four small round clocks,
-whose hands are the strokes of the digits. When the minute changes every
-hand turns at once, in a wave, all together, in a swirl or at random, and the
-new time settles out of it; the clocks a digit does not use hang with
-gravity and swing when the watch moves. A shake undoes the time, a tap shows
-the date. Colours, dials and the dance from its page in the portal.
-
-| | |
-|---|---|
-| <img src="docs/img/face-agujas.png" width="110"> | <img src="docs/img/face-agujas-baile.png" width="420" alt="A change of minute in the swirl"> |
-| [agujas](faces/face_agujas/README.md) | a change of minute, in the swirl |

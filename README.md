@@ -1,9 +1,9 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Twenty-four watchfaces — seventeen of
+368x448 AMOLED you can hold in your hand. Twenty-five watchfaces — eighteen of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, sixty more loaded from the microSD
+accelerometer — twenty built-in apps, sixty-two more loaded from the microSD
 as shared objects — one of them a Lua interpreter, so a text file on the card
 is an app too, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are seventeen, most of them moved by the accelerometer.
+without a card. There are eighteen, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -147,6 +147,18 @@ dial when the face comes back from an app.
 |---|---|
 | <img src="docs/img/face-crono.png" width="110"> | <img src="docs/img/face-crono-fondos.png" width="420" alt="Crono's six backgrounds, round and in the screen's shape"> |
 | [crono](faces/face_crono/README.md) | six backgrounds, round and in the screen's shape |
+
+**Also in v0.21.0: Agujas, the time in clock hands.** The time written by twenty-four small round clocks,
+whose hands are the strokes of the digits. When the minute changes every
+hand turns at once, in a wave, all together, in a swirl or at random, and the
+new time settles out of it; the clocks a digit does not use hang with
+gravity and swing when the watch moves. A shake undoes the time, a tap shows
+the date. Colours, dials and the dance from its page in the portal.
+
+| | |
+|---|---|
+| <img src="docs/img/face-agujas.png" width="110"> | <img src="docs/img/face-agujas-baile.png" width="420" alt="A change of minute in the swirl"> |
+| [agujas](faces/face_agujas/README.md) | a change of minute, in the swirl |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.
@@ -524,6 +536,16 @@ zombie and Turbo's muscle car. Photos, Pixel Art, Buscaminas, Laberinto,
 Golf's aiming map and Mila zoom with a pinch too; Control PC's mouse face is
 a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 `gesture()` callback. More in [apps/visor3d/README.md](apps/visor3d/README.md).
+
+#### New in v0.21.0
+
+Apps of the tanda of December 2026, each designed in the simulator and used
+on the watch before it came in, and all of them in the portal's Store.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/app-vuelos.png" width="200"><br>**Vuelos** — the aircraft passing near, live on a wrist radar: altitude, speed and route, from adsb.fi's open data. | <img src="docs/img/app-vuelos-tarjeta.png" width="200"><br>A finger on an aircraft opens its card: callsign, type and registration, route, altitude and climb, speed, distance and direction. − and + set the range, from 4 to 200 km. | <img src="docs/img/app-vuelos-lista.png" width="200"><br>The list, nearest first, in aviation or metric units. The place is Clima's city, and the airports come in a pack on the card. More in [apps/vuelos/README.md](apps/vuelos/README.md). |
+| <img src="docs/img/app-marcador.png" width="200"><br>**Marcador** — a scorekeeper for the wrist: truco's matches dropping into squares of five in malas and buenas, beans on straw mats for two to four, tennis and padel on a court with flip cards and their rules (deuce or golden point, tie-break, serve, sets), and a chrome tally counter the side button clicks. | <img src="docs/img/app-marcador-tenis.png" width="200"><br>A tap anywhere on your side is your point; taking one off is its own button; undo goes back 80 changes, the winning point included. | <img src="docs/img/app-marcador-contador.png" width="200"><br>The five scores and their undo live in one file on the card and survive closing the app. Ported from P4OS; more in [apps/marcador/README.md](apps/marcador/README.md). |
 
 #### New in v0.20.0
 

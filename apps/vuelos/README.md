@@ -202,11 +202,3 @@ airports' band, and every shape at every turn into a PPM:
 
 Aircraft from adsb.fi (personal, non-commercial use); routes from adsbdb;
 airports from OurAirports (public domain).
-
-## Row for the general README
-
-A cell for the "Casa y red" table, after Escáner / BLE:
-
-```
-| <img src="docs/img/app-vuelos.png" width="200"><br>**Vuelos** — the aircraft passing near, live on a wrist radar: altitude, speed and route, from adsb.fi's open data. |
-```

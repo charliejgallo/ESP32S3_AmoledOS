@@ -123,7 +123,3 @@ side button and out of the app, clean.
   end at 356 and the bottom strip is text only.
 - The side button on the counter with the watch in its pocket case.
 - How the clicks sound (`aos_hal_beep`).
-
-## Row for the general README
-
-| <img src="docs/img/app-marcador.png" width="200"><br>**Marcador** — a scorekeeper for the wrist: truco's matches dropping into squares of five in malas and buenas, beans on straw mats for two to four, tennis and padel on a court with flip cards and their rules (deuce or golden point, tie-break, serve, sets), and a chrome tally counter the side button clicks. | <img src="docs/img/app-marcador-tenis.png" width="200"><br>A tap anywhere on your side is your point; taking one off is its own button; undo goes back 80 changes, the winning point included. | <img src="docs/img/app-marcador-contador.png" width="200"><br>The five scores and their undo live in one file on the card and survive closing the app. Ported from P4OS; more in [apps/marcador/README.md](apps/marcador/README.md). |
