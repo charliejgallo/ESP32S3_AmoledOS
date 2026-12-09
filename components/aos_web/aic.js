@@ -151,7 +151,7 @@ function render(canvas, app, bytes, size) {
       const cx = shape.px, cy = shape.py;
       ctx.translate(cx, cy); ctx.rotate(shape.a / 10 * Math.PI / 180);
       ctx.fillStyle = shape.c;
-      roundRect(ctx, -shape.w / 2, -shape.l, shape.w, shape.l, shape.w / 2); ctx.fill();
+      roundRect(ctx, -shape.hw / 2, -shape.l, shape.hw, shape.l, shape.hw / 2); ctx.fill();
     } else if (shape.kind === "text") {
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = (shape.font === 1 ? 28 : 20) + "px system-ui, sans-serif";
@@ -191,7 +191,9 @@ function render(canvas, app, bytes, size) {
       }
       case "hand": {
         flush();
-        pending = { kind: "hand", w: dim(o.w), l: dim(o.l), a: o.a, c: o.c,
+        /* hw, not w: w is the box below (the parent's), and a second w in
+           the same literal won, which drew every hand as wide as the icon */
+        pending = { kind: "hand", hw: dim(o.w), l: dim(o.l), a: o.a, c: o.c,
                     px: parent.x + parent.w / 2, py: parent.y + parent.h / 2,
                     x: parent.x, y: parent.y, w: parent.w, h: parent.h };
         last = pending; break;
