@@ -12,7 +12,9 @@ back to zero.
 
 <br clear="right">
 
-<img src="../../docs/img/face-crono-paletas.png" width="760" alt="Round and screen-shaped, each in Midnight, Ebony and Panda, and dimmed">
+<img src="../../docs/img/face-crono-fondos.png" width="760" alt="The six backgrounds, round and in the screen's shape: white, blue, green, red, orange, black">
+
+<img src="../../docs/img/face-crono-variantes.png" width="760" alt="In gold: black, green, white; and dimmed, round and in the screen's shape">
 
 ## Two shapes
 
@@ -46,23 +48,45 @@ Crono, which had a case round it).
   The light comes from the upper left everywhere, and every hand and index
   casts a soft shadow down and to the right.
 
-Three palettes, chosen on its page:
+## Its colours
 
-| | Dial | Metal | Chronograph hand |
+The background and the metal are chosen apart on its page; the rest
+follows them, so the print, the hands and the subdials always read:
+
+| Background (`fondo=`) | The dial | Subdials | Chronograph hand |
 |---|---|---|---|
-| **Medianoche** (Midnight, the default) | blue sunburst | steel | orange-red |
-| **Ébano** (Ebony) | black clous de Paris | yellow gold | gold |
-| **Panda** | silver sunburst, black subdials | steel, black hands | red |
+| **blanco** (white) | opaline silver, sunburst | black | red |
+| **azul** (blue, the default) | midnight blue, sunburst | a darker blue | orange-red |
+| **verde** (green) | racing green, sunburst | a darker green | yellow gold |
+| **rojo** (red) | oxblood, clous de Paris guilloché | a darker red | white |
+| **naranja** (orange) | burnt orange, sunburst | black | white |
+| **negro** (black) | clous de Paris | black | red (gold with gold) |
 
-Panda is a light dial: on an AMOLED screen it lights far more pixels. Mean
-light of the screen in the simulator (linear, 0 to 1):
+- **The metal** (`metal=acero|oro`, steel or gold) is the indices, the rims,
+  the pushers' marks and, on the dark backgrounds, the hands and the print.
+- **On white** the print and the hour and minute hands are black, and the
+  subdials black with light print: dark on light, light on dark.
+- **Black** was the first Crono's Ebony; Charlie asked for five
+  backgrounds, and it stays as a sixth unless Charlie says otherwise.
+- The colours are deep and textured, never flat: the sunburst's two wedges
+  of light and its streaks, or the guilloché's pyramids, cut shallower on
+  red than on black (a full cut on red looked like a mesh).
+- **Dimmed it is the same whatever the background:** grey on black.
 
-| | Midnight | Ebony | Panda | dimmed |
-|---|---|---|---|---|
-| round | 0.064 | 0.030 | 0.19 | 0.0017 |
-| the screen's | 0.088 | 0.036 | 0.34 | 0.0017 |
+### White costs battery
 
-Panda costs three to four times the others lit; its page says so.
+On an AMOLED screen a pixel costs by its light, and white lights almost
+all of them. Mean light of the screen in the simulator (linear, 0 to 1), lit:
+
+| | white | blue | green | red | orange | black | dimmed |
+|---|---|---|---|---|---|---|---|
+| round | 0.21 | 0.063 | 0.051 | 0.063 | 0.089 | 0.037 | 0.002 |
+| the screen's | 0.37 | 0.087 | 0.066 | 0.085 | 0.13 | 0.043 | 0.002 |
+
+So lit, white draws three to four times what blue does (five to eight
+times black), more in the screen's shape, which has no black corners. It
+is allowed, and the page says so when white is chosen. Dimmed, all of them
+cost the same.
 
 ## The pushers
 
@@ -103,18 +127,23 @@ where it was.
 
 ## Its page
 
-`<watch>.local/face_crono`, under Watchfaces: the palette and the shape,
-with a sketch of the dial, and what the small seconds does with the
-chronograph stopped. It writes `face_crono.cfg` beside the face:
+`<watch>.local/face_crono`, under Watchfaces: the background (six
+samples), the metal, the shape, with a sketch of the dial, and what the
+small seconds does with the chronograph stopped. It writes
+`face_crono.cfg` beside the face:
 
 ```
-paleta=medianoche|ebano|panda
+fondo=blanco|azul|verde|rojo|naranja|negro
+metal=acero|oro
 forma=redonda|pantalla
 segundero=salto|barrido
 ```
 
 The face reads it when it is made, when the screen lights and every 10 s
-while it is lit; a new palette or shape redraws the dial.
+while it is lit; a new background, metal or shape redraws the dial. A file
+of the first Crono (`paleta=medianoche|ebano|panda`, no `fondo=`) still
+reads, as blue and steel, black and gold, white and steel; the page reads it
+the same way and writes `fondo=` and `metal=` when it saves.
 
 ## The beat, and the battery
 
@@ -147,7 +176,7 @@ picture of a watch.
   pixel's distance to the edge says which), then the track, the indices,
   the subdials, the text (LVGL draws each word once into an alpha scratch;
   the face places it turned along the edge, bilinear), the date window.
-  Again only when the palette or the shape changes; at midnight only the
+  Again only when the colours or the shape change; at midnight only the
   date window, which is drawn opaque over its own box.
 - **The hands are items**, each with the box it covered when last drawn.
   When one moves, its old box and its new one are copied back from `bg` into
@@ -187,7 +216,25 @@ rows, across 15. On the board a whole screen's blit is 16.5 ms, so running
 costs the panel at most ~60 ms a second.
 
 The dial is drawn in 2-6 ms on the Mac, which says nothing about the board;
-the face logs it (`/registro`: `dial drawn in N ms`).
+the face logs it, with its parts:
+
+    dial drawn in N ms (body a, bezel b, track c, indices d, subdials e, date+name f)
+
+After the watch's 452 ms the pass over the screen (the body) and the
+subdials were made cheaper without changing how they look (the captures
+differ by at most 9 levels of 255): the colours from tables instead of
+`lit()` a pixel, the sunburst's light from a table by angle, the square
+root only near the edges, the grooves' sine from a table. On the Mac
+(`CRONO_PROF=1`), in microseconds:
+
+| | body | bezel | track | indices | subdials | date and name |
+|---|---|---|---|---|---|---|
+| round, before | 1 266 | 266 | 76 | 49 | 281 | 100 |
+| round, after | 750 | 268 | 74 | 60 | 151 | 110 |
+| the screen's, before | 1 860 | 268 | 128 | 54 | 245 | 89 |
+| the screen's, after | 1 043 | 253 | 125 | 52 | 144 | 87 |
+
+What that is on the board is for the watch's log to say.
 
 Checked in the simulator, in both shapes: start, stop, reset (ignored
 while running); taps beside the band (on the dial, on the bezel further in)
@@ -195,12 +242,13 @@ doing nothing; the mark going in while held and a long press opening the
 picker without touching the chronograph; the state across an app opened and
 closed (same boot: timed by the uptime) and across a restart of the
 simulator (timed by the clock); the page writing the file and the face
-taking a new palette within 10 s while lit, and the shape from the file;
-the three palettes and the dimmed look.
+taking a new background within 10 s while lit, and the shape, the metal
+and a first Crono's `paleta=` from the file; the six backgrounds in both
+shapes and both metals, and the dimmed look.
 
 ### On the watch
 
-Measured on 2026-12-09, round shape, Midnight:
+Measured on 2026-12-09, round shape, blue, before the faster dial:
 
 | | |
 |---|---|
@@ -219,23 +267,26 @@ and the 40-odd words of text.
 
 - The screen's shape (`forma=pantalla`): the dial's time (its pass covers
   the whole screen) and `face_busy`.
-- **The battery** lit, against Digital: stopped, running, and the Panda
-  palette.
+- The dial's time after making it faster, and its parts.
+- **The battery** lit, against Digital: stopped, running, and the white
+  background.
 - That the marks are easy to hit and hard to hit by accident, on the
   wrist and in the hand; and how the screen-shaped dial's corners sit
   against the panel's real rounded corners (drawn for a 56 px radius).
 
-`face_crono.so`: 28 KB (22 KB of `.text`), face ABI 1, 55 symbols.
+`face_crono.so`: 32 KB (23 KB of `.text`), face ABI 1, 55 symbols.
 
 ## For trying it
 
 | | |
 |---|---|
-| `CRONO_PALETA=ebano` | that palette, over the file's |
+| `CRONO_FONDO=rojo` | that background, over the file's |
+| `CRONO_METAL=oro` | that metal, over the file's |
 | `CRONO_FORMA=pantalla` | that shape, over the file's |
 | `CRONO_DEMO=754000` / `754000,run` | the chronograph at 12:34, stopped / running |
 | `CRONO_HORA=10:09:37` | that time, going on from there |
 | `CRONO_BENCH=1` | what goes to the screen, every 5 s |
+| `CRONO_PROF=1` | the dial's parts, in microseconds |
 
 Only in the simulator: `getenv()` answers NULL on the board.
 
@@ -249,13 +300,13 @@ The paragraph, for the watchfaces' part:
 > dauphine hands that catch the light as they turn. Round, or in the
 > screen's own shape. A mark on the right edge at 2 starts and stops the
 > chronograph and the one at 4 sets it to zero; its seconds beat eight times
-> a second, like a movement at 28 800 vibrations an hour. Three palettes on
-> its page: Midnight, Ebony and Panda. The dial is drawn once; each beat
-> redraws only the hands that moved.
+> a second, like a movement at 28 800 vibrations an hour. On its page, six
+> backgrounds (white, blue, green, red, orange, black), steel or gold. The
+> dial is drawn once; each beat redraws only the hands that moved.
 
 The row:
 
 ```
-| <img src="docs/img/face-crono.png" width="110"> | <img src="docs/img/face-crono-paletas.png" width="420" alt="Crono round and in the screen's shape, in its three palettes, and dimmed"> |
-| [crono](faces/face_crono/README.md) | round and the screen's shape: Midnight, Ebony, Panda, and dimmed |
+| <img src="docs/img/face-crono.png" width="110"> | <img src="docs/img/face-crono-fondos.png" width="420" alt="Crono's six backgrounds, round and in the screen's shape"> |
+| [crono](faces/face_crono/README.md) | six backgrounds, round and in the screen's shape |
 ```
