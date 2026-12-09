@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Sorteos</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The lists of names of the Sorteos app (apps/sorteos/README.md). They are
+     one text file on the card, data/sorteos.txt, read and written through the
+     generic file API: no firmware. The format, which the app's so_lists.c
+     reads: a line "# Title" opens a list, every other line is a name. -->
+<style>
+  .so-lista textarea { width: 100%; min-height: 150px; box-sizing: border-box; }
+  .so-lista input[type=text] { width: 100%; box-sizing: border-box; font-weight: 600; }
+  .so-cuenta { opacity: .7; font-size: .9em; }
+  .so-cab { display: flex; gap: 8px; align-items: center; }
+  .so-cab input { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Sorteos</h1></div>
+  <p class="sub" data-t="bajada">Las listas de nombres de la app Sorteos. Un nombre por renglón; en el reloj se elige la lista con las flechas y se saca un nombre con el botón o sacudiendo el reloj.</p>
+
+  <nav class="paginas"></nav>
+
+  <div id="listas"></div>
+  <p class="vacio" id="vacio" data-t="vacio" hidden>Todavía no hay listas.</p>
+
+  <div class="fila">
+    <button class="sec" id="agregar" data-t="agregar">Agregar una lista</button>
+    <button id="guardar" data-t="guardar">Guardar en el reloj</button>
+  </div>
+  <p class="sub" id="topes"></p>
+
+  <div class="aviso">
+    <p data-t="nota">Se guardan en la tarjeta como data/sorteos.txt. La app lo vuelve a leer sola a los pocos segundos, aunque esté abierta.</p>
+  </div>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Draws",
+    bajada: "The lists of names of the Draws app. One name per line; on the watch you pick the list with the arrows and draw a name with the button or by shaking the watch.",
+    vacio: "No lists yet.",
+    agregar: "Add a list", guardar: "Save to the watch",
+    nota: "They are kept on the card as data/sorteos.txt. The app reads it again by itself within a few seconds, even while it is open.",
+    titulo_ph: "Name of the list", nombres_ph: "One name per line",
+    borrar: "Delete", guardado: "Saved", nombres: "names",
+    sin_titulo: "List", topes: "Up to {l} lists, {n} names per list and {t} in all.",
+    pasado: "Too many: the watch only reads the first {n} of this list.",
+    total: "Too many names in all: the watch reads the first {t}.",
+    raros: "Some characters will not show on the watch: {c}",
+    borrar_seguro: "Delete this list?"
+  },
+  de: {
+    titulo: "Auslosen",
+    bajada: "Die Namenslisten der App Auslosen. Ein Name pro Zeile; auf der Uhr wählst du die Liste mit den Pfeilen und ziehst einen Namen mit der Taste oder durch Schütteln der Uhr.",
+    vacio: "Noch keine Listen.",
+    agregar: "Liste hinzufügen", guardar: "Auf der Uhr speichern",
+    nota: "Sie liegen auf der Karte als data/sorteos.txt. Die App liest die Datei nach ein paar Sekunden selbst neu ein, auch wenn sie offen ist.",
+    titulo_ph: "Name der Liste", nombres_ph: "Ein Name pro Zeile",
+    borrar: "Löschen", guardado: "Gespeichert", nombres: "Namen",
+    sin_titulo: "Liste", topes: "Bis zu {l} Listen, {n} Namen pro Liste und {t} insgesamt.",
+    pasado: "Zu viele: die Uhr liest nur die ersten {n} dieser Liste.",
+    total: "Insgesamt zu viele Namen: die Uhr liest die ersten {t}.",
+    raros: "Einige Zeichen werden auf der Uhr nicht angezeigt: {c}",
+    borrar_seguro: "Diese Liste löschen?"
+  }
+};
+const $ = aos.$;
+/* a text only the script builds: in Spanish, the one written here */
+const tx = (clave, es) => aos.idioma() === "es" ? es : aos.t(clave);
+const fmt = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => v[k]);
+
+const DIR = "sd/data", ARCHIVO = "sorteos.txt";
+/* the app's limits, so_lists.h */
+const MAX_LISTAS = 12, MAX_NOMBRES = 64, MAX_TOTAL = 256;
+
+let listas = [];        /* [{ titulo, nombres: "text, one per line" }] */
+
+/* The same rules as so_lists.c: "#" opens a list, blank lines do not count,
+ * names before the first "#" go to a list with no title. */
+function leerTexto(t) {
+  const out = [];
+  let actual = null;
+  t.replace(/^﻿/, "").split(/\r?\n/).forEach(renglon => {
+    const r = renglon.trim();
+    if (!r) return;
+    if (r[0] === "#") {
+      actual = { titulo: r.slice(1).trim(), nombres: [] };
+      out.push(actual);
+      return;
+    }
+    if (!actual) { actual = { titulo: "", nombres: [] }; out.push(actual); }
+    actual.nombres.push(r);
+  });
+  return out.filter(l => l.nombres.length)
+            .map(l => ({ titulo: l.titulo, nombres: l.nombres.join("\n") }));
+}
+
+function nombresDe(l) {
+  return l.nombres.split(/\r?\n/).map(s => s.trim()).filter(s => s);
+}
+
+function escribirTexto() {
+  return listas.map(l => {
+    const ns = nombresDe(l);
+    if (!ns.length) return "";
+    /* a "#" at the start of a name would open a list on the watch */
+    const t = (l.titulo.trim() || tx("sin_titulo", "Lista")).replace(/[\r\n]/g, " ");
+    return "# " + t + "\n" + ns.map(n => n.replace(/^#+\s*/, "")).join("\n") + "\n";
+  }).filter(s => s).join("\n");
+}
+
+/* The watch's fonts carry Latin-1: what is beyond it is a blank. */
+function raros(s) {
+  const fuera = new Set();
+  for (const c of s.normalize("NFC")) if (c.codePointAt(0) > 0xFF) fuera.add(c);
+  return [...fuera].join(" ");
+}
+
+function cuenta(i) {
+  const l = listas[i];
+  const n = nombresDe(l).length;
+  let txt = n + " " + tx("nombres", "nombres");
+  if (n > MAX_NOMBRES) txt += " · " + fmt(tx("pasado", "Son demasiados: el reloj lee solo los primeros {n} de esta lista."), { n: MAX_NOMBRES });
+  const r = raros(l.titulo + l.nombres);
+  if (r) txt += " · " + fmt(tx("raros", "Hay caracteres que el reloj no muestra: {c}"), { c: r });
+  return txt;
+}
+
+function pintarTopes() {
+  const total = listas.reduce((a, l) => a + nombresDe(l).length, 0);
+  let t = fmt(tx("topes", "Hasta {l} listas, {n} nombres por lista y {t} en total."),
+              { l: MAX_LISTAS, n: MAX_NOMBRES, t: MAX_TOTAL });
+  if (total > MAX_TOTAL) t += " " + fmt(tx("total", "Hay demasiados nombres en total: el reloj lee los primeros {t}."), { t: MAX_TOTAL });
+  $("topes").textContent = t;
+  $("agregar").disabled = listas.length >= MAX_LISTAS;
+}
+
+function pintar() {
+  const cont = $("listas");
+  cont.textContent = "";
+  $("vacio").hidden = listas.length > 0;
+  listas.forEach((l, i) => {
+    const card = document.createElement("div");
+    card.className = "tarjeta so-lista";
+
+    const cab = document.createElement("div");
+    cab.className = "so-cab";
+    const tit = document.createElement("input");
+    tit.type = "text";
+    tit.maxLength = 40;
+    tit.value = l.titulo;
+    tit.placeholder = tx("titulo_ph", "Nombre de la lista");
+    tit.oninput = () => { l.titulo = tit.value; pie.textContent = cuenta(i); };
+    const borrar = document.createElement("button");
+    borrar.className = "mala chica";
+    borrar.textContent = tx("borrar", "Borrar");
+    borrar.onclick = () => {
+      if (nombresDe(l).length && !confirm(tx("borrar_seguro", "¿Borrar esta lista?"))) return;
+      listas.splice(i, 1);
+      pintar();
+    };
+    cab.append(tit, borrar);
+
+    const area = document.createElement("textarea");
+    area.spellcheck = false;
+    area.value = l.nombres;
+    area.placeholder = tx("nombres_ph", "Un nombre por renglón");
+    area.oninput = () => { l.nombres = area.value; pie.textContent = cuenta(i); pintarTopes(); };
+
+    const pie = document.createElement("p");
+    pie.className = "so-cuenta";
+    pie.textContent = cuenta(i);
+
+    card.append(cab, area, pie);
+    cont.append(card);
+  });
+  pintarTopes();
+}
+
+function cargar() {
+  fetch("/api/download?dir=" + DIR + "&name=" + ARCHIVO)
+    .then(r => r.ok ? r.text() : "")
+    .then(t => { listas = leerTexto(t); pintar(); })
+    .catch(() => { listas = []; pintar(); });
+}
+
+$("agregar").onclick = () => {
+  if (listas.length >= MAX_LISTAS) return;
+  listas.push({ titulo: "", nombres: "" });
+  pintar();
+  const ins = $("listas").querySelectorAll("input[type=text]");
+  if (ins.length) ins[ins.length - 1].focus();
+};
+
+$("guardar").onclick = () => {
+  const cuerpo = escribirTexto();
+  fetch("/api/upload?dir=" + DIR + "&name=" + ARCHIVO, { method: "POST", body: cuerpo })
+    .then(r => { if (!r.ok) return r.text().then(t => { throw new Error(t || r.status); }); })
+    .then(() => { aos.brindis(tx("guardado", "Guardado")); cargar(); })
+    .catch(e => aos.brindis(String(e.message || e)));
+};
+
+aos.init(TR).then(cargar);
+</script>
+</body>
+</html>
