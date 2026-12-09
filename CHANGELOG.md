@@ -3,7 +3,13 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.21.0 — 2026-12-09
+
+**Three apps, two watchfaces, and updates that are not cut halfway.** The
+apps and faces of the December tanda, each designed in the simulator and
+used on the watch, all of them in the Store; and a firmware fix that every
+watch on v0.20.0 wants: install the update with the screen still and the
+watch on the table, since it is v0.20.0 that receives it.
 
 - **New apps: Vuelos**, the aircraft passing near on a wrist radar, with
   each one's card and route (adsb.fi's open data), and **Marcador**, a
