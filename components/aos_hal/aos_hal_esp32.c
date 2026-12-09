@@ -6442,15 +6442,26 @@ static void housekeeping_task(void *arg)
     uint32_t hk_ticks = 0;
 
     while (1) {
-        aos_board_imu_poll();
+        /* While an update is written to the flash, nothing here talks I2C
+         * (the IMU, the touch, the PMU). On 2026-12-09 two uploads in a row
+         * to a v0.20.0 watch ended in the task watchdog: this task sat in an
+         * IMU read for over 5 s while httpd wrote the image, and IDLE1 never
+         * ran (the coredump: aos_hk in s_i2c_read_command, httpd in
+         * esp_flash_write). CONFIG_I2C_ISR_IRAM_SAFE is the cure; this is so
+         * an update, the one thing that must not fail halfway, does not lean
+         * on it. A minute or two without steps or wrist-raise is nothing. */
+        bool ota = s_ota_ps;
+        if (!ota) {
+            aos_board_imu_poll();
+        }
         button_poll();
 
-        if (++hk_ticks % 125 == 0) {        /* 125 * 40 ms = 5 s */
+        if (++hk_ticks % 125 == 0 && !ota) {    /* 125 * 40 ms = 5 s */
             touch_keep_awake();
             power_watch();
             aos_steps_tick();
         }
-        if (hk_ticks % 5 == 0) {            /* 200 ms */
+        if (hk_ticks % 5 == 0 && !ota) {        /* 200 ms */
             pmu_irq_service();
         }
         pm_policy_apply();

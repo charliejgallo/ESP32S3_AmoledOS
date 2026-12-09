@@ -33,7 +33,9 @@ typedef struct {
     char            path[48];
 } face_entry_t;
 
-static face_entry_t s_faces[AOS_MAX_WATCHFACES];
+/* PSRAM: about 170 bytes a face, read when the face changes and by the
+ * picker, never from an interrupt */
+AOS_BSS_PSRAM static face_entry_t s_faces[AOS_MAX_WATCHFACES];
 static int          s_face_count;
 static bool         s_builtin_done;
 static int          s_active = -1;

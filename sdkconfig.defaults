@@ -467,3 +467,9 @@ CONFIG_ESP_IPC_TASK_STACK_SIZE=2560
 # El volcado de un panic lleva el sha del ELF que lo hizo: 16 caracteres y no
 # 9, para que tools/coredump.sh lo decodifique solo contra ese ELF.
 CONFIG_APP_RETRIEVE_LEN_ELF_SHA=16
+
+# The I2C bus (touch, IMU, PMU) keeps working while the flash is written: its
+# interrupt in IRAM. Without it a read started during an OTA waited out the
+# flash write and starved CPU 1 into the task watchdog (2026-12-09, two
+# uploads in a row on v0.20.0; aos_hal_esp32.c, housekeeping_task).
+CONFIG_I2C_ISR_IRAM_SAFE=y

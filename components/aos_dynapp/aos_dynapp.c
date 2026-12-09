@@ -1426,7 +1426,7 @@ static bool face_copy(const char *from, const char *to, time_t mtime)
 
 #define FACES_IDX           AOS_FACES_DIR "/faces.idx"
 #define FACES_IDX_HEAD      "aosfaces 1"
-#define FACE_RECS           (AOS_MAX_WATCHFACES + 8)    /* the pages too */
+#define FACE_RECS           (AOS_MAX_WATCHFACES * 2)    /* every face may bring its page */
 
 typedef struct {
     char     file[FACE_FILE_MAX];
