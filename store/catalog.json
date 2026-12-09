@@ -278,6 +278,8 @@
   {"file": "face_foto", "id": "face.foto", "shots": "face-foto",
    "about": {"es": "Una foto de la tarjeta de fondo, con la hora encima; las fotos se suben desde su página.", "en": "A photo from the card behind the time; the photos are uploaded from its page.", "de": "Ein Foto von der Karte hinter der Uhrzeit; die Fotos lädt man über seine Seite hoch."}},
   {"file": "face_eco", "id": "face.eco", "shots": "face-eco",
-   "about": {"es": "Líneas alrededor de la hora que se mueven con el sonido del lugar; colores y estilo desde su página.", "en": "Lines round the time that move with the sound of the place; colours and style from its page.", "de": "Linien um die Uhrzeit, die sich mit den Geräuschen des Ortes bewegen; Farben und Stil über seine Seite."}}
+   "about": {"es": "Líneas alrededor de la hora que se mueven con el sonido del lugar; colores y estilo desde su página.", "en": "Lines round the time that move with the sound of the place; colours and style from its page.", "de": "Linien um die Uhrzeit, die sich mit den Geräuschen des Ortes bewegen; Farben und Stil über seine Seite."}},
+  {"file": "face_crono", "id": "face.crono", "shots": "face-crono",
+   "about": {"es": "Un cronógrafo de vestir con bisel taquimétrico y subesferas; el cronógrafo se arranca, se para y se pone en cero con sus pulsadores.", "en": "A dress chronograph with a tachymeter bezel and subdials; the chronograph starts, stops and resets with its pushers.", "de": "Ein eleganter Chronograph mit Tachymeterlünette und Hilfszifferblättern; der Chronograph startet, stoppt und nullt mit seinen Drückern."}}
  ]
 }

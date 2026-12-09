@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Crono</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Crono face (docs/FACES.md). It writes one thing,
+     face_crono.cfg in dir=faces, key=value lines:
+       paleta=medianoche|ebano|panda
+       segundero=salto|barrido   the small seconds with the chronograph
+                                 stopped: a jump a second, or 8 beats a
+                                 second always
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a sketch of the dial in the
+     palette's colours, not the watch's own drawing. -->
+<style>
+  [hidden] { display: none !important; }
+  .fc-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fc-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fc-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fc-ajustes { width: 100%; }
+  .fc-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fc-ajustes select { width: 100%; box-sizing: border-box; }
+  .fc-paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .fc-paleta { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+               border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+               text-align: left; font: inherit; }
+  .fc-paleta.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fc-muestra { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+  .fc-paleta b { display: block; font-size: 14px; }
+  .fc-paleta small { display: block; color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .fc-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Crono</h1></div>
+  <p class="sub" data-t="bajada">Un cronógrafo de vestir: bisel taquimétrico, subesferas, ventana de fecha y
+  agujas facetadas. El cronógrafo funciona: el pulsador de las 2 lo arranca y lo para, el de las 4 lo
+  pone en cero (solo parado).</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fc-arriba">
+      <canvas id="previa" class="fc-previa" width="368" height="448"></canvas>
+      <div class="fc-ajustes">
+        <label data-t="l_paleta">La esfera</label>
+        <div class="fc-paletas" id="paletas"></div>
+        <p class="fc-nota" id="notaPanda" data-t="nota_panda" hidden>Una esfera clara enciende muchos
+        más píxeles de la pantalla AMOLED: con la pantalla encendida gasta más batería que las oscuras.</p>
+
+        <label for="segundero" data-t="l_segundero">El segundero pequeño, con el cronógrafo parado</label>
+        <select id="segundero">
+          <option value="salto" data-t="o_salto">Salta una vez por segundo (gasta menos)</option>
+          <option value="barrido" data-t="o_barrido">Avanza siempre a 8 golpes por segundo, como un mecánico</option>
+        </select>
+        <p class="fc-nota" data-t="nota_golpes">Con el cronógrafo en marcha, sus segundos y el segundero
+        pequeño avanzan siempre a 8 golpes por segundo (28.800 alternancias por hora).</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Crono",
+    bajada: "A dress chronograph: a tachymeter bezel, subdials, a date window and faceted hands. The chronograph works: the pusher at 2 starts and stops it, the one at 4 sets it back to zero (only when stopped).",
+    l_paleta: "The dial",
+    p_medianoche: "Midnight", d_medianoche: "Blue sunburst, steel",
+    p_ebano: "Ebony", d_ebano: "Black clous de Paris, gold",
+    p_panda: "Panda", d_panda: "Silver, black subdials",
+    nota_panda: "A light dial lights many more of the AMOLED screen's pixels: with the screen lit it uses more battery than the dark ones.",
+    l_segundero: "The small seconds, with the chronograph stopped",
+    o_salto: "Jumps once a second (uses less)",
+    o_barrido: "Always advances at 8 beats a second, like a mechanical one",
+    nota_golpes: "With the chronograph running, its seconds and the small seconds always advance at 8 beats a second (28,800 vibrations an hour).",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ", esfera_crono: "CHRONOGRAPH"
+  },
+  de: {
+    titulo: "Crono",
+    bajada: "Ein eleganter Chronograph: Tachymeterlünette, Hilfszifferblätter, Datumsfenster und facettierte Zeiger. Der Chronograph funktioniert: der Drücker bei 2 Uhr startet und stoppt ihn, der bei 4 Uhr stellt ihn auf null (nur angehalten).",
+    l_paleta: "Das Zifferblatt",
+    p_medianoche: "Mitternacht", d_medianoche: "Blauer Sonnenschliff, Stahl",
+    p_ebano: "Ebenholz", d_ebano: "Schwarzes Clous de Paris, Gold",
+    p_panda: "Panda", d_panda: "Silber, schwarze Hilfszifferblätter",
+    nota_panda: "Ein helles Zifferblatt schaltet viel mehr Pixel des AMOLED-Bildschirms ein: bei eingeschaltetem Bildschirm braucht es mehr Akku als die dunklen.",
+    l_segundero: "Die kleine Sekunde bei angehaltenem Chronographen",
+    o_salto: "Springt einmal pro Sekunde (braucht weniger)",
+    o_barrido: "Läuft immer mit 8 Schlägen pro Sekunde, wie ein mechanisches Werk",
+    nota_golpes: "Bei laufendem Chronographen laufen seine Sekunden und die kleine Sekunde immer mit 8 Schlägen pro Sekunde (28.800 Halbschwingungen pro Stunde).",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ", esfera_crono: "CHRONOGRAPH"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ", esfera_crono: "CRONÓGRAFO",
+  p_medianoche: "Medianoche", d_medianoche: "Azul sunburst, acero",
+  p_ebano: "Ébano", d_ebano: "Negro clous de Paris, oro",
+  p_panda: "Panda", d_panda: "Plateada, subesferas negras"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_crono.cfg";      /* beside the face, in the flash */
+/* the same colours as face_crono.c's PALS */
+const PALETAS = {
+  medianoche: { dial: "#123472", print: "#e6eaf2", sub: "#0b2050", bezel: "#0c1428", bprint: "#dce2ec",
+                metal: "#c9ced6", hand: "#dce0e6", subhand: "#e8ecf2", accent: "#f0562e", tex: "sol" },
+  ebano:      { dial: "#1c1914", print: "#e3cc92", sub: "#0c0b09", bezel: "#0a0908", bprint: "#e3cc92",
+                metal: "#d9b46a", hand: "#e6c27a", subhand: "#e6c27a", accent: "#e6c27a", tex: "clous" },
+  panda:      { dial: "#d5d8dc", print: "#1a1d22", sub: "#15171a", bezel: "#0c0d0f", bprint: "#eceef0",
+                metal: "#c9ced6", hand: "#2a2e34", subhand: "#eceef0", accent: "#d8261e", tex: "sol" }
+};
+let cfg = { paleta: "medianoche", segundero: "salto" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "paleta=" + cfg.paleta + "\nsegundero=" + cfg.segundero + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!PALETAS[cfg.paleta]) cfg.paleta = "medianoche";
+  $("segundero").value = cfg.segundero === "barrido" ? "barrido" : "salto";
+  pintar();
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll(".fc-paleta")) b.classList.toggle("sel", b.dataset.id === cfg.paleta);
+  $("notaPanda").hidden = cfg.paleta !== "panda";
+  dibujar();
+}
+
+for (const id of Object.keys(PALETAS)) {
+  const p = PALETAS[id];
+  const b = document.createElement("button");
+  b.className = "fc-paleta";
+  b.dataset.id = id;
+  const m = document.createElement("span");
+  m.className = "fc-muestra";
+  m.style.background = "radial-gradient(circle, " + p.dial + " 0 52%, " + p.bezel + " 53% 80%, " + p.metal + " 81%)";
+  const t = document.createElement("span");
+  const n = document.createElement("b"); n.dataset.t = "p_" + id;
+  const d = document.createElement("small"); d.dataset.t = "d_" + id;
+  t.append(n, d);
+  b.append(m, t);
+  b.onclick = () => { cfg.paleta = id; pintar(); };
+  $("paletas").appendChild(b);
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='p_'], [data-t^='d_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("segundero").onchange = () => { cfg.segundero = $("segundero").value; };
+
+$("guardar").onclick = async () => {
+  cfg.segundero = $("segundero").value;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The face's geometry (face_crono.c), in screen pixels. */
+const CX = 184, CY = 224, R_CASE = 172, R_BO = 164, R_BI = 138, R_DIAL = 135, SUB_D = 64, SUB_R = 34;
+const ctx = $("previa").getContext("2d");
+
+function circ(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+function radial(a, r) { return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
+function aguja(cx, cy, a, len, tail, w, col) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(-w / 2, tail); ctx.lineTo(-w / 4, -len); ctx.lineTo(w / 4, -len); ctx.lineTo(w / 2, tail);
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+}
+function dauphine(a, len, w, col) {
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(a);
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(0, -len); ctx.lineTo(s * w, -18); ctx.lineTo(s * w * 0.55, 14); ctx.lineTo(0, 14); ctx.closePath();
+    ctx.fillStyle = col; ctx.globalAlpha = s < 0 ? 1 : 0.65; ctx.fill();
+  }
+  ctx.restore();
+}
+
+function dibujar() {
+  const p = PALETAS[cfg.paleta];
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 368, 448);
+  /* the lugs */
+  ctx.fillStyle = p.metal;
+  for (const [x0, y0, s] of [[92, 16, 1], [252, 16, 1], [92, 432, -1], [252, 432, -1]]) {
+    ctx.fillRect(x0, s > 0 ? y0 : y0 - 60, 24, 60);
+  }
+  /* the pushers and the crown */
+  for (const a of [60, 120]) {
+    ctx.save(); ctx.translate(CX, CY); ctx.rotate(a * Math.PI / 180);
+    ctx.fillStyle = p.metal; ctx.fillRect(-11, -191, 22, 24); ctx.restore();
+  }
+  ctx.fillRect(CX + R_CASE - 4, CY - 17, 16, 34);
+  /* case, bezel, dial */
+  const g = ctx.createLinearGradient(0, 40, 368, 400);
+  g.addColorStop(0, "#fff"); g.addColorStop(0.45, p.metal); g.addColorStop(1, "#3a3a3a");
+  circ(CX, CY, R_CASE, g);
+  circ(CX, CY, R_BO, p.bezel);
+  circ(CX, CY, R_DIAL, p.dial);
+  if (p.tex === "sol" && ctx.createConicGradient) {
+    const s = ctx.createConicGradient(0.35, CX, CY);
+    for (let i = 0; i <= 4; i++) s.addColorStop(i / 4, i % 2 ? "rgba(255,255,255,0)" : "rgba(255,255,255,0.22)");
+    circ(CX, CY, R_DIAL, s);
+  } else if (p.tex === "clous") {
+    ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, R_DIAL, 0, Math.PI * 2); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+    for (let k = -500; k < 900; k += 9) {
+      ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + 448, 448); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k, 448); ctx.lineTo(k + 448, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /* the tachymeter */
+  ctx.fillStyle = p.bprint; ctx.font = "11px Montserrat, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const v of [500, 400, 300, 250, 200, 170, 150, 130, 120, 110, 100, 90, 80, 70, 60]) {
+    const a = (3600 / v * 6 - 3.6) * Math.PI / 180, [x, y] = radial(a, R_BI + 11.5);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillText(String(v), 0, 0); ctx.restore();
+  }
+  /* the track */
+  ctx.strokeStyle = p.print;
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, [x0, y0] = radial(a, R_DIAL - (i % 5 ? 8 : 11)), [x1, y1] = radial(a, R_DIAL - 3);
+    ctx.lineWidth = i % 5 ? 1 : 1.7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+  /* the indices */
+  ctx.strokeStyle = p.metal; ctx.lineWidth = 7;
+  for (let h = 0; h < 12; h++) {
+    if (h % 3 === 0 && h) continue;
+    const a = h * Math.PI / 6;
+    for (const off of h ? [0] : [-5.2, 5.2]) {
+      const ox = off * Math.cos(a), oy = off * Math.sin(a);
+      const [x0, y0] = radial(a, R_DIAL - 35), [x1, y1] = radial(a, R_DIAL - 13);
+      ctx.lineWidth = h ? 7 : 6.5;
+      ctx.beginPath(); ctx.moveTo(x0 + ox, y0 + oy); ctx.lineTo(x1 + ox, y1 + oy); ctx.stroke();
+    }
+  }
+  /* the subdials and the date */
+  const ahora = new Date();
+  const subs = [[CX - SUB_D, CY, ahora.getSeconds() * 6, p.subhand], [CX + SUB_D, CY, 0, p.accent], [CX, CY + SUB_D, 0, p.accent]];
+  for (const [x, y, a, col] of subs) {
+    circ(x, y, SUB_R + 1, p.metal); circ(x, y, SUB_R - 1.5, p.sub);
+    aguja(x, y, a * Math.PI / 180, SUB_R - 5, 8, 2.6, col); circ(x, y, 3.4, col);
+  }
+  ctx.fillStyle = p.metal; ctx.fillRect(184 - 18, 337 - 13, 36, 26);
+  ctx.fillStyle = cfg.paleta === "ebano" ? "#0e0d0b" : "#f2f2ee"; ctx.fillRect(184 - 15, 337 - 10, 30, 20);
+  ctx.fillStyle = cfg.paleta === "ebano" ? p.print : "#15181c"; ctx.font = "15px Montserrat, system-ui, sans-serif";
+  ctx.fillText(String(ahora.getDate()), 184, 338);
+  ctx.fillStyle = p.print; ctx.font = "16px Montserrat, system-ui, sans-serif"; ctx.fillText("AmoledOS", CX, CY - 64);
+  ctx.font = "8px Montserrat, system-ui, sans-serif"; ctx.fillText(tx("esfera_crono"), CX, CY - 47);
+  /* the hands at the time, the chronograph's at zero */
+  const m = ahora.getMinutes() + ahora.getSeconds() / 60, h = (ahora.getHours() % 12) + m / 60;
+  dauphine(h * Math.PI / 6, 80, 7, p.hand);
+  dauphine(m * Math.PI / 30, 122, 5.6, p.hand);
+  aguja(CX, CY, 0, 126, 34, 2.6, p.accent);
+  circ(CX, CY, 6.5, p.accent); circ(CX, CY, 2.6, p.metal);
+}
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  setInterval(dibujar, 1000);
+});
+</script>
+</body>
+</html>
