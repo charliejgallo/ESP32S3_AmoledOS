@@ -289,24 +289,3 @@ and the 40-odd words of text.
 | `CRONO_PROF=1` | the dial's parts, in microseconds |
 
 Only in the simulator: `getenv()` answers NULL on the board.
-
-## For the general README
-
-The paragraph, for the watchfaces' part:
-
-> **Crono, a chronograph that works.** The dial of an expensive watch, on
-> the whole screen: a tachymeter bezel, a sunburst or clous de Paris dial,
-> applied faceted indices, three recessed subdials, a date window, and
-> dauphine hands that catch the light as they turn. Round, or in the
-> screen's own shape. A mark on the right edge at 2 starts and stops the
-> chronograph and the one at 4 sets it to zero; its seconds beat eight times
-> a second, like a movement at 28 800 vibrations an hour. On its page, six
-> backgrounds (white, blue, green, red, orange, black), steel or gold. The
-> dial is drawn once; each beat redraws only the hands that moved.
-
-The row:
-
-```
-| <img src="docs/img/face-crono.png" width="110"> | <img src="docs/img/face-crono-fondos.png" width="420" alt="Crono's six backgrounds, round and in the screen's shape"> |
-| [crono](faces/face_crono/README.md) | six backgrounds, round and in the screen's shape |
-```

@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Twenty-three watchfaces — sixteen of
+368x448 AMOLED you can hold in your hand. Twenty-four watchfaces — seventeen of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, sixty more loaded from the microSD
 as shared objects — one of them a Lua interpreter, so a text file on the card
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are sixteen, most of them moved by the accelerometer.
+without a card. There are seventeen, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -130,6 +130,23 @@ whenever the screen is dimmed or off.
 |---|---|
 | <img src="docs/img/face-eco.png" width="110"> | <img src="docs/img/face-eco-estilos.png" width="420" alt="Eco's three styles: rings, waves and rays"> |
 | [eco](faces/face_eco/README.md) | rings, waves and rays |
+
+**v0.21.0: Crono, a chronograph that works.** The dial of an expensive
+watch, on the whole screen: a tachymeter bezel, a sunburst or clous de Paris
+dial, applied faceted indices, three recessed subdials, a date window, and
+dauphine hands that catch the light as they turn. Round, or in the screen's
+own shape. A mark on the right edge at 2 starts and stops the chronograph and
+the one at 4 sets it to zero; its seconds beat eight times a second, like a
+movement at 28 800 vibrations an hour. On its page, six backgrounds (white,
+blue, green, red, orange, black), steel or gold. The dial is drawn once; each
+beat redraws only the hands that moved. Measured on the board: 0 % of the
+time with the chronograph stopped, 7–17 % running, and 342 ms to draw the
+dial when the face comes back from an app.
+
+| | |
+|---|---|
+| <img src="docs/img/face-crono.png" width="110"> | <img src="docs/img/face-crono-fondos.png" width="420" alt="Crono's six backgrounds, round and in the screen's shape"> |
+| [crono](faces/face_crono/README.md) | six backgrounds, round and in the screen's shape |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.

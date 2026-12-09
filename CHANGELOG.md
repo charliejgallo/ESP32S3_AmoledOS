@@ -5,6 +5,10 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Not released yet
 
+- **New watchface: Crono**, a chronograph that works: the dial of an
+  expensive watch on the whole screen, round or in the screen's shape, with
+  a tachymeter, three subdials and a date; two marks on the right edge start,
+  stop and reset it. Six backgrounds and steel or gold, on its page.
 - **Updates no longer cut by the watchdog.** On v0.20.0 two uploads in a row
   reset the watch halfway: a read of the accelerometer over I2C waited out
   the flash write and kept CPU 1 from its idle task for over 5 s. The I2C
