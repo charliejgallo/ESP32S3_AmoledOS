@@ -25,8 +25,11 @@ extern "C" {
  * ninth would have been discarded silently inside aos_watchface_register().
  * Twelve cost 4 more descriptors in RAM and left room until the faces came
  * from modules (v0.15.0): seven built in and five on the release's card
- * already make twelve. */
-#define AOS_MAX_WATCHFACES  24
+ * already make twelve. 24 was full on 2026-12-09: seven built in and
+ * seventeen modules, and the eighteenth (Agujas) logged "not registered".
+ * 48 now, the table in PSRAM (aos_watchface.c), so the room costs no internal
+ * RAM. Only the firmware sizes anything with it: not part of the face ABI. */
+#define AOS_MAX_WATCHFACES  48
 
 /* Bumped whenever aos_watchface_t, or what a face module is promised, changes.
  * The loader refuses a face module built against another number. */
