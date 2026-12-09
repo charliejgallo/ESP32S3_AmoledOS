@@ -120,6 +120,8 @@ FACE_EXTRAS = {
     "face.eco": [("face-eco-estilos.png", "Its three styles: rings, waves and rays")],
     "face.crono": [("face-crono-fondos.png", "Six backgrounds, round and in the screen's shape"),
                    ("face-crono-variantes.png", "In gold, and dimmed")],
+    "face.agujas": [("face-agujas-baile.png", "A change of minute in the swirl: circles, then rays, then the time"),
+                    ("face-agujas-variantes.png", "In the hand, Wall with the seconds, Amber, Sky, Bare, the date, dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
