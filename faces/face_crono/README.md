@@ -198,15 +198,27 @@ simulator (timed by the clock); the page writing the file and the face
 taking a new palette within 10 s while lit, and the shape from the file;
 the three palettes and the dimmed look.
 
+### On the watch
+
+Measured on 2026-12-09, round shape, Midnight:
+
+| | |
+|---|---|
+| the dial drawn (`dial drawn in N ms` in `/registro`) | 452-455 ms, every time the face is mounted (leaving an app or the picker); not when the screen dims and lights again |
+| chronograph stopped | `face_busy` 0 % |
+| chronograph running | `face_busy` 7-17 %, `face_fps` 36-38 (the calls; it draws 8 times a second) |
+| internal heap | 139-152 KB |
+
+The beat is cheap; the dial is not: at 452 ms it is four and a half times
+the ~100 ms a face should take to mount, and it is paid on every return
+from an app. The heavy parts are the per-pixel pass over the screen (a fast
+atan2 a pixel for the sunburst, a square root a pixel for the round shape)
+and the 40-odd words of text.
+
 ### Still to measure on the watch
 
-- **How long the dial takes to draw** (`dial drawn in N ms` in the log): it
-  is drawn every time the face is mounted, after every app. The aim is
-  under ~100 ms; the heavy parts are the per-pixel pass over the screen (a
-  fast atan2 a pixel for the sunburst; a square root for the round shape,
-  only in the corners for the screen's) and the 40-odd words of text.
-- `face_fps` (40: the calls) and **`face_busy`** with the chronograph
-  stopped and running, and with `barrido`; the internal heap beside them.
+- The screen's shape (`forma=pantalla`): the dial's time (its pass covers
+  the whole screen) and `face_busy`.
 - **The battery** lit, against Digital: stopped, running, and the Panda
   palette.
 - That the marks are easy to hit and hard to hit by accident, on the
