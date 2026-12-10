@@ -49,6 +49,7 @@ in `faces/face_hello`.
 | **Echo** (`face.eco`) | the time with lines round it that move with the sound of the place | The microphone listens while the screen is lit and the face is in view; the lines answer the level and its bass and treble: **rings** round the time, where a sound travels outwards like an echo, **waves** above and below it, or **rays**, a spectrum all round it. A tap only wakes the watch: the style, the colours, the lines and the sensitivity are chosen on its page, `/face_eco` ([its README](../faces/face_eco/README.md)). |
 | **Crono** (`face.crono`) | the time on a dress chronograph's dial, the running seconds at 9, the date at 6 | The dial on the whole screen, round or in the screen's own shape: a tachymeter bezel, applied faceted indices and dauphine hands that catch the light as they turn. **The chronograph works:** a push on the mark at the right edge at 2 starts and stops it, the one at 4 sets it to zero (only stopped); a tap anywhere else does nothing. Its seconds beat eight times a second; it keeps running under an app and across a restart. Six backgrounds (white, blue, green, red, orange, black), steel or gold, and the shape on its page, `/face_crono`; white uses three to four times the battery lit. Dimmed, the hour and minute hands in grey ([its README](../faces/face_crono/README.md)). |
 | **Hands** (`face.agujas`) | the time written by 24 small round clocks, whose hands are the strokes of the digits | When the minute changes every hand turns at once, in a wave, all together, in a swirl or at random (the swirl on the hour), and the new time settles out of it. The clocks a digit does not use are dimmed and **hang with gravity**, swinging when the watch moves; **a shake** undoes the time, **a tap** writes the date (the day above, the month below). Colours, dials, the dance and a seconds' dot on its page, `/face_agujas`. Dimmed, only the grey strokes ([its README](../faces/face_agujas/README.md)). |
+| **Eyes** (`face.ojos`) | the time under two big eyes: human, cat, robot, cartoon or owl | They **look where the watch tilts**, and glance about when it is still; **a tap on them** makes them blink, a tap beside them and they look at the finger. Lifting the watch startles them; **a loud noise** (the microphone, while the screen is lit) makes them squint; under 20 % battery they are sleepy, now and then they yawn, and **at night they sleep** with Zs rising (a tap wakes them a while). The kind, the two colours and which gestures are on are chosen on its page, `/face_ojos`. Dimmed, two grey closed lines and the time ([its README](../faces/face_ojos/README.md)). |
 
 ### Home's list
 
@@ -148,6 +149,20 @@ notification arrives, is lost if the face was listening then.
 Dimmed it is the time in grey, or with the lines still and faint if the page
 asks for it; mean light of the screen in the simulator (linear, as for the
 Photo): 0.0056 the time alone, 0.0065 with the lines; lit, 0.03-0.05.
+
+### Eyes' file, and what they sense
+
+<img src="img/face-ojos-gestos.png" width="760" alt="Eyes: looking, startled, a loud noise, charging, low battery, a yawn, asleep, dimmed">
+
+Eyes' settings are `face_ojos.cfg` beside the face, `key=value` lines written
+by its page (`tipo`, `color1`, `color2`, one key per gesture: `mirar`,
+`tocar`, `ruido`, `bateria`, `noche`, `azar`, `bostezo`, `sorpresa`; and
+`sensibilidad`, `desde`, `hasta`, `fecha`); the face reads it when it is made,
+when the screen lights and every 10 s while it is lit. It keeps no
+preference. The microphone is opened as Echo opens it (lit, live, nothing over
+it, no music playing, deaf 10 s after a toast), and also not while the eyes
+sleep or with the gesture off. The eyes are drawn at the screen's resolution,
+and only when their pose changes: still eyes draw nothing.
 
 ## Choosing one
 

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Ojos</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Ojos (docs/FACES.md). Escribe una sola cosa,
+     face_ojos.cfg en dir=faces, lineas clave=valor:
+       tipo=humano|gato|robot|dibujo|buho
+       color1=#RRGGBB          el iris (el robot: su luz)
+       color2=#RRGGBB          la linea del parpado (el buho: sus plumas)
+       mirar=1|0               miran hacia donde se inclina el reloj
+       tocar=1|0               parpadean al tocarlos
+       ruido=1|0               entrecierran los ojos con un ruido fuerte (microfono)
+       sensibilidad=baja|media|alta
+       bateria=1|0             somnolientos con menos del 20 % de bateria
+       noche=1|0               duermen de noche, entre desde y hasta (horas)
+       desde=0..23  hasta=0..23
+       azar=1|0                miradas al azar con el reloj quieto
+       bostezo=1|0             un bostezo de vez en cuando
+       sorpresa=1|0            sorpresa al levantar el reloj
+       fecha=1|0
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. La vista previa dibuja los ojos igual que el reloj
+     (el mismo calculo por pixel que face_ojos.c). -->
+<style>
+  [hidden] { display: none !important; }
+  .fo-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fo-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fo-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; cursor: pointer; }
+  .fo-ajustes { width: 100%; }
+  .fo-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fo-ajustes select { width: 100%; box-sizing: border-box; }
+  .fo-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .fo-check input { accent-color: var(--accent); }
+  .fo-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fo-tipo { padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .fo-tipo.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fo-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fo-colores span { display: flex; gap: 6px; align-items: center; }
+  .fo-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fo-horas { display: flex; gap: 8px; align-items: center; margin: 6px 0 0 26px; color: var(--dim); font-size: 13px; }
+  .fo-horas select { width: auto; }
+  .fo-probar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 200px; }
+  .fo-probar button { padding: 4px 8px; font-size: 12px; }
+  .fo-sub { margin: 2px 0 0 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Ojos</h1></div>
+  <p class="sub" data-t="bajada">Dos ojos sobre la hora. Miran hacia donde se inclina el reloj, parpadean
+  si los tocás, se asustan al levantarlo y duermen de noche.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fo-arriba">
+      <div>
+        <canvas id="previa" class="fo-previa" width="368" height="448"></canvas>
+        <div class="fo-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+        <div class="fo-probar">
+          <button id="pParpadeo" data-t="p_parpadeo">Parpadeo</button>
+          <button id="pSorpresa" data-t="p_sorpresa">Sorpresa</button>
+          <button id="pRuido" data-t="p_ruido">Ruido</button>
+          <button id="pBostezo" data-t="p_bostezo">Bostezo</button>
+          <button id="pContento" data-t="p_contento">Cargando</button>
+          <button id="pSueno" data-t="p_sueno">Poca batería</button>
+          <button id="pDormido" data-t="p_dormido">De noche</button>
+        </div>
+      </div>
+      <div class="fo-ajustes">
+        <label data-t="l_tipo">Los ojos</label>
+        <div class="fo-tipos" id="tipos"></div>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="fo-colores">
+          <span><input type="color" id="color1"><span id="t_color1" data-t="c_iris">El iris</span></span>
+          <span><input type="color" id="color2"><span id="t_color2" data-t="c_parpado">Los párpados</span></span>
+          <button id="porDefecto" data-t="por_defecto">Los de siempre</button>
+        </div>
+
+        <label data-t="l_gestos">Qué hacen</label>
+        <div class="fo-check"><input type="checkbox" id="mirar"><span data-t="g_mirar">Miran hacia donde se inclina el reloj</span></div>
+        <div class="fo-check"><input type="checkbox" id="tocar"><span data-t="g_tocar">Parpadean si los tocás (tocando al lado, miran el dedo)</span></div>
+        <div class="fo-check"><input type="checkbox" id="azar"><span data-t="g_azar">Miran para todos lados con el reloj quieto</span></div>
+        <div class="fo-check"><input type="checkbox" id="sorpresa"><span data-t="g_sorpresa">Se sorprenden al levantar el reloj</span></div>
+        <div class="fo-check"><input type="checkbox" id="bostezo"><span data-t="g_bostezo">Bostezan de vez en cuando</span></div>
+        <div class="fo-check"><input type="checkbox" id="ruido"><span data-t="g_ruido">Entrecierran los ojos con un ruido fuerte</span></div>
+        <p class="sub fo-sub" data-t="ruido_nota">Usa el micrófono, solo con la pantalla encendida y la esfera a la vista; no mientras suena música.</p>
+        <div class="fo-horas"><span data-t="l_sens">Sensibilidad</span>
+          <select id="sensibilidad">
+            <option value="baja" data-t="o_baja">Baja: un grito, un aplauso cerca</option>
+            <option value="media" data-t="o_media">Media</option>
+            <option value="alta" data-t="o_alta">Alta: una voz fuerte</option>
+          </select>
+        </div>
+        <div class="fo-check"><input type="checkbox" id="bateria"><span data-t="g_bateria">Les da sueño con menos del 20 % de batería</span></div>
+        <div class="fo-check"><input type="checkbox" id="noche"><span data-t="g_noche">Duermen de noche (tocarlos los despierta un rato)</span></div>
+        <div class="fo-horas"><span data-t="l_desde">de</span> <select id="desde"></select>
+          <span data-t="l_hasta">a</span> <select id="hasta"></select></div>
+        <div class="fo-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Eyes",
+    bajada: "Two eyes over the time. They look where the watch tilts, blink if you touch them, are startled when you lift it and sleep at night.",
+    ver_aod: "Show it dimmed",
+    p_parpadeo: "Blink", p_sorpresa: "Surprise", p_ruido: "Noise", p_bostezo: "Yawn",
+    p_contento: "Charging", p_sueno: "Low battery", p_dormido: "At night",
+    l_tipo: "The eyes",
+    t_humano: "Human", t_gato: "Cat", t_robot: "Robot", t_dibujo: "Cartoon", t_buho: "Owl",
+    l_colores: "Colours", c_iris: "The iris", c_parpado: "The eyelids", c_luz: "The light",
+    c_plumas: "The feathers", por_defecto: "The usual ones",
+    l_gestos: "What they do",
+    g_mirar: "They look where the watch tilts",
+    g_tocar: "They blink if you touch them (touch beside them and they look at the finger)",
+    g_azar: "They look all around while the watch is still",
+    g_sorpresa: "They are startled when you lift the watch",
+    g_bostezo: "They yawn now and then",
+    g_ruido: "They squint at a loud noise",
+    ruido_nota: "Uses the microphone, only with the screen lit and the face in view; not while music plays.",
+    l_sens: "Sensitivity", o_baja: "Low: a shout, a clap close by", o_media: "Medium", o_alta: "High: a loud voice",
+    g_bateria: "They get sleepy under 20 % battery",
+    g_noche: "They sleep at night (touching them wakes them a while)",
+    l_desde: "from", l_hasta: "to",
+    c_fecha: "Show the date",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Augen",
+    bajada: "Zwei Augen über der Uhrzeit. Sie schauen dorthin, wohin die Uhr sich neigt, blinzeln, wenn man sie berührt, erschrecken, wenn man die Uhr hebt, und schlafen nachts.",
+    ver_aod: "Gedimmt ansehen",
+    p_parpadeo: "Blinzeln", p_sorpresa: "Überraschung", p_ruido: "Lärm", p_bostezo: "Gähnen",
+    p_contento: "Lädt", p_sueno: "Akku fast leer", p_dormido: "Nachts",
+    l_tipo: "Die Augen",
+    t_humano: "Mensch", t_gato: "Katze", t_robot: "Roboter", t_dibujo: "Comic", t_buho: "Eule",
+    l_colores: "Farben", c_iris: "Die Iris", c_parpado: "Die Lider", c_luz: "Das Licht",
+    c_plumas: "Die Federn", por_defecto: "Die üblichen",
+    l_gestos: "Was sie tun",
+    g_mirar: "Sie schauen dorthin, wohin die Uhr sich neigt",
+    g_tocar: "Sie blinzeln, wenn man sie berührt (daneben berührt, schauen sie zum Finger)",
+    g_azar: "Sie schauen umher, wenn die Uhr still liegt",
+    g_sorpresa: "Sie erschrecken, wenn man die Uhr hebt",
+    g_bostezo: "Sie gähnen ab und zu",
+    g_ruido: "Bei lautem Lärm kneifen sie die Augen zusammen",
+    ruido_nota: "Nutzt das Mikrofon, nur bei eingeschaltetem Bildschirm und sichtbarem Zifferblatt; nicht, während Musik läuft.",
+    l_sens: "Empfindlichkeit", o_baja: "Niedrig: ein Schrei, ein Klatschen in der Nähe", o_media: "Mittel",
+    o_alta: "Hoch: eine laute Stimme",
+    g_bateria: "Unter 20 % Akku werden sie müde",
+    g_noche: "Nachts schlafen sie (eine Berührung weckt sie eine Weile)",
+    l_desde: "von", l_hasta: "bis",
+    c_fecha: "Das Datum zeigen",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  t_humano: "Humanos", t_gato: "De gato", t_robot: "De robot", t_dibujo: "De dibujo", t_buho: "De búho",
+  c_iris: "El iris", c_parpado: "Los párpados", c_luz: "La luz", c_plumas: "Las plumas"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_ojos.cfg";      /* beside the face, in the flash */
+const CHECKS = ["mirar", "tocar", "ruido", "bateria", "noche", "azar", "bostezo", "sorpresa", "fecha"];
+const CLAVES = ["tipo", "color1", "color2", ...CHECKS, "sensibilidad", "desde", "hasta"];
+
+/* The kinds of eye: the same numbers as LOOK[] in face_ojos.c. */
+const LOOK = {
+  humano: { rx: 66, ry: 54, sep: 86, sq: 0, whole: 0, glow: 0, sclera: "#f2eee8", iris: 0.76, pw: 0.42, ph: 0.42,
+            travel: 0.80, shift: 0.04, rest: 0.92, tilt: 0, ua: 1.00, ub: 0.50, da: 1.02, db: 0.40, hl: 0.30, hl2: 1,
+            line: 5, ring: 0, c1: "#3f86c8", c2: "#d9a67a" },
+  gato:   { rx: 62, ry: 56, sep: 88, sq: 0, whole: 1, glow: 0, sclera: "#000000", iris: 0, pw: 0.13, ph: 0.86,
+            travel: 0.50, shift: 0.04, rest: 0.95, tilt: -0.16, ua: 0.96, ub: 0.80, da: 0.92, db: 0.72, hl: 0.16, hl2: 1,
+            line: 4, ring: 0, c1: "#c8d93a", c2: "#9a9a9a" },
+  robot:  { rx: 54, ry: 66, sep: 88, sq: 1, whole: 0, glow: 1, sclera: "#000000", iris: 0, pw: 0, ph: 0,
+            travel: 0, shift: 0.30, rest: 1.00, tilt: 0, ua: 1.25, ub: 0, da: 1.25, db: 0, hl: 0.18, hl2: 0,
+            line: 0, ring: 0, c1: "#37e1ff", c2: "#37e1ff" },
+  dibujo: { rx: 54, ry: 72, sep: 64, sq: 0, whole: 0, glow: 0, sclera: "#ffffff", iris: 0.60, pw: 0.62, ph: 0.62,
+            travel: 0.88, shift: 0.05, rest: 1.00, tilt: 0, ua: 1.20, ub: 0, da: 1.20, db: 0, hl: 0.34, hl2: 1,
+            line: 6, ring: 0, c1: "#6b4a2e", c2: "#ffd166" },
+  buho:   { rx: 62, ry: 62, sep: 92, sq: 0, whole: 1, glow: 0, sclera: "#000000", iris: 0, pw: 0.50, ph: 0.50,
+            travel: 0.12, shift: 0.10, rest: 0.96, tilt: 0, ua: 1.20, ub: 0, da: 1.20, db: 0, hl: 0.16, hl2: 1,
+            line: 5, ring: 1.42, c1: "#ffb020", c2: "#8b5e3c" }
+};
+const TIPOS = ["humano", "gato", "robot", "dibujo", "buho"];
+
+let cfg = { tipo: "humano", color1: "", color2: "", sensibilidad: "media", desde: "23", hasta: "7" };
+for (const k of CHECKS) cfg[k] = "1";
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.filter(k => cfg[k] !== "").map(k => k + "=" + cfg[k]).join("\n") + "\n";
+}
+
+function color(n) { return cfg["color" + n] || LOOK[cfg.tipo]["c" + n]; }
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!LOOK[cfg.tipo]) cfg.tipo = "humano";
+  for (const k of CHECKS) $(k).checked = cfg[k] !== "0";
+  for (const k of ["sensibilidad", "desde", "hasta"]) $(k).value = cfg[k];
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  for (const k of CHECKS) cfg[k] = $(k).checked ? "1" : "0";
+  for (const k of ["sensibilidad", "desde", "hasta"]) cfg[k] = $(k).value;
+  pintarAjustes();
+}
+
+/* what depends on the settings besides the preview */
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".fo-tipo")) b.classList.toggle("sel", b.dataset.tipo === cfg.tipo);
+  $("color1").value = color(1);
+  $("color2").value = color(2);
+  $("t_color1").textContent = tx(cfg.tipo === "robot" ? "c_luz" : "c_iris");
+  $("t_color2").textContent = tx(cfg.tipo === "buho" ? "c_plumas" : "c_parpado");
+  $("color2").parentElement.hidden = cfg.tipo === "robot";
+  $("sensibilidad").disabled = !$("ruido").checked;
+  $("desde").disabled = $("hasta").disabled = !$("noche").checked;
+  preparar();
+}
+
+for (const tipo of TIPOS) {
+  const b = document.createElement("button");
+  b.className = "fo-tipo";
+  b.dataset.tipo = tipo;
+  b.textContent = tx("t_" + tipo);
+  b.onclick = () => { cfg.tipo = tipo; cfg.color1 = cfg.color2 = ""; pintarAjustes(); };
+  $("tipos").appendChild(b);
+}
+for (const id of ["desde", "hasta"]) {
+  for (let h = 0; h < 24; h++) {
+    const o = document.createElement("option");
+    o.value = String(h);
+    o.textContent = String(h).padStart(2, "0") + ":00";
+    $(id).appendChild(o);
+  }
+}
+$("color1").oninput = () => { cfg.color1 = $("color1").value; preparar(); };
+$("color2").oninput = () => { cfg.color2 = $("color2").value; preparar(); };
+$("porDefecto").onclick = () => { cfg.color1 = cfg.color2 = ""; pintarAjustes(); };
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+for (const k of [...CHECKS, "sensibilidad", "desde", "hasta"]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The eyes drawn as face_ojos.c draws them: per pixel, the same shapes, the
+   same palettes. Only the time is the browser's font. */
+const W = 368, H = 448, EYE_Y = 172, BAND_Y0 = 20, BAND_Y1 = 312, PAL = 32;
+const ctx = $("previa").getContext("2d");
+const img = ctx.createImageData(W, H);
+let L, C1, C2, palEye = [], palIris = [], ring = null;
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t) { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function smooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
+const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+
+function preparar() {
+  L = LOOK[cfg.tipo];
+  C1 = hex(color(1));
+  C2 = hex(color(2));
+  const light = mix(C1, WHITE, 0.30), dark = mix(C1, BLACK, 0.60);
+  for (let i = 0; i < PAL; i++) {
+    const k = Math.sqrt((i + 0.5) / PAL);
+    let iris = mix(light, C1, smooth(0, 0.55, k));
+    iris = mix(iris, dark, smooth(0.72, 1, k));
+    palIris[i] = iris;
+    if (L.glow) palEye[i] = mix(mix(C1, WHITE, 0.45), C1, smooth(0, 0.8, k));
+    else if (L.whole) palEye[i] = iris;
+    else { const s = hex(L.sclera); palEye[i] = mix(s, mix(s, BLACK, 0.30), smooth(0.55, 1, k)); }
+  }
+  ring = null;
+  if (L.ring > 0) {
+    ring = new Array(W * (BAND_Y1 - BAND_Y0));
+    const deep = mix(C2, BLACK, 0.55), pale = mix(C2, WHITE, 0.25), R = L.ring * L.ry;
+    for (let y = 0; y < BAND_Y1 - BAND_Y0; y++) {
+      const fy = BAND_Y0 + y + 0.5 - EYE_Y;
+      for (let x = 0; x < W; x++) {
+        const side = x < W / 2 ? -1 : 1, fx = x + 0.5 - (W / 2 + side * L.sep);
+        const d = Math.hypot(fx, fy) / R;
+        if (d >= 1.05) { ring[y * W + x] = BLACK; continue; }
+        const streak = 0.78 + 0.22 * Math.sin(Math.atan2(fy, fx) * 26 + d * 3);
+        let c = mix(deep, C2, smooth(0.55, 0.95, d) * streak);
+        c = mix(c, pale, smooth(0.80, 0.98, d) * 0.5 * streak);
+        ring[y * W + x] = mix(BLACK, c, clamp(0, (1 - d) * R / 3, 1));
+      }
+    }
+  }
+}
+
+function bg(x, y, aod) { return ring && !aod && y >= BAND_Y0 && y < BAND_Y1 ? ring[(y - BAND_Y0) * W + x] : BLACK; }
+
+function put(x, y, c) { const i = (y * W + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; }
+
+function ojo(side, p, aod) {
+  const os = side ? 1 : -1;
+  const rx = L.rx * p.scale, ry = L.ry * p.scale * p.squash;
+  const cx = W / 2 + os * L.sep + p.gx * L.shift * rx, cy = EYE_Y + p.gy * L.shift * ry * 0.8;
+  const rmin = Math.min(rx, ry), sq = L.sq;
+  const ri = L.whole ? ry : L.iris * ry;
+  let ix = cx + p.gx * L.travel * Math.max(0, rx - (L.whole ? 0 : ri * 0.75));
+  let iy = cy + p.gy * L.travel * Math.max(0, ry - (L.whole ? 0 : ri * 0.75)) * 0.8;
+  if (L.whole) { ix = cx + p.gx * L.travel * rx * 1.6; iy = cy + p.gy * L.travel * ry * 1.4; }
+  const pr = L.whole ? ry : ri;
+  let prx = pr * L.pw * p.pupil, pry = pr * L.ph * p.pupil;
+  if (L.whole && L.pw < 0.3) { prx = clamp(pr * 0.06, pr * (L.pw + (p.pupil - 1) * 0.55), pr * 0.62); pry = pr * L.ph; }
+  const byEye = L.whole || L.glow;
+  const hr = (byEye ? ry : ri) * L.hl;
+  const hx = ix - (byEye ? ry * 0.30 : ri * 0.38), hy = iy - (byEye ? ry * 0.32 : ri * 0.40);
+  const h2r = hr * 0.45, h2x = ix + (byEye ? ry * 0.22 : ri * 0.36), h2y = iy + (byEye ? ry * 0.26 : ri * 0.34);
+  const VC = 0.30, CB = 0.22, up = p.up;
+  const raise = Math.max(p.raise, smooth(0.45, 1, 1 - up));
+  const hw = aod ? 2.5 : L.line * 0.5 * p.scale;
+  const ext = L.ring > 0 ? L.ring * L.ry / rmin : L.glow ? 1 + 16 / rmin : 1;
+  const reach = Math.max(rx, ry, rmin * ext + L.line + 3);
+  const x0 = Math.max(0, Math.floor(cx - reach - 2)), x1 = Math.min(W, Math.floor(cx + reach + 3));
+  const y0 = Math.max(BAND_Y0, Math.floor(cy - reach - 2)), y1 = Math.min(BAND_Y1, Math.floor(cy + reach + 3));
+  const yu = [], yl = [], lid = [], sl = [];
+  for (let x = x0; x < x1; x++) {
+    const u = (x + 0.5 - cx) / rx, u2 = u * u, uo = u * os;
+    const uopen = -L.ua + L.ub * u2, ushut = VC + CB * (1 - u2);
+    let U = uopen + (ushut - uopen) * (1 - up);
+    U += p.tilt * uo * 0.55 * clamp(0, 1.4 - up, 1);
+    const dopen = L.da - L.db * u2, dshut = VC + CB * (1 - u2) + 0.002;
+    const D = dopen + (dshut - dopen) * raise - p.smile * (0.25 + 0.95 * (1 - u2));
+    yu[x] = cy + U * ry; yl[x] = cy + D * ry;
+    lid[x] = clamp(0, (1 - Math.sqrt(u2 + U * U)) * rmin * 0.6 + 0.6, 1);
+  }
+  for (let x = x0; x < x1; x++) {
+    const s = ((x + 1 < x1 ? yu[x + 1] : yu[x]) - (x > x0 ? yu[x - 1] : yu[x])) * 0.5;
+    sl[x] = 1 / Math.sqrt(1 + s * s);
+  }
+  const lash = aod ? [106, 106, 106] : C2;
+  for (let y = y0; y < y1; y++) {
+    const fy = y + 0.5, v = (fy - cy) / ry, scan = L.glow && (y & 3) === 0;
+    for (let x = x0; x < x1; x++) {
+      const u = (x + 0.5 - cx) / rx;
+      const dE = sq ? u ** 4 + v ** 4 : u * u + v * v;
+      let b = bg(x, y, aod);
+      if (!aod && L.glow && dE > 0.9 && dE < (1 + 16 / rmin) ** 4) {
+        const k = Math.min(1, 1 - (Math.sqrt(Math.sqrt(dE)) - 1) * rmin / 16);
+        b = mix(b, C1, k * k * 70 / 255 * clamp(0, fy - yu[x] + 4, 1) * clamp(0, yl[x] - fy + 4, 1));
+      }
+      let c = b;
+      if (!aod && dE < (sq ? (1 + 2 / rmin) ** 4 : (1 + 2 / rmin) ** 2)) {
+        const rho = sq ? Math.sqrt(Math.sqrt(dE)) : Math.sqrt(dE);
+        const cov = clamp(0, (1 - rho) * rmin + 0.5, 1);
+        const vis = cov * clamp(0, fy - yu[x] + 0.5, 1) * clamp(0, yl[x] - fy + 0.5, 1);
+        if (vis > 0.004) {
+          let e = palEye[Math.floor(Math.min(dE, 0.999) * PAL)];
+          if (!L.glow && (L.whole || L.iris > 0)) {
+            if (!L.whole) {
+              const di = Math.hypot(x + 0.5 - ix, fy - iy);
+              if (di < ri + 1.5) e = mix(e, palIris[Math.floor(Math.min(di * di / (ri * ri), 0.999) * PAL)], clamp(0, ri - di + 0.5, 1));
+            }
+            const dp = Math.hypot((x + 0.5 - ix) / Math.max(0.5, prx), (fy - iy) / Math.max(0.5, pry));
+            if (dp < 1.15) e = mix(e, [8, 8, 8], clamp(0, (1 - dp) * Math.min(prx, pry) + 0.5, 1));
+            e = mix(e, WHITE, clamp(0, hr - Math.hypot(x + 0.5 - hx, fy - hy) + 0.5, 1) * 0.92);
+            if (L.hl2) e = mix(e, WHITE, clamp(0, h2r - Math.hypot(x + 0.5 - h2x, fy - h2y) + 0.5, 1) * 0.75);
+          } else if (L.glow) {
+            e = mix(e, WHITE, clamp(0, hr - Math.hypot(x + 0.5 - hx, fy - hy) + 0.5, 1) * 0.59);
+            if (scan) e = mix(BLACK, e, 150 / 255);
+          }
+          const sh = fy - yu[x];
+          if (sh < 9 && !L.glow) e = mix(e, BLACK, (9 - sh) * 9 / 255);
+          c = mix(b, e, vis);
+        }
+      }
+      if (hw > 0 && lid[x] > 0) {
+        const d = Math.abs(fy - yu[x]) * sl[x];
+        if (d < hw + 1) c = mix(c, lash, clamp(0, hw - d + 0.5, 1) * lid[x]);
+      }
+      put(x, y, c);
+    }
+  }
+}
+
+/* A little of the face's behaviour: blinks, glances, and the moods the
+   buttons try. */
+let t = 0, animo = "", animoHasta = 0, parpadeo = 0, proxParpadeo = 1.5, mirada = [0, 0], proxMirada = 1;
+let pose = [0, 1].map(() => ({ gx: 0, gy: 0, up: 1, raise: 0, smile: 0, tilt: 0, scale: 1, squash: 1, pupil: 1 }));
+
+function objetivo() {
+  const p = { gx: mirada[0], gy: mirada[1], up: L.rest, raise: 0, smile: 0, tilt: L.tilt, scale: 1, squash: 1, pupil: 1 };
+  const a = t < animoHasta ? animo : "", k = animoHasta - t;
+  if (a === "dormido") return Object.assign(p, { up: 0, tilt: 0, gx: 0, gy: 0 });
+  if (a === "sueno") Object.assign(p, { up: 0.42, tilt: L.tilt + 0.16, raise: 0.08, gy: 0.3, pupil: 1.15 });
+  if (a === "contento") Object.assign(p, { smile: 1 });
+  if (a === "ruido") Object.assign(p, { up: 0.30, raise: 0.5, tilt: -0.35, scale: 0.96 });
+  if (a === "sorpresa") Object.assign(p, { up: 1.22, raise: 0, tilt: 0, scale: 1.12, pupil: 0.55 });
+  if (a === "bostezo") {
+    const y = 3.6 - k;
+    if (y < 0.7) Object.assign(p, { up: 0.22, tilt: 0.4, raise: 0.2, squash: 0.96 });
+    else if (y < 2.5) Object.assign(p, { up: 0, raise: 1, tilt: 0.45, squash: 0.86, scale: 1.03 });
+    else Object.assign(p, { up: 0.62, tilt: 0.2, pupil: 1.2 });
+    p.gy = 0.15; p.gx *= 0.3;
+  }
+  return p;
+}
+
+function paso(dt) {
+  t += dt;
+  const dormido = t < animoHasta && animo === "dormido";
+  if ((proxMirada -= dt) <= 0) {
+    mirada = Math.random() < 0.35 ? [0, 0] : [(Math.random() * 2 - 1) * 0.95, (Math.random() * 2 - 1) * 0.65];
+    proxMirada = 1.2 + Math.random() * 3.6;
+  }
+  if ((proxParpadeo -= dt) <= 0 && !dormido) { parpadeo = 0.16; proxParpadeo = 2.2 + Math.random() * 4; }
+  const tg = objetivo(), k = 1 - Math.exp(-(animo === "sorpresa" && t < animoHasta ? 28 : 12) * dt);
+  const kg = 1 - Math.exp(-20 * dt);
+  for (const p of pose) {
+    for (const c of ["up", "raise", "smile", "tilt", "scale", "squash", "pupil"]) p[c] += (tg[c] - p[c]) * k;
+    p.gx += (tg.gx - p.gx) * kg;
+    p.gy += (tg.gy - p.gy) * kg;
+  }
+  if (parpadeo > 0) parpadeo -= dt;
+}
+
+function dibujar() {
+  const aod = $("verAod").checked;
+  for (let i = 0; i < W * H * 4; i += 4) { img.data[i] = img.data[i + 1] = img.data[i + 2] = 0; img.data[i + 3] = 255; }
+  for (let y = BAND_Y0; y < BAND_Y1; y++) for (let x = 0; x < W; x++) put(x, y, bg(x, y, aod));
+  let b = 0;
+  if (parpadeo > 0) {
+    const k = 1 - parpadeo / 0.16;
+    b = k < 0.35 ? smooth(0, 0.35, k) : k < 0.5 ? 1 : 1 - smooth(0.5, 1, k);
+  }
+  for (let s = 0; s < 2; s++) {
+    const p = Object.assign({}, pose[s]);
+    if (aod) Object.assign(p, { up: 0, raise: 0, smile: 0, tilt: 0, scale: 1, squash: 1, gx: 0, gy: 0 });
+    p.up = Math.max(0, p.up * (1 - b) - 0.10 * Math.max(0, p.gy) * (p.up < 1 ? 1 : 0));
+    ojo(s, p, aod);
+  }
+  ctx.putImageData(img, 0, 0);
+  /* the yawn's mouth, as the face draws it */
+  if (!aod && t < animoHasta && animo === "bostezo") {
+    const y = 3.6 - (animoHasta - t), k = smooth(0.3, 1.1, y) * (1 - smooth(2.3, 2.9, y));
+    if (k > 0.02) {
+      const rx = 9 + 13 * k, ry = 4 + 20 * k;
+      ctx.fillStyle = "#3a0c12";
+      ctx.beginPath(); ctx.ellipse(184, 287, rx, ry, 0, 0, 2 * Math.PI); ctx.fill();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = "#b04a5a";
+      ctx.beginPath(); ctx.ellipse(184, 287 + ry * 0.62, rx * 0.62, ry * 0.45, 0, 0, 2 * Math.PI); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = "rgb(" + (L.glow ? C1 : C2).join(",") + ")";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(184, 287, rx, ry, 0, 0, 2 * Math.PI); ctx.stroke();
+    }
+  }
+  if (!aod && t < animoHasta && animo === "dormido") {
+    ctx.strokeStyle = "rgba(" + mix(C1, WHITE, 0.35).map(Math.round).join(",") + ",0.8)";
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 2; i++) {
+      const k = ((t / 2.6) + i * 0.5) % 1, s = 7 + 10 * k, x = 246 + 14 * k, y = 142 - 70 * k;
+      ctx.globalAlpha = smooth(0, 0.15, k) * (1 - smooth(0.6, 1, k));
+      ctx.beginPath();
+      ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.lineTo(x + s, y + s);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
+  const fecha = $("fecha").checked;
+  ctx.fillStyle = aod ? "#8a8a8a" : "#f4f4f4";
+  ctx.font = "bold 70px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hh + ":" + mm, 184, fecha ? 356 : 374);
+  if (fecha) {
+    ctx.fillStyle = aod ? "#5a5a5a" : "rgb(" + mix([154, 154, 154], C1, 0.25).map(Math.round).join(",") + ")";
+    ctx.font = "20px Montserrat, system-ui, sans-serif";
+    const dias = { es: ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+                   de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] }[aos.idioma()] || ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+    ctx.fillText(dias[ahora.getDay()] + " " + ahora.getDate(), 184, 412);
+  }
+}
+
+function probar(a, s) { animo = a; animoHasta = t + s; }
+$("pParpadeo").onclick = () => { parpadeo = 0.22; };
+$("pSorpresa").onclick = () => probar("sorpresa", 1.1);
+$("pRuido").onclick = () => probar("ruido", 1.6);
+$("pBostezo").onclick = () => probar("bostezo", 3.6);
+$("pContento").onclick = () => probar("contento", 3);
+$("pSueno").onclick = () => probar("sueno", 8);
+$("pDormido").onclick = () => probar("dormido", 8);
+$("previa").onclick = () => { parpadeo = 0.22; };
+
+let antes = 0;
+function bucle(ms) {
+  if (ms - antes >= 50) {               /* 20 a second, as the watch */
+    paso(Math.min(0.1, (ms - antes) / 1000));
+    antes = ms;
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".fo-tipo")) b.textContent = tx("t_" + b.dataset.tipo);
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>
