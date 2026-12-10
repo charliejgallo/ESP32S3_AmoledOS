@@ -141,6 +141,40 @@ if(AOS_NES_SRC)
         ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/include)
     target_compile_definitions(aos_nes PRIVATE AOS_SIM)
     target_compile_options(aos_nes PRIVATE -w -O2 -include ${_aos_nes_core}/nes_rename.h)
+# The Game Boy's emulator (apps/gameboy/main/core: gnuboy, GPL, third-party,
+# and its adapter) lives below the glob too and builds apart, for Doom's
+# reasons, plus one: gnuboy's globals have generic names (GB, cart, cpu...)
+# and this executable holds every app. Its objects are linked with -r into
+# one, in which only the adapter's gbx_* stay global (as P4OS's Emulador
+# does with its cores).
+file(GLOB AOS_GAMEBOY_SRC CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/../apps/gameboy/main/core/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../apps/gameboy/main/core/gnuboy/*.c)
+if(AOS_GAMEBOY_SRC)
+    add_library(aos_gameboy_objs OBJECT ${AOS_GAMEBOY_SRC})
+    target_compile_definitions(aos_gameboy_objs PRIVATE AOS_SIM)
+    # -fno-common: a tentative definition would stay a common symbol, which
+    # the -r link cannot make local.
+    target_compile_options(aos_gameboy_objs PRIVATE -O2 -fno-common -w)
+    set(_gb_one ${CMAKE_CURRENT_BINARY_DIR}/aos_gameboy_one.o)
+    if(APPLE)
+        add_custom_command(OUTPUT ${_gb_one}
+            COMMAND ${CMAKE_C_COMPILER} -r -nostdlib -Wl,-exported_symbol,_gbx_*
+                    -o ${_gb_one} $<TARGET_OBJECTS:aos_gameboy_objs>
+            DEPENDS aos_gameboy_objs $<TARGET_OBJECTS:aos_gameboy_objs>
+            COMMAND_EXPAND_LISTS
+            COMMENT "Linking the Game Boy core into one object")
+    else()
+        add_custom_command(OUTPUT ${_gb_one}
+            COMMAND ${CMAKE_LINKER} -r -o ${_gb_one}.all $<TARGET_OBJECTS:aos_gameboy_objs>
+            COMMAND ${CMAKE_OBJCOPY} -w --keep-global-symbol=gbx_* ${_gb_one}.all ${_gb_one}
+            DEPENDS aos_gameboy_objs $<TARGET_OBJECTS:aos_gameboy_objs>
+            COMMAND_EXPAND_LISTS
+            COMMENT "Linking the Game Boy core into one object")
+    endif()
+    set_source_files_properties(${_gb_one} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+    add_library(aos_gameboy STATIC ${_gb_one})
+    set_target_properties(aos_gameboy PROPERTIES LINKER_LANGUAGE C)
 endif()
 
 add_executable(amoledos_sim
@@ -195,5 +229,6 @@ target_link_libraries(amoledos_sim PRIVATE lvgl ${SDL2_LIBRARIES} m
     $<$<BOOL:${AOS_UPY_SRC}>:aos_upy>
     $<$<BOOL:${AOS_DOOM_SRC}>:aos_doom>
     $<$<BOOL:${AOS_NES_SRC}>:aos_nes>
+    $<$<BOOL:${AOS_GAMEBOY_SRC}>:aos_gameboy>
     ${MBEDTLS_LIB} ${MBEDX509_LIB} ${MBEDCRYPTO_LIB} ${AVCODEC_LIBRARIES})
 target_link_directories(amoledos_sim PRIVATE ${SDL2_LIBRARY_DIRS} ${AVCODEC_LIBRARY_DIRS})
