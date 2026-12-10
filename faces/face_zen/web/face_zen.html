@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Jardín zen</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Jardín zen face (docs/FACES.md). It writes one thing,
+     face_zen.cfg in dir=faces, key=value lines:
+       arena=clara|gris|oscura
+       patron=lineas|ondas|circulos|cuadros
+       piedras=x,y,t;x,y,t;...   up to five, screen pixels (368x448), size 1..3
+       borrado=1|3|6|12|24       hours until a furrow is gone
+       fecha=1|0
+       rastrillar=<n>            a counter: when it changes the watch rakes
+                                 every furrow away
+     The face reads it when it is made, when the screen lights and every
+     10 s while lit. The preview draws the sand as face_zen.c does: the same
+     heights, the same light, the same stones. -->
+<style>
+  [hidden] { display: none !important; }
+  .fz-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 600px) { .fz-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fz-previa { width: 368px; max-width: 100%; aspect-ratio: 368 / 448; border-radius: 46px; background: #000; display: block;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; cursor: crosshair; touch-action: none; }
+  .fz-ajustes { width: 100%; }
+  .fz-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .fz-ajustes select { width: auto; }
+  .fz-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fz-boton { padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .fz-boton.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fz-arena { display: inline-flex; gap: 8px; align-items: center; }
+  .fz-muestra { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #0006; }
+  .fz-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fz-check input { accent-color: var(--accent); }
+  .fz-nota { color: var(--dim); font-size: 13px; margin: 6px 0 0; max-width: 368px; }
+  .fz-piedra { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center;
+               color: var(--dim); font-size: 13px; }
+  .fz-piedra button { padding: 4px 10px; font-size: 13px; }
+  .fz-piedra button.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Jardín zen</h1></div>
+  <p class="sub" data-t="bajada">Arena rastrillada alrededor de la hora, con piedras. Con el dedo se trazan
+  surcos en la arena, y se van borrando solos con las horas hasta volver al rastrillado prolijo.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fz-arriba">
+      <div>
+        <canvas id="previa" class="fz-previa" width="368" height="448"></canvas>
+        <p class="fz-nota" data-t="nota_previa">Tocá la arena para poner una piedra (hasta cinco) y arrastrala para moverla.</p>
+        <div class="fz-piedra" id="piedraSel" hidden>
+          <span data-t="l_piedra">Esta piedra:</span>
+          <button data-tam="1" data-t="t_chica">Chica</button>
+          <button data-tam="2" data-t="t_mediana">Mediana</button>
+          <button data-tam="3" data-t="t_grande">Grande</button>
+          <button id="quitar" data-t="quitar">Quitarla</button>
+        </div>
+      </div>
+      <div class="fz-ajustes">
+        <label data-t="l_arena">La arena</label>
+        <div class="fz-botones" id="arenas"></div>
+
+        <label data-t="l_patron">El rastrillado</label>
+        <div class="fz-botones" id="patrones"></div>
+
+        <label data-t="l_piedras">Las piedras</label>
+        <div class="fz-botones">
+          <button id="sinPiedras" data-t="sin_piedras">Sin piedras</button>
+          <button id="lasDeSiempre" data-t="las_de_siempre">Las de siempre</button>
+        </div>
+
+        <label data-t="l_borrado">Los surcos se borran en</label>
+        <select id="borrado">
+          <option value="1" data-t="h1">1 hora</option>
+          <option value="3" data-t="h3">3 horas</option>
+          <option value="6" data-t="h6">6 horas</option>
+          <option value="12" data-t="h12">12 horas</option>
+          <option value="24" data-t="h24">un día</option>
+        </select>
+        <div class="fz-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+
+        <label data-t="l_dedo">Con el dedo</label>
+        <p class="fz-nota" data-t="nota_dedo">Apoyá el dedo y arrastralo: el rastrillo lo sigue. Un deslizamiento rápido
+        hacia arriba abre el menú, y hacia abajo el centro de control. Para cambiar de esfera, dejá el dedo quieto
+        o tocá dos veces.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+          <button id="rastrillar" data-t="rastrillar">Rastrillar todo ahora</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Zen garden",
+    bajada: "Raked sand round the time, with stones. Your finger rakes furrows into the sand, and they fade by themselves over the hours until the sand is raked clean again.",
+    nota_previa: "Touch the sand to place a stone (up to five) and drag it to move it.",
+    l_piedra: "This stone:", t_chica: "Small", t_mediana: "Medium", t_grande: "Large", quitar: "Remove it",
+    l_arena: "The sand", a_clara: "Light", a_gris: "Grey", a_oscura: "Dark",
+    l_patron: "The raking", p_lineas: "Lines", p_ondas: "Waves", p_circulos: "Circles", p_cuadros: "Squares",
+    l_piedras: "The stones", sin_piedras: "No stones", las_de_siempre: "The usual ones",
+    l_borrado: "The furrows fade in",
+    h1: "1 hour", h3: "3 hours", h6: "6 hours", h12: "12 hours", h24: "a day",
+    c_fecha: "Show the date",
+    l_dedo: "With your finger",
+    nota_dedo: "Put your finger down and drag it: the rake follows. A quick swipe up opens the menu, and down the control centre. To change the face, hold your finger still or tap twice.",
+    guardar: "Save", rastrillar: "Rake it all now",
+    guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    rastrillado: "raked: the watch clears the furrows within 10 s",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Zen-Garten",
+    bajada: "Geharkter Sand um die Uhrzeit, mit Steinen. Mit dem Finger zieht man Furchen in den Sand, und sie verblassen von selbst mit den Stunden, bis der Sand wieder sauber geharkt ist.",
+    nota_previa: "Tippe auf den Sand, um einen Stein zu setzen (bis zu fünf), und ziehe ihn, um ihn zu verschieben.",
+    l_piedra: "Dieser Stein:", t_chica: "Klein", t_mediana: "Mittel", t_grande: "Groß", quitar: "Entfernen",
+    l_arena: "Der Sand", a_clara: "Hell", a_gris: "Grau", a_oscura: "Dunkel",
+    l_patron: "Das Harkmuster", p_lineas: "Linien", p_ondas: "Wellen", p_circulos: "Kreise", p_cuadros: "Karos",
+    l_piedras: "Die Steine", sin_piedras: "Keine Steine", las_de_siempre: "Die üblichen",
+    l_borrado: "Die Furchen verblassen in",
+    h1: "1 Stunde", h3: "3 Stunden", h6: "6 Stunden", h12: "12 Stunden", h24: "einem Tag",
+    c_fecha: "Das Datum zeigen",
+    l_dedo: "Mit dem Finger",
+    nota_dedo: "Finger auflegen und ziehen: der Rechen folgt. Ein schnelles Wischen nach oben öffnet das Menü, nach unten das Kontrollzentrum. Zum Wechseln des Zifferblatts den Finger still halten oder zweimal tippen.",
+    guardar: "Speichern", rastrillar: "Jetzt alles harken",
+    guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    rastrillado: "geharkt: die Uhr glättet die Furchen in 10 s",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  a_clara: "Clara", a_gris: "Gris", a_oscura: "Oscura",
+  p_lineas: "Líneas", p_ondas: "Ondas", p_circulos: "Círculos", p_cuadros: "Cuadros",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  rastrillado: "rastrillado: el reloj alisa los surcos en 10 s",
+  fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_zen.cfg";       /* beside the face, in the flash */
+const ARENAS = ["clara", "gris", "oscura"];
+const PATRONES = ["lineas", "ondas", "circulos", "cuadros"];
+const PIEDRAS_DEF = "74,78,3;286,352,2;330,398,1";
+
+/* The sand's colours: the same as SAND[] in face_zen.c (shadow, mid, light, text, the text's shadow). */
+const SAND = {
+  clara:  { sh: 0x4E4840, mid: 0xCBC3B3, li: 0xFFFBF2, txt: 0x34312C, ksh: 70 },
+  gris:   { sh: 0x262626, mid: 0x8A8884, li: 0xE2DFD8, txt: 0xF6F3EC, ksh: 60 },
+  oscura: { sh: 0x060504, mid: 0x3A3631, li: 0x968F84, txt: 0xECE5D6, ksh: 40 }
+};
+const STONE_COL = [0x6E6A63, 0x5E6268, 0x6F665A, 0x66625E, 0x5A5650];
+
+let cfg = { arena: "clara", patron: "lineas", piedras: PIEDRAS_DEF, borrado: "6", fecha: "1", rastrillar: "0" };
+let piedras = [];             /* {x, y, t} */
+let sel = -1;
+
+/* ------------------------------------------------------------ settings -- */
+
+function piedrasLeer(v) {
+  piedras = [];
+  for (const p of (v || "").split(";")) {
+    const n = p.split(",").map(Number);
+    if (n.length === 3 && n.every(Number.isFinite) && piedras.length < 5) {
+      piedras.push({ x: clamp(0, n[0], 367), y: clamp(0, n[1], 447), t: clamp(1, n[2], 3) });
+    }
+  }
+}
+function piedrasTexto() { return piedras.map(p => Math.round(p.x) + "," + Math.round(p.y) + "," + p.t).join(";"); }
+
+function cfgTexto() {
+  cfg.piedras = piedrasTexto();
+  cfg.borrado = $("borrado").value;
+  cfg.fecha = $("fecha").checked ? "1" : "0";
+  return ["arena", "patron", "piedras", "borrado", "fecha", "rastrillar"].map(k => k + "=" + cfg[k]).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!SAND[cfg.arena]) cfg.arena = "clara";
+  if (!PATRONES.includes(cfg.patron)) cfg.patron = "lineas";
+  piedrasLeer(cfg.piedras);
+  $("borrado").value = ["1", "3", "6", "12", "24"].includes(cfg.borrado) ? cfg.borrado : "6";
+  $("fecha").checked = cfg.fecha !== "0";
+  pintar();
+}
+
+async function guardar(aviso) {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx(aviso));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+}
+
+function botones(id, lista, clave, pref) {
+  for (const v of lista) {
+    const b = document.createElement("button");
+    b.className = "fz-boton";
+    b.dataset.v = v;
+    if (clave === "arena") {
+      const m = document.createElement("span");
+      m.className = "fz-muestra";
+      m.style.background = "#" + SAND[v].mid.toString(16).padStart(6, "0");
+      const t = document.createElement("span");
+      t.dataset.k = pref + v;
+      b.classList.add("fz-arena");
+      b.append(m, t);
+    } else {
+      b.dataset.k = pref + v;
+    }
+    b.onclick = () => { cfg[clave] = v; pintar(); };
+    $(id).appendChild(b);
+  }
+}
+botones("arenas", ARENAS, "arena", "a_");
+botones("patrones", PATRONES, "patron", "p_");
+
+function textos() {
+  for (const e of document.querySelectorAll("[data-k]")) e.textContent = tx(e.dataset.k);
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll("#arenas .fz-boton")) b.classList.toggle("sel", b.dataset.v === cfg.arena);
+  for (const b of document.querySelectorAll("#patrones .fz-boton")) b.classList.toggle("sel", b.dataset.v === cfg.patron);
+  $("piedraSel").hidden = sel < 0;
+  for (const b of document.querySelectorAll("#piedraSel [data-tam]")) {
+    b.classList.toggle("sel", sel >= 0 && piedras[sel] && Number(b.dataset.tam) === piedras[sel].t);
+  }
+  dibujarPronto();
+}
+
+$("guardar").onclick = () => guardar("guardado");
+$("rastrillar").onclick = () => { cfg.rastrillar = String((parseInt(cfg.rastrillar, 10) || 0) + 1); guardar("rastrillado"); };
+$("borrado").onchange = pintar;
+$("fecha").onchange = pintar;
+$("sinPiedras").onclick = () => { piedras = []; sel = -1; pintar(); };
+$("lasDeSiempre").onclick = () => { piedrasLeer(PIEDRAS_DEF); sel = -1; pintar(); };
+for (const b of document.querySelectorAll("#piedraSel [data-tam]")) {
+  b.onclick = () => { if (sel >= 0) { piedras[sel].t = Number(b.dataset.tam); pintar(); } };
+}
+$("quitar").onclick = () => { if (sel >= 0) { piedras.splice(sel, 1); sel = -1; pintar(); } };
+
+/* -------------------------------------------------------- the stones -- */
+
+const prev = $("previa");
+let arrastre = null;
+
+function punto(ev) {
+  const r = prev.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * 368 / r.width, y: (ev.clientY - r.top) * 448 / r.height };
+}
+function piedraEn(p) {
+  for (let i = piedras.length - 1; i >= 0; i--) {
+    const s = piedras[i], r = R0[s.t] * 1.25 + 6;
+    if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < r * r) return i;
+  }
+  return -1;
+}
+prev.onpointerdown = (ev) => {
+  const p = punto(ev);
+  let i = piedraEn(p);
+  if (i < 0) {
+    if (piedras.length >= 5) { sel = -1; pintar(); return; }
+    piedras.push({ x: Math.round(p.x), y: Math.round(p.y), t: 2 });
+    i = piedras.length - 1;
+  }
+  sel = i;
+  arrastre = { dx: piedras[i].x - p.x, dy: piedras[i].y - p.y };
+  prev.setPointerCapture(ev.pointerId);
+  pintar();
+};
+prev.onpointermove = (ev) => {
+  if (!arrastre || sel < 0) return;
+  const p = punto(ev);
+  piedras[sel].x = Math.round(clamp(0, p.x + arrastre.dx, 367));
+  piedras[sel].y = Math.round(clamp(0, p.y + arrastre.dy, 447));
+  dibujarPronto();
+};
+prev.onpointerup = prev.onpointercancel = () => { arrastre = null; };
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The sand drawn as face_zen.c draws it: the pattern's heights, the rings
+   round the time and the stones, lit by the same grazing light through the
+   same colour table. Only the time is the browser's font. */
+const W = 368, H = 448, S_BASE = 9, A_BASE = 30, KS = 22, TIME_Y = 196;
+const R0 = [0, 15, 22, 31];
+const ctx = prev.getContext("2d");
+const img = ctx.createImageData(W, H);
+const hb = new Int8Array(W * H);
+const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
+function smooth(a, b, x) { const t = clamp(0, (x - a) / (b - a), 1); return t * t * (3 - 2 * t); }
+function smin(a, b, k) { let h = k - Math.abs(a - b); if (h <= 0) return Math.min(a, b); h /= k; return Math.min(a, b) - h * h * k * 0.25; }
+function rgb(h) { return [(h >> 16) & 255, (h >> 8) & 255, h & 255]; }
+function hash2(x, y) {
+  let h = (Math.imul(x, 0x8DA6B343) ^ Math.imul(y, 0xD8163841)) >>> 0;
+  h = (h ^ (h >>> 15)) >>> 0;
+  h = Math.imul(h, 0x2C1B3C6D) >>> 0;
+  return (h ^ (h >>> 12)) >>> 0;
+}
+function rand(s) { let x = s.v || 0x9E3779B9; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; s.v = x >>> 0; return (s.v & 0xFFFFFF) / 16777216; }
+
+function stoneOf(p, i) {
+  const s = { v: ((p.x * 7919 + p.y * 104729 + i * 15485863) | 1) >>> 0 };
+  const st = { cx: p.x, cy: p.y, r0: R0[p.t], a: [], ph: [], zone: (2 + p.t) * S_BASE, i };
+  st.a = [0.10 + 0.14 * rand(s), 0.03 + 0.06 * rand(s), 0.01 + 0.04 * rand(s), 0.01 + 0.02 * rand(s)];
+  st.ph = [0, 1, 2, 3].map(() => rand(s) * 2 * Math.PI);
+  st.ca = st.a.map((a, k) => a * Math.cos(st.ph[k]));
+  st.sa = st.a.map((a, k) => a * Math.sin(st.ph[k]));
+  st.m1 = rand(s) * 6; st.m2 = rand(s) * 6;
+  return st;
+}
+function stoneR(st, c, s) {
+  const c2 = c * c - s * s, s2 = 2 * c * s, c3 = c * c2 - s * s2, s3 = s * c2 + c * s2;
+  const c4 = c2 * c2 - s2 * s2, s4 = 2 * s2 * c2, c5 = c * c4 - s * s4, s5 = s * c4 + c * s4;
+  return st.r0 * (1 + st.ca[0] * c2 - st.sa[0] * s2 + st.ca[1] * c3 - st.sa[1] * s3 +
+                  st.ca[2] * c4 - st.sa[2] * s4 + st.ca[3] * c5 - st.sa[3] * s5);
+}
+function stoneDist(st, x, y) {
+  const dx = x - st.cx, dy = y - st.cy, rho = Math.hypot(dx, dy);
+  if (rho < 0.5) return -st.r0;
+  const r = stoneR(st, dx / rho, dy / rho), out = rho - st.r0;
+  const k = out > 0 ? st.r0 / (st.r0 + 0.5 * out) : 1;
+  return rho - (st.r0 + (r - st.r0) * k) - 2;
+}
+
+function lutDe(arena) {
+  const s = SAND[arena], c = [rgb(s.sh), rgb(s.mid), rgb(s.li)], lut = [];
+  for (let i = 0; i < 256; i++) {
+    let t, b;
+    if (i < 128) { t = (128 - i) / 128; t = t * (0.75 + 0.25 * t); b = c[0]; }
+    else { t = (i - 128) / 127; t = t * t * (3 - 2 * t) * 0.85 + t * 0.15; b = c[2]; }
+    lut.push([0, 1, 2].map(j => c[1][j] + (b[j] - c[1][j]) * t));
+  }
+  return lut;
+}
+
+function dibujar() {
+  const pat = cfg.patron, fecha = $("fecha").checked;
+  const stones = piedras.map(stoneOf);
+  /* the island: the box of the time (and the date), as island_make() */
+  const tw = 139 * 1.55, th = 59 * 1.55 * 0.62;
+  const top = TIME_Y - th / 2, bottom = fecha ? TIME_Y + 64 + 12 : TIME_Y + th / 2;
+  const icx = W / 2, icy = (top + bottom) / 2, ihy = (bottom - top) / 2 + 12;
+  const ihx = Math.max(tw / 2 + 6, ihy), izone = 4 * S_BASE;
+  const island = (x, y) => {
+    const r = ihy, qx = Math.abs(x - icx) - (ihx - r), qy = Math.abs(y - icy) - (ihy - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    return (ox > 0 && oy > 0 ? Math.hypot(ox, oy) : ox + oy) + Math.min(Math.max(qx, qy), 0) - r;
+  };
+  const cosl = new Int8Array(256);
+  for (let i = 0; i < 256; i++) {
+    const t = Math.cos(2 * Math.PI * i / 256);
+    cosl[i] = Math.trunc(A_BASE * (t >= 0 ? t : -Math.pow(-t, 0.8)));
+  }
+  const per = 256 / S_BASE, quad = 6 * S_BASE, all = pat === "circulos";
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const fx = x + 0.5, fy = y + 0.5;
+      let d = 1e9, zone = false;
+      if (all || (Math.abs(fy - icy) < ihy + izone + 2 && Math.abs(fx - icx) < ihx + izone + 2)) {
+        const di = island(fx, fy);
+        if (all || di < izone + 10) { d = di; zone = all || di < izone; }
+      }
+      for (const st of stones) {
+        const reach = st.r0 * 1.35 + st.zone + 10;
+        if (Math.abs(fx - st.cx) > reach || Math.abs(fy - st.cy) > reach) continue;
+        const ds = stoneDist(st, fx, fy);
+        if (ds < st.zone + 10) { d = smin(d, ds, S_BASE * 1.2); zone = zone || ds < st.zone; }
+      }
+      let ph;
+      if (zone) ph = d;
+      else if (pat === "ondas") ph = fy + 7 * Math.sin(2 * Math.PI * x / 112);
+      else if (pat === "cuadros") ph = ((Math.trunc(fx / quad) + Math.trunc(fy / quad)) & 1) ? fx : fy;
+      else ph = fy;
+      let h = cosl[Math.floor(ph * per) & 255];
+      const lf = 5 * Math.sin(0.034 * x + 0.021 * y) + 4 * Math.sin(-0.016 * x + 0.043 * y + 1.3);
+      h += Math.trunc(lf) + ((hash2(x, y) >>> 20) & 7) - 3;
+      hb[y * W + x] = clamp(-127, h, 127);
+    }
+  }
+  /* the light, the grain, the stones' shadows, the stones */
+  const lut = lutDe(cfg.arena), d = img.data;
+  const shade = new Float32Array(W * H), cover = new Float32Array(W * H), scol = new Array(W * H);
+  for (const st of stones) {
+    const rm = st.r0 * 1.32, ox = st.r0 * 0.28 + 3, oy = st.r0 * 0.36 + 4, blur = st.r0 * 0.22 + 3;
+    const x0 = Math.max(0, Math.trunc(st.cx - rm - 6)), y0 = Math.max(0, Math.trunc(st.cy - rm - 6));
+    const x1 = Math.min(W, Math.trunc(st.cx + rm + ox + blur + 4)), y1 = Math.min(H, Math.trunc(st.cy + rm + oy + blur + 4));
+    const base = rgb(STONE_COL[st.i % 5]), mid = rgb(SAND[cfg.arena].mid);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = y * W + x, dx = x + 0.5 - st.cx, dy = y + 0.5 - st.cy, rho = Math.hypot(dx, dy);
+      const c = rho > 0.01 ? dx / rho : 1, s = rho > 0.01 ? dy / rho : 0, r = stoneR(st, c, s);
+      const cv = clamp(0, r - rho + 0.5, 1);
+      const sdx = dx - ox, sdy = dy - oy, srho = Math.hypot(sdx, sdy);
+      const sr = srho > 0.01 ? stoneR(st, sdx / srho, sdy / srho) : st.r0;
+      const sh = Math.max((1 - smooth(-blur, blur, srho - sr)) * 0.78, (1 - smooth(0, 4, rho - r)) * 0.55);
+      shade[i] = Math.max(shade[i], sh);
+      if (cv <= 0) continue;
+      const q = clamp(0, rho / r, 0.995), hz = Math.sqrt(1 - q * q), slope = q / (hz + 0.08) * 0.9;
+      const nx = c * slope, ny = s * slope, inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+      const dif = clamp(0, (nx * -0.55 + ny * -0.62 + 0.56) * inv, 1);
+      const hs = hash2(x * 3 + st.i * 101, y * 5), grain = ((hs & 255) - 128) / 128;
+      const mott = 0.5 * Math.sin(x * 0.21 + st.m1) * Math.sin(y * 0.17 + st.m2);
+      let v = (0.30 + 0.95 * dif + 0.07 * grain + 0.06 * mott) * (0.55 + 0.45 * smooth(0, 0.35, hz));
+      let col = base;
+      const g6 = (hs >>> 8) & 63;
+      if (g6 === 0) col = [0xD8, 0xD4, 0xCC]; else if (g6 < 3) col = [0x1E, 0x1C, 0x1A];
+      col = col.map((cc, j) => cc + (mid[j] - cc) * 24 / 255);
+      scol[i] = v >= 1 ? col.map(cc => cc + (255 - cc) * Math.min(1, v - 1)) : col.map(cc => cc * v);
+      cover[i] = Math.max(cover[i], cv);
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    const yp = Math.max(0, y - 1), yn = Math.min(H - 1, y + 1);
+    for (let x = 0; x < W; x++) {
+      const xl = x > 0 ? x - 1 : x, xr = x < W - 1 ? x + 1 : x, i = y * W + x;
+      const sl = (hb[y * W + xr] - hb[y * W + xl]) + (hb[yn * W + x] - hb[yp * W + x]);
+      const hs = hash2(x + 7, y + 13);
+      let v = 128 + ((sl * KS) >> 4) + (hs & 15) - 8;
+      const sp = (hs >>> 8) & 1023;
+      if (sp < 5) v += 46; else if (sp < 11) v -= 34;
+      if (shade[i] > 0) {
+        const s8 = shade[i] * 255;
+        v = 128 + (((v - 128) * (256 - s8 * 3 / 4)) / 256);
+        v -= s8 * 92 / 256;
+      }
+      let c = lut[clamp(0, Math.round(v), 255)];
+      if (cover[i] > 0) c = c.map((cc, j) => cc + (scol[i][j] - cc) * cover[i]);
+      d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  /* the time and the date, with their shadow */
+  const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
+  const txt = "#" + SAND[cfg.arena].txt.toString(16).padStart(6, "0");
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(0,0,0," + (SAND[cfg.arena].ksh / 160) + ")";
+  ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 5; ctx.shadowBlur = 8;
+  ctx.fillStyle = txt;
+  ctx.font = "74px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hh + ":" + mm, 184, TIME_Y);
+  if (fecha) {
+    const dias = { es: ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+                   de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] }[aos.idioma()] || ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+    ctx.font = "20px Montserrat, system-ui, sans-serif";
+    ctx.fillText(dias[ahora.getDay()] + " " + ahora.getDate(), 184, TIME_Y + 64);
+  }
+  ctx.shadowColor = "transparent";
+  /* the stone being edited */
+  if (sel >= 0 && piedras[sel]) {
+    const p = piedras[sel];
+    ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, R0[p.t] * 1.35 + 5, 0, 2 * Math.PI); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+let pendiente = false;
+function dibujarPronto() {
+  if (pendiente) return;
+  pendiente = true;
+  requestAnimationFrame(() => { pendiente = false; dibujar(); });
+}
+
+aos.init(TR).then(async () => {
+  textos();
+  await leerCfg();
+});
+</script>
+</body>
+</html>
