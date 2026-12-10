@@ -54,6 +54,7 @@ in `faces/face_hello`.
 | **Horizon** (`face.horizonte`) | the attitude indicator of a cockpit, the time in the middle | Sky and ground lean with the watch as the horizon of a cockpit does: turn it in your hand and the horizon stays level with the real one, tip it and it climbs or dives. **Analog**, the round instrument with a turn coordinator under it, or **glass cockpit**, a flight display with the pitch ladder, the bank arc and a heading tape; the turn indicator reads the gyroscope. Level is a reading angle (35 degrees by default); **a tap** levels it wherever it is held. Style, colours and the angle on its page, `/face_horizonte`. Dimmed, the time and the wings in grey ([its README](../faces/face_horizonte/README.md)). |
 | **Seismograph** (`face.sismografo`) | the time over a strip of paper on which a pen writes how the watch moves | The accelerometer, with gravity taken out, moves a pen on a damped spring, so a step or a jolt of the wrist leaves a trace and a knock rings and dies away; the minute is stamped on the paper as it runs. Four papers (classic, electrocardiogram, a polygraph with a pen per axis, a black one for the night), any ink, the scale (±0.05 to ±1 g) and the speed on its page, `/face_sismografo`. **A swipe sideways** (or a tap) shows the whole day as a helicorder sheet, one line an hour, from the steps the firmware counts and what the face measured, kept in the NVS. Dimmed, the time in grey and one faint line ([its README](../faces/face_sismografo/README.md)). |
 | **Creature** (`face.criatura`) | a small creature under the time that lives on the battery | Its energy is the battery's: charged it bounds about and hops, under a quarter it crawls and yawns, under a tenth it sleeps. **On the charger it eats**: lightning bolts drift down and it bites them; charged, it sits content. When the battery, the board or the chip run warm it sweats, hot it pants, and the line under it shows the temperature. **A tap on it** makes it happy, beside it and it goes there; tilting sends it downhill. Chispa (a spark), Pila (a battery on legs) or Oruga (a caterpillar), each showing the charge in its body; the creature, two colours and how early it sweats on its page, `/face_criatura`. Dimmed, it sleeps in grey ([its README](../faces/face_criatura/README.md)). |
+| **Skeleton** (`face.esqueleto`) | a skeletonised mechanical watch with a one-minute flying tourbillon at 6 | Through the open dial the going train turns at its real ratios: the barrel (its mainspring showing), the centre wheel under the hands, the third wheel, and the tourbillon's cage, which goes round once a minute and is the seconds hand, stepping 0.75 degree at each of its 8 beats a second. In the cage the **balance swings at 4 Hz**, drawn as a camera would see it (sharp at the ends of its swing, blurred through the middle), the hairspring breathes, the pallet fork flips and the escape wheel steps 12 degrees a beat. Bridges with polished chamfers and Geneva stripes, perlage, rubies, blued screws. Four metals (steel, gold, rose gold, black) and five backgrounds on its page, `/face_esqueleto`; 12.5 frames a second, or 25. Dimmed, the hands in grey and the aperture as a faint ring ([its README](../faces/face_esqueleto/README.md)). |
 
 ### Home's list
 
@@ -181,6 +182,20 @@ the chip's sensor) are read every three seconds lit and once a minute
 dimmed, never per frame. It draws as the Pet does, half resolution, only the
 rows it changed, and paces its frames by what it is doing: 15 a second while
 it moves or eats, 7.5 at rest, 5 tired, under 4 asleep.
+### Skeleton's file, and how it turns
+
+<img src="img/face-esqueleto-metales.png" width="760" alt="Skeleton: steel on black, gold on blue, rose gold on burgundy, black on smoked">
+
+Skeleton's settings are `face_esqueleto.cfg` beside the face, `key=value`
+lines written by its page: `metal` (`acero`, `oro`, `rosa`, `negro`), `fondo`
+(`negro`, `azul`, `gris`, `verde`, `burdeos`) and `fluida` (`1` for 25
+frames a second); the face reads it when it is made, when the screen lights
+and every 10 s while it is lit. It keeps no preference: the movement runs off
+the clock. The still movement is drawn once into layers in PSRAM; the slow
+wheels are drawn again only in their own box when they step; everything in
+the tourbillon's aperture turns about one point and is a polar texture
+(rows are radii, columns angles), so a frame recomposes only the aperture's
+120x120 box with lookups.
 
 ## Choosing one
 
