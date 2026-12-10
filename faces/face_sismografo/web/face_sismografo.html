@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Sismógrafo</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Sismografo (docs/FACES.md). Escribe una sola cosa,
+     face_sismografo.cfg en dir=faces, lineas clave=valor:
+       papel=clasico|ecg|poligrafo|noche
+       tinta=#RRGGBB           la aguja y la hora
+       fondo=#RRGGBB           el papel
+       escala=50|200|500|1000  lo que lleva la aguja al borde del papel, en mg
+       velocidad=lenta|normal|rapida   8, 16 o 32 px por segundo
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. La vista previa imita el dibujo del reloj con un movimiento
+     inventado. -->
+<style>
+  [hidden] { display: none !important; }
+  .fs-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fs-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fs-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fs-ajustes { width: 100%; }
+  .fs-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fs-ajustes select { width: 100%; box-sizing: border-box; }
+  .fs-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fs-check input { accent-color: var(--accent); }
+  .fs-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fs-colores span { display: flex; gap: 6px; align-items: center; }
+  .fs-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fs-colores button { font-size: 13px; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Sismógrafo</h1></div>
+  <p class="sub" data-t="bajada">Una aguja escribe en una tira de papel lo que se mueve el reloj, y la
+  hora queda escrita con la misma tinta. Deslizando de costado (o con un toque) se ve el día entero,
+  una línea por hora, sacado de los pasos que cuenta el reloj y de lo que la esfera midió.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fs-arriba">
+      <div>
+        <canvas id="previa" class="fs-previa" width="368" height="448"></canvas>
+        <div class="fs-check"><input type="checkbox" id="verDia"><span data-t="ver_dia">Ver el día</span></div>
+        <div class="fs-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+        <div class="fs-check"><input type="checkbox" id="quieto"><span data-t="ver_quieto">El reloj quieto</span></div>
+      </div>
+      <div class="fs-ajustes">
+        <label for="papel" data-t="l_papel">El papel</label>
+        <select id="papel">
+          <option value="clasico" data-t="o_clasico">Sismógrafo clásico: papel crema, tinta negra</option>
+          <option value="ecg" data-t="o_ecg">Electrocardiograma: papel rosa cuadriculado</option>
+          <option value="poligrafo" data-t="o_poligrafo">Polígrafo: tres agujas, una por eje</option>
+          <option value="noche" data-t="o_noche">Noche: papel negro, trazo verde (gasta menos)</option>
+        </select>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="fs-colores">
+          <span><input type="color" id="tinta"><span data-t="c_tinta">La tinta</span></span>
+          <span><input type="color" id="fondo"><span data-t="c_fondo">El papel</span></span>
+          <button id="deFabrica" data-t="de_fabrica">Los del papel</button>
+        </div>
+
+        <label for="escala" data-t="l_escala">La escala</label>
+        <select id="escala">
+          <option value="50" data-t="o_e50">±0.05 g: hasta el pulso se ve</option>
+          <option value="200" data-t="o_e200">±0.2 g: los pasos y los gestos</option>
+          <option value="500" data-t="o_e500">±0.5 g: caminar apenas la mueve</option>
+          <option value="1000" data-t="o_e1000">±1 g: solo los golpes</option>
+        </select>
+
+        <label for="velocidad" data-t="l_velocidad">El papel corre</label>
+        <select id="velocidad">
+          <option value="lenta" data-t="o_lenta">Lento: 45 s en la pantalla</option>
+          <option value="normal" data-t="o_normal">Normal: 20 s en la pantalla</option>
+          <option value="rapida" data-t="o_rapida">Rápido: 10 s en la pantalla</option>
+        </select>
+
+        <p class="sub" style="margin:12px 0 0" data-t="nota">El papel claro gasta bastante más batería encendido que el
+        de noche: en una AMOLED un píxel negro no cuesta nada. Atenuada, la esfera es solo la hora en gris.</p>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Seismograph",
+    bajada: "A pen writes how the watch moves on a strip of paper, and the time is written in the same ink. A swipe sideways (or a tap) shows the whole day, one line an hour, from the steps the watch counts and what the face measured.",
+    ver_dia: "Show the day", ver_aod: "Show it dimmed", ver_quieto: "The watch still",
+    l_papel: "The paper",
+    o_clasico: "Classic seismograph: cream paper, black ink",
+    o_ecg: "Electrocardiogram: pink squared paper",
+    o_poligrafo: "Polygraph: three pens, one per axis",
+    o_noche: "Night: black paper, a green trace (uses less)",
+    l_colores: "Colours", c_tinta: "The ink", c_fondo: "The paper", de_fabrica: "The paper's own",
+    l_escala: "The scale",
+    o_e50: "±0.05 g: even the pulse shows", o_e200: "±0.2 g: steps and gestures",
+    o_e500: "±0.5 g: walking barely moves it", o_e1000: "±1 g: only knocks",
+    l_velocidad: "The paper runs",
+    o_lenta: "Slow: 45 s on the screen", o_normal: "Normal: 20 s on the screen", o_rapida: "Fast: 10 s on the screen",
+    nota: "The light papers use quite a lot more battery lit than the night one: on an AMOLED a black pixel costs nothing. Dimmed, the face is only the time in grey.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ", pasos: "steps",
+    dias: "SUN,MON,TUE,WED,THU,FRI,SAT", meses: "JAN,FEB,MAR,APR,MAY,JUN,JUL,AUG,SEP,OCT,NOV,DEC"
+  },
+  de: {
+    titulo: "Seismograf",
+    bajada: "Eine Nadel schreibt auf einen Papierstreifen, wie sich die Uhr bewegt, und die Uhrzeit steht in derselben Tinte. Seitlich wischen (oder tippen) zeigt den ganzen Tag, eine Zeile pro Stunde, aus den Schritten, die die Uhr zählt, und dem, was das Zifferblatt gemessen hat.",
+    ver_dia: "Den Tag ansehen", ver_aod: "Gedimmt ansehen", ver_quieto: "Die Uhr in Ruhe",
+    l_papel: "Das Papier",
+    o_clasico: "Klassischer Seismograf: cremefarbenes Papier, schwarze Tinte",
+    o_ecg: "EKG: rosa kariertes Papier",
+    o_poligrafo: "Polygraf: drei Nadeln, eine pro Achse",
+    o_noche: "Nacht: schwarzes Papier, grüne Spur (braucht weniger)",
+    l_colores: "Farben", c_tinta: "Die Tinte", c_fondo: "Das Papier", de_fabrica: "Die des Papiers",
+    l_escala: "Der Maßstab",
+    o_e50: "±0,05 g: sogar der Puls ist zu sehen", o_e200: "±0,2 g: Schritte und Gesten",
+    o_e500: "±0,5 g: Gehen bewegt sie kaum", o_e1000: "±1 g: nur Stöße",
+    l_velocidad: "Das Papier läuft",
+    o_lenta: "Langsam: 45 s auf dem Bildschirm", o_normal: "Normal: 20 s auf dem Bildschirm", o_rapida: "Schnell: 10 s auf dem Bildschirm",
+    nota: "Die hellen Papiere brauchen eingeschaltet deutlich mehr Akku als das Nachtpapier: auf einem AMOLED kostet ein schwarzes Pixel nichts. Gedimmt zeigt das Zifferblatt nur die Uhrzeit in Grau.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ", pasos: "Schritte",
+    dias: "SO,MO,DI,MI,DO,FR,SA", meses: "JAN,FEB,MÄR,APR,MAI,JUN,JUL,AUG,SEP,OKT,NOV,DEZ"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ", pasos: "pasos",
+  dias: "DOM,LUN,MAR,MIÉ,JUE,VIE,SÁB", meses: "ENE,FEB,MAR,ABR,MAY,JUN,JUL,AGO,SEP,OCT,NOV,DIC"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_sismografo.cfg";        /* beside the face, in the flash */
+/* The four papers, as face_sismografo.c has them */
+const PAPELES = {
+  clasico:   { fondo: "#f1ebdd", tinta: "#1b1b1f", rejilla: "#7c93ae", menor: 0,  mayor: 70,  pm: 8,  pM: 40, pal: ["#b23a2e", "#1f4e9c", "#2e7d32"] },
+  ecg:       { fondo: "#fce4e2", tinta: "#1e1e1e", rejilla: "#e0565b", menor: 55, mayor: 140, pm: 8,  pM: 40, pal: ["#8e1b1b", "#1f4e9c", "#5b5b5b"] },
+  poligrafo: { fondo: "#f2f6ec", tinta: "#1f2a44", rejilla: "#3e9b5f", menor: 45, mayor: 120, pm: 10, pM: 50, pal: ["#c62828", "#1565c0", "#6a1b9a"] },
+  noche:     { fondo: "#040605", tinta: "#39ff7a", rejilla: "#1f6b3a", menor: 40, mayor: 120, pm: 8,  pM: 40, pal: ["#00e5ff", "#ffc400", "#ff4081"] }
+};
+const CLAVES = ["papel", "tinta", "fondo", "escala", "velocidad"];
+let cfg = { papel: "clasico", tinta: "#1b1b1f", fondo: "#f1ebdd", escala: "200", velocidad: "normal" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!PAPELES[cfg.papel]) cfg.papel = "clasico";
+  for (const k of CLAVES) $(k).value = cfg[k];
+  reiniciar();
+}
+
+function tomarAjustes() {
+  for (const k of CLAVES) cfg[k] = $(k).value;
+  reiniciar();
+}
+
+/* a new paper brings its own colours */
+$("papel").onchange = () => {
+  const p = PAPELES[$("papel").value];
+  $("tinta").value = p.tinta;
+  $("fondo").value = p.fondo;
+  tomarAjustes();
+};
+$("deFabrica").onclick = () => {
+  const p = PAPELES[$("papel").value];
+  $("tinta").value = p.tinta;
+  $("fondo").value = p.fondo;
+  tomarAjustes();
+};
+for (const k of ["tinta", "fondo", "escala", "velocidad"]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+for (const k of ["verDia", "verAod"]) $(k).onchange = () => dibujar();
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The face's geometry (face_sismografo.c), at the screen's resolution. */
+const W = 368, H = 448, BAND_Y0 = 180, BAND_H = 216, PEN_X = 296, PIVOT_X = W + 150;
+const ctx = $("previa").getContext("2d");
+let t = 0, run = 0, cols = [], pens = [];
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mezcla(a, b, f) { f = Math.max(0, Math.min(1, f)); return a.map((v, i) => v * (1 - f) + b[i] * f); }
+function rgb(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
+
+function npen() { return cfg.papel === "poligrafo" ? 3 : 1; }
+function laneMid(p) { return npen() === 1 ? BAND_H / 2 : BAND_H * (2 * p + 1) / 6; }
+function laneAmp() { return npen() === 1 ? BAND_H / 2 - 10 : BAND_H / 6 - 5; }
+function velocidad() { return { lenta: 8, normal: 16, rapida: 32 }[cfg.velocidad] || 16; }
+
+function reiniciar() {
+  cols = [];
+  pens = [];
+  for (let p = 0; p < 3; p++) pens.push({ y: laneMid(p), v: 0 });
+  for (let x = 0; x < PEN_X; x++) cols.push(pens.slice(0, npen()).map((q, p) => [laneMid(p), laneMid(p)]));
+  dibujar();
+}
+
+/* an invented movement, in a cycle of 12 s: the hand's tremor, a knock that
+   dies away, then a few steps */
+function senal(eje) {
+  const ruido = (Math.random() - 0.5) * 0.008;
+  if ($("quieto").checked) return ruido;
+  const c = t % 12;
+  let s = ruido;
+  if (c >= 3 && c < 8) {
+    const u = c - 3, env = u < 0.3 ? u / 0.3 : Math.exp(-(u - 0.3) * 0.9);
+    s += env * 0.22 * (Math.sin(t * 17 + eje) * 0.6 + (Math.random() - 0.5) * 0.9);
+  } else if (c >= 8.5) {
+    s += 0.12 * Math.sin(t * 2 * Math.PI * 1.8 + eje) + 0.05 * Math.sin(t * 2 * Math.PI * 3.6);
+  }
+  return s;
+}
+
+function soft(x) { return Math.tanh(x); }
+
+/* as the face does it: the pen a damped spring after the signal, sampled
+   every 8 ms; the paper runs n columns, and each sample goes to the column
+   that was under the pen when it was taken */
+function mover(dt) {
+  const fs = (+cfg.escala || 200) / 1000, amp = laneAmp(), np = npen();
+  const sub = Math.ceil(dt / 0.008), h = dt / sub;
+  const smp = [];
+  for (let p = 0; p < np; p++) {
+    const pen = pens[p], mid = laneMid(p);
+    const obj = mid - amp * soft(senal(p) / fs);
+    smp.push([]);
+    for (let i = 0; i < sub; i++) {
+      pen.v += (250 * (obj - pen.y) - 8 * pen.v) * h;
+      pen.y += pen.v * h;
+      pen.y = Math.max(mid - amp - 4, Math.min(mid + amp + 4, pen.y));
+      smp[p].push(pen.y);
+    }
+  }
+  run += velocidad() * dt;
+  const n = Math.floor(run);
+  run -= n;
+  const last = smp.map(v => v[0]);
+  let k = 0;
+  for (let j = 0; j <= n; j++) {
+    if (j > 0) cols.push(last.map(y => [y, y]));
+    const c = cols[cols.length - 1];
+    for (; k < sub && Math.floor((k + 1) * n / sub) === j; k++) {
+      for (let p = 0; p < np; p++) {
+        c[p][0] = Math.min(c[p][0], smp[p][k]);
+        c[p][1] = Math.max(c[p][1], smp[p][k]);
+        last[p] = smp[p][k];
+      }
+    }
+  }
+  if (cols.length > PEN_X) cols.splice(0, cols.length - PEN_X);
+}
+
+function hora() {
+  const a = new Date();
+  return String(a.getHours()).padStart(2, "0") + ":" + String(a.getMinutes()).padStart(2, "0");
+}
+
+function fecha() {
+  const a = new Date();
+  return tx("dias").split(",")[a.getDay()] + " " + a.getDate() + " " + tx("meses").split(",")[a.getMonth()];
+}
+
+function grillas() {
+  const st = PAPELES[cfg.papel], fondo = hex(cfg.fondo), g = hex(st.rejilla);
+  return { st, fondo, menor: rgb(mezcla(fondo, g, st.menor / 255)), mayor: rgb(mezcla(fondo, g, st.mayor / 255)) };
+}
+
+function dibujarPapel(gr) {
+  const { st } = gr;
+  const desde = (performance.now() / 1000) * velocidad();
+  /* vertical lines move with the paper */
+  for (let x = 0; x < W; x++) {
+    const abs = Math.floor(desde) - (W - 1 - x);
+    let c = null;
+    if (((abs % st.pM) + st.pM) % st.pM === 0) c = gr.mayor;
+    else if (cfg.papel !== "clasico" && st.menor && ((abs % st.pm) + st.pm) % st.pm === 0) c = gr.menor;
+    if (!c) continue;
+    ctx.fillStyle = c;
+    if (cfg.papel === "clasico") for (let r = 0; r < BAND_H; r += 3) ctx.fillRect(x, BAND_Y0 + r, 1, 1);
+    else ctx.fillRect(x, BAND_Y0, 1, BAND_H);
+  }
+  for (let r = 0; r < BAND_H; r++) {
+    let maj, min;
+    if (npen() === 3) { maj = r === BAND_H / 3 || r === 2 * BAND_H / 3; min = st.menor && (r % (BAND_H / 3)) % st.pm === 0; }
+    else { const d = Math.abs(r - BAND_H / 2); maj = d % st.pM === 0; min = st.menor && d % st.pm === 0; }
+    if (maj || (min && cfg.papel !== "clasico")) {
+      ctx.fillStyle = maj ? gr.mayor : gr.menor;
+      if (cfg.papel === "clasico") for (let x = 0; x < W; x += 4) ctx.fillRect(x, BAND_Y0 + r, 1, 1);
+      else ctx.fillRect(0, BAND_Y0 + r, W, 1);
+    }
+  }
+}
+
+function dibujarVivo() {
+  const gr = grillas(), tinta = hex(cfg.tinta), suave = rgb(mezcla(gr.fondo, tinta, 165 / 255));
+  ctx.fillStyle = rgb(gr.fondo);
+  ctx.fillRect(0, 0, W, H);
+  dibujarPapel(gr);
+  ctx.fillStyle = rgb(mezcla(gr.fondo, tinta, 120 / 255));
+  ctx.fillRect(10, BAND_Y0 - 3, W - 20, 1);
+  ctx.fillRect(10, BAND_Y0 + BAND_H + 2, W - 20, 1);
+  /* the trace */
+  const colores = [cfg.tinta, gr.st.pal[0], gr.st.pal[1]];
+  const x0 = PEN_X - cols.length + 1;
+  for (let p = 0; p < npen(); p++) {
+    ctx.fillStyle = colores[p];
+    cols.forEach((c, i) => {
+      const lo = c[p][0] - 0.85, hi = c[p][1] + 0.85;
+      ctx.fillRect(x0 + i, BAND_Y0 + lo, 1, Math.max(1, hi - lo));
+    });
+  }
+  /* the arms */
+  const oscuro = cfg.papel === "noche";
+  for (let p = 0; p < npen(); p++) {
+    const ty = BAND_Y0 + pens[p].y, py = BAND_Y0 + laneMid(p);
+    ctx.strokeStyle = oscuro ? "#8a8f96" : "#3a3d42";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(PEN_X + 2, ty);
+    ctx.lineTo(PIVOT_X, py);
+    ctx.stroke();
+    ctx.fillStyle = colores[p];
+    ctx.beginPath();
+    ctx.arc(PEN_X + 0.5, ty, 3.4, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  /* the time, the date, the legend */
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = cfg.tinta;
+  ctx.font = "bold 92px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hora(), W / 2, 96);
+  ctx.fillStyle = suave;
+  ctx.font = "20px Montserrat, system-ui, sans-serif";
+  ctx.fillText(fecha(), W / 2, 152);
+  ctx.font = "16px Montserrat, system-ui, sans-serif";
+  ctx.textAlign = "left";
+  const e = +cfg.escala;
+  ctx.fillText("±" + String(e / 1000) + " g", 22, 420);
+  ctx.textAlign = "right";
+  ctx.fillText("6214 " + tx("pasos"), W - 22, 420);
+}
+
+/* the day: a made-up one, as the simulator's SISMO_DEMO */
+function nivelDemo(m) {
+  const hr = m / 60, r = (Math.sin(m * 12.9898) * 43758.5453) % 1, q = Math.abs(r);
+  if (hr < 7) return q < 0.03 ? 12 : 1;
+  if (hr < 8.6) return 20 + 40 * q;
+  if (hr < 12.8) return 4 + 10 * q;
+  if (hr < 13.6) return 45 + 15 * q;
+  if (hr < 18.5) return 3 + 12 * q;
+  if (hr < 19.4) return 58 + 5 * q;
+  return 6 + 14 * q;
+}
+
+function dibujarDia() {
+  const gr = grillas(), tinta = hex(cfg.tinta), suave = rgb(mezcla(gr.fondo, tinta, 165 / 255));
+  ctx.fillStyle = rgb(gr.fondo);
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = cfg.tinta;
+  ctx.font = "20px Montserrat, system-ui, sans-serif";
+  ctx.fillText(fecha() + "  ·  6214 " + tx("pasos"), W / 2, 36);
+  ctx.font = "14px Montserrat, system-ui, sans-serif";
+  ctx.fillStyle = suave;
+  const X0 = 46, X1 = 356, Y0 = 92, DY = 14.5;
+  for (let k = 0; k <= 6; k++) {
+    const x = X0 + (X1 - X0) * k / 6;
+    if (k < 6) ctx.fillText(String(k * 10), x, 66);
+    ctx.fillStyle = gr.mayor;
+    for (let y = 78; y < Y0 + 23 * DY + 10; y += 3) ctx.fillRect(x, y, 1, 1);
+    ctx.fillStyle = suave;
+  }
+  const a = new Date(), ahora = a.getHours() * 60 + a.getMinutes();
+  const pal = [cfg.tinta, ...gr.st.pal];
+  for (let h = 0; h < 24; h++) {
+    const yc = Y0 + h * DY;
+    if (h % 3 === 0) { ctx.fillStyle = suave; ctx.fillText(String(h).padStart(2, "0"), 24, yc); }
+    ctx.strokeStyle = pal[h % 4];
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let x = X0; x < X1; x++) {
+      const m = h * 60 + (x - X0) * 60 / (X1 - X0);
+      if (m > ahora) break;
+      const lv = nivelDemo(Math.floor(m / 2) * 2) / 63;
+      const w = Math.sin(x * 2.31 + h * 1.7) * 0.5 + Math.sin(x * 5.13 + h * 0.37) * 0.32 + Math.sin(x * 0.83 + h * 2.9) * 0.18;
+      const y = yc + (0.5 + lv * 13) * w;
+      if (x === X0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    if (h === a.getHours()) {
+      ctx.fillStyle = cfg.tinta;
+      ctx.beginPath();
+      ctx.arc(X0 + (a.getMinutes() + 0.5) * (X1 - X0) / 60, yc, 3.6, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+function dibujarAod() {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#8c8c8c";
+  ctx.font = "bold 92px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hora(), W / 2, H / 2 - 20);
+  ctx.fillStyle = "#2a2a2a";
+  ctx.fillRect(60, H / 2 + 50, W - 120, 1);
+}
+
+function dibujar() {
+  if ($("verAod").checked) dibujarAod();
+  else if ($("verDia").checked) dibujarDia();
+  else dibujarVivo();
+}
+
+let antes = 0;
+function bucle(ms) {
+  if (ms - antes >= 66) {                  /* 15 a second, as the watch */
+    const dt = Math.min(0.1, (ms - antes) / 1000);
+    antes = ms;
+    t += dt;
+    if (!$("verAod").checked && !$("verDia").checked) {
+      mover(dt);
+      dibujar();
+    }
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  await leerCfg();
+  /* #demo: seven seconds already written, for the screenshots */
+  if (location.hash === "#demo") {
+    for (let i = 0; i < 106; i++) { t += 0.066; mover(0.066); }
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>
