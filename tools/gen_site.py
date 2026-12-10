@@ -136,6 +136,8 @@ FACE_EXTRAS = {
                        ("face-esqueleto-tourbillon.png", "The tourbillon, six frames in a row: the balance sharp at the ends of its swing, blurred through the middle")],
     "face.pendulo": [("face-pendulo-estilos.png", "Antique wood in walnut and ebony, bronze, and modern"),
                      ("face-pendulo-variantes.png", "Turned in the hand, shaken, lying flat, and dimmed")],
+    "face.lava": [("face-lava-colores.png", "The six classic pairs: orange in purple, red in yellow, white in blue, pink in teal, green in midnight blue, embers in black"),
+                  ("face-lava-variantes.png", "Rising from the pool, a column stretching, tilted right and left, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page

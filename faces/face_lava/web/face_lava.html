@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Lámpara de lava</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Lava lamp face (docs/FACES.md). It writes one thing,
+     face_lava.cfg in dir=faces, key=value lines:
+       cera=#rrggbb              the wax
+       liquido=#rrggbb           the liquid
+       velocidad=lenta|normal|rapida
+       fluida=1|0                25 frames a second instead of 12
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview runs the same lamp as face_lava.c
+     (the same physics, field and palette), at the scene's resolution. -->
+<style>
+  [hidden] { display: none !important; }
+  .fl-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fl-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fl-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fl-ajustes { width: 100%; }
+  .fl-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fl-ajustes select { width: 100%; box-sizing: border-box; }
+  .fl-pares { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .fl-par { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+            border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+            text-align: left; font: inherit; font-size: 14px; }
+  .fl-par.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fl-muestra { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+  .fl-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fl-colores span { display: flex; gap: 6px; align-items: center; }
+  .fl-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fl-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fl-check input { accent-color: var(--accent); }
+  .fl-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Lámpara de lava</h1></div>
+  <p class="sub" data-t="bajada">Burbujas de cera que suben despacio, se estiran, se funden entre sí y
+  vuelven a caer detrás de la hora. El charco de cera se va hacia donde se inclina el reloj, y las burbujas
+  suben hacia el otro lado. Tocar una burbuja la calienta y la hace subir.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fl-arriba">
+      <canvas id="previa" class="fl-previa" width="184" height="224"></canvas>
+      <div class="fl-ajustes">
+        <label data-t="l_pares">Los colores</label>
+        <div class="fl-pares" id="pares"></div>
+
+        <label data-t="l_propios">O los tuyos</label>
+        <div class="fl-colores">
+          <span><input type="color" id="cera"><span data-t="c_cera">La cera</span></span>
+          <span><input type="color" id="liquido"><span data-t="c_liquido">El líquido</span></span>
+        </div>
+        <p class="fl-nota" id="notaClaro" data-t="nota_claro" hidden>Un líquido claro enciende casi toda la
+        pantalla AMOLED: con la pantalla encendida gasta bastante más que uno oscuro. El modo atenuado es el
+        mismo con cualquier color.</p>
+
+        <label for="velocidad" data-t="l_velocidad">La velocidad</label>
+        <select id="velocidad">
+          <option value="lenta" data-t="o_lenta">Lenta</option>
+          <option value="normal" data-t="o_normal">Normal</option>
+          <option value="rapida" data-t="o_rapida">Rápida</option>
+        </select>
+
+        <div class="fl-check"><input type="checkbox" id="fluida"><span data-t="g_fluida">Más fluida: 25 cuadros por
+        segundo en vez de 12 (gasta más batería; encenderla vale desde la próxima vez que aparece la esfera)</span></div>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Lava lamp",
+    bajada: "Blobs of wax that rise slowly, stretch, melt into each other and sink again behind the time. The pool of wax goes where the watch leans, and the blobs climb the other way. Tapping a blob warms it and sends it up.",
+    l_pares: "The colours", l_propios: "Or your own", c_cera: "The wax", c_liquido: "The liquid",
+    p_violeta: "Orange in purple", p_original: "Red in yellow, the original", p_azul: "White in blue",
+    p_turquesa: "Pink in teal", p_noche: "Green in midnight blue", p_brasa: "Embers in black (uses least)",
+    nota_claro: "A light liquid lights almost the whole AMOLED screen: with the screen lit it uses quite a lot more than a dark one. Dimmed, it is the same with any colour.",
+    l_velocidad: "The speed", o_lenta: "Slow", o_normal: "Normal", o_rapida: "Fast",
+    g_fluida: "Smoother: 25 frames a second instead of 12 (uses more battery; turning it on applies from the next time the face appears)",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Lavalampe",
+    bajada: "Wachsblasen, die langsam aufsteigen, sich dehnen, ineinander verschmelzen und hinter der Uhrzeit wieder absinken. Die Wachspfütze wandert dorthin, wohin die Uhr geneigt ist, und die Blasen steigen zur anderen Seite. Wer eine Blase antippt, wärmt sie, und sie steigt auf.",
+    l_pares: "Die Farben", l_propios: "Oder eigene", c_cera: "Das Wachs", c_liquido: "Die Flüssigkeit",
+    p_violeta: "Orange in Violett", p_original: "Rot in Gelb, das Original", p_azul: "Weiß in Blau",
+    p_turquesa: "Rosa in Türkis", p_noche: "Grün in Nachtblau", p_brasa: "Glut in Schwarz (braucht am wenigsten)",
+    nota_claro: "Eine helle Flüssigkeit schaltet fast den ganzen AMOLED-Bildschirm ein: bei eingeschaltetem Bildschirm braucht sie deutlich mehr als eine dunkle. Gedimmt ist es bei jeder Farbe gleich.",
+    l_velocidad: "Die Geschwindigkeit", o_lenta: "Langsam", o_normal: "Normal", o_rapida: "Schnell",
+    g_fluida: "Flüssiger: 25 Bilder pro Sekunde statt 12 (braucht mehr Akku; eingeschaltet gilt es ab dem nächsten Erscheinen des Zifferblatts)",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_violeta: "Naranja en violeta", p_original: "Roja en amarillo, la original", p_azul: "Blanca en azul",
+  p_turquesa: "Rosa en turquesa", p_noche: "Verde en azul noche", p_brasa: "Brasa en negro (gasta menos)"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_lava.cfg";      /* beside the face, in the flash */
+/* the classic pairs; the first is the face's default (DEF_WAX, DEF_LIQ) */
+const PARES = [
+  { id: "violeta",   cera: "#ff6a1a", liquido: "#5a189a" },
+  { id: "original",  cera: "#e02a18", liquido: "#f0a818" },
+  { id: "azul",      cera: "#f2ece0", liquido: "#1e50d0" },
+  { id: "turquesa",  cera: "#ff4a9a", liquido: "#0a9a9a" },
+  { id: "noche",     cera: "#6ae03a", liquido: "#14287a" },
+  { id: "brasa",     cera: "#ff4a12", liquido: "#1a0604" }
+];
+let cfg = { cera: PARES[0].cera, liquido: PARES[0].liquido, velocidad: "normal", fluida: false };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "cera=" + cfg.cera + "\nliquido=" + cfg.liquido + "\nvelocidad=" + cfg.velocidad +
+         "\nfluida=" + (cfg.fluida ? 1 : 0) + "\n";
+}
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  const c = (leido.cera || "").toLowerCase(), l = (leido.liquido || "").toLowerCase();
+  if (HEX.test(c)) cfg.cera = c;
+  if (HEX.test(l)) cfg.liquido = l;
+  cfg.velocidad = ["lenta", "rapida"].includes(leido.velocidad) ? leido.velocidad : "normal";
+  cfg.fluida = leido.fluida === "1";
+  $("velocidad").value = cfg.velocidad;
+  $("fluida").checked = cfg.fluida;
+  pintar();
+}
+
+function pintar() {
+  $("cera").value = cfg.cera;
+  $("liquido").value = cfg.liquido;
+  for (const b of document.querySelectorAll(".fl-par")) {
+    const p = PARES.find((q) => q.id === b.dataset.id);
+    b.classList.toggle("sel", p.cera === cfg.cera && p.liquido === cfg.liquido);
+  }
+  const [r, g, bl] = rgb(cfg.liquido);
+  $("notaClaro").hidden = 0.3 * r + 0.59 * g + 0.11 * bl < 110;
+  lampara.colores();
+}
+
+for (const p of PARES) {
+  const b = document.createElement("button");
+  b.className = "fl-par";
+  b.dataset.id = p.id;
+  const m = document.createElement("span");
+  m.className = "fl-muestra";
+  m.style.background = "radial-gradient(circle at 50% 58%, " + p.cera + " 0 42%, " + p.liquido + " 46%)";
+  const n = document.createElement("span");
+  n.dataset.t = "p_" + p.id;
+  b.append(m, n);
+  b.onclick = () => { cfg.cera = p.cera; cfg.liquido = p.liquido; pintar(); };
+  $("pares").appendChild(b);
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='p_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("cera").oninput = () => { cfg.cera = $("cera").value; pintar(); };
+$("liquido").oninput = () => { cfg.liquido = $("liquido").value; pintar(); };
+$("velocidad").onchange = () => { cfg.velocidad = $("velocidad").value; };
+$("fluida").onchange = () => { cfg.fluida = $("fluida").checked; };
+
+$("guardar").onclick = async () => {
+  cfg.velocidad = $("velocidad").value;
+  cfg.fluida = $("fluida").checked;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+function rgb(h) {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+/* ------------------------------------------------------------- preview -- */
+
+/* face_lava.c, standing, at the scene's 184x224: the same balls, heat,
+ * field and palette (without the 16.16 and the dither). */
+const lampara = (() => {
+  const SW = 184, SH = 224, CW = 93, CH = 113, NB = 32, EDGE = 128, INFL = 1.75, TH = 0.42, LIT = 14;
+  const ctx = $("previa").getContext("2d");
+  const img = ctx.createImageData(SW, SH);
+  const F = new Float32Array(CW * CH), L = new Float32Array(CW * CH);
+  const pal = new Uint8ClampedArray(NB * 256 * 3);
+  const R = [25, 22, 20, 18, 16, 15, 14, 13, 12, 11, 10, 9];
+  const balls = R.map((r) => ({ r, x: 20 + Math.random() * (SW - 40), y: SH - 20 - Math.random() * SH * 0.7,
+                                 vx: 0, vy: 0, t: Math.random(), heat: 0.75 + 0.5 * Math.random(),
+                                 ux: 0, uy: 1, s: 1, ph: Math.random() * 6.283 }));
+  let reloj = 0;
+  const sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const sc = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+
+  function colores() {
+    const wax = rgb(cfg.cera), liq = rgb(cfg.liquido), white = [255, 255, 255];
+    for (let b = 0; b < NB; b++) {
+      const t = b / (NB - 1), light = 0.12 + 0.88 * t * t;
+      const lq = sc(liq, 0.24 + 0.40 * light);
+      const core = mix(sc(wax, 0.45 + 0.55 * light), white, 0.10 * light);
+      const rim = sc(core, 0.80), hot = mix(core, white, 0.06 + 0.16 * light);
+      const ge = mix(lq, core, 0.28);
+      for (let i = 0; i < 256; i++) {
+        let c;
+        if (i < EDGE - 4) { const g = Math.pow(i / (EDGE - 4), 4); c = mix(lq, core, 0.28 * g); }
+        else if (i < EDGE + 4) c = mix(ge, rim, sm((i - (EDGE - 4)) / 8));
+        else { const u = (i - (EDGE + 4)) / (255 - (EDGE + 4)); c = u < 0.5 ? mix(rim, core, sm(u * 2)) : mix(core, hot, sm(u * 2 - 1)); }
+        pal.set(c, (b * 256 + i) * 3);
+      }
+    }
+  }
+
+  function paso(dt) {
+    const pmin = -SH / 2, span = SH;
+    for (const b of balls) {
+      const p = (b.y - SH / 2 - pmin) / span, size = 14 / b.r;
+      if (p > 0.84) b.t += dt * 0.09 * b.heat * size;
+      else if (p < 0.16) b.t -= dt * 0.10 * size;
+      else b.t -= dt * 0.012 * size;
+      b.t = Math.min(1, Math.max(0, b.t));
+      const lift = (b.t - 0.5) * 46, wander = 2.5 * Math.sin(reloj * 0.23 + b.ph);
+      let ax = -wander, ay = -lift;
+      const m = b.r * 0.55;
+      if (b.x < m) ax += (m - b.x) * 9;
+      if (b.x > SW - m) ax -= (b.x - (SW - m)) * 9;
+      if (b.y < m) ay += (m - b.y) * 9;
+      if (b.y > SH - m) ay -= (b.y - (SH - m)) * 9;
+      b.vx += ax * dt; b.vy += ay * dt;
+    }
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, rr = (a.r + b.r) * 0.8;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) + 0.01, push = (rr - d) * 3 * dt;
+        const wa = b.r * b.r / (a.r * a.r + b.r * b.r), wb = 1 - wa;
+        a.vx -= dx / d * push * wa; a.vy -= dy / d * push * wa;
+        b.vx += dx / d * push * wb; b.vy += dy / d * push * wb;
+        const k = 0.8 * dt, mvx = (a.vx - b.vx) * k, mvy = (a.vy - b.vy) * k;
+        a.vx -= mvx * wa; a.vy -= mvy * wa; b.vx += mvx * wb; b.vy += mvy * wb;
+        const h = (a.t - b.t) * 0.04 * dt;
+        a.t -= h * wa; b.t += h * wb;
+      }
+    }
+    const drag = Math.exp(-1.6 * dt);
+    for (const b of balls) {
+      b.vx *= drag; b.vy *= drag;
+      b.x = Math.min(SW + b.r * 0.3, Math.max(-b.r * 0.3, b.x + b.vx * dt));
+      b.y = Math.min(SH + b.r * 0.3, Math.max(-b.r * 0.3, b.y + b.vy * dt));
+      const v = Math.hypot(b.vx, b.vy), s = 1 + Math.min(v * 0.035, 0.75);
+      b.s += (s - b.s) * Math.min(1, dt * 3);
+      if (v > 1) {
+        const k = Math.min(1, dt * 4);
+        let ux = b.ux + (b.vx / v - b.ux) * k, uy = b.uy + (b.vy / v - b.uy) * k;
+        const n = Math.hypot(ux, uy);
+        if (n > 0.01) { b.ux = ux / n; b.uy = uy / n; }
+      }
+    }
+    reloj += dt;
+  }
+
+  function dibujar() {
+    F.fill(0); L.fill(0);
+    for (const b of balls) {
+      const Rr = b.r * INFL, ext = Rr * b.s, ia = 1 / (Rr * b.s), ip = Math.sqrt(b.s) / Rr;
+      const i0 = Math.max(0, Math.floor((b.x - ext) / 2)), i1 = Math.min(CW - 1, Math.floor((b.x + ext) / 2) + 1);
+      const j0 = Math.max(0, Math.floor((b.y - ext) / 2)), j1 = Math.min(CH - 1, Math.floor((b.y + ext) / 2) + 1);
+      for (let j = j0; j <= j1; j++) {
+        for (let i = i0; i <= i1; i++) {
+          const dx = 2 * i - b.x, dy = 2 * j - b.y;
+          const a = (dx * b.ux + dy * b.uy) * ia, p = (-dx * b.uy + dy * b.ux) * ip, q = a * a + p * p;
+          if (q < 1) { const w = (1 - q) * (1 - q); F[j * CW + i] += w; L[j * CW + i] += w * dy / b.r; }
+        }
+      }
+    }
+    const lvl = new Uint8Array(CW * CH), lit = new Float32Array(CW * CH);
+    for (let i = 0; i < CW * CH; i++) {
+      lvl[i] = Math.min(255, F[i] * EDGE / TH);
+      const s = F[i] > 0.2 * TH ? Math.max(-1, Math.min(1, L[i] / F[i])) : 0;
+      lit[i] = s * sm((F[i] / TH - 0.6) * 2.5);
+    }
+    const d = img.data;
+    for (let y = 0; y < SH; y++) {
+      const c0 = (y >> 1) * CW, c1 = (y & 1) ? c0 + CW : c0;
+      for (let x = 0; x < SW; x++) {
+        const i = x >> 1, i2 = (x & 1) ? i + 1 : i;
+        const v = (lvl[c0 + i] + lvl[c1 + i] + lvl[c0 + i2] + lvl[c1 + i2]) >> 2;
+        const l = (lit[c0 + i] + lit[c1 + i] + lit[c0 + i2] + lit[c1 + i2]) / 4;
+        const band = Math.round(Math.min(NB - 1, Math.max(0, (y + 0.5) / SH * (NB - 1) + l * LIT)));
+        const o = (y * SW + x) * 4, q = (band * 256 + v) * 3;
+        d[o] = pal[q]; d[o + 1] = pal[q + 1]; d[o + 2] = pal[q + 2]; d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    /* the time over it, as on the watch: white with a dark halo */
+    const ahora = new Date();
+    const hhmm = String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
+    ctx.font = "600 44px Montserrat, system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 6;
+    ctx.fillStyle = "#fff4ec";
+    ctx.fillText(hhmm, SW / 2, SH / 2 - 8);
+    ctx.shadowBlur = 0;
+  }
+
+  let antes = 0;
+  function cuadro(t) {
+    const dt = antes ? Math.min(0.25, (t - antes) / 1000) : 0;
+    antes = t;
+    const k = { lenta: 0.6, normal: 1, rapida: 1.7 }[cfg.velocidad] || 1;
+    let s = dt * k;
+    while (s > 0) { paso(Math.min(s, 0.05)); s -= 0.05; }
+    dibujar();
+    requestAnimationFrame(cuadro);
+  }
+  colores();
+  for (let i = 0; i < 800; i++) paso(0.05);
+  return { colores, empezar: () => requestAnimationFrame(cuadro) };
+})();
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  lampara.empezar();
+});
+</script>
+</body>
+</html>
