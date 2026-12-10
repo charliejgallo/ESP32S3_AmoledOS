@@ -1313,9 +1313,9 @@ static void strokes_levels(zen_t *z)
         if (!st->t) continue;
         uint8_t l = level_of(fade_of(z, st->t, now));
         if (l == 0) {
-            st->t = 0;
-            st->n = 0;
-            z->fw[s + 1] = 0;
+            /* its cells too, or a new stroke in this slot would bring
+             * them back */
+            stroke_clear(z, s);
             z->save_due = true;
             z->save_at = up_ms();
         } else {
