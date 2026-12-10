@@ -153,17 +153,3 @@ degrees. The simulator's accelerometer has no shake, so these help:
 ```bash
 PENDULO_SACUDIDA=2000 PENDULO_BENCH=1 AOS_SIM_FACE=face.pendulo AOS_SIM_KEYS="pose:3" ./build/amoledos_sim
 ```
-
-## For the general README
-
-**Péndulo**, a pendulum clock: the time on its dial and, behind the glass
-of the case's door, a pendulum that really swings, with the accelerometer's
-gravity, so it always hangs towards the ground however the watch is turned
-in the hand. An escapement's push keeps it beating; shake the watch and it
-knocks against the case and calms down again. Antique wood, bronze or
-modern, and the colours, from its page in the portal; a tick-tock on the
-speaker if you want it.
-
-| <img src="docs/img/face-pendulo.png" width="110"> |
-|---|
-| [péndulo](faces/face_pendulo/README.md) |

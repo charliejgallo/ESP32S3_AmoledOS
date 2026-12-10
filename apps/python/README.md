@@ -322,12 +322,3 @@ app uses the name to say what it runs, and is not affiliated with or
 endorsed by the PSF. Its icon is the REPL's prompt, `>>>`, and not the
 Python logo. MicroPython is Damien George's project, MIT-licensed
 (`main/upy/LICENSE`); JetBrains Mono is under the SIL Open Font License 1.1.
-
-## Row for the general README
-
-For the section "Written in Lua, on the watch", after Lua's two rows, or as
-a section of its own:
-
-```markdown
-| <img src="docs/img/app-python-salida.png" width="200"><br>**Python** — MicroPython 1.29: the watch runs scripts and shows what they print, a traceback in red and never a reboot; ■ stops one, ↻ runs it again. | <img src="docs/img/portal-python.png" width="200"><br>They are written in the portal's own page, `/python`: an editor that indents as Python wants, *Save and run on the watch*, and what the watch printed below it. | <img src="docs/img/app-python-pelotas.png" width="200"><br>A script that uses the `aos` module draws on the whole screen with Lua's module: this is `pelota.lua` line for line. More in [apps/python/README.md](apps/python/README.md). |
-```

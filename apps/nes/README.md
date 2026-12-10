@@ -150,7 +150,3 @@ nofrendo is under the GNU Library GPL v2 (see
 like the rest of AmoledOS, and the `.so`, which links them together, is
 distributed under the terms of nofrendo's licence. The games are not part
 of any of it.
-
-## Row for the general README
-
-| <img src="docs/img/app-nes-game.png" width="200"><br>**NES** — a NES emulator as an app of its own: nofrendo, from P4OS's Emulador, with the picture across the whole width at the TV's pixel shape (368 x 280) and the pad below it, the cross on the left and B and A on the right, all at one height for two thumbs. | <img src="docs/img/app-nes-menu.png" width="200"><br>Battery saves on the card every 30 s and on leaving, a quick save and its load, reset and the sound in a menu from MENÚ or the side button. The console runs on the second core and skips drawing, not playing, when the watch cannot keep up. | <img src="docs/img/app-nes-lib.png" width="200"><br>Bring your own games: `.nes` files in the card's `nes/` folder, the last one played on top. The app brings and downloads none. More in [apps/nes/README.md](apps/nes/README.md). |

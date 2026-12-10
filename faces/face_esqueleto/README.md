@@ -207,19 +207,3 @@ it `ok`.
 | `ESQ_DUMP=<dir>[,first,count]` | the aperture's box of each frame as a PPM, to look at the movement frame by frame |
 
 Only in the simulator: `getenv()` answers NULL on the board.
-
-## For the general README
-
-**Esqueleto, a mechanical watch you can see through.** Crono's partner: a
-skeletonised movement with a one-minute flying tourbillon at 6, its whole
-going train turning at its real ratios behind the hands. In the tourbillon's
-aperture the balance swings at 4 Hz, the hairspring breathes, the pallet
-fork flips and the escape wheel steps at every beat, while the cage goes
-round once a minute as the seconds hand, in eight small steps a second.
-Bridges with polished chamfers and Geneva stripes, perlage, rubies and blued
-screws; steel, gold, rose gold or black, over five backgrounds, on its page.
-
-| | |
-|---|---|
-| <img src="docs/img/face-esqueleto.png" width="110"> | <img src="docs/img/face-esqueleto-metales.png" width="420" alt="Esqueleto's four metals"> |
-| [esqueleto](faces/face_esqueleto/README.md) | steel, gold, rose gold, black |

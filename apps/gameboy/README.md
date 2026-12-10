@@ -198,9 +198,3 @@ Preferences, in `data/gameboy.prefs` on the card, with the app's own `gb_`
 prefix: `gb_sound`, `gb_pal`, `gb_last`. Translations:
 `sim/sim_fs/lang/{en,de}/demo.gameboy.lang` (38 strings) and the name in
 `_sistema.lang`.
-
-## Row for the general README
-
-```
-| <img src="docs/img/app-gameboy.png" width="200"><br>**Game Boy** — a Game Boy and Game Boy Color emulator for your own games on the card: gnuboy, P4OS's core, as an app of its own. The picture doubled to 320x288, the cross and the buttons below it for two thumbs, the watch in the hand. | <img src="docs/img/app-gameboy-libbet.png" width="200"><br>Battery saves in the format other emulators use, a quick save, and leaving keeps your place. Game Boy games in colour or on the first Game Boy's green, Grey or Pocket screen. Sound through the speaker. | <img src="docs/img/app-gameboy-menu.png" width="200"><br>The console runs on the second core and draws into three slots; LVGL's core doubles the newest and blits it to the panel, and a late frame is not drawn so the game keeps its speed. No game comes with it. More in [apps/gameboy/README.md](apps/gameboy/README.md). |
-```

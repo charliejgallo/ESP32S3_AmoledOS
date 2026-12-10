@@ -159,16 +159,3 @@ measure on the watch, with `/api/status`:
 `LAVA_SECS=<s>` runs that many seconds of lamp before the first frame
 (default 40), `LAVA_SEED=<n>` makes the balls the same every run, for
 screenshots.
-
-## For the general README
-
-**Lámpara de lava**, the time in front of a lava lamp: blobs of wax rise from
-a pool, stretch, melt into each other and sink again behind the digits, and
-the pool slides to wherever you tilt the watch while the blobs climb the
-other way; a tap on a blob warms it and sends it up. Six classic pairs of wax
-and liquid, or any two colours, and the speed, on its page in the portal; 12
-frames a second, 25 with "smoother".
-
-| <img src="docs/img/face-lava.png" width="110"> |
-|---|
-| [lámpara de lava](faces/face_lava/README.md) |

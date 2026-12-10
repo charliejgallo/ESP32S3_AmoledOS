@@ -148,16 +148,3 @@ temperatures really read lit, on the wrist and on the charger, to set the
 warm and hot marks.
 
 `face_criatura.so`: 32 KB, face ABI 1, 63 symbols.
-
-## For the general README
-
-**Criatura**, a small creature that lives on the watch's battery, under the
-time: charged it bounds about and hops, low it crawls and yawns, nearly flat
-it sleeps; on the charger it eats lightning bolts, and when the battery, the
-board or the chip run warm it sweats, hot it pants. Chispa (a spark), Pila (a
-battery on legs) or Oruga (a caterpillar), each showing the charge in its own
-body; the creature and its colours on its page.
-
-| <img src="docs/img/face-criatura.png" width="110"> |
-|---|
-| [criatura](faces/face_criatura/README.md) |

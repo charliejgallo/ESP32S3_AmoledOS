@@ -166,19 +166,3 @@ grazing light reads on the real panel, and how much the light sand costs
 against the dark one.
 
 `face_zen.so`: 24 KB, face ABI 1, 59 symbols.
-
-## For the general README
-
-**Jardín zen**, a karesansui round the time: raked sand with up to five
-stones, the rings of the rake round each stone and round the time, lines,
-waves, circles or a chequerboard across the rest, lit by a grazing light
-that picks out every grain. Drag a finger over the sand and a rake follows
-it, cutting new furrows; they fade by themselves over the hours until the
-sand is raked clean again. A quick swipe is still the launcher or the
-control centre. Sand, pattern, stones (placed by touch on the page) and how
-long a furrow lasts on its page in the portal.
-
-| |
-|---|
-| <img src="docs/img/face-zen.png" width="110"> |
-| [jardín zen](faces/face_zen/README.md) |

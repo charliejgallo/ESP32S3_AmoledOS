@@ -1,11 +1,11 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Twenty-nine watchfaces — twenty-two of
+368x448 AMOLED you can hold in your hand. Thirty-four watchfaces — twenty-seven of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, sixty-three more loaded from the microSD
-as shared objects — one of them a Lua interpreter, so a text file on the card
-is an app too, and one a street map with offline zones — a web portal with a
+accelerometer — twenty built-in apps, sixty-six more loaded from the microSD
+as shared objects — a Lua and a Python interpreter among them, so a text
+file on the card is an app too, two emulators, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
 notifications over BLE, a link between two watches over ESP-NOW with fourteen
 apps on it, and a desktop simulator that runs the same UI code so you can
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are twenty-two, most of them moved by the accelerometer.
+without a card. There are twenty-seven, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -181,6 +181,26 @@ Ojos 19 at 6 %, Sismógrafo 14 at 20 %, Ferrofluido 11 at 36 %.
 |---|---|---|---|
 | <img src="docs/img/face-ferro.png" width="110"> | <img src="docs/img/face-ojos.png" width="110"> | <img src="docs/img/face-horizonte.png" width="110"> | <img src="docs/img/face-sismografo.png" width="110"> |
 | [ferrofluido](faces/face_ferro/README.md) | [ojos](faces/face_ojos/README.md) | [horizonte](faces/face_horizonte/README.md) | [sismógrafo](faces/face_sismografo/README.md) |
+
+**Also in v0.22.0: five more.** **Esqueleto**, Crono's partner, a
+skeletonised movement with a one-minute flying tourbillon: the going train
+turns at its real ratios, the balance swings at 4 Hz and the cage goes round
+as the seconds hand; steel, gold, rose gold or black. **Péndulo**, a pendulum
+clock whose pendulum really swings with the accelerometer's gravity, hanging
+towards the ground however the watch is held, and knocks and calms down when
+shaken. **Lámpara de lava**, blobs of wax rising, melting and sinking behind
+the time, the pool sliding where you tilt the watch. **Jardín zen**, raked
+sand and stones round the time: a finger rakes new furrows that fade by
+themselves over the hours. **Criatura**, a small creature living on the
+battery: lively when charged, crawling when low, eating lightning on the
+charger and sweating when the watch runs warm. Measured on the board, the
+watch still: Jardín zen 0 % of the time, Péndulo 2–3 %, Esqueleto 21–23 %
+and Criatura about 25 % at 12–14 frames a second, Lámpara de lava 32–46 %.
+
+| | | | | |
+|---|---|---|---|---|
+| <img src="docs/img/face-esqueleto.png" width="110"> | <img src="docs/img/face-pendulo.png" width="110"> | <img src="docs/img/face-lava.png" width="110"> | <img src="docs/img/face-zen.png" width="110"> | <img src="docs/img/face-criatura.png" width="110"> |
+| [esqueleto](faces/face_esqueleto/README.md) | [péndulo](faces/face_pendulo/README.md) | [lámpara de lava](faces/face_lava/README.md) | [jardín zen](faces/face_zen/README.md) | [criatura](faces/face_criatura/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.
@@ -559,6 +579,17 @@ Golf's aiming map and Mila zoom with a pinch too; Control PC's mouse face is
 a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 `gesture()` callback. More in [apps/visor3d/README.md](apps/visor3d/README.md).
 
+#### New in v0.22.0
+
+Two emulators, each an app of its own, for your own games on the card (they
+bring none): the picture as large as the screen allows and the buttons below
+it, for two thumbs with the watch in the hand.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/app-nes-game.png" width="200"><br>**NES** — a NES emulator as an app of its own: nofrendo, from P4OS's Emulador, with the picture across the whole width at the TV's pixel shape (368 x 280) and the pad below it, the cross on the left and B and A on the right, all at one height for two thumbs. | <img src="docs/img/app-nes-menu.png" width="200"><br>Battery saves on the card every 30 s and on leaving, a quick save and its load, reset and the sound in a menu from MENÚ or the side button. The console runs on the second core and skips drawing, not playing, when the watch cannot keep up. | <img src="docs/img/app-nes-lib.png" width="200"><br>Bring your own games: `.nes` files in the card's `nes/` folder, the last one played on top. The app brings and downloads none. More in [apps/nes/README.md](apps/nes/README.md). |
+| <img src="docs/img/app-gameboy.png" width="200"><br>**Game Boy** — a Game Boy and Game Boy Color emulator for your own games on the card: gnuboy, P4OS's core, as an app of its own. The picture doubled to 320x288, the cross and the buttons below it for two thumbs, the watch in the hand. | <img src="docs/img/app-gameboy-libbet.png" width="200"><br>Battery saves in the format other emulators use, a quick save, and leaving keeps your place. Game Boy games in colour or on the first Game Boy's green, Grey or Pocket screen. Sound through the speaker. | <img src="docs/img/app-gameboy-menu.png" width="200"><br>The console runs on the second core and draws into three slots; LVGL's core doubles the newest and blits it to the panel, and a late frame is not drawn so the game keeps its speed. No game comes with it. More in [apps/gameboy/README.md](apps/gameboy/README.md). |
+
 #### New in v0.21.0
 
 Apps of the tanda of December 2026, each designed in the simulator and used
@@ -673,6 +704,18 @@ without which none of this works, is in [docs/LUA.md](docs/LUA.md).
 The loop is short on purpose: the portal's `/lua` page is an editor with a
 console, and while a script is running the watch watches the file it came from
 and reloads it when it changes. You save in the browser and look at the watch.
+
+#### And in Python (v0.22.0)
+
+The same idea in **MicroPython 1.29**: the watch lists the scripts of
+`/sdcard/python/apps` and runs them, showing what they print, and a mistake is
+a traceback in red, never a reboot. There is no keyboard on the watch: the
+scripts are written in the portal's own page, `/python`, and sent to the
+watch from there. They draw with an `aos` module close to Lua's.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/app-python-salida.png" width="200"><br>**Python** — MicroPython 1.29: the watch runs scripts and shows what they print, a traceback in red and never a reboot; ■ stops one, ↻ runs it again. | <img src="docs/img/portal-python.png" width="200"><br>They are written in the portal's own page, `/python`: an editor that indents as Python wants, *Save and run on the watch*, and what the watch printed below it. | <img src="docs/img/app-python-pelotas.png" width="200"><br>A script that uses the `aos` module draws on the whole screen with Lua's module: this is `pelota.lua` line for line. More in [apps/python/README.md](apps/python/README.md). |
 
 ## Two watches
 
@@ -875,6 +918,7 @@ unzip apps.zip        -d /Volumes/<sd>/apps/    # the apps, and the games' .pak 
 mv /Volumes/<sd>/apps/faces /Volumes/<sd>/faces  # the watchfaces go in /faces (v0.15.0)
 unzip lang.zip        -d /Volumes/<sd>/lang/    # English and German, current
 unzip lua-scripts.zip -d /Volumes/<sd>/lua/     # example scripts (optional)
+unzip python-scripts.zip -d /Volumes/<sd>/python/apps/  # Python examples (optional, v0.22.0)
 ```
 
 v0.6.0's release also carries `3d-models.zip`, the Visor 3D's samples, for
@@ -965,6 +1009,8 @@ into. The portal serves each one by name.
 | `faces/` | watchfaces (`face_*.so`) and their pages, copied by hand; installed into the flash at boot, so the card is only how they arrive ([FACES.md](docs/FACES.md)) | `apps.zip`'s `faces/`; the Store puts them straight into the flash |
 | `lang/<code>/` | translation packs (`en/`, `de/`), one `.lang` per app plus `_sistema.lang`; a pack on the card wins over the copy in the binary, and what it lacks comes from the binary | `lang.zip`, the Store (each app's), or `tools/install_lang.sh` ([I18N.md](docs/I18N.md)) |
 | `lua/` | Lua scripts, each one an app in the launcher | `lua-scripts.zip`, or written in the portal's `/lua` |
+| `python/apps/` | Python scripts (v0.22.0), run from the Python app | `python-scripts.zip`, or written in the portal's `/python` |
+| `nes/`, `gb/` | your own games for the NES and Game Boy emulators (v0.22.0): `.nes`, `.gb` and `.gbc`; their saves are kept in the same folder | your own, copied by hand or with the portal |
 | `3d/` | models for Visor 3D: `.stl` and `.m3d` | `apps/visor3d/models/` (v0.6.0: `3d-models.zip`), or the portal's `/3d`, which converts STL, OBJ and GLB |
 | `photos/` | JPEG, PNG and BMP for Fotos | your own |
 | `music/` | MP3 or 16-bit WAV, in folders if you like, for Música | your own |

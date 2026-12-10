@@ -3,8 +3,24 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.22.0 — 2026-12-10
 
+**Python, two emulators and nine watchfaces.** MicroPython runs scripts
+written in the portal, NES and Game Boy games play on the watch, and nine
+new faces, most of them playing with the sensors.
+
+- **Python**: MicroPython 1.29 as an app. The watch lists the scripts of
+  `/sdcard/python/apps` and runs them, a mistake is a traceback, never a
+  reboot; they are written and sent from the portal's `/python` page, with
+  no keyboard on the watch. `python-scripts.zip` brings examples.
+- **NES** and **Game Boy** (and Game Boy Color): two emulators as apps of
+  their own, for your own games in `nes/` and `gb/` on the card (none are
+  included), the picture as large as the screen allows and the buttons
+  below it.
+- **Five more watchfaces:** Esqueleto (a skeletonised movement with a flying
+  tourbillon), Péndulo (a pendulum that swings with real gravity), Lámpara de
+  lava, Jardín zen (rake the sand with a finger) and Criatura (a creature
+  that lives on the battery).
 - **Four watchfaces that read the sensors:** Ferrofluido (a magnetic drop
   that leans with the watch and grows spikes with sound), Ojos (eyes that
   follow the tilt, blink, squint at noise and sleep at night), Horizonte (a
