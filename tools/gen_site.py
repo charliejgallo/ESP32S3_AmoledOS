@@ -134,6 +134,8 @@ FACE_EXTRAS = {
                       ("face-criatura-estados.png", "Full, half, low (a yawn), nearly flat, eating, charged, hot, dimmed")],
     "face.esqueleto": [("face-esqueleto-metales.png", "The four metals: steel on black, gold on blue, rose gold on burgundy, black on smoked"),
                        ("face-esqueleto-tourbillon.png", "The tourbillon, six frames in a row: the balance sharp at the ends of its swing, blurred through the middle")],
+    "face.pendulo": [("face-pendulo-estilos.png", "Antique wood in walnut and ebony, bronze, and modern"),
+                     ("face-pendulo-variantes.png", "Turned in the hand, shaken, lying flat, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
