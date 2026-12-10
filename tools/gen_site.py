@@ -122,6 +122,8 @@ FACE_EXTRAS = {
                    ("face-crono-variantes.png", "In gold, and dimmed")],
     "face.agujas": [("face-agujas-baile.png", "A change of minute in the swirl: circles, then rays, then the time"),
                     ("face-agujas-variantes.png", "In the hand, Wall with the seconds, Amber, Sky, Bare, the date, dimmed")],
+    "face.horizonte": [("face-horizonte-estilos.png", "Analog and glass cockpit, in the Classic colours and in Night and Dusk"),
+                       ("face-horizonte-variantes.png", "In the hand nose up, just levelled with a tap, and dimmed in both styles")],
 }
 
 # JPEG pictures: no wider than this on the page
