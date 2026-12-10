@@ -53,6 +53,7 @@ in `faces/face_hello`.
 | **Eyes** (`face.ojos`) | the time under two big eyes: human, cat, robot, cartoon or owl | They **look where the watch tilts**, and glance about when it is still; **a tap on them** makes them blink, a tap beside them and they look at the finger. Lifting the watch startles them; **a loud noise** (the microphone, while the screen is lit) makes them squint; under 20 % battery they are sleepy, now and then they yawn, and **at night they sleep** with Zs rising (a tap wakes them a while). The kind, the two colours and which gestures are on are chosen on its page, `/face_ojos`. Dimmed, two grey closed lines and the time ([its README](../faces/face_ojos/README.md)). |
 | **Horizon** (`face.horizonte`) | the attitude indicator of a cockpit, the time in the middle | Sky and ground lean with the watch as the horizon of a cockpit does: turn it in your hand and the horizon stays level with the real one, tip it and it climbs or dives. **Analog**, the round instrument with a turn coordinator under it, or **glass cockpit**, a flight display with the pitch ladder, the bank arc and a heading tape; the turn indicator reads the gyroscope. Level is a reading angle (35 degrees by default); **a tap** levels it wherever it is held. Style, colours and the angle on its page, `/face_horizonte`. Dimmed, the time and the wings in grey ([its README](../faces/face_horizonte/README.md)). |
 | **Seismograph** (`face.sismografo`) | the time over a strip of paper on which a pen writes how the watch moves | The accelerometer, with gravity taken out, moves a pen on a damped spring, so a step or a jolt of the wrist leaves a trace and a knock rings and dies away; the minute is stamped on the paper as it runs. Four papers (classic, electrocardiogram, a polygraph with a pen per axis, a black one for the night), any ink, the scale (±0.05 to ±1 g) and the speed on its page, `/face_sismografo`. **A swipe sideways** (or a tap) shows the whole day as a helicorder sheet, one line an hour, from the steps the firmware counts and what the face measured, kept in the NVS. Dimmed, the time in grey and one faint line ([its README](../faces/face_sismografo/README.md)). |
+| **Creature** (`face.criatura`) | a small creature under the time that lives on the battery | Its energy is the battery's: charged it bounds about and hops, under a quarter it crawls and yawns, under a tenth it sleeps. **On the charger it eats**: lightning bolts drift down and it bites them; charged, it sits content. When the battery, the board or the chip run warm it sweats, hot it pants, and the line under it shows the temperature. **A tap on it** makes it happy, beside it and it goes there; tilting sends it downhill. Chispa (a spark), Pila (a battery on legs) or Oruga (a caterpillar), each showing the charge in its body; the creature, two colours and how early it sweats on its page, `/face_criatura`. Dimmed, it sleeps in grey ([its README](../faces/face_criatura/README.md)). |
 
 ### Home's list
 
@@ -166,6 +167,20 @@ preference. The microphone is opened as Echo opens it (lit, live, nothing over
 it, no music playing, deaf 10 s after a toast), and also not while the eyes
 sleep or with the gesture off. The eyes are drawn at the screen's resolution,
 and only when their pose changes: still eyes draw nothing.
+
+### The Creature's file, and what it reads
+
+<img src="img/face-criatura-estados.png" width="760" alt="Creature: full, half, low, nearly flat, eating, charged, hot, dimmed">
+
+The Creature's settings are `face_criatura.cfg` beside the face, `key=value`
+lines written by its page (`criatura`, `color1`, `color2`, `calor`, `fecha`,
+`bateria`); the face reads it when it is made, when the screen lights and
+every 10 s while it is lit. It keeps no preference. The battery, the
+charger's stage and the three temperatures (the battery's, the board's NTC,
+the chip's sensor) are read every three seconds lit and once a minute
+dimmed, never per frame. It draws as the Pet does, half resolution, only the
+rows it changed, and paces its frames by what it is doing: 15 a second while
+it moves or eats, 7.5 at rest, 5 tired, under 4 asleep.
 
 ## Choosing one
 
