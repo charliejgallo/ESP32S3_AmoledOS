@@ -84,11 +84,22 @@ movement is a smudge.
   180-degree symmetric (two arms, sixteen screws), drawn sharp and in five
   blurs (a box along the angle, worked out with running sums when the face
   is made); the hairspring widens its line by the same motion.
-- **A frame recomposes only the aperture's box**, 120x120: `still`, the
-  tourbillon, `over`, the hands crossing it; those 120 rows go to the panel
-  (`aos_hal_display_blit`, two strips of 20 rows in PSRAM) when nothing is
-  over the face, through LVGL otherwise. 12.5 frames a second, or 25 with
-  `fluida=1`; the host calls `frame()` every 40 ms.
+- **A frame recomposes only what moved since the last one.** On a beat
+  (the cage, the escapement and the seconds step) the aperture, 120x120;
+  between beats only the balance's disc, 60x60, since nothing else in the
+  cage moves then. Straight from `still` to the canvas, pixel by pixel, no
+  copy of the box first; where a hand or its shadow reaches into it, that
+  bit is recomposed the full way, hands and all (`ESQ_CHECK=1` in the
+  simulator compares every such frame with the box redrawn whole: 0 pixels
+  differ, at 10:09, 10:28 with the minute hand over the aperture and 5:32
+  with both). Only those columns go to the panel
+  (`aos_hal_display_blit` with its x and width, as Asteroids does; two
+  strips in PSRAM), when nothing is over the face; through LVGL otherwise.
+- **12.5 frames a second**, or 25 with `fluida=1`. The host's timer is set
+  to it: the module reads the file when it is opened, which is when the face
+  is mounted (`frame_ms` 80 or 40), so `face_fps` reads the frames drawn; a
+  change of the page while the face is up is followed by `frame()` until the
+  next mount.
 
 PSRAM: the four screens (330 KB each) and `over`'s alpha (165 KB); the cage's
 two textures (238 KB each), the escapement's six patches (257 KB), the
@@ -116,6 +127,25 @@ colours, its cage turning with the seconds.
 
 ## Measured
 
+### On the watch
+
+First measured on 2026-12-10, the watch still, before the changes below:
+`face_fps` 22-23 (the calls: the timer was at 40 ms and drew every other
+one, 12.5 a second), `face_busy` 34-36 %, internal heap 138-153 KB,
+`movement drawn in 670 ms` (dial 93, plate 60, bridges 96, wheels 75, cage
+252), twice Crono's. A frame was then some 28 ms: the 120x120 box copied,
+recomposed and sent as 120 whole rows of 368.
+
+Then, for half the `face_busy` with nothing to see: the timer at 80 ms (the
+frames it draws); between beats only the balance's 60x60 disc; the box's
+columns alone to the panel (14 400 pixels on a beat, 3 600 between, against
+44 000); the cage straight from `still`, no copy and no pass of `over` over
+the whole box; the polar textures in tiles of 4 radii by 8 angles (fewer
+cache misses in PSRAM); the third wheel in steps of 1.5 degrees (about every
+2 s). For the drawing at the start: the cage's rings and centre once a row
+instead of once a texel, its arms worked out per row, the black background
+not drawn at all. To be measured again.
+
 ### In the simulator
 
 The parts of the drawing when the face is made (`ESQ_PROF=1`), on the Mac,
@@ -124,6 +154,7 @@ in microseconds:
 | dial | plate | bridges | wheels | cage | escapement (one state) | balance | all |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 360 | 290 | 490 | 430 | 590 | 140 | 165 | 2 470 |
+| 340 | 275 | 495 | 440 | 515 | 145 | 170 | 2 370 (after the changes above) |
 
 The first version took 7 100: the polar textures worked out every texel of
 every radius, and all six states of the escapement at once. Now only the
@@ -136,10 +167,8 @@ the face comes back from an app. The watch's log says it:
 
     movement drawn in N ms (dial a, plate b, bridges c, wheels d, cage e, escapement f, balance g)
 
-A frame (`ESQ_BENCH=1`): 140-170 us on the Mac, the aperture's box only;
-120 rows sent a frame, 1 500 rows a second at 12.5 frames (3.4 screens a
-second: at the panel's 16.5 ms a screen, ~56 ms a second of blitting), double
-with `fluida=1`. The third wheel's box (about 100x100) is drawn again about
+A frame (`ESQ_BENCH=1`): 140-170 us on the Mac before, 84-86 after (65-72
+with `fluida=1`, which has more frames between beats). The third wheel's box (about 100x100) is drawn again about
 once a second, the centre wheel's every 10 s, the barrel's once a minute. The
 simulator's frame rate says nothing (in the background it is throttled to a
 few frames a second): the watch's does.
@@ -152,16 +181,16 @@ against `tools/portal_dev_server.py`: choosing gold, blue and "smoother" and
 saving writes the file, and the face, lit, took it within 10 s and drew
 itself again; the page in German and English.
 
-`face_esqueleto.so`: 40 KB, face ABI 1, 40 symbols; `build_apps.sh` gives
+`face_esqueleto.so`: 40 KB, face ABI 1, 41 symbols; `build_apps.sh` gives
 it `ok`.
 
 ### Still to measure on the watch
 
-- `movement drawn in N ms` in `/registro`: every mount pays it (back from
-  an app, the picker), and it is the most likely thing to be too slow. If it
-  is, the textures can be built over the first frames instead.
-- `face_busy` and `face_fps` in `/api/status`, at 12.5 and at 25 frames a
-  second, with the internal heap beside them.
+- `face_busy` and `face_fps` again, at 12.5 (the aim: about half of 35 %)
+  and at 25, with the internal heap.
+- `movement drawn in N ms` again: the cage's part (252 ms) should come down,
+  the rest little; the escapement's states are drawn in the first six beats
+  after a mount, so `face_busy` is higher for that second.
 - Whether the balance reads as a balance at the watch's real frame rate on
   the AMOLED, and the battery lit against Crono.
 

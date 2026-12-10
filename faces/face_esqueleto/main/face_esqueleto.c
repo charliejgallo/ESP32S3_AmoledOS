@@ -33,10 +33,13 @@
  *     balance (180-degree symmetric, in six levels of motion blur along the
  *     angle, for a part that crosses a hundred degrees in a frame);
  *     the hairspring is a formula on the same table;
- *   - a frame recomposes the aperture's box only (120x120): 'still', the
- *     cage, the balance, the hairspring, the cage's bridge, 'over', the
- *     hands, and sends those rows (aos_hal_display_blit) when nothing is over
- *     the face, as Crono does.
+ *   - a frame recomposes only what moved: on a beat the aperture (120x120),
+ *     between beats the balance's disc (60x60), straight from 'still': the
+ *     cage, the balance, the hairspring, the cage's bridge, 'over', and the
+ *     hands the full way where they reach in. Only those columns go to the
+ *     panel (aos_hal_display_blit) when nothing is over the face. 12.5
+ *     frames a second, or 25: the host's timer, set from the file when the
+ *     module is opened.
  *
  * The balance: theta = A sin(pi t / 125 ms), its sign changing every beat,
  * so it passes its centre exactly when the escapement releases. Drawn at
@@ -78,7 +81,9 @@
 #define TAU_F       6.28318531f
 #define DEG         (PI_F / 180.0f)
 
-#define FRAME_MS    40                  /* the host's timer; a draw every 2nd (or every) call */
+#define FRAME_MS    80                  /* the host's timer: 12.5 frames a second */
+#define FRAME_FLUID 40                  /* with fluida=1, when the face is mounted: 25 */
+#define R_IN        30                  /* what changes between beats: the balance's disc */
 #define BEAT_MS     125                 /* 8 beats a second */
 #define CFG_EVERY   10000
 
@@ -104,6 +109,15 @@
 #define NB          1024                /* angle bins a turn */
 #define CAGE_ROWS   58                  /* radii in the cage's textures */
 #define BAL_ROWS    29                  /* in the balance's */
+#define CAGE_ROWS4  60                  /* rounded up to whole tiles */
+#define BAL_ROWS4   32
+
+/* The polar textures are kept in tiles of 4 radii by 8 angles (128 bytes),
+ * not in rows: a row of the screen walks across radii near the centre's
+ * level and across angles above and below it, and in tiles both stay in a
+ * few cache lines. 'lg' is log2 of the columns. */
+#define TIX(ri, f, lg)  ((((ri) >> 2) << ((lg) + 2)) | (((f) >> 3) << 5) | (((ri) & 3) << 3) | ((f) & 7))
+#define LG_NB       10
 #define BAL_BINS    512                 /* half a turn: the balance is 180-degree symmetric */
 #define NBL         6                   /* its blur levels */
 
@@ -616,7 +630,8 @@ typedef struct {
     int32_t    last_epoch;
     uint32_t   sec_up;
     int32_t    shift;               /* ESQ_HORA, the simulator's */
-    uint32_t   tick;
+    uint32_t   last_draw;           /* uptime of the last frame drawn */
+    int32_t    drawn_beat;          /* the beat the aperture's outside was drawn at */
     uint32_t   cfg_ms;
 
 #ifdef AOS_SIM_BUILTIN
@@ -877,8 +892,10 @@ static void draw_dial(esq_t *c)
             float dx = x + 0.5f - CX;
             float r2 = dx * dx + dy2;
             if (fabsf(dx) < xi || r2 < deep2) {
+                if (!fc) continue;                  /* black: already */
                 /* a little noise in the step: no rings in the gradient */
-                int i = (int)(r2 * kf + (float)(hash32((uint32_t)(y * W + x)) & 255) * (1.0f / 256.0f));
+                static const uint8_t BAYER[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+                int i = (int)(r2 * kf + BAYER[(x & 3) | ((y & 3) << 2)] * (1.0f / 16.0f));
                 row[x] = fl[i > 63 ? 63 : i];
                 continue;
             }
@@ -1260,7 +1277,7 @@ static float wheel_angle(int which, int32_t st)
     switch (which) {
     case WH_BARREL: return -st * 0.75f;            /* 0.75 degree a minute */
     case WH_CENTER: return st * 1.0f;              /* the minute hand's */
-    case WH_THIRD:  return -st * 0.75f;            /* 480 steps in 7.5 min */
+    case WH_THIRD:  return -st * 1.5f;             /* 240 steps in 7.5 min */
     default:        return 0;
     }
 }
@@ -1312,22 +1329,39 @@ static inline void tx_over(uint32_t *dst, uint16_t col, float cov)
 }
 
 /* An arm of the cage: centred on angle 'a0' (degrees), from r0 to r1, its
- * half width w0 to w1, bent by 'bend' degrees at the outer end. Inside
- * distance in px, for a texel at (r, angle a). */
+ * half width w0 to w1, bent by 'bend' degrees at the outer end. */
 static inline float arm_c(float r, float a0, float r0, float r1, float bend)
 {
     float t = clampf((r - r0) / (r1 - r0), 0, 1);
     return a0 + bend * t * t;
 }
 
-static inline float arm_e(float r, float a, float a0, float r0, float r1, float w0, float w1, float bend)
+/* An arm on one row: its centre angle, half width and how far in from its
+ * ends, worked out once a row instead of once a texel. */
+typedef struct {
+    float c, hw, lim;
+    bool  on;
+} rarm_t;
+
+static rarm_t rarm(float r, float a0, float r0, float r1, float w0, float w1, float bend)
 {
-    if (r < r0 - 1 || r > r1 + 1) return -9;
+    rarm_t m = { 0, 0, 0, false };
+    if (r < r0 - 1 || r > r1 + 1) return m;
     float t = (r - r0) / (r1 - r0);
-    float d = a - arm_c(r, a0, r0, r1, bend);
-    d -= 360.0f * floorf(d / 360.0f + 0.5f);
-    float hw = w0 + (w1 - w0) * t;
-    return LV_MIN(hw - fabsf(d) * DEG * r, LV_MIN(r - r0 + 1, r1 + 1 - r));
+    m.c = arm_c(r, a0, r0, r1, bend);
+    m.hw = w0 + (w1 - w0) * t;
+    m.lim = LV_MIN(r - r0 + 1, r1 + 1 - r);
+    m.on = true;
+    return m;
+}
+
+static inline float rarm_e(const rarm_t *m, float a, float r)
+{
+    if (!m->on) return -9;
+    float d = a - m->c;
+    if (d > 180.0f) d -= 360.0f;
+    else if (d < -180.0f) d += 360.0f;
+    return LV_MIN(m->hw - fabsf(d) * DEG * r, m->lim);
 }
 
 /* Which texels of a row are worth working out: a row of marks, set by
@@ -1371,26 +1405,33 @@ static void build_lo(esq_t *c)
 {
     const uint16_t *lc = c->lut[M_CAGE];
     uint8_t mk[NB];
-    memset(c->t_lo, 0, CAGE_ROWS * NB * 4);
+    memset(c->t_lo, 0, CAGE_ROWS4 * NB * 4);
     for (int ri = 6; ri < CAGE_ROWS; ri++) {
         float r = ri + 0.5f;
-        if (r > 49.5f) {
-            memset(mk, 1, NB);
-        } else {
-            memset(mk, 0, NB);
-            for (int k = 0; k < 3; k++) mark_arm(mk, r, LO_ARM(k), 4.2f);
+        /* the ring is the same all round: once a row */
+        float er = LV_MIN(r - 51.0f, 56.5f - r);
+        if (er > -0.5f) {
+            uint32_t rt = 0;
+            tx_over(&rt, lc[LUT_L(er < 1.0f ? 0.4f : 0.72f)], er + 0.5f);
+            for (int fj = 0; fj < NB; fj++) c->t_lo[TIX(ri, fj, LG_NB)] = rt;
         }
+        memset(mk, 0, NB);
+        for (int k = 0; k < 3; k++) mark_arm(mk, r, LO_ARM(k), 4.2f);
+        rarm_t am[3];
+        for (int k = 0; k < 3; k++) am[k] = rarm(r, LO_ARM(k), 7.0f, 56.5f, 1.6f, 3.0f, 0);
         for (int fj = 0; fj < NB; fj++) {
             if (!mk[fj]) continue;
             float a = (fj + 0.5f) * (360.0f / NB);
             float e = -9;
             for (int k = 0; k < 3; k++) {
-                e = LV_MAX(e, arm_e(r, a, LO_ARM(k), 7.0f, 56.5f, 1.6f, 3.0f, 0));
+                e = LV_MAX(e, rarm_e(&am[k], a, r));
             }
             e = LV_MAX(e, LV_MIN(r - 51.0f, 56.5f - r));
             if (e <= -0.5f) continue;
             float l = e < 1.0f ? 0.4f : 0.72f;
-            tx_over(&c->t_lo[ri * NB + fj], lc[LUT_L(l)], e + 0.5f);
+            uint32_t *t = &c->t_lo[TIX(ri, fj, LG_NB)];
+            *t = 0;
+            tx_over(t, lc[LUT_L(l)], e + 0.5f);
         }
     }
 }
@@ -1423,7 +1464,7 @@ static void build_patch(esq_t *c, int s)
         float r = ri + 0.5f;
         uint32_t *row = pt + (ri - G.patch_r0) * fw;
         for (int q = 0; q < fw; q++) {
-            row[q] = c->t_lo[ri * NB + ((G.patch_f0 + q) & (NB - 1))];
+            row[q] = c->t_lo[TIX(ri, (G.patch_f0 + q) & (NB - 1), LG_NB)];
         }
         memset(mk, 0, NB);
         mark_disc(mk, r, ex, ey, re_tip + 0.5f);
@@ -1515,42 +1556,78 @@ static void build_hi(esq_t *c)
 {
     const uint16_t *lc = c->lut[M_CAGE], *ls = c->lut[M_SCREW], *lg = c->lut[M_CHATON];
     uint16_t ruby = hex(C_RUBY), hole = rgb(40, 0, 8);
-    memset(c->t_hi, 0, CAGE_ROWS * NB * 4);
+    memset(c->t_hi, 0, CAGE_ROWS4 * NB * 4);
+    /* the ring's bevels by angle: the outer one faces out, the inner in */
+    uint16_t *bev = malloc(2 * NB * sizeof(uint16_t));
+    if (!bev) {
+        return;
+    }
+    for (int fj = 0; fj < NB; fj++) {
+        float nx = SINT[fj], ny = -COST[fj];
+        bev[fj] = lc[LUT_L(metal_light(nx * 0.7f, ny * 0.7f, 0.7f))];
+        bev[NB + fj] = lc[LUT_L(metal_light(-nx * 0.7f, -ny * 0.7f, 0.7f))];
+    }
     float ea = G.esc_a * DEG;
     float ex = G.esc_d * sinf(ea), ey = -G.esc_d * cosf(ea);
     float ka = (G.esc_a + 26.0f) * DEG;
     float kx = 54.0f * sinf(ka), ky = -54.0f * cosf(ka);
     float sta = G.stud_a * DEG;
     float stx = STUD_R * sinf(sta), sty = -STUD_R * cosf(sta);
+    float inv_kb = 1.0f / ((ex - kx) * (ex - kx) + (ey - ky) * (ey - ky));
     uint8_t mk[NB];
     for (int ri = 0; ri < CAGE_ROWS; ri++) {
         float r = ri + 0.5f;
-        if (r < 7.0f || r > 50.0f) {
-            memset(mk, 1, NB);
-        } else {
-            memset(mk, 0, NB);
-            for (int k = 0; k < 3; k++) mark_arm(mk, r, arm_c(r, k * 120.0f, HI_R0, HI_R1, HI_BEND), 2.8f);
-            mark_disc(mk, r, (kx + ex) * 0.5f, (ky + ey) * 0.5f,
-                      sqrtf((kx - ex) * (kx - ex) + (ky - ey) * (ky - ey)) * 0.5f + 3.0f);
-            mark_disc(mk, r, stx, sty, 2.5f);
-            mark_arm(mk, r, arm_c(r, G.stud_a, STUD_R, 30.0f, -12.0f), 1.0f);
+        /* what depends on the radius alone, all round: the ring, the centre's
+         * ring and its jewel. The same rules as below, without the rest. */
+        {
+            float er = LV_MIN(r - 52.0f, 57.0f - r), ec = LV_MIN(r - 2.6f, 6.2f - r);
+            float e_all = LV_MAX(er, ec);
+            if (e_all > -0.5f || r < 4.6f) {
+                const uint16_t *bv = bev + (r > 54.5f ? 0 : NB);
+                bool bevel = er >= ec && er < 1.4f;
+                uint16_t flat = lc[LUT_L(e_all < 0.9f ? 0.55f : er >= ec ? 1.05f : 1.2f)];
+                for (int fj = 0; fj < NB; fj++) {
+                    uint32_t t = 0;
+                    if (e_all > -0.5f) tx_over(&t, bevel ? bv[fj] : flat, e_all + 0.5f);
+                    if (r < 4.6f) {
+                        if (r < 3.4f) tx_over(&t, r < 0.8f ? hole : ruby, 3.4f - r + 0.5f);
+                        else tx_over(&t, lg[LUT_L(1.2f)], 4.6f - r + 0.5f);
+                    }
+                    c->t_hi[TIX(ri, fj, LG_NB)] = t;
+                }
+            }
         }
+        memset(mk, 0, NB);
+        for (int k = 0; k < 3; k++) mark_arm(mk, r, arm_c(r, k * 120.0f, HI_R0, HI_R1, HI_BEND), 2.8f);
+        mark_disc(mk, r, (kx + ex) * 0.5f, (ky + ey) * 0.5f,
+                  sqrtf((kx - ex) * (kx - ex) + (ky - ey) * (ky - ey)) * 0.5f + 3.0f);
+        mark_disc(mk, r, stx, sty, 2.5f);
+        mark_arm(mk, r, arm_c(r, G.stud_a, STUD_R, 30.0f, -12.0f), 1.0f);
+        if (r > 50.0f) {
+            mark_range(mk, -8.0f * DEG, 8.0f * DEG);                /* the pointer */
+            for (int k = 0; k < 3; k++) {                           /* the screws */
+                mark_range(mk, (60.0f + k * 120.0f - 4.5f) * DEG, (60.0f + k * 120.0f + 4.5f) * DEG);
+            }
+        }
+        rarm_t am[3], sm = rarm(r, G.stud_a, STUD_R, 30.0f, 1.0f, 1.0f, -12.0f);
+        for (int k = 0; k < 3; k++) am[k] = rarm(r, k * 120.0f, HI_R0, HI_R1, 1.3f, 2.8f, HI_BEND);
         for (int fj = 0; fj < NB; fj++) {
             if (!mk[fj]) continue;
             float a = (fj + 0.5f) * (360.0f / NB);
             float x = r * SINT[fj], y = -r * COST[fj];
-            uint32_t *t = &c->t_hi[ri * NB + fj];
+            uint32_t *t = &c->t_hi[TIX(ri, fj, LG_NB)];
+            *t = 0;
             float e = -9;
             /* the ring, a polished band with a bevel each side */
             float er = LV_MIN(r - 52.0f, 57.0f - r);
             /* the arms: lyres, bent toward their tips */
             for (int k = 0; k < 3; k++) {
-                e = LV_MAX(e, arm_e(r, a, k * 120.0f, HI_R0, HI_R1, 1.3f, 2.8f, HI_BEND));
+                e = LV_MAX(e, rarm_e(&am[k], a, r));
             }
             /* the escape wheel's cock, from the ring to its arbor */
             {
                 float bx = ex - kx, by = ey - ky;
-                float tt = clampf(((x - kx) * bx + (y - ky) * by) / (bx * bx + by * by), 0, 1);
+                float tt = clampf(((x - kx) * bx + (y - ky) * by) * inv_kb, 0, 1);
                 float qx = x - kx - bx * tt, qy = y - ky - by * tt;
                 float q2 = qx * qx + qy * qy;
                 if (q2 < 3.0f * 3.0f) e = LV_MAX(e, 2.2f - sqrtf(q2));
@@ -1563,7 +1640,7 @@ static void build_hi(esq_t *c)
                 float dx = x - stx, dy = y - sty;
                 float q2 = dx * dx + dy * dy;
                 if (q2 < 3.0f * 3.0f) e = LV_MAX(e, 1.9f - sqrtf(q2));
-                e = LV_MAX(e, arm_e(r, a, G.stud_a, STUD_R, 30.0f, 1.0f, 1.0f, -12.0f));
+                e = LV_MAX(e, rarm_e(&sm, a, r));
             }
             /* the centre: a ring round the balance's jewel */
             e = LV_MAX(e, LV_MIN(r - 2.6f, 6.2f - r));
@@ -1592,8 +1669,8 @@ static void build_hi(esq_t *c)
                 }
             }
             /* blued screws on the ring, between the arms */
-            float d60 = a - 60.0f - 120.0f * floorf((a - 60.0f) / 120.0f + 0.5f);
-            if (r > 50.0f && fabsf(d60) < 4.5f) {
+            float d60 = r > 50.0f ? a - 60.0f - 120.0f * floorf((a - 60.0f) / 120.0f + 0.5f) : 99.0f;
+            if (fabsf(d60) < 4.5f) {
                 for (int k = 0; k < 3; k++) {
                     float sa = (60.0f + k * 120.0f) * DEG;
                     float dx = x - 54.5f * sinf(sa), dy = y + 54.5f * cosf(sa);
@@ -1621,6 +1698,7 @@ static void build_hi(esq_t *c)
             }
         }
     }
+    free(bev);
 }
 
 /* The balance, sharp: a rim with sixteen screws, two arms, a roller under
@@ -1631,17 +1709,18 @@ static void build_hi(esq_t *c)
 #define BAL_SCREW   26.4f
 static const int BAL_BLUR[NBL] = { 0, 5, 14, 36, 90, 256 };
 static int bal_cols(int lv) { return lv < 2 ? BAL_BINS : BAL_BINS / 4; }
+static int bal_lg(int lv) { return lv < 2 ? 9 : 7; }
 
 static void build_balance(esq_t *c)
 {
     uint32_t *t0 = c->t_bal[0];
     const uint16_t *lb = c->lut[M_BALANCE], *lg = c->lut[M_CHATON];
-    memset(t0, 0, BAL_ROWS * BAL_BINS * 4);
+    memset(t0, 0, BAL_ROWS4 * BAL_BINS * 4);
     for (int ri = 0; ri < BAL_ROWS; ri++) {
         float r = ri + 0.5f;
         for (int fj = 0; fj < BAL_BINS; fj++) {
             float a = (fj + 0.5f) * (360.0f / NB);           /* 0..180 */
-            uint32_t *t = &t0[ri * BAL_BINS + fj];
+            uint32_t *t = &t0[TIX(ri, fj, 9)];
             float er = LV_MIN(r - BAL_RIM0, BAL_RIM1 - r);
             float d = a > 90 ? 180 - a : a;
             float ea = LV_MIN(2.1f - d * DEG * r, BAL_RIM0 + 1 - r);
@@ -1670,10 +1749,9 @@ static void build_balance(esq_t *c)
         return;
     }
     for (int ri = 0; ri < BAL_ROWS; ri++) {
-        const uint32_t *src = t0 + ri * BAL_BINS;
         acc[0] = acc[1] = acc[2] = acc[3] = 0;
         for (int i = 0; i < BAL_BINS; i++) {
-            uint32_t v = src[i];
+            uint32_t v = t0[TIX(ri, i, 9)];
             float a = (float)(v >> 16);
             uint16_t col = (uint16_t)v;
             float *o = acc + (i + 1) * 4, *p = acc + i * 4;
@@ -1684,8 +1762,8 @@ static void build_balance(esq_t *c)
         }
         const float *tot = acc + BAL_BINS * 4;
         for (int lv = 1; lv < NBL; lv++) {
-            int h = BAL_BLUR[lv], cols = bal_cols(lv), step = BAL_BINS / cols;
-            uint32_t *tl = c->t_bal[lv] + ri * cols;
+            int h = BAL_BLUR[lv], cols = bal_cols(lv), step = BAL_BINS / cols, lg = bal_lg(lv);
+            uint32_t *tl = c->t_bal[lv];
             for (int q = 0; q < cols; q++) {
                 int ctr = q * step + step / 2;
                 int n = 2 * h + 1;
@@ -1709,7 +1787,7 @@ static void build_balance(esq_t *c)
                                               (uint32_t)(sm[3] * inv + 0.5f));
                     out = texel(col, a > 255 ? 255 : a);
                 }
-                tl[q] = out;
+                tl[TIX(ri, q, lg)] = out;
             }
         }
     }
@@ -1764,7 +1842,11 @@ static inline uint16_t over_tx(uint16_t v, uint32_t t)
 #define SP_OUT      (18.2f * 16)
 #define SP_COILS    6.0f
 
-static void cage_render(esq_t *c, rect_t r)
+/* The aperture's pixels within 'r' and within 'rmax16' (16ths of a px) of
+ * its centre, over 'base' (the canvas already holding 'still', or 'still'
+ * itself), into the canvas; with 'over', what of 'over' falls there too
+ * (the ring's shadow on the cage). */
+static void cage_render(esq_t *c, rect_t r, const uint16_t *base, int rmax16, bool with_over)
 {
     rect_t b = r_and(r, CAGE_BOX);
     if (r_empty(b) || !c->t_lo) {
@@ -1776,7 +1858,7 @@ static void cage_render(esq_t *c, rect_t r)
     const uint32_t *patch = c->t_patch + (size_t)ps * (G.patch_r1 - G.patch_r0) * G.patch_fw;
     int lv = c->bal_lv;
     const uint32_t *bal = c->t_bal[lv];
-    int bshift = lv < 2 ? 0 : 2, bcols = bal_cols(lv);
+    int bshift = lv < 2 ? 0 : 2, blg = bal_lg(lv);
     int cage = c->cage_b, balb = c->bal_b;
     int pr0 = G.patch_r0, pr1 = G.patch_r1, pf0 = G.patch_f0, pfw = G.patch_fw;
     /* the hairspring, in 65536ths of a turn: where the coil crosses radius
@@ -1790,23 +1872,29 @@ static void cage_render(esq_t *c, rect_t r)
     for (int y = b.y0; y < b.y1; y++) {
         const uint32_t *pr = c->pol + (y - CAGE_BOX.y0) * CB - CAGE_BOX.x0;
         uint16_t *row = c->big + y * W;
+        const uint16_t *brow = base + y * W;
+        const uint8_t *arow = c->over_a + y * W;
+        const uint16_t *orow = c->over + y * W;
         for (int x = b.x0; x < b.x1; x++) {
             uint32_t pe = pr[x];
-            if (pe == 0xFFFFFFFFu) continue;
-            int r16 = (int)(pe >> 16), f12 = (int)(pe & 0xFFFF);
+            int r16 = (int)(pe >> 16);
+            if (pe == 0xFFFFFFFFu || r16 >= rmax16) continue;
+            int f12 = (int)(pe & 0xFFFF);
             int ri = r16 >> 4, f = f12 >> 2;
-            if (ri >= CAGE_ROWS) continue;
+            uint16_t v = brow[x];
+            if (ri >= CAGE_ROWS) {
+                goto out;
+            }
             int fc = (f - cage) & (NB - 1);
             /* the cage's bridge first: where it is opaque nothing under it counts */
-            uint32_t th = hi[ri * NB + fc];
+            uint32_t th = hi[TIX(ri, fc, LG_NB)];
             if ((th >> 16) >= 255) {
-                row[x] = (uint16_t)th;
-                continue;
+                v = (uint16_t)th;
+                goto out;
             }
-            uint16_t v = row[x];
             {
                 int k = (fc - pf0) & (NB - 1);
-                uint32_t t = (ri >= pr0 && ri < pr1 && k < pfw) ? patch[(ri - pr0) * pfw + k] : lo[ri * NB + fc];
+                uint32_t t = (ri >= pr0 && ri < pr1 && k < pfw) ? patch[(ri - pr0) * pfw + k] : lo[TIX(ri, fc, LG_NB)];
                 v = over_tx(v, t);
                 if (r16 > SP_IN - 16 && r16 < SP_OUT + 16) {
                     int u = (fc << 6) | ((f12 & 3) << 4);              /* 65536ths */
@@ -1827,9 +1915,13 @@ static void cage_render(esq_t *c, rect_t r)
                 /* the balance over its hairspring */
                 if (ri < BAL_ROWS) {
                     int fb = ((f - balb) & (BAL_BINS - 1)) >> bshift;
-                    v = over_tx(v, bal[ri * bcols + fb]);
+                    v = over_tx(v, bal[TIX(ri, fb, blg)]);
                 }
                 v = over_tx(v, th);
+            }
+        out:
+            if (with_over && arow[x]) {
+                v = mix(v, orow[x], arow[x]);
             }
             row[x] = v;
         }
@@ -1997,7 +2089,7 @@ static void render(esq_t *c, rect_t r)
             memcpy(c->big + y * W + r.x0, c->still + y * W + r.x0, (size_t)(r.x1 - r.x0) * sizeof(uint16_t));
         }
         if (r_meet(r, CAGE_BOX)) {
-            cage_render(c, r);
+            cage_render(c, r, c->big, RA * 16, false);
         }
         for (int y = r.y0; y < r.y1; y++) {
             const uint8_t *ar = c->over_a + y * W;
@@ -2034,6 +2126,44 @@ static void present(esq_t *c, rect_t r)
                 buf[i] = (uint16_t)((v >> 8) | (v << 8));
             }
             if (!aos_hal_display_blit(0, y, W, rows, buf)) {
+                break;
+            }
+        }
+        if (y >= r.y1) {
+            return;
+        }
+        r.y0 = (int16_t)y;
+    }
+    lv_area_t a = { r.x0, r.y0, r.x1 - 1, r.y1 - 1 };
+    lv_obj_invalidate_area(c->canvas, &a);
+}
+
+/* Sends just the box to the panel (columns too, x and width even), or
+ * tells LVGL about it. */
+static void present_box(esq_t *c, rect_t r)
+{
+    r.x0 &= ~1;
+    r.x1 = (int16_t)((r.x1 + 1) & ~1);
+    r = r_and(r, SCREEN);
+    if (r_empty(r)) {
+        return;
+    }
+    int w = r.x1 - r.x0;
+    if (c->strip[0] && aos_watchface_can_blit()) {
+        int per = W * STRIP / w;                    /* rows a strip holds */
+        int y = r.y0;
+        for (; y < r.y1; y += per) {
+            int rows = LV_MIN(per, r.y1 - y);
+            uint16_t *buf = c->strip[c->flip ^= 1];
+            for (int j = 0; j < rows; j++) {
+                const uint16_t *src = c->big + (y + j) * W + r.x0;
+                uint16_t *dst = buf + j * w;
+                for (int i = 0; i < w; i++) {
+                    uint16_t v = src[i];
+                    dst[i] = (uint16_t)((v >> 8) | (v << 8));
+                }
+            }
+            if (!aos_hal_display_blit(r.x0, y, w, rows, buf)) {
                 break;
             }
         }
@@ -2093,19 +2223,9 @@ static void flush(esq_t *c)
     for (int i = 0; i < c->ndirty; i++) {
         render(c, c->dirty[i]);
     }
-    if (c->strip[0] && aos_watchface_can_blit()) {
-        for (int i = 0; i < c->ndirty; i++) {
-            for (int j = i + 1; j < c->ndirty; j++) {
-                if (c->dirty[j].y0 < c->dirty[i].y1 && c->dirty[i].y0 < c->dirty[j].y1) {
-                    c->dirty[i] = r_or(c->dirty[i], c->dirty[j]);
-                    c->dirty[j] = c->dirty[--c->ndirty];
-                    j = i;
-                }
-            }
-        }
-    }
+    /* each box on its own, its columns only */
     for (int i = 0; i < c->ndirty; i++) {
-        present(c, c->dirty[i]);
+        present_box(c, c->dirty[i]);
     }
 #ifdef AOS_SIM_BUILTIN
     if (c->bench && c->ndirty && !c->aod) {
@@ -2135,6 +2255,7 @@ static void repaint(esq_t *c)
         c->box[it] = item_box(c, it);
     }
     c->drawn = true;
+    c->drawn_beat = c->beat;
     c->ndirty = 0;
     render(c, SCREEN);
     present(c, SCREEN);
@@ -2162,7 +2283,14 @@ static void draw_all(esq_t *c)
     still_box(c, SCREEN);
     t[nt++] = part_us();
     build_lo(c);
+#ifdef AOS_SIM_BUILTIN
+    uint32_t t_lo_us = part_us();
+#endif
     build_hi(c);
+#ifdef AOS_SIM_BUILTIN
+    if (getenv("ESQ_PROF")) printf("[esqueleto] us: cage's lower frame %u, its bridge %u\n",
+                                   (unsigned)(t_lo_us - t[nt - 1]), (unsigned)(part_us() - t_lo_us));
+#endif
     t[nt++] = part_us();
     /* the escapement's state now; the other five as the beats come to them */
     c->patch_ok = 0;
@@ -2360,7 +2488,7 @@ static void update_beats(esq_t *c)
     c->spring_blur = (int32_t)((hi - lo) / 360.0f * 65536.0f);
     /* the third wheel: 480 steps in 7.5 minutes */
     int64_t day_ms = (int64_t)(c->now.tm_hour * 60 + c->now.tm_min) * 60000 + ms;
-    wheel_set(c, WH_THIRD, (int32_t)((day_ms % 450000) * 480 / 450000));
+    wheel_set(c, WH_THIRD, (int32_t)((day_ms % 450000) * 240 / 450000));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2383,13 +2511,13 @@ static void *create(lv_obj_t *root)
     c->big = malloc(scr);
     c->over_a = malloc(W * H);
     c->pol = malloc(CB * CB * 4);
-    c->t_lo = malloc(CAGE_ROWS * NB * 4);
-    c->t_hi = malloc(CAGE_ROWS * NB * 4);
+    c->t_lo = malloc(CAGE_ROWS4 * NB * 4);
+    c->t_hi = malloc(CAGE_ROWS4 * NB * 4);
     geo_init();
     c->t_patch = malloc((size_t)6 * (G.patch_r1 - G.patch_r0) * G.patch_fw * 4);
     bool ok = c->under && c->still && c->over && c->big && c->over_a && c->pol && c->t_lo && c->t_hi && c->t_patch;
     for (int i = 0; i < NBL; i++) {
-        c->t_bal[i] = malloc((size_t)BAL_ROWS * bal_cols(i) * 4);
+        c->t_bal[i] = calloc((size_t)BAL_ROWS4 * bal_cols(i), 4);
         ok = ok && c->t_bal[i];
     }
     if (!ok) {
@@ -2506,13 +2634,61 @@ static void frame(void *ctx, uint32_t dt_ms)
     if (!c || c->aod) {
         return;
     }
-    /* 12.5 draws a second, or 25 */
-    if (!c->fluid && (++c->tick & 1)) {
+    /* 12.5 frames a second, or 25: the host's timer is set to it when the
+     * face is mounted; a page that asks for less meanwhile is followed here */
+    uint32_t now = up_ms();
+    if (now - c->last_draw < (c->fluid ? 30u : 60u)) {
         return;
     }
+    c->last_draw = now;
     update_beats(c);
-    dirty_add(c, CAGE_BOX);
-    flush(c);
+    patch_need(c);
+    /* Between beats only the balance's disc changes (it, its hairspring);
+     * the cage, the escapement and the seconds step on the beat. */
+    bool outer = c->beat != c->drawn_beat;
+    rect_t box = outer ? CAGE_BOX : (rect_t){ TX - R_IN, TY - R_IN, TX + R_IN, TY + R_IN };
+    if (c->ndirty || !c->drawn) {
+        /* something else moved too: the full way */
+        dirty_add(c, CAGE_BOX);
+        flush(c);
+    } else {
+#ifdef AOS_SIM_BUILTIN
+        uint32_t t0 = part_us();
+#endif
+        cage_render(c, box, c->still, (outer ? RA : R_IN) * 16, true);
+        /* where a hand (or its shadow) reaches into the box, that bit again
+         * the full way, hands and all */
+        for (int it = 0; it < IT_N; it++) {
+            rect_t m = r_and(c->box[it], box);
+            if (!r_empty(m)) {
+                render(c, m);
+            }
+        }
+        present_box(c, box);
+#ifdef AOS_SIM_BUILTIN
+        if (getenv("ESQ_CHECK")) {
+            /* the short way against the long one: the whole box again */
+            static uint16_t keep[CB * CB];
+            for (int y = 0; y < CB; y++) {
+                memcpy(keep + y * CB, c->big + (CAGE_BOX.y0 + y) * W + CAGE_BOX.x0, CB * 2);
+            }
+            render(c, CAGE_BOX);
+            int diff = 0;
+            for (int y = 0; y < CB; y++) {
+                for (int x = 0; x < CB; x++) {
+                    diff += keep[y * CB + x] != c->big[(CAGE_BOX.y0 + y) * W + CAGE_BOX.x0 + x];
+                }
+            }
+            printf("[esqueleto] check %s: %d px differ\n", outer ? "beat" : "between", diff);
+        }
+        if (c->bench) {
+            c->b_draws++;
+            c->b_rows += (uint32_t)(box.y1 - box.y0);
+            c->b_us += part_us() - t0;
+        }
+#endif
+    }
+    c->drawn_beat = c->beat;
 #ifdef AOS_SIM_BUILTIN
     if (c->dump) dump_frame(c);
 #endif
@@ -2584,6 +2760,29 @@ static void destroy(void *ctx)
     free(c);
 }
 
+/* Whether the file asks for 25 frames a second: read when the module is
+ * opened, which is when the face is mounted, so the host's timer is set to
+ * the rate. (The simulator opens nothing: its timer stays at the default and
+ * frame() follows the file.) */
+static uint16_t frame_ms_from_cfg(void)
+{
+#ifdef AOS_SIM_BUILTIN
+    return FRAME_FLUID;
+#else
+    char path[128];
+    cfg_path(path, sizeof(path));
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        return FRAME_MS;
+    }
+    char txt[256];
+    size_t got = fread(txt, 1, sizeof(txt) - 1, f);
+    fclose(f);
+    txt[got] = '\0';
+    return strstr(txt, "fluida=1") ? FRAME_FLUID : FRAME_MS;
+#endif
+}
+
 static bool esqueleto_get(aos_watchface_t *face)
 {
     face->id       = FACE_ID;
@@ -2593,7 +2792,7 @@ static bool esqueleto_get(aos_watchface_t *face)
     face->set_aod  = set_aod;
     face->destroy  = destroy;
     face->frame    = frame;
-    face->frame_ms = FRAME_MS;
+    face->frame_ms = frame_ms_from_cfg();
     return true;
 }
 
