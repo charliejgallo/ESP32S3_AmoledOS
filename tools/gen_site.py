@@ -122,6 +122,8 @@ FACE_EXTRAS = {
                    ("face-crono-variantes.png", "In gold, and dimmed")],
     "face.agujas": [("face-agujas-baile.png", "A change of minute in the swirl: circles, then rays, then the time"),
                     ("face-agujas-variantes.png", "In the hand, Wall with the seconds, Amber, Sky, Bare, the date, dimmed")],
+    "face.sismografo": [("face-sismografo-papeles.png", "The four papers: classic, electrocardiogram, polygraph and night"),
+                        ("face-sismografo-dia.png", "The whole day as a helicorder sheet, on the classic and the night paper, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
