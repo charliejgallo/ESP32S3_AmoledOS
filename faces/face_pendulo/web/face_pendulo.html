@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Péndulo</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Pendulo (docs/FACES.md). Escribe una sola cosa,
+     face_pendulo.cfg en dir=faces, lineas clave=valor:
+       estilo=madera|bronce|moderno
+       caja=#RRGGBB        la caja (en moderno, las lineas finas)
+       esfera=#RRGGBB      el fondo de la esfera
+       agujas=#RRGGBB      las agujas y los numeros
+       pendulo=#RRGGBB     el pendulo y el metal (bisel, moldura)
+       segundero=1|0
+       tictac=0|1          un tic-tac por el parlante en cada golpe
+       fluida=0|1          30 cuadros por segundo en vez de 20: gasta mas
+                           bateria; la esfera lo lee al montarse (al volver de
+                           una app, o al elegirla de nuevo)
+     Un color que falta es el del estilo. La esfera lo lee al encenderse la
+     pantalla y cada 10 s mientras esta encendida. La vista previa imita el
+     dibujo del reloj; el mouse (o el dedo) sobre ella gira el reloj. -->
+<style>
+  [hidden] { display: none !important; }
+  .pd-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .pd-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .pd-previa { width: 184px; height: 224px; border-radius: 26px; background: #000; touch-action: none;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; cursor: crosshair; }
+  .pd-ajustes { width: 100%; }
+  .pd-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .pd-ajustes select { width: 100%; box-sizing: border-box; }
+  .pd-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .pd-check input { accent-color: var(--accent); }
+  .pd-paletas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pd-paleta { width: 44px; height: 28px; border-radius: 8px; border: 0; padding: 0; cursor: pointer;
+               outline: 2px solid transparent; outline-offset: 2px; }
+  .pd-paleta.sel { outline-color: var(--accent); }
+  .pd-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 8px;
+                color: var(--dim); font-size: 13px; }
+  .pd-colores span { display: flex; gap: 6px; align-items: center; }
+  .pd-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Péndulo</h1></div>
+  <p class="sub" data-t="bajada">Un reloj de péndulo con la hora en su esfera. El péndulo oscila de verdad y la
+  gravedad sale del acelerómetro: girá el reloj en la mano y sigue colgando hacia el suelo. Si lo sacudís se
+  agita, golpea la caja y se va calmando. Un toque en la puerta de vidrio le da un empujón.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="pd-arriba">
+      <div>
+        <canvas id="previa" class="pd-previa" width="368" height="448"></canvas>
+        <p class="sub" style="max-width:184px;font-size:12px" data-t="previa_nota">Pasá el mouse o el dedo por encima para girar el reloj.</p>
+        <div class="pd-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="pd-ajustes">
+        <label for="estilo" data-t="l_estilo">Estilo</label>
+        <select id="estilo">
+          <option value="madera" data-t="o_madera">Madera antigua: nogal, esfera esmaltada y números romanos</option>
+          <option value="bronce" data-t="o_bronce">Bronce: metal cepillado, esfera champán y números arábigos</option>
+          <option value="moderno" data-t="o_moderno">Moderno: negro, una línea fina y un disco de color</option>
+        </select>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="pd-paletas" id="paletas"></div>
+        <div class="pd-colores">
+          <span><input type="color" id="caja"><span data-t="c_caja">La caja</span></span>
+          <span><input type="color" id="esfera"><span data-t="c_esfera">La esfera</span></span>
+          <span><input type="color" id="agujas"><span data-t="c_agujas">Agujas y números</span></span>
+          <span><input type="color" id="pendulo"><span data-t="c_pendulo">Péndulo y metal</span></span>
+        </div>
+
+        <div class="pd-check"><input type="checkbox" id="segundero"><span data-t="c_segundero">Segundero</span></div>
+        <div class="pd-check"><input type="checkbox" id="tictac"><span data-t="c_tictac">Tic-tac por el parlante en cada golpe del péndulo</span></div>
+        <div class="pd-check"><input type="checkbox" id="fluida"><span data-t="c_fluida">Más fluida: 30 cuadros por segundo en vez de 20, gasta más batería</span></div>
+        <p class="sub" style="margin:4px 0 0 26px" data-t="fluida_nota">Se nota la próxima vez que la esfera vuelve a la pantalla: al salir de una app, o al elegirla de nuevo.</p>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Pendulum",
+    bajada: "A pendulum clock with the time on its dial. The pendulum really swings and its gravity comes from the accelerometer: turn the watch in your hand and it keeps hanging towards the ground. Shake it and it is thrown about, knocks against the case and calms down again. A tap on the glass door gives it a push.",
+    previa_nota: "Move the mouse or your finger over it to turn the watch.",
+    ver_aod: "Show it dimmed",
+    l_estilo: "Style",
+    o_madera: "Antique wood: walnut, an enamel dial and Roman numerals",
+    o_bronce: "Bronze: brushed metal, a champagne dial and Arabic numerals",
+    o_moderno: "Modern: black, a thin line and a coloured disc",
+    l_colores: "Colours", c_caja: "The case", c_esfera: "The dial", c_agujas: "Hands and numerals",
+    c_pendulo: "Pendulum and metal",
+    c_segundero: "Seconds hand",
+    c_tictac: "Tick-tock on the speaker at every beat of the pendulum",
+    c_fluida: "More fluid: 30 frames a second instead of 20, uses more battery",
+    fluida_nota: "It shows the next time the face comes back to the screen: on leaving an app, or choosing it again.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    p_nogal: "Walnut", p_caoba: "Mahogany", p_roble: "Oak", p_ebano: "Ebony",
+    p_bronce: "Bronze", p_laton: "Brass", p_cobre: "Copper", p_peltre: "Pewter",
+    p_naranja: "Orange", p_azul: "Blue", p_verde: "Green", p_blanco: "White"
+  },
+  de: {
+    titulo: "Pendel",
+    bajada: "Eine Pendeluhr mit der Uhrzeit auf ihrem Zifferblatt. Das Pendel schwingt wirklich, und seine Schwerkraft kommt vom Beschleunigungssensor: Dreh die Uhr in der Hand, und es hängt weiter zum Boden. Schüttelst du sie, wird es herumgeworfen, schlägt ans Gehäuse und beruhigt sich wieder. Ein Tippen auf die Glastür gibt ihm einen Stoß.",
+    previa_nota: "Fahr mit der Maus oder dem Finger darüber, um die Uhr zu drehen.",
+    ver_aod: "Gedimmt ansehen",
+    l_estilo: "Stil",
+    o_madera: "Altes Holz: Nussbaum, ein Emaillezifferblatt und römische Ziffern",
+    o_bronce: "Bronze: gebürstetes Metall, ein Champagnerzifferblatt und arabische Ziffern",
+    o_moderno: "Modern: schwarz, eine feine Linie und eine farbige Scheibe",
+    l_colores: "Farben", c_caja: "Das Gehäuse", c_esfera: "Das Zifferblatt", c_agujas: "Zeiger und Ziffern",
+    c_pendulo: "Pendel und Metall",
+    c_segundero: "Sekundenzeiger",
+    c_tictac: "Ticktack über den Lautsprecher bei jedem Schlag des Pendels",
+    c_fluida: "Flüssiger: 30 Bilder pro Sekunde statt 20, braucht mehr Akku",
+    fluida_nota: "Das wirkt, sobald das Zifferblatt wieder auf den Bildschirm kommt: beim Verlassen einer App oder wenn man es neu wählt.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    p_nogal: "Nussbaum", p_caoba: "Mahagoni", p_roble: "Eiche", p_ebano: "Ebenholz",
+    p_bronce: "Bronze", p_laton: "Messing", p_cobre: "Kupfer", p_peltre: "Zinn",
+    p_naranja: "Orange", p_azul: "Blau", p_verde: "Grün", p_blanco: "Weiß"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_nogal: "Nogal", p_caoba: "Caoba", p_roble: "Roble", p_ebano: "Ébano",
+  p_bronce: "Bronce", p_laton: "Latón", p_cobre: "Cobre", p_peltre: "Peltre",
+  p_naranja: "Naranja", p_azul: "Azul", p_verde: "Verde", p_blanco: "Blanco"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_pendulo.cfg";        /* beside the face, in the flash */
+const COLORES = ["caja", "esfera", "agujas", "pendulo"];
+/* the first of each style is its own colours, the face's when none is set */
+const PALETAS = {
+  madera: [
+    { id: "p_nogal", caja: "#6b3a1e", esfera: "#efe5cf", agujas: "#1a1410", pendulo: "#d4a84a" },
+    { id: "p_caoba", caja: "#7a2a1a", esfera: "#f2ead8", agujas: "#141010", pendulo: "#e0b458" },
+    { id: "p_roble", caja: "#a8743e", esfera: "#f6f0e2", agujas: "#22180e", pendulo: "#c9a050" },
+    { id: "p_ebano", caja: "#2a2220", esfera: "#e9e2d0", agujas: "#101010", pendulo: "#d8b860" }
+  ],
+  bronce: [
+    { id: "p_bronce", caja: "#8a5a2c", esfera: "#d8bf86", agujas: "#2a1d10", pendulo: "#b98a4a" },
+    { id: "p_laton", caja: "#9c7a34", esfera: "#efe2b8", agujas: "#1c1408", pendulo: "#d8b24a" },
+    { id: "p_cobre", caja: "#9a4f2e", esfera: "#e8c3a0", agujas: "#2a140a", pendulo: "#c87a4a" },
+    { id: "p_peltre", caja: "#6c7074", esfera: "#d6d8d4", agujas: "#1a1c20", pendulo: "#a8acb0" }
+  ],
+  moderno: [
+    { id: "p_naranja", caja: "#2e2e2e", esfera: "#000000", agujas: "#f2f2f2", pendulo: "#ff6a3d" },
+    { id: "p_azul", caja: "#2e2e2e", esfera: "#000000", agujas: "#f2f2f2", pendulo: "#3da5ff" },
+    { id: "p_verde", caja: "#2e2e2e", esfera: "#000000", agujas: "#f2f2f2", pendulo: "#3dff8a" },
+    { id: "p_blanco", caja: "#3a3a3a", esfera: "#000000", agujas: "#bdbdbd", pendulo: "#ffffff" }
+  ]
+};
+const CLAVES = ["estilo", ...COLORES, "segundero", "tictac", "fluida"];
+let cfg = { estilo: "madera", ...PALETAS.madera[0], segundero: "1", tictac: "0", fluida: "0" };
+delete cfg.id;
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  let leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!PALETAS[leido.estilo]) leido.estilo = "madera";
+  /* a colour the file does not have is the style's own */
+  cfg = { ...cfg, ...PALETAS[leido.estilo][0], ...leido };
+  delete cfg.id;
+  for (const k of ["estilo", ...COLORES]) $(k).value = cfg[k];
+  $("segundero").checked = cfg.segundero !== "0";
+  $("tictac").checked = cfg.tictac === "1";
+  $("fluida").checked = cfg.fluida === "1";
+  pintarPaletas();
+  fondo = null;
+}
+
+function tomarAjustes() {
+  const antes = cfg.estilo;
+  for (const k of ["estilo", ...COLORES]) cfg[k] = $(k).value;
+  if (cfg.estilo !== antes) {
+    /* a new style starts from its own colours */
+    for (const k of COLORES) cfg[k] = $(k).value = PALETAS[cfg.estilo][0][k];
+    pintarPaletas();
+  }
+  cfg.segundero = $("segundero").checked ? "1" : "0";
+  cfg.tictac = $("tictac").checked ? "1" : "0";
+  cfg.fluida = $("fluida").checked ? "1" : "0";
+  marcarPaleta();
+  fondo = null;
+}
+
+function pintarPaletas() {
+  $("paletas").textContent = "";
+  for (const p of PALETAS[cfg.estilo]) {
+    const b = document.createElement("button");
+    b.className = "pd-paleta";
+    b.dataset.caja = p.caja;
+    b.dataset.pendulo = p.pendulo;
+    b.title = tx(p.id);
+    b.style.background = "linear-gradient(135deg, " + p.caja + " 0 45%, " + p.esfera + " 45% 70%, " + p.pendulo + " 70%)";
+    b.onclick = () => { for (const k of COLORES) $(k).value = p[k]; tomarAjustes(); };
+    $("paletas").appendChild(b);
+  }
+  marcarPaleta();
+}
+
+function marcarPaleta() {
+  for (const b of document.querySelectorAll(".pd-paleta")) {
+    b.classList.toggle("sel", b.dataset.caja === cfg.caja.toLowerCase() && b.dataset.pendulo === cfg.pendulo.toLowerCase());
+  }
+}
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+for (const k of ["estilo", "segundero", "tictac", "fluida", ...COLORES]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+$("verAod").onchange = () => { fondo = null; };
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The same geometry as the face (face_pendulo.c), in screen pixels. */
+const D = { cx: 184, cy: 124, enamel: 102, bezel: 114 };
+const V = { x0: 30, y0: 250, x1: 338, y1: 434, r: 20, frame: 10 };
+const P = { x: 184, y: 266, len: 122, bob: 25 };
+const ctx = $("previa").getContext("2d");
+let fondo = null;                       /* the still part, drawn once */
+let giro = 0, objGiro = 0, manual = 0, th = 0.25, om = 0, t = 0;
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function luz(c, l) { /* 0 black, 1 itself, 2 white, as lit() in the face */
+  const v = hex(c).map(x => l <= 1 ? x * Math.max(0, l) : x + (255 - x) * Math.min(1, l - 1));
+  return "rgb(" + v.map(Math.round).join(",") + ")";
+}
+
+$("previa").addEventListener("pointermove", (e) => {
+  const r = e.target.getBoundingClientRect();
+  objGiro = ((e.clientX - r.left) / r.width - 0.5) * 2.0;     /* +-57 degrees */
+  manual = 4;
+});
+$("previa").addEventListener("click", (e) => {
+  const r = e.target.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 368;
+  om += (x < P.x + Math.sin(th) * P.len ? 1 : -1) * 1.6;
+});
+
+function rrect(c, x0, y0, x1, y1, r) {
+  c.beginPath(); c.roundRect(x0, y0, x1 - x0, y1 - y0, r);
+}
+
+function pintarFondo() {
+  const cv = document.createElement("canvas");
+  cv.width = 368; cv.height = 448;
+  const c = cv.getContext("2d");
+  const aod = $("verAod").checked, st = cfg.estilo;
+  c.fillStyle = "#000"; c.fillRect(0, 0, 368, 448);
+  if (aod) {
+    c.fillStyle = "#505050";
+    for (let h = 0; h < 12; h++) {
+      const a = h * Math.PI / 6;
+      c.beginPath(); c.arc(D.cx + Math.sin(a) * 96, D.cy - Math.cos(a) * 96, h ? 1.8 : 2.6, 0, 7); c.fill();
+    }
+    return cv;
+  }
+  /* the case */
+  if (st === "madera") {
+    c.fillStyle = luz(cfg.caja, 0.85); c.fillRect(0, 0, 368, 448);
+    let s = 7;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let x = 0; x < 368; x += 1.5) {
+      c.strokeStyle = luz(cfg.caja, 0.6 + rnd() * 0.55); c.globalAlpha = 0.35; c.lineWidth = 1.5;
+      c.beginPath();
+      for (let y = 0; y <= 448; y += 16) c.lineTo(x + 16 * Math.sin(y * 0.0085) + 6 * Math.sin(y * 0.029 + 1.3), y);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  } else if (st === "bronce") {
+    /* a broad diagonal sheen, as on the watch */
+    const g = c.createLinearGradient(-40, 120, 300, 300);
+    g.addColorStop(0, luz(cfg.caja, 0.95)); g.addColorStop(0.38, luz(cfg.caja, 1.35)); g.addColorStop(0.75, luz(cfg.caja, 0.85));
+    g.addColorStop(1, luz(cfg.caja, 0.7));
+    c.fillStyle = g; c.fillRect(0, 0, 368, 448);
+    for (let y = 0; y < 448; y += 2) { c.fillStyle = luz(cfg.caja, 0.6 + Math.random() * 0.6); c.globalAlpha = 0.18; c.fillRect(0, y, 368, 1); }
+    c.globalAlpha = 1;
+  }
+  /* the door */
+  if (st === "moderno") {
+    c.strokeStyle = cfg.caja; c.lineWidth = 1.3; rrect(c, V.x0, V.y0, V.x1, V.y1, V.r); c.stroke();
+  } else {
+    c.fillStyle = st === "madera" ? luz(cfg.caja, 1.15) : luz(cfg.caja, 1.25);
+    rrect(c, V.x0 - V.frame, V.y0 - V.frame, V.x1 + V.frame, V.y1 + V.frame, V.r + V.frame); c.fill();
+    c.fillStyle = st === "madera" ? luz(cfg.caja, 0.4) : luz(cfg.caja, 0.22);
+    rrect(c, V.x0, V.y0, V.x1, V.y1, V.r); c.fill();
+    c.strokeStyle = cfg.pendulo; c.lineWidth = 2;
+    if (st === "madera") { rrect(c, V.x0 + 1, V.y0 + 1, V.x1 - 1, V.y1 - 1, V.r); c.stroke(); }
+    c.strokeStyle = luz(cfg.pendulo, 1.05); c.lineWidth = 1.2;
+    const rr = P.len + P.bob + 9;
+    for (let i = -6; i <= 6; i++) {
+      const a = i * 3 * Math.PI / 180, l = i === 0 ? 8 : (i % 2 ? 3.5 : 5.5);
+      c.beginPath(); c.moveTo(P.x + Math.sin(a) * rr, P.y + Math.cos(a) * rr);
+      c.lineTo(P.x + Math.sin(a) * (rr + l), P.y + Math.cos(a) * (rr + l)); c.stroke();
+    }
+    c.fillStyle = cfg.pendulo; c.fillRect(P.x - 13, V.y0 - 1, 26, 7);
+  }
+  /* the dial */
+  if (st === "moderno") {
+    c.fillStyle = cfg.esfera; c.beginPath(); c.arc(D.cx, D.cy, D.bezel - 4, 0, 7); c.fill();
+    c.strokeStyle = cfg.caja; c.lineWidth = 2; c.beginPath(); c.arc(D.cx, D.cy, D.bezel - 6, 0, 7); c.stroke();
+    c.strokeStyle = cfg.agujas; c.lineCap = "butt";
+    for (let m = 0; m < 60; m += 5) {
+      const a = m * Math.PI / 30;
+      c.lineWidth = m ? 3.4 : 5;
+      c.beginPath(); c.moveTo(D.cx + Math.sin(a) * (D.bezel - 30), D.cy - Math.cos(a) * (D.bezel - 30));
+      c.lineTo(D.cx + Math.sin(a) * (D.bezel - 14), D.cy - Math.cos(a) * (D.bezel - 14)); c.stroke();
+    }
+  } else {
+    const g = c.createLinearGradient(D.cx - D.bezel, D.cy - D.bezel, D.cx + D.bezel, D.cy + D.bezel);
+    g.addColorStop(0, luz(cfg.pendulo, 1.5)); g.addColorStop(0.5, luz(cfg.pendulo, 0.9)); g.addColorStop(1, luz(cfg.pendulo, 0.45));
+    c.fillStyle = g; c.beginPath(); c.arc(D.cx, D.cy, D.bezel, 0, 7); c.fill();
+    const e = c.createRadialGradient(D.cx, D.cy, 10, D.cx, D.cy, D.enamel);
+    e.addColorStop(0, luz(cfg.esfera, 1.03)); e.addColorStop(0.85, luz(cfg.esfera, 0.95)); e.addColorStop(1, luz(cfg.esfera, 0.75));
+    c.fillStyle = e; c.beginPath(); c.arc(D.cx, D.cy, D.enamel, 0, 7); c.fill();
+    c.strokeStyle = cfg.agujas; c.fillStyle = cfg.agujas;
+    const r0 = st === "madera" ? D.enamel - 14 : D.enamel - 12, r1 = st === "madera" ? D.enamel - 6 : D.enamel - 8;
+    for (let m = 0; m < 60; m++) {
+      const a = m * Math.PI / 30, five = m % 5 === 0;
+      c.lineWidth = five ? 2.4 : 0.9;
+      const ri = st === "bronce" && five ? D.enamel - 16 : r0;
+      c.beginPath(); c.moveTo(D.cx + Math.sin(a) * ri, D.cy - Math.cos(a) * ri);
+      c.lineTo(D.cx + Math.sin(a) * r1, D.cy - Math.cos(a) * r1); c.stroke();
+    }
+    c.textAlign = "center"; c.textBaseline = "middle";
+    const ROMANOS = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+    for (let h = 0; h < 12; h++) {
+      const a = h * Math.PI / 6;
+      c.save();
+      if (st === "madera") {
+        c.translate(D.cx + Math.sin(a) * (D.enamel - 27.5), D.cy - Math.cos(a) * (D.enamel - 27.5));
+        c.rotate(a);
+        c.font = "500 19px Montserrat, system-ui, sans-serif";
+        c.fillText(ROMANOS[h], 0, 0);
+      } else {
+        c.translate(D.cx + Math.sin(a) * (D.enamel - 32), D.cy - Math.cos(a) * (D.enamel - 32));
+        c.font = "500 21px Montserrat, system-ui, sans-serif";
+        c.fillText(h || 12, 0, 1);
+      }
+      c.restore();
+    }
+  }
+  return cv;
+}
+
+function aguja(c, ang, largo, ancho, color, cola) {
+  c.save(); c.translate(D.cx, D.cy); c.rotate(ang);
+  c.fillStyle = color;
+  if (cfg.estilo === "bronce") {
+    c.beginPath(); c.moveTo(-1.8, cola); c.lineTo(-ancho * 1.6, -largo * 0.42); c.lineTo(0, -largo);
+    c.lineTo(ancho * 1.6, -largo * 0.42); c.lineTo(1.8, cola); c.fill();
+  } else if (cfg.estilo === "madera") {
+    c.fillRect(-ancho / 2, -largo * 0.8, ancho, largo * 0.8 + cola);
+    const w = largo < 60 ? 7.5 : 4.6;
+    c.beginPath(); c.moveTo(0, -largo * (largo < 60 ? 0.56 : 0.76)); c.lineTo(w, -largo * (largo < 60 ? 0.76 : 0.86));
+    c.lineTo(0, -largo); c.lineTo(-w, -largo * (largo < 60 ? 0.76 : 0.86)); c.fill();
+  } else {
+    c.fillRect(-ancho, -largo, 2 * ancho, largo + 10);
+  }
+  c.restore();
+}
+
+function dibujar() {
+  if (!fondo) fondo = pintarFondo();
+  const aod = $("verAod").checked, st = cfg.estilo;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(fondo, 0, 0);
+  /* the pendulum */
+  const a = aod ? 0 : th;
+  const bx = P.x + Math.sin(a) * P.len, by = P.y + Math.cos(a) * P.len;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0); ctx.clip();
+  if (aod) {
+    ctx.strokeStyle = "#464646"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(bx, by - P.bob); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, by, P.bob - 1, 0, 7); ctx.stroke();
+  } else {
+    if (st !== "moderno") {
+      ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(P.x + 6, P.y + 8); ctx.lineTo(bx + 6, by + 8); ctx.stroke();
+      ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.arc(bx + 6, by + 8, P.bob + 2, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = st === "moderno" ? cfg.pendulo : luz(cfg.pendulo, 0.85);
+    ctx.lineWidth = st === "madera" ? 4.2 : st === "bronce" ? 6.5 : 2.2;
+    ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(bx, by); ctx.stroke();
+    if (st === "moderno") {
+      ctx.fillStyle = cfg.pendulo; ctx.beginPath(); ctx.arc(bx, by, P.bob, 0, 7); ctx.fill();
+      ctx.strokeStyle = luz(cfg.pendulo, 0.62); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(bx, by, P.bob * 0.62, 0, 7); ctx.stroke();
+    } else {
+      const g = ctx.createRadialGradient(bx - 8, by - 10, 2, bx, by, P.bob);
+      g.addColorStop(0, luz(cfg.pendulo, 1.7)); g.addColorStop(0.5, luz(cfg.pendulo, 1.0)); g.addColorStop(1, luz(cfg.pendulo, 0.4));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, P.bob, 0, 7); ctx.fill();
+      ctx.strokeStyle = luz(cfg.pendulo, 0.55); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(bx, by, P.bob * 0.72, 0, 7); ctx.stroke();
+    }
+    ctx.fillStyle = luz(cfg.pendulo, 1.3); ctx.beginPath(); ctx.arc(P.x, P.y, 4, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  /* the hands */
+  const ahora = new Date();
+  const h = ahora.getHours() % 12, m = ahora.getMinutes(), s = ahora.getSeconds();
+  const col = aod ? "#969696" : cfg.agujas;
+  const modo = cfg.estilo;
+  if (aod) cfg.estilo = "moderno";
+  aguja(ctx, (h * 60 + m) * Math.PI / 360, 56, cfg.estilo === "moderno" ? 3.4 : 3.8, col, 12);
+  aguja(ctx, (m * 60 + s) * Math.PI / 1800, 84, cfg.estilo === "moderno" ? 2.4 : 2.8, aod ? "#787878" : col, 16);
+  cfg.estilo = modo;
+  if (!aod && cfg.segundero !== "0") {
+    const sa = s * Math.PI / 30;
+    ctx.strokeStyle = st === "moderno" ? cfg.pendulo : cfg.agujas; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(D.cx - Math.sin(sa) * 24, D.cy + Math.cos(sa) * 24);
+    ctx.lineTo(D.cx + Math.sin(sa) * 88, D.cy - Math.cos(sa) * 88); ctx.stroke();
+  }
+  ctx.fillStyle = aod ? "#969696" : cfg.agujas;
+  ctx.beginPath(); ctx.arc(D.cx, D.cy, aod ? 4 : 5.5, 0, 7); ctx.fill();
+}
+
+/* the face's physics: gravity at 'giro' from the screen's down */
+function fisica(dt) {
+  const K = Math.PI * Math.PI, DAMP = 0.45, AMP = 14 * Math.PI / 180, MAX = 80 * Math.PI / 180;
+  const w = Math.PI, kick = w * AMP * (1 - Math.exp(-DAMP * Math.PI / (2 * w)));
+  const n = Math.ceil(dt / 0.004), hh = dt / n;
+  const gx = Math.sin(giro), gy = Math.cos(giro);
+  for (let i = 0; i < n; i++) {
+    const r0 = th - giro;
+    om += (K * (gx * Math.cos(th) - gy * Math.sin(th)) - DAMP * om) * hh;
+    th += om * hh;
+    const r1 = th - giro;
+    if (Math.abs(r1) < 0.6 && (r0 < 0) !== (r1 < 0)) om += om >= 0 ? kick : -kick;
+    if (th > MAX) { th = MAX; if (om > 0) om = -om * 0.35; }
+    if (th < -MAX) { th = -MAX; if (om < 0) om = -om * 0.35; }
+  }
+}
+
+let antes = 0;
+function bucle(ms) {
+  const paso = cfg.fluida === "1" ? 33 : 50;          /* 30 or 20 a second, as the watch */
+  if (ms - antes >= paso) {
+    const dt = Math.min(0.1, (ms - antes) / 1000);
+    antes = ms; t += dt;
+    if (manual > 0) manual -= dt;
+    else objGiro = 0.35 * Math.sin(t * 0.25);
+    const nuevo = giro + (objGiro - giro) * (1 - Math.exp(-dt / 0.12));
+    th += 0.85 * (nuevo - giro);                      /* turning the case does not turn the pendulum */
+    giro = nuevo;
+    if (!$("verAod").checked) fisica(dt);
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>

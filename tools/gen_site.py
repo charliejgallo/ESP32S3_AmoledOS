@@ -130,6 +130,8 @@ FACE_EXTRAS = {
                        ("face-horizonte-variantes.png", "In the hand nose up, just levelled with a tap, and dimmed in both styles")],
     "face.sismografo": [("face-sismografo-papeles.png", "The four papers: classic, electrocardiogram, polygraph and night"),
                         ("face-sismografo-dia.png", "The whole day as a helicorder sheet, on the classic and the night paper, and dimmed")],
+    "face.pendulo": [("face-pendulo-estilos.png", "Antique wood in walnut and ebony, bronze, and modern"),
+                     ("face-pendulo-variantes.png", "Turned in the hand, shaken, lying flat, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
