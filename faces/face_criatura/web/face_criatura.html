@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Criatura</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Criatura (docs/FACES.md). Escribe una sola cosa,
+     face_criatura.cfg en dir=faces, lineas clave=valor:
+       criatura=chispa|pila|oruga
+       color1=#RRGGBB          el cuerpo (Pila: la carga)
+       color2=#RRGGBB          el brillo (Pila: la carcasa; Oruga: las luces)
+       calor=baja|media|alta   desde cuantos grados transpira
+       fecha=1|0
+       bateria=1|0             la linea del porcentaje, abajo
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. La vista previa dibuja la criatura con las mismas formas que
+     face_criatura.c. -->
+<style>
+  [hidden] { display: none !important; }
+  .fc-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fc-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fc-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fc-ajustes { width: 100%; }
+  .fc-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fc-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .fc-check input { accent-color: var(--accent); }
+  .fc-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fc-tipo { padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .fc-tipo.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fc-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fc-colores span { display: flex; gap: 6px; align-items: center; }
+  .fc-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fc-probar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 200px; }
+  .fc-probar button { padding: 4px 8px; font-size: 12px; }
+  .fc-probar button.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fc-sub { margin: 2px 0 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Criatura</h1></div>
+  <p class="sub" data-t="bajada">Un bichito que vive de la batería del reloj. Con carga está activo y juguetón;
+  con poca se arrastra y bosteza; en el cargador come rayos, y si el reloj se calienta, transpira.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fc-arriba">
+      <div>
+        <canvas id="previa" class="fc-previa" width="368" height="448"></canvas>
+        <div class="fc-probar" id="estados"></div>
+      </div>
+      <div class="fc-ajustes">
+        <label data-t="l_criatura">La criatura</label>
+        <div class="fc-tipos" id="tipos"></div>
+        <p class="sub fc-sub" id="nota_tipo"></p>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="fc-colores">
+          <span><input type="color" id="color1"><span id="t_color1"></span></span>
+          <span><input type="color" id="color2"><span id="t_color2"></span></span>
+          <button id="porDefecto" data-t="por_defecto">Los de siempre</button>
+        </div>
+
+        <label data-t="l_calor">Transpira</label>
+        <select id="calor">
+          <option value="baja" data-t="o_baja">Tarde: con la batería a 42 °C</option>
+          <option value="media" data-t="o_media">Normal: con la batería a 38 °C</option>
+          <option value="alta" data-t="o_alta">Pronto: con la batería a 34 °C</option>
+        </select>
+        <p class="sub fc-sub" data-t="calor_nota">Mira la batería, la placa y el chip; el que esté más caliente manda. Abajo se ve la temperatura mientras transpira.</p>
+
+        <div class="fc-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+        <div class="fc-check"><input type="checkbox" id="bateria"><span data-t="c_bateria">Mostrar el porcentaje de batería</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Creature",
+    bajada: "A little creature that lives on the watch's battery. Charged, it is lively and playful; low, it crawls and yawns; on the charger it eats lightning, and if the watch runs warm, it sweats.",
+    l_criatura: "The creature",
+    k_chispa: "Spark", k_pila: "Battery", k_oruga: "Caterpillar",
+    n_chispa: "A spark with a flame for a crest: its glow and its flame are the charge.",
+    n_pila: "A battery on legs: the window in its belly fills with the charge.",
+    n_oruga: "A caterpillar: its segments light up one by one with the charge.",
+    l_colores: "Colours", c_cuerpo: "The body", c_brillo: "The glow", c_carga: "The charge",
+    c_carcasa: "The shell", c_luces: "The lights", por_defecto: "The usual ones",
+    l_calor: "It sweats",
+    o_baja: "Late: with the battery at 42 °C", o_media: "Normal: with the battery at 38 °C",
+    o_alta: "Early: with the battery at 34 °C",
+    calor_nota: "It watches the battery, the board and the chip; the hottest one counts. The temperature shows at the bottom while it sweats.",
+    c_fecha: "Show the date", c_bateria: "Show the battery percentage",
+    e_activa: "Full", e_tranquila: "Half", e_cansada: "Low", e_dormida: "Nearly flat",
+    e_come: "Charging", e_llena: "Charged", e_calor: "Hot", e_atenuada: "Dimmed",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Wesen",
+    bajada: "Ein kleines Wesen, das vom Akku der Uhr lebt. Geladen ist es munter und verspielt; mit wenig Akku kriecht es und gähnt; am Ladegerät frisst es Blitze, und wird die Uhr warm, schwitzt es.",
+    l_criatura: "Das Wesen",
+    k_chispa: "Funke", k_pila: "Batterie", k_oruga: "Raupe",
+    n_chispa: "Ein Funke mit einer Flamme als Schopf: Leuchten und Flamme sind die Ladung.",
+    n_pila: "Eine Batterie auf Beinen: das Fenster im Bauch füllt sich mit der Ladung.",
+    n_oruga: "Eine Raupe: ihre Glieder leuchten eins nach dem anderen mit der Ladung auf.",
+    l_colores: "Farben", c_cuerpo: "Der Körper", c_brillo: "Das Leuchten", c_carga: "Die Ladung",
+    c_carcasa: "Das Gehäuse", c_luces: "Die Lichter", por_defecto: "Die üblichen",
+    l_calor: "Es schwitzt",
+    o_baja: "Spät: bei 42 °C am Akku", o_media: "Normal: bei 38 °C am Akku",
+    o_alta: "Früh: bei 34 °C am Akku",
+    calor_nota: "Es achtet auf Akku, Platine und Chip; der wärmste zählt. Solange es schwitzt, steht die Temperatur unten.",
+    c_fecha: "Das Datum zeigen", c_bateria: "Den Akkustand zeigen",
+    e_activa: "Voll", e_tranquila: "Halb", e_cansada: "Schwach", e_dormida: "Fast leer",
+    e_come: "Lädt", e_llena: "Geladen", e_calor: "Heiß", e_atenuada: "Gedimmt",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  k_chispa: "Chispa", k_pila: "Pila", k_oruga: "Oruga",
+  n_chispa: "Una chispa con una llama de cresta: su brillo y su llama son la carga.",
+  n_pila: "Una pila con patas: la ventana de la panza se llena con la carga.",
+  n_oruga: "Una oruga: sus anillos se encienden uno por uno con la carga.",
+  c_cuerpo: "El cuerpo", c_brillo: "El brillo", c_carga: "La carga", c_carcasa: "La carcasa", c_luces: "Las luces",
+  e_activa: "Llena", e_tranquila: "A medias", e_cansada: "Poca", e_dormida: "Casi vacía",
+  e_come: "Cargando", e_llena: "Cargada", e_calor: "Calor", e_atenuada: "Atenuada",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_criatura.cfg";      /* beside the face, in the flash */
+const CLAVES = ["criatura", "color1", "color2", "calor", "fecha", "bateria"];
+const TIPOS = ["chispa", "pila", "oruga"];
+/* the same defaults as DEF_C1 / DEF_C2 in face_criatura.c */
+const DEF = { chispa: ["#ffd447", "#4fd1ff"], pila: ["#55e07a", "#8a94a6"], oruga: ["#6ccb5f", "#ffe45c"] };
+const NOMBRES = { chispa: ["c_cuerpo", "c_brillo"], pila: ["c_carga", "c_carcasa"], oruga: ["c_cuerpo", "c_luces"] };
+
+let cfg = { criatura: "chispa", color1: "", color2: "", calor: "media", fecha: "1", bateria: "1" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.filter(k => cfg[k] !== "").map(k => k + "=" + cfg[k]).join("\n") + "\n";
+}
+
+function color(n) { return cfg["color" + n] || DEF[cfg.criatura][n - 1]; }
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!DEF[cfg.criatura]) cfg.criatura = "chispa";
+  $("calor").value = cfg.calor;
+  $("fecha").checked = cfg.fecha !== "0";
+  $("bateria").checked = cfg.bateria !== "0";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  cfg.calor = $("calor").value;
+  cfg.fecha = $("fecha").checked ? "1" : "0";
+  cfg.bateria = $("bateria").checked ? "1" : "0";
+}
+
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".fc-tipo")) b.classList.toggle("sel", b.dataset.tipo === cfg.criatura);
+  $("color1").value = color(1);
+  $("color2").value = color(2);
+  $("t_color1").textContent = tx(NOMBRES[cfg.criatura][0]);
+  $("t_color2").textContent = tx(NOMBRES[cfg.criatura][1]);
+  $("nota_tipo").textContent = tx("n_" + cfg.criatura);
+}
+
+for (const tipo of TIPOS) {
+  const b = document.createElement("button");
+  b.className = "fc-tipo";
+  b.dataset.tipo = tipo;
+  b.onclick = () => { cfg.criatura = tipo; cfg.color1 = cfg.color2 = ""; pintarAjustes(); };
+  $("tipos").appendChild(b);
+}
+$("color1").oninput = () => { cfg.color1 = $("color1").value; };
+$("color2").oninput = () => { cfg.color2 = $("color2").value; };
+$("porDefecto").onclick = () => { cfg.color1 = cfg.color2 = ""; pintarAjustes(); };
+for (const k of ["calor", "fecha", "bateria"]) $(k).onchange = tomarAjustes;
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The creature drawn as face_criatura.c draws it, in its half-resolution
+   units (the canvas is scaled by two): the same shapes, sizes and colours.
+   It stays in the middle; the states are the buttons. */
+const GROUND = 190, ctx = $("previa").getContext("2d");
+const INK = [26, 26, 30], WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t) { t = clamp(0, t, 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+const light = (c, t) => mix(c, WHITE, t), dark = (c, t) => mix(c, BLACK, t);
+let DIM = false;
+function css(c, a) {
+  const k = DIM ? 80 / 255 : 1;
+  return "rgba(" + c.map(v => Math.round(v * k)).join(",") + "," + (a === undefined ? 1 : a / 255) + ")";
+}
+function ell(x, y, rx, ry, ang, c, a) {
+  if (rx < 0.3 || ry < 0.3) return;
+  ctx.fillStyle = css(c, a);
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, ang, 0, 2 * Math.PI); ctx.fill();
+}
+const circ = (x, y, r, c, a) => ell(x, y, r, r, 0, c, a);
+function line(x0, y0, x1, y1, w, c, a) {
+  ctx.strokeStyle = css(c, a); ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+}
+function tri(x0, y0, x1, y1, x2, y2, c, a) {
+  ctx.fillStyle = css(c, a);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.fill();
+}
+function rrect(x0, y0, x1, y1, r, c) {
+  r = Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2);
+  ctx.fillStyle = css(c);
+  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, Math.max(0, r)); ctx.fill();
+}
+
+function eye(x, y, r, p) {
+  if (p.eyes === "happy") {
+    line(x - r, y + r * 0.3, x, y - r * 0.5, 1.8, INK); line(x, y - r * 0.5, x + r, y + r * 0.3, 1.8, INK); return;
+  }
+  const open = 1 - p.lid;
+  if (p.eyes === "shut" || open < 0.14) {
+    line(x - r, y + r * 0.2, x, y + r * 0.6, 1.6, INK); line(x, y + r * 0.6, x + r, y + r * 0.2, 1.6, INK); return;
+  }
+  const ry = r * 1.12 * open, cy = y + r * 1.12 - ry;
+  ell(x, cy, r + 0.8, ry + 0.8, 0, INK); ell(x, cy, r, ry, 0, WHITE);
+  const pr = Math.min(r * 0.58, ry * 0.95), px = x + p.lx * r * 0.38, py = cy + p.ly * ry * 0.3 + (1 - open) * ry * 0.2;
+  circ(px, py, pr, INK); circ(px - pr * 0.35, py - pr * 0.4, pr * 0.34, WHITE);
+  if (p.lid > 0.08) line(x - r - 0.5, cy - ry, x + r + 0.5, cy - ry, 1.6, INK);
+}
+
+function mouth(x, y, w, p) {
+  const dk = [58, 12, 18], pink = [242, 124, 142];
+  if (p.mouth === "flat") line(x - w * 0.7, y + 0.5, x + w * 0.7, y + 0.5, 1.5, INK);
+  else if (p.mouth === "open") {
+    const k = p.mk, rx = w * (0.55 + 0.35 * k), ry = 1.2 + w * 1.05 * k;
+    ell(x, y + ry * 0.4, rx, ry, 0, dk); if (ry > 2.5) ell(x, y + ry * 0.9, rx * 0.6, ry * 0.4, 0, pink);
+  } else if (p.mouth === "pant") {
+    ell(x, y + 1.5, w * 0.7, w * 0.55, 0, dk); ell(x, y + w * 0.75 + Math.sin(p.t * 14) * 0.6, w * 0.42, w * 0.6, 0, pink);
+  } else {
+    line(x - w, y - 0.8, x - w * 0.35, y + 1.4, 1.5, INK); line(x - w * 0.35, y + 1.4, x + w * 0.35, y + 1.4, 1.5, INK);
+    line(x + w * 0.35, y + 1.4, x + w, y - 0.8, 1.5, INK);
+  }
+}
+
+function cheeks(x, y, sep, p) {
+  const a = 60 + 120 * clamp(0, p.heat, 1);
+  ell(x - sep, y, 4.2, 2.4, 0, [255, 111, 127], a); ell(x + sep, y, 4.2, 2.4, 0, [255, 111, 127], a);
+}
+
+function bodyColour(c, p) {
+  const g = (c[0] * 3 + c[1] * 5 + c[2] * 2) / 10;
+  c = mix(c, dark([g, g, g], 0.15), clamp(0, (0.35 - p.e) / 0.30, 1) * 0.65);
+  c = mix(c, [255, 90, 72], clamp(0, p.heat - 0.6, 0.9) * 0.3);
+  return light(c, p.glow * 0.35);
+}
+
+const shadow = (x, rx, hop) => ell(x, GROUND + 2, Math.max(6, rx - hop * 0.3), 4, 0, BLACK, 150);
+let anchor = { x: 92, top: 140, mx: 92, my: 170, r: 25 };
+
+function chispa(p, C1, C2) {
+  const R = 25, body = bodyColour(C1, p), glow = C2, glowL = light(C2, 0.45);
+  const sq = p.sq + p.breath * 0.02, ry = R * sq, rx = R * (1 + (1 - sq) * 0.8);
+  const cx = p.x, cy = GROUND - 4 - ry - p.hop, e = p.e;
+  shadow(cx, rx * 0.9, p.hop);
+  const aura = (0.25 + 0.75 * e + p.glow * 0.8) * (DIM ? 0.4 : 1);
+  for (let i = 2; i >= 0; i--) { const k = 1.22 + 0.22 * i; ell(cx, cy - 2, rx * k, ry * k, 0, glow, Math.min(255, aura * (44 - i * 12))); }
+  if (!DIM) {
+    for (let i = -1; i <= 1; i++) {
+      let fl = (5 + 13 * e + 9 * p.glow) * (i ? 0.7 : 1) * (0.85 + 0.15 * Math.sin(p.t * 11 + i * 2.1));
+      if (p.wave > 0 && i === 0) fl *= 1.25;
+      const fx = cx + i * 7.5 + Math.sin(p.t * 7 + i) * 1.2, fy = cy - ry * 0.86 - fl * 0.4, ang = i * 0.32;
+      ell(fx, fy, 4.6 - Math.abs(i), fl * 0.62, ang, glow, 230);
+      ell(fx, fy + fl * 0.15, 2.4 - Math.abs(i) * 0.5, fl * 0.36, ang, glowL);
+    }
+  }
+  for (const s of [-1, 1]) ell(cx + s * 11, GROUND - 4 - p.hop, 7, 3.6, 0, dark(body, 0.3));
+  for (const s of [-1, 1]) {
+    let ax = cx + s * (rx - 1), ay = cy + ry * 0.15, ang = s * 0.6;
+    if (p.wave > 0 && s === 1) { ay = cy - ry * 0.35 + Math.sin(p.t * 16) * 2.5; ang = -0.6; ax += 2; }
+    else if (e < 0.25) { ay = cy + ry * 0.45; ang = s * 0.15; }
+    ell(ax, ay, 4, 7, ang, dark(body, 0.12));
+  }
+  ell(cx, cy, rx, ry, 0, body);
+  ell(cx - rx * 0.38, cy - ry * 0.45, rx * 0.3, ry * 0.2, -0.55, light(body, 0.7), 120);
+  ell(cx, cy + ry * 0.45, rx * 0.55, ry * 0.3, 0, light(body, 0.3), 90);
+  const ey = cy - ry * 0.12;
+  eye(cx - R * 0.36, ey, 5.6, p); eye(cx + R * 0.36, ey, 5.6, p);
+  cheeks(cx, cy + ry * 0.22, R * 0.58, p);
+  mouth(cx, cy + ry * 0.38, 4.2, p);
+  anchor = { x: cx, top: cy - ry, mx: cx, my: cy + ry * 0.38, r: rx };
+}
+
+function pila(p, C1, C2) {
+  const W2 = 21, H = 54 * (p.sq + p.breath * 0.015), cx = p.x, e = p.e;
+  const y1 = GROUND - 8 - p.hop, y0 = y1 - H, x0 = cx - W2, x1 = cx + W2;
+  const shell = mix(C2, [255, 90, 72], clamp(0, p.heat - 0.6, 0.9) * 0.25), shellD = dark(shell, 0.35), shellL = light(shell, 0.4);
+  let fill = C1;
+  if (e < 0.25) fill = mix([255, 77, 77], fill, e / 0.25);
+  fill = light(fill, p.glow * 0.45);
+  shadow(cx, W2 + 4, p.hop);
+  for (const s of [-1, 1]) {
+    const fx = cx + s * 9, fy = GROUND - 2.5;
+    line(cx + s * 8, y1 - 2, fx, fy - 1, 4, shellD); ell(fx + s * 1.5, fy, 5.5, 2.6, 0, shellD);
+  }
+  for (const s of [-1, 1]) {
+    const sx = cx + s * (W2 - 1), sy = y0 + H * 0.55;
+    let hx = sx + s * 7, hy = y0 + H * 0.8;
+    if (p.wave > 0 && s === 1) { hx = sx + s * 9; hy = y0 + H * 0.1 + Math.sin(p.t * 16) * 3; }
+    else if (e < 0.25) { hx = sx + s * 3; hy = y1 + 3; }
+    line(sx, sy, hx, hy, 3.2, shellD); circ(hx, hy, 2.8, shellD);
+  }
+  rrect(cx - 7, y0 - 5, cx + 7, y0 + 2, 2, shellL);
+  if (p.glow > 0.05 && !DIM) circ(cx, y0 - 6, 3 + p.glow * 4, [255, 242, 160], 200 * p.glow);
+  rrect(x0, y0, x1, y1, 9, shell);
+  line(x0 + 3, y0 + 9, x0 + 3, y1 - 9, 1.6, shellL, 170);
+  const wx0 = x0 + 4, wy0 = y0 + H * 0.47, wx1 = x1 - 4, wy1 = y1 - 4;
+  rrect(wx0, wy0, wx1, wy1, 5, [18, 22, 28]);
+  for (let i = 1; i < 4; i++) { const my = wy1 - (wy1 - wy0) * i / 4; line(wx1 - 5, my, wx1 - 2, my, 1, shellL, 120); }
+  const level = wy1 - (wy1 - wy0) * clamp(0, e, 1);
+  if (wy1 - level > 1) {
+    rrect(wx0, level, wx1, wy1, Math.min(5, (wy1 - level) / 2), fill);
+    if (wy1 - level > 4 && !DIM) ell(cx, level + 0.8, W2 - 6, 1.4, 0, light(fill, 0.5), 200);
+  }
+  const ey = y0 + H * 0.17;
+  eye(cx - 8, ey, 5, p); eye(cx + 8, ey, 5, p);
+  cheeks(cx, ey + 8.5, 13.5, p);
+  mouth(cx, y0 + H * 0.33, 3.8, p);
+  anchor = { x: cx, top: y0 - 6, mx: cx, my: y0 + H * 0.33, r: W2 };
+}
+
+function oruga(p, C1, C2) {
+  const N = 5, r = 10.5, gap = 13.5, d = 1;
+  const body = bodyColour(C1, p), bodyD = dark(body, 0.35), lt = C2;
+  const amp = (2 + 6 * p.gait) * (p.e < 0.25 ? 0.4 : 1), hx = p.x + d * 2 * gap;
+  shadow(hx - d * gap * 2.5, gap * 3.4, p.hop);
+  for (let i = N; i >= 1; i--) {
+    const sx = hx - d * (i * gap - 1), bump = Math.max(0, Math.sin(p.walk - i * 0.85)) * amp;
+    const rr = r * (1 - (i - 1) * 0.035), sy = GROUND - 3 - rr * p.sq - bump - p.hop + p.breath * 0.4 * (i & 1);
+    ell(sx - 3, GROUND - 2, 2.4, 2, 0, bodyD); ell(sx + 3, GROUND - 2, 2.4, 2, 0, bodyD);
+    ell(sx, sy, rr + 1, rr * p.sq + 1, 0, bodyD); ell(sx, sy, rr, rr * p.sq, 0, body);
+    const lit = clamp(0, p.e * N - (N - i), 1);
+    if (lit > 0) {
+      if (!DIM) circ(sx, sy - 1, rr * 1.25, lt, 255 * lit * (0.18 + 0.3 * p.glow));
+      circ(sx, sy - 1, rr * 0.48, lt, 255 * lit); circ(sx - 1, sy - 2.5, rr * 0.18, light(lt, 0.7), 255 * lit);
+    } else circ(sx, sy - 1, rr * 0.42, bodyD, 160);
+  }
+  const hr = 13.5;
+  let hy = GROUND - 4 - hr * (0.6 + 0.4 * p.sq) - Math.max(0, Math.sin(p.walk + 0.8)) * amp * 0.5 - p.hop + p.breath * 0.6;
+  if (p.e < 0.25) hy += 3;
+  const droop = p.e < 0.25 || p.eyes === "shut" ? 1 : 0;
+  for (const s of [-1, 1]) {
+    const bx = hx + s * 5 - d * 2, by = hy - hr * 0.8, sway = Math.sin(p.t * (3 + 4 * p.e) + s) * 2;
+    const tx = bx + s * 4 - d * 3 + sway + d * droop * 6, ty = by - 13 + droop * 9 + (p.wave > 0 ? -3 + Math.sin(p.t * 16 + s) * 2 : 0);
+    line(bx, by, tx, ty, 1.6, bodyD);
+    const lit = clamp(0, p.e * 2, 1);
+    if (!DIM) circ(tx, ty, 5 + p.glow * 3, lt, 60 * lit + 80 * p.glow);
+    circ(tx, ty, 2.6, mix(bodyD, lt, lit));
+  }
+  ell(hx, hy, hr + 1, hr + 1, 0, bodyD); ell(hx, hy, hr, hr, 0, body);
+  ell(hx - d * 3, hy - hr * 0.5, hr * 0.4, hr * 0.22, -0.4 * d, light(body, 0.6), 110);
+  const fx = hx + d * 3.5;
+  eye(fx - 5, hy - 2, 4.4, p); eye(fx + 5, hy - 2, 4.4, p);
+  cheeks(fx, hy + 4.5, 9, p);
+  mouth(fx + d * 1.5, hy + 6.5, 3.4, p);
+  anchor = { x: hx, top: hy - hr - 6, mx: fx + d * 1.5, my: hy + 6.5, r: hr };
+}
+
+function bolt(x, y, s, a, halo) {
+  const yel = [255, 224, 102];
+  if (halo) { circ(x, y, s * 1.5, yel, a * 14 / 255); circ(x, y, s * 1.05, yel, a * 22 / 255); }
+  tri(x + 2 * s / 9, y - s, x - 5 * s / 9, y + 1.2 * s / 9, x + 1.5 * s / 9, y + 1.2 * s / 9, yel, a);
+  tri(x - 1.5 * s / 9, y - 1.2 * s / 9, x + 5 * s / 9, y - 1.2 * s / 9, x - 2 * s / 9, y + s, yel, a);
+}
+
+/* The states the buttons show: battery, charging, temperature, as the
+   simulator's CRIATURA_DEMO. */
+const ESTADOS = {
+  activa: [85, 0, 28], tranquila: [45, 0, 28], cansada: [18, 0, 28], dormida: [6, 0, 28],
+  come: [40, 1, 30], llena: [100, 2, 30], calor: [70, 0, 47], atenuada: [70, 0, 28]
+};
+let estado = "activa", t = 0, blink = 0, blinkIn = 2, hop = 0, hopV = 0, hopIn = 1, glowK = 0, chomp = 0, yawn = 0, yawnIn = 3;
+let rayo = null, gotas = [];
+
+function paso(dt) {
+  t += dt;
+  const [pct, carga, temp] = ESTADOS[estado], e = pct / 100;
+  if ((blinkIn -= dt) <= 0) { blink = 0.14; blinkIn = 2.2 + Math.random() * 4; }
+  blink -= dt; chomp -= dt; glowK = Math.max(0, glowK - dt * 1.2);
+  if (estado === "activa" && (hopIn -= dt) <= 0 && hop <= 0) { hopV = 75; hop = 0.01; hopIn = 1 + Math.random() * 2; }
+  if (hop > 0) { hopV -= 420 * dt; hop += hopV * dt; if (hop < 0) hop = 0; }
+  if ((estado === "cansada" || estado === "dormida") && (yawnIn -= dt) <= 0) { yawn = 2.2; yawnIn = 6 + Math.random() * 6; }
+  yawn -= dt;
+  if (carga === 1) {
+    if (!rayo) rayo = { x: 92 + (Math.random() - 0.5) * 30, y: 88, ph: 0 };
+    rayo.ph += dt;
+    rayo.y = Math.min(anchor.my - 4, rayo.y + 26 * dt);
+    rayo.x += (anchor.mx - rayo.x) * dt * 1.5;
+    if (Math.abs(rayo.x - anchor.mx) < 4 && rayo.y >= anchor.my - 5) { rayo = null; chomp = 0.7; glowK = 1; }
+  } else rayo = null;
+  const heat = temp >= 44 ? 1.2 : temp >= 38 ? 0.4 : 0;
+  if (heat > 0 && Math.random() < dt / (heat >= 1 ? 0.35 : 1.0)) {
+    const s = Math.random() < 0.5 ? -1 : 1;
+    gotas.push({ x: anchor.x + s * anchor.r * (0.5 + Math.random() * 0.35), y: anchor.top + 8 + Math.random() * 6, vy: 0, life: 1.4 });
+  }
+  for (const g of gotas) { g.life -= dt; g.vy += 70 * dt; g.y += g.vy * dt; }
+  gotas = gotas.filter(g => g.life > 0 && g.y < GROUND);
+}
+
+function dibujar() {
+  const [pct, carga, temp] = ESTADOS[estado], e = pct / 100;
+  DIM = estado === "atenuada";
+  const dormida = DIM || estado === "dormida";
+  const heat = DIM ? 0 : temp >= 44 ? 1.2 : temp >= 38 ? 0.4 : 0;
+  const C1 = hex(color(1)), C2 = hex(color(2));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 368, 448);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ell(92, GROUND + 3, 82, 9, 0, mix([21, 21, 26], C2, 0.10));
+  const p = {
+    x: 92, hop, sq: dormida ? 0.74 : estado === "cansada" ? 0.84 : 1, e, glow: glowK, heat, t,
+    walk: t * 6, gait: estado === "activa" ? 0.6 : estado === "come" ? 0.3 : 0, wave: 0,
+    breath: DIM ? 0 : Math.sin(t * (dormida ? 1.3 : 2.4)),
+    lid: dormida ? 1 : estado === "cansada" ? 0.55 : estado === "llena" ? 0.35 : estado === "tranquila" ? 0.1 : heat >= 1 ? 0.3 : 0,
+    lx: 0, ly: estado === "cansada" ? 0.5 : 0, eyes: "open", mouth: "smile", mk: 0
+  };
+  if (dormida) p.eyes = "shut";
+  else if (chomp > 0 || (estado === "llena" && t % 6 < 2.5)) p.eyes = "happy";
+  if (blink > 0 && p.eyes === "open") p.lid = 1;
+  if (rayo) { p.lx = clamp(-1, (rayo.x - anchor.x) / 30, 1); p.ly = clamp(-1, (rayo.y - anchor.my + 10) / 25, 1); }
+  p.mouth = estado === "cansada" || estado === "dormida" ? "flat" : "smile";
+  if (heat >= 1) p.mouth = "pant";
+  if (yawn > 0 && !DIM) {
+    const k = 2.2 - yawn;
+    p.mouth = "open"; p.mk = 0.9 * (k < 0.5 ? k / 0.5 : k < 1.6 ? 1 : (2.2 - k) / 0.6);
+    p.lid = Math.max(p.lid, 0.85); if (p.eyes === "open" && p.mk > 0.5) p.eyes = "shut";
+  } else if (chomp > 0) { p.mouth = "open"; p.mk = Math.abs(Math.sin(chomp * Math.PI * 3.5)) * 0.7; }
+  else if (rayo && rayo.y > anchor.my - 30) { p.mouth = "open"; p.mk = 0.55; }
+  if (DIM) Object.assign(p, { hop: 0, gait: 0, mouth: "flat" });
+  ({ chispa, pila, oruga })[cfg.criatura](p, C1, C2);
+  if (rayo) bolt(rayo.x, rayo.y, 9, 255 * Math.min(1, rayo.ph * 3), true);
+  for (const g of gotas) {
+    const a = 255 * Math.min(1, g.life * 2);
+    circ(g.x, g.y, 2.3, [154, 223, 255], a); tri(g.x - 2.1, g.y - 0.6, g.x + 2.1, g.y - 0.6, g.x, g.y - 5.5, [154, 223, 255], a);
+  }
+  if (dormida) {
+    for (let i = 0; i < 3; i++) {
+      const ph = DIM ? 0.15 + i * 0.3 : (t * 0.35 + i * 0.33) % 1, s = 2.5 + ph * 3.5;
+      const zx = anchor.x + anchor.r * 0.5 + 8 + ph * 14, zy = anchor.top - ph * 30;
+      const a = 230 * (1 - ph) * Math.min(1, ph * 6), c = [216, 228, 255];
+      line(zx - s, zy - s, zx + s, zy - s, 1.5, c, a); line(zx + s, zy - s, zx - s, zy + s, 1.5, c, a); line(zx - s, zy + s, zx + s, zy + s, 1.5, c, a);
+    }
+  }
+  /* the text, in the browser's font, at the screen's resolution */
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const ahora = new Date();
+  ctx.fillStyle = DIM ? "#8a8a8a" : "#ffffff";
+  ctx.font = "500 72px Montserrat, system-ui, sans-serif";
+  ctx.fillText(String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0"), 184, 64);
+  if ($("fecha").checked) {
+    const dias = { es: ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+                   de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] }[aos.idioma()] || ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+    const meses = { es: ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"],
+                    en: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
+                    de: ["JAN", "FEB", "MÄR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEZ"] }[aos.idioma()] ||
+                  ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+    ctx.fillStyle = DIM ? "#5a5a5a" : "#9a9aa0";
+    ctx.font = "20px Montserrat, system-ui, sans-serif";
+    ctx.fillText(dias[ahora.getDay()] + " " + ahora.getDate() + " " + meses[ahora.getMonth()], 184, 124);
+  }
+  if ($("bateria").checked) {
+    const txt = pct + " %" + (heat > 0 ? "  ·  " + temp + " °C" : "");
+    ctx.fillStyle = DIM ? "#4a4a4a" : carga === 1 ? "#ffe066" : pct < 20 ? "#ff6b6b" : heat >= 1 ? "#ff9f5a" : "#8e8e93";
+    ctx.font = "16px Montserrat, system-ui, sans-serif";
+    ctx.fillText(txt, 184, 424);
+    if (carga === 1) {
+      const w = ctx.measureText(txt).width;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      bolt((184 - w / 2) / 2 - 5, 212, 6, 255, false);
+    }
+  }
+}
+
+for (const k of Object.keys(ESTADOS)) {
+  const b = document.createElement("button");
+  b.dataset.estado = k;
+  b.onclick = () => {
+    estado = k; yawn = 0; yawnIn = 1.5; hop = 0;
+    for (const o of $("estados").children) o.classList.toggle("sel", o === b);
+  };
+  $("estados").appendChild(b);
+}
+
+let antes = 0;
+function bucle(ms) {
+  if (ms - antes >= 66) {               /* 15 a second, as the watch at most */
+    paso(Math.min(0.15, (ms - antes) / 1000));
+    antes = ms;
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".fc-tipo")) b.textContent = tx("k_" + b.dataset.tipo);
+  for (const b of $("estados").children) b.textContent = tx("e_" + b.dataset.estado);
+  $("estados").children[0].classList.add("sel");
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>
