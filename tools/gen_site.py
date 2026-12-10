@@ -296,6 +296,80 @@ def cards(release, cats, apps, faces, fw_apps):
     return out
 
 
+# The two templates the "Make your own" section shows, side by side: the
+# file, the functions of it the page quotes, and its picture
+TEMPLATES = [
+    {"kind": "An app", "dir": "apps/hello_app", "file": "apps/hello_app/main/hello_app.c",
+     "funcs": ["hello_create", "hello_init"], "entry": "AOS_APP_ENTRY", "shot": "app-hello.png",
+     "what": "A screen of its own that counts taps, its own launcher icon drawn as data, strings marked "
+             "for translation, and a page in the portal that reads and writes a file on the card.",
+     "where": "the card's <code>/apps</code>, in the launcher"},
+    {"kind": "A watchface", "dir": "faces/face_hello", "file": "faces/face_hello/main/face_hello.c",
+     "funcs": ["frame", "hello_get"], "entry": "AOS_FACE_ENTRY", "shot": "face-hello.png",
+     "what": "The time and the date, a ball that rolls to wherever “down” is (the accelerometer, "
+             "in <code>frame()</code>), a tap that changes its colour, and a dimmed look.",
+     "where": "the card's <code>/faces</code>, installed into the flash, in the picker"},
+]
+
+C_KEYWORDS = {"static", "const", "void", "bool", "int", "float", "char", "return", "if", "else", "for",
+              "while", "struct", "typedef", "sizeof", "true", "false", "NULL", "uint8_t", "uint32_t",
+              "int32_t", "unsigned", "switch", "case", "break"}
+C_TOKEN = re.compile(r'(?P<com>/\*.*?\*/|//[^\n]*)|(?P<str>"(?:\\.|[^"\\])*")|(?P<pre>^[ \t]*#[^\n]*)'
+                     r'|(?P<num>\b0x[0-9A-Fa-f]+\b|\b\d+(?:\.\d+)?f?\b)|(?P<word>\b[A-Za-z_]\w*\b)', re.S | re.M)
+
+
+def highlight_c(src):
+    """C source as HTML, with spans the stylesheet colours: comments, strings,
+    the preprocessor, numbers, keywords, macros and the calls."""
+    out, at = [], 0
+    for m in C_TOKEN.finditer(src):
+        out.append(esc(src[at:m.start()]))
+        t, kind = m.group(0), m.lastgroup
+        if kind == "word":
+            follows = src[m.end():m.end() + 1] == "("
+            kind = ("kw" if t in C_KEYWORDS else "mac" if t.isupper() and len(t) > 1
+                    else "fn" if follows else None)
+        if kind:
+            out.append(f'<span class="{kind}">{esc(t)}</span>')
+        else:
+            out.append(esc(t))
+        at = m.end()
+    out.append(esc(src[at:]))
+    return "".join(out)
+
+
+def c_function(src, name):
+    """One function of a C file, from its first line to the brace that closes
+    it at the start of a line."""
+    m = re.search(r"^[A-Za-z_][^\n;]*\b" + re.escape(name) + r"\([^;{]*\)\s*\{.*?^\}", src, re.S | re.M)
+    if not m:
+        raise SystemExit(f"gen_site: no function {name}() to quote")
+    return m.group(0)
+
+
+def make_html():
+    out = ['  <div class="tpls">']
+    for t in TEMPLATES:
+        src = open(os.path.join(ROOT, t["file"]), encoding="utf-8").read()
+        parts = [c_function(src, f) for f in t["funcs"]]
+        entry = re.search(r"^" + t["entry"] + r"\(.*?\);", src, re.M)
+        if entry:
+            parts.append(entry.group(0))
+        code = "\n\n".join(parts)
+        url = f"{REPO}/blob/main/{t['file']}"
+        out.append(
+            f'    <article class="tpl">\n'
+            f'      <div class="tpl-head"><span class="watch"><img loading="lazy" src="shots/{t["shot"]}" '
+            f'width="328" height="400" alt="{esc(t["dir"])} running in the simulator"></span>\n'
+            f'        <div><p class="kind">{t["kind"]}</p><h3><a href="{REPO}/tree/main/{t["dir"]}">'
+            f'<code>{t["dir"]}</code></a></h3><p>{t["what"]}</p><p class="small">On the watch: {t["where"]}.</p></div></div>\n'
+            f'      <div class="code"><div class="code-bar"><span>{esc(os.path.basename(t["file"]))}</span>'
+            f'<a href="{url}">the whole file</a></div><pre><code>{highlight_c(code)}</code></pre></div>\n'
+            f'    </article>')
+    out.append("  </div>")
+    return "\n".join(out)
+
+
 def fetch(url, dst, tries=4):
     for n in range(tries):
         try:
@@ -408,6 +482,7 @@ def main():
     s = s.replace("<!-- @@FACES@@ -->", faces_html(faces, BUILTIN_FACES))
     s = s.replace("<!-- @@APPS@@ -->", apps_html(cats, apps, fw_icons))
     s = s.replace("<!-- @@BUILTIN@@ -->", builtin_html(fw_apps, fw_icons))
+    s = s.replace("<!-- @@MAKE@@ -->", make_html())
     fill = {
         "@@APP_COUNT@@": str(len(apps)), "@@GAME_COUNT@@": str(games),
         "@@FACE_COUNT@@": str(len(faces) + len(BUILTIN_FACES)), "@@STORE_FACES@@": str(len(faces)),
@@ -436,6 +511,8 @@ def main():
         urls.setdefault(f"face-{key}.png", None)
     for _, _, shot in BUILTIN_APPS.values():
         urls.setdefault(shot, None)
+    for t in TEMPLATES:
+        urls.setdefault(t["shot"], None)
     for extras in FACE_EXTRAS.values():
         for name, _ in extras:
             urls.setdefault(name, None)

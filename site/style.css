@@ -268,3 +268,65 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px;
   .c-shots .watch, #card.is-face .c-shots .watch { width: 230px; }
 }
 .install h3 { margin-top: 26px; }
+
+/* make your own: the two templates side by side, their code, the steps */
+.tpls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.tpl {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
+}
+.tpl-head { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: start; }
+.tpl-head p { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+.tpl-head .kind { color: var(--accent2); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; }
+.tpl-head h3 { margin: 0 0 8px; font-size: 18px; }
+.tpl-head h3 code { background: none; border: 0; padding: 0; color: var(--text); }
+.code { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0a0a0d; min-width: 0; }
+.code-bar {
+  display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px;
+  border-bottom: 1px solid var(--line); background: var(--bg2); font-size: 13px; color: var(--muted);
+}
+.code-bar span { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.code pre { margin: 0; border: 0; border-radius: 0; background: none; max-height: 460px; overflow: auto; font-size: 13px; line-height: 1.5; }
+.code .com { color: #7d8799; font-style: italic; }
+.code .str { color: #a5d6a7; }
+.code .num { color: #f8c555; }
+.code .kw { color: #ff7ab2; }
+.code .mac { color: #67d4ff; }
+.code .fn { color: #b4a7ff; }
+.code .pre { color: #ff9f0a; }
+.howto {
+  list-style: none; counter-reset: step; padding: 0; margin: 16px 0 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+.howto li {
+  counter-increment: step; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; min-width: 0;
+}
+.howto h4 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+.howto h4::before {
+  content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff; font-size: 14px;
+}
+.howto p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.howto pre { margin: 0; font-size: 13px; }
+.lua { color: var(--muted); max-width: 860px; margin: 18px 0; }
+.lua strong { color: var(--text); }
+.guides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.guides a {
+  display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  color: var(--text);
+}
+.guides a:hover { border-color: #44444f; text-decoration: none; background: var(--card2); }
+.guides b { display: block; color: #64b5ff; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; margin-bottom: 4px; }
+.guides span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+@media (max-width: 1000px) {
+  .tpls, .howto { grid-template-columns: minmax(0, 1fr); }
+  .guides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .tpl { padding: 14px; }
+  .tpl-head { grid-template-columns: 92px minmax(0, 1fr); gap: 14px; }
+  .code pre { max-height: 380px; font-size: 12px; }
+  .guides { grid-template-columns: minmax(0, 1fr); }
+}

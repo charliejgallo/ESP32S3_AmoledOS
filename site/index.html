@@ -52,6 +52,7 @@
     <a href="#faces">Faces</a>
     <a href="#apps">Apps</a>
     <a href="#install">Install</a>
+    <a class="wide" href="#make">Make</a>
     <a class="wide" href="#docs">Docs</a>
     <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS">GitHub</a>
   </nav>
@@ -153,8 +154,8 @@
       <p>Weather, a street map with offline zones, IP cameras, internet radio, Home Assistant's lights on a
       watchface, sensors, a network scanner and a BLE scanner.</p></article>
     <article><h3>Make your own</h3>
-      <p>Apps and faces are shared objects on the card, built with ESP-IDF. A desktop simulator runs the
-      same UI code, so they are designed on a laptop. A Lua script on the card is an app too.</p></article>
+      <p>Apps and faces are shared objects on the card, built with ESP-IDF, and a desktop simulator runs
+      the same code. Two templates to start from: <a href="#make">make your own</a>.</p></article>
   </div>
 </section>
 
@@ -229,6 +230,59 @@
       offsets are in <code>flash_args</code>. The whole guide, with the card and the first boot, is in
       <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS#first-install">the README</a>.</p>
   </details>
+</section>
+
+<section id="make" class="make">
+  <h2>Make your own</h2>
+  <p class="intro">An app or a watchface is a shared object, a <code>.so</code>, that the watch loads from the card
+    at boot: adding one never means rebuilding or reflashing the firmware. It links against nothing; LVGL, the
+    system's API and libc are filled in by the watch when it loads it. A desktop simulator compiles the very same
+    source, so <strong>it is designed on a laptop, with the mouse as the finger</strong>, and only measured on
+    the watch. Two templates, one for each kind, are the smallest thing that uses all of its contract and runs as
+    it is.</p>
+<!-- @@MAKE@@ -->
+
+  <h3 class="sub">From the template to the watch</h3>
+  <p class="small">With ESP-IDF 5.5 and the firmware built once
+    (<a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/BUILDING.md">docs/BUILDING.md</a>).</p>
+  <ol class="howto">
+    <li><h4>Copy the template</h4>
+      <p>Rename the folder, the file, the two <code>CMakeLists.txt</code> and the id: the guides list what.</p>
+      <pre><code>cp -r apps/hello_app apps/my_app
+cp -r faces/face_hello faces/face_mine</code></pre></li>
+    <li><h4>Try it in the simulator</h4>
+      <p>It compiles every app and face of the tree into itself. <code>ESC</code> is back, space is the
+        watch's button, the mouse tilts it.</p>
+      <pre><code>cd sim &amp;&amp; cmake -B build &amp;&amp; cmake --build build -j8
+AOS_SIM_VIEW=demo.my_app ./build/amoledos_sim
+AOS_SIM_FACE=face.mine ./build/amoledos_sim</code></pre></li>
+    <li><h4>Build the <code>.so</code></h4>
+      <p>Always with the script: it rebuilds from clean, and checks the ABI and every symbol against
+        what the firmware lends.</p>
+      <pre><code>./tools/build_apps.sh my_app
+./tools/build_apps.sh face_mine</code></pre></li>
+    <li><h4>Put it on the watch</h4>
+      <p>Over Wi-Fi, with a restart: modules are loaded at boot. Or copy the <code>.so</code> to the card's
+        <code>/apps</code> (a face to <code>/faces</code>), with a card reader, the watch as a USB drive or the
+        portal's Files page, and restart.</p>
+      <pre><code>./tools/install_apps.sh amoledos.local my_app</code></pre></li>
+  </ol>
+
+  <p class="lua"><strong>No compiler at all?</strong> A Lua script on the card is an app too: written in the portal's
+    <code>/lua</code> page and running as soon as it is saved
+    (<a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/LUA.md">docs/LUA.md</a>).</p>
+
+  <div class="guides">
+    <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/APP-GUIDE.md"><b>APP-GUIDE.md</b>
+      <span>Writing an app end to end: drawing and what it costs, data from the internet, a page in the
+        portal, testing, and every trap.</span></a>
+    <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/APP-API.md"><b>APP-API.md</b>
+      <span>The contract: the callbacks, the flags, the icon, translation.</span></a>
+    <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/FACE-GUIDE.md"><b>FACE-GUIDE.md</b>
+      <span>A watchface, from copying the template to giving the <code>.so</code> to someone.</span></a>
+    <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/BUILDING.md"><b>BUILDING.md</b>
+      <span>The firmware, the simulator, the modules, and every tool.</span></a>
+  </div>
 </section>
 
 <section id="docs" class="docs">
