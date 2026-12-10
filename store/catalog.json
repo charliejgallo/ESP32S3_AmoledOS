@@ -256,7 +256,11 @@
   {"file": "hello_app", "id": "demo.hello", "cat": "programar", "shots": "app-hello",
    "about": {"es": "La plantilla para escribir una app propia.",
              "en": "The template to write an app of your own.",
-             "de": "Die Vorlage für eine eigene App."}}
+             "de": "Die Vorlage für eine eigene App."}},
+  {"file": "python", "id": "aos.python", "cat": "programar", "shots": "app-python",
+   "about": {"es": "MicroPython con consola y teclado propios: cada .py de python/apps es una app más.",
+             "en": "MicroPython with a console and keyboard of its own: every .py in python/apps is one more app.",
+             "de": "MicroPython mit eigener Konsole und Tastatur: jede .py in python/apps ist eine weitere App."}}
  ],
  "faces": [
   {"file": "face_agua", "id": "face.agua", "shots": "face-agua",
