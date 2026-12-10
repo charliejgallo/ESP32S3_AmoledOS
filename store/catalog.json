@@ -256,7 +256,11 @@
   {"file": "hello_app", "id": "demo.hello", "cat": "programar", "shots": "app-hello",
    "about": {"es": "La plantilla para escribir una app propia.",
              "en": "The template to write an app of your own.",
-             "de": "Die Vorlage für eine eigene App."}}
+             "de": "Die Vorlage für eine eigene App."}},
+  {"file": "python", "id": "aos.python", "cat": "programar", "shots": "app-python",
+   "about": {"es": "MicroPython en el reloj: los scripts se escriben en el portal y cada .py de python/apps corre en el reloj.",
+             "en": "MicroPython on the watch: scripts are written in the portal and every .py in python/apps runs on the watch.",
+             "de": "MicroPython auf der Uhr: Skripte entstehen im Portal, und jede .py in python/apps läuft auf der Uhr."}}
  ],
  "faces": [
   {"file": "face_agua", "id": "face.agua", "shots": "face-agua",

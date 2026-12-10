@@ -86,6 +86,25 @@ if(AOS_LUA_SRC)
     target_compile_options(aos_lua PRIVATE -w)
 endif()
 
+# MicroPython (apps/python/main/upy, written by apps/python/tools/gen_upy.sh)
+# is below the glob too, and builds apart for Lua's reasons. Its float maths
+# (lib/libm) is the board's; on the Mac the system's libm does. PUBLIC: the
+# app's own files (py_rt.c, mod_aos.c...) come in through the glob above and
+# need MicroPython's headers.
+file(GLOB_RECURSE AOS_UPY_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../apps/python/main/upy/*.c)
+list(FILTER AOS_UPY_SRC EXCLUDE REGEX "/lib/libm/")
+if(AOS_UPY_SRC)
+    add_library(aos_upy STATIC ${AOS_UPY_SRC})
+    target_include_directories(aos_upy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../apps/python/main
+        ${CMAKE_CURRENT_SOURCE_DIR}/../apps/python/main/upy)
+    target_include_directories(aos_upy PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/include)
+    target_compile_definitions(aos_upy PRIVATE NDEBUG AOS_SIM)
+    # -fno-sanitize=address: the collector reads the whole stack on purpose,
+    # dead frames and all, which AddressSanitizer reports as an overflow
+    # (gc_get_ptr). The app's own files stay instrumented.
+    target_compile_options(aos_upy PRIVATE -w -fno-sanitize=address)
+endif()
+
 # Doom's engine (apps/doom/main/doomgeneric, GPL, third-party) and its port
 # live below the glob too, and for the same reasons as Lua they build apart:
 # Chocolate Doom does not survive our warnings, and the port's files see the
@@ -153,6 +172,7 @@ target_compile_options(amoledos_sim PRIVATE -Wall -Wextra -Wno-unused-parameter)
 target_compile_definitions(amoledos_sim PRIVATE AOS_SIM_BUILTIN AOS_SIM)
 target_link_libraries(amoledos_sim PRIVATE lvgl ${SDL2_LIBRARIES} m
     $<$<BOOL:${AOS_LUA_SRC}>:aos_lua>
+    $<$<BOOL:${AOS_UPY_SRC}>:aos_upy>
     $<$<BOOL:${AOS_DOOM_SRC}>:aos_doom>
     ${MBEDTLS_LIB} ${MBEDX509_LIB} ${MBEDCRYPTO_LIB} ${AVCODEC_LIBRARIES})
 target_link_directories(amoledos_sim PRIVATE ${SDL2_LIBRARY_DIRS} ${AVCODEC_LIBRARY_DIRS})

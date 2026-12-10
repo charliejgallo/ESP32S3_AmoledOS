@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Python</title>
+<link rel="stylesheet" href="/aos.css">
+<style>
+  .lista { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .fila { background: var(--card); border-radius: 12px; padding: 12px 14px;
+          display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fila .nom { flex: 1 1 160px; min-width: 0; }
+  .fila b { font-weight: 500; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+  .fila span.meta { color: var(--dim); font-size: 13px; display: block; }
+  .fila button { padding: 8px 12px; font-size: 13.5px; border-radius: 9px; }
+  .fila.corriendo { outline: 1px solid var(--accent); }
+  .vacio { color: var(--dim); font-size: 14px; margin-top: 10px; }
+  .botonera { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  #editor .cab { display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+                 margin-bottom: 14px; }
+  #editor .cab input { flex: 1 1 200px; padding: 10px 12px;
+                       font-family: ui-monospace, Menlo, monospace; }
+  #editor .cab #estado { color: var(--dim); font-size: 13px; flex-basis: 100%; }
+  #editor .cab #estado.bien { color: var(--green); }
+  #editor .cab #estado.mal  { color: var(--red); }
+
+  .cuerpo { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .principal { flex: 2 1 420px; min-width: 280px; }
+  .ayuda { flex: 1 1 250px; min-width: 230px; background: var(--card); border-radius: 12px;
+           padding: 14px 16px; font-size: 13px; color: var(--dim); }
+  .ayuda h3 { margin: 0 0 8px; font-size: 12px; color: var(--dim); font-weight: 600;
+              text-transform: uppercase; letter-spacing: .05em; }
+  .ayuda h3 + dl { margin-bottom: 14px; }
+  .ayuda code { color: var(--text); font-family: ui-monospace, Menlo, monospace; }
+  /* the call above, what it does below: the column is narrow and the
+     calls are long */
+  .ayuda dl { margin: 0; }
+  .ayuda dt { color: var(--accent); font-family: ui-monospace, Menlo, monospace; margin-top: 6px; }
+  .ayuda dd { margin: 0 0 0 12px; }
+
+  #texto { width: 100%; min-height: 420px; box-sizing: border-box; padding: 12px 14px;
+           font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.5;
+           background: var(--card); color: var(--text); border: 1px solid var(--line);
+           border-radius: 12px; resize: vertical; tab-size: 4; }
+
+  /* What the watch says of the script it ran: _estado.txt */
+  .consola { margin-top: 14px; background: #0f1214; border: 1px solid var(--line);
+             border-radius: 12px; padding: 12px 14px; font-family: ui-monospace, Menlo, monospace;
+             font-size: 13px; line-height: 1.5; min-height: 46px; max-height: 320px; overflow: auto;
+             white-space: pre-wrap; word-break: break-word; color: var(--text); }
+  .consola .cual { color: var(--dim); font-size: 12px; display: block; margin-bottom: 4px; }
+  .consola .err { color: var(--red); }
+  .consola.vacia { color: var(--dim); }
+
+  .acciones { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .acciones .borrar { background: #3a2626; color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Python</h1></div>
+  <p class="sub" data-t="bajada">Los scripts se escriben acá y el reloj los corre con MicroPython.
+     Se guardan en python/apps de la tarjeta: cada uno está en la lista de la app Python y,
+     después de reiniciar, también en el menú.</p>
+
+  <nav class="paginas"></nav>
+
+  <!-- ================= LISTA ================= -->
+  <section id="pantalla-lista">
+    <div class="botonera">
+      <h2 data-t="h_scripts" style="flex:1">Scripts</h2>
+      <button class="sec" id="subir" data-t="btn_subir">Subir .py</button>
+      <button id="nuevo" data-t="btn_nuevo">Nuevo script</button>
+      <input type="file" id="archivo" accept=".py" multiple hidden>
+    </div>
+    <div class="lista" id="lista"></div>
+    <p class="vacio" id="vacio" data-t="sin_scripts" hidden>Todavía no hay scripts.
+       Creá el primero con "Nuevo script".</p>
+    <div class="consola" id="consola-lista"></div>
+  </section>
+
+  <!-- ================= EDITOR ================= -->
+  <section id="editor" hidden>
+    <div class="cab">
+      <button class="sec" id="volver">← <span data-t="btn_volver">Scripts</span></button>
+      <input id="nombre" data-t-ph="ph_nombre" placeholder="nombre.py" maxlength="36">
+      <div id="estado"></div>
+    </div>
+
+    <div class="cuerpo">
+      <div class="principal">
+        <textarea id="texto" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+        <div class="acciones">
+          <button id="guardar" data-t="btn_guardar">Guardar en el reloj</button>
+          <button class="sec" id="correr" data-t="btn_correr">Guardar y correr en el reloj</button>
+          <button class="borrar" id="borrar" data-t="btn_borrar">Borrar del reloj</button>
+        </div>
+        <div class="consola" id="consola"></div>
+      </div>
+
+      <aside class="ayuda">
+        <h3 data-t="h_salida">Sin dibujar</h3>
+        <p data-t="ay_salida">Lo que el script imprime sale en la pantalla del reloj, con los
+           errores en rojo, y también acá abajo.</p>
+        <h3 data-t="h_cb">Para dibujar: funciones, como en Lua</h3>
+        <dl>
+          <dt>init()</dt><dd data-t="cb_init">una vez, antes del primer cuadro</dd>
+          <dt>tick(dt)</dt><dd data-t="cb_tick">cada cuadro; dt en milisegundos</dd>
+          <dt>draw()</dt><dd data-t="cb_draw">cada cuadro, después de tick</dd>
+          <dt>touch(x,y,ev)</dt><dd data-t="cb_touch">ev es "down", "move" o "up"</dd>
+          <dt>gesture(ev,x,y,...)</dt><dd data-t="cb_gesture">"tap", "drag", "pinch"...</dd>
+        </dl>
+        <p data-t-html="ay_loop">O un bucle propio que llama a <code>aos.frame()</code>.</p>
+        <h3 data-t="h_aos">El módulo aos</h3>
+        <dl>
+          <dt>aos.W, aos.H</dt><dd>184, 224</dd>
+          <dt>clear(c)</dt><dd data-t="f_clear">llena todo</dd>
+          <dt>pixel(x,y,c)</dt>
+          <dt>rect(x,y,w,h,c)</dt><dd data-t="f_rect">relleno</dd>
+          <dt>frame(x,y,w,h,c)</dt><dd data-t="f_frame">contorno</dd>
+          <dt>line(x0,y0,x1,y1,c)</dt>
+          <dt>disc(cx,cy,r,c)</dt><dd data-t="f_disc">relleno</dd>
+          <dt>ring(cx,cy,r,c)</dt><dd data-t="f_ring">contorno</dd>
+          <dt>ellipse(cx,cy,rx,ry,c)</dt>
+          <dt>text(x,y,s,c,esc=1)</dt><dd data-t="f_text">5x7, mayúsculas y dígitos</dd>
+          <dt>shade(x,y,w,h,f)</dt><dd data-t="f_shade">oscurece o aclara, en dieciseisavos</dd>
+          <dt>touch()</dt><dd data-t="f_touch">x, y, apoyado</dd>
+          <dt>ms()</dt><dd data-t="f_ms">desde que arrancó el script</dd>
+          <dt>beep(hz,ms)</dt>
+          <dt>background()</dt><dd data-t="f_back">lo dibujado queda de fondo</dd>
+          <dt>frame()</dt><dd data-t="f_present">muestra y espera el cuadro siguiente</dd>
+        </dl>
+        <p data-t-html="ay_color">Los colores son <code>0xRRGGBB</code>. Están <code>math</code>,
+           <code>random</code>, <code>time</code>, <code>json</code>, <code>re</code> y <code>os</code>;
+           la tarjeta es <code>/</code> y se empieza en <code>/python</code>.
+           <code>input()</code> no: el reloj no tiene teclado.</p>
+      </aside>
+    </div>
+  </section>
+
+  <p class="pie" data-t="pie">El reloj corre el script que se elige en la app Python, o el que se
+     manda desde acá. Mientras está abierto vigila su archivo y lo vuelve a correr cuando cambia, así
+     que guardar alcanza. Un error no reinicia nada: sale en la pantalla del reloj y acá, con su línea.</p>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+/* The firmware knows nothing of Python: the scripts are files of the card's
+   python/apps, through the generic /api/list, /api/download, /api/upload
+   and /api/delete. The console reads _estado.txt, which the watch's app
+   writes: the script on the first line, then running / ended / error, then
+   what it printed last, the error between the bytes 0x01 and 0x02. To run a
+   script, the page writes its name to _correr.txt and opens the app, which
+   looks for that file. */
+const DIR = "sd/python/apps";
+const ESTADO = "_estado.txt";
+const CORRER = "_correr.txt";
+const APP = "aos.python";
+const $ = aos.$;
+
+const PLANTILLA =
+  "# @name Mi script\n" +
+  "#\n" +
+  "# Lo que imprime sale en la pantalla del reloj. Para dibujar, el\n" +
+  "# modulo aos: mira la ayuda de al lado.\n" +
+  "import time\n" +
+  "\n" +
+  "for i in range(5):\n" +
+  "    print(\"hola\", i)\n" +
+  "    time.sleep(0.5)\n";
+
+const TR = {
+  /* what only the script says; the rest of the Spanish is in the HTML */
+  es: {
+    guardando: "Guardando...", guardado: "Guardado en el reloj",
+    guardado_vivo: "Guardado: el reloj lo vuelve a correr",
+    err_guardar: "No se pudo guardar", borrado: "Borrado", err_placa: "El reloj no contesta",
+    err_leer: "No se pudo leer el script", conf_borrar: "¿Borrar este script del reloj?",
+    falta_nombre: "Ponele un nombre al script", nombre_malo: "Solo letras, dígitos, - y _, y .py",
+    ya_existe: "Ya hay un script con ese nombre",
+    corriendo: "corriendo", con_nada: "El reloj todavía no corrió ningún script.",
+    con_cual: "en el reloj:", btn_editar: "Editar", btn_correr_fila: "Correr",
+    st_running: "corriendo", st_ended: "terminó", st_error: "terminó con un error",
+    mandado: "Mandado: el reloj abre Python y lo corre", subidos: "Subidos"
+  },
+  en: {
+    titulo: "Python",
+    bajada: "Scripts are written here and the watch runs them with MicroPython. They are saved " +
+            "in python/apps on the card: each one is in the Python app's list and, after a " +
+            "restart, in the launcher too.",
+    h_scripts: "Scripts", btn_subir: "Upload .py", btn_nuevo: "New script",
+    sin_scripts: "No scripts yet. Make the first one with “New script”.",
+    btn_volver: "Scripts", ph_nombre: "name.py",
+    btn_guardar: "Save to the watch", btn_correr: "Save and run on the watch",
+    btn_borrar: "Delete from the watch",
+    h_salida: "Without drawing",
+    ay_salida: "What the script prints shows on the watch's screen, errors in red, and down here too.",
+    h_cb: "To draw: functions, as in Lua", h_aos: "The aos module",
+    cb_init: "once, before the first frame", cb_tick: "every frame; dt in milliseconds",
+    cb_draw: "every frame, after tick", cb_touch: "ev is \"down\", \"move\" or \"up\"",
+    cb_gesture: "\"tap\", \"drag\", \"pinch\"...",
+    ay_loop: "Or a loop of its own that calls <code>aos.frame()</code>.",
+    f_clear: "fills everything", f_rect: "filled", f_frame: "outline",
+    f_disc: "filled", f_ring: "outline", f_text: "5x7, upper case and digits",
+    f_shade: "darkens or lightens, in sixteenths", f_touch: "x, y, down",
+    f_ms: "since the script started", f_back: "what is drawn stays as the background",
+    f_present: "shows it and waits for the next frame",
+    ay_color: "Colours are <code>0xRRGGBB</code>. You have <code>math</code>, <code>random</code>, " +
+              "<code>time</code>, <code>json</code>, <code>re</code> and <code>os</code>; the card is " +
+              "<code>/</code> and you start in <code>/python</code>. Not <code>input()</code>: the " +
+              "watch has no keyboard.",
+    pie: "The watch runs the script chosen in the Python app, or the one sent from here. While it " +
+         "is open it watches its file and runs it again when it changes, so saving is enough. An " +
+         "error reboots nothing: it shows on the watch and here, with its line.",
+    guardando: "Saving...", guardado: "Saved to the watch",
+    guardado_vivo: "Saved — the watch is running it again",
+    err_guardar: "Could not save", borrado: "Deleted", err_placa: "No answer from the watch",
+    err_leer: "Could not read the script", conf_borrar: "Delete this script from the watch?",
+    falta_nombre: "Give the script a name", nombre_malo: "Letters, digits, - and _ only, and .py",
+    ya_existe: "There is already a script with that name",
+    corriendo: "running", con_nada: "The watch has not run a script yet.",
+    con_cual: "on the watch:", btn_editar: "Edit", btn_correr_fila: "Run",
+    st_running: "running", st_ended: "ended", st_error: "ended with an error",
+    mandado: "Sent: the watch opens Python and runs it", subidos: "Uploaded"
+  },
+  de: {
+    titulo: "Python",
+    bajada: "Skripte werden hier geschrieben, und die Uhr führt sie mit MicroPython aus. Sie " +
+            "liegen in python/apps auf der Karte: jedes steht in der Liste der App Python und, " +
+            "nach einem Neustart, auch im Menü.",
+    h_scripts: "Skripte", btn_subir: ".py hochladen", btn_nuevo: "Neues Skript",
+    sin_scripts: "Noch keine Skripte. Erstelle das erste mit „Neues Skript“.",
+    btn_volver: "Skripte", ph_nombre: "name.py",
+    btn_guardar: "Auf der Uhr speichern", btn_correr: "Speichern und auf der Uhr ausführen",
+    btn_borrar: "Von der Uhr löschen",
+    h_salida: "Ohne Zeichnen",
+    ay_salida: "Was das Skript ausgibt, erscheint auf der Uhr, Fehler in Rot, und auch hier unten.",
+    h_cb: "Zum Zeichnen: Funktionen, wie in Lua", h_aos: "Das Modul aos",
+    cb_init: "einmal, vor dem ersten Bild", cb_tick: "jedes Bild; dt in Millisekunden",
+    cb_draw: "jedes Bild, nach tick", cb_touch: "ev ist \"down\", \"move\" oder \"up\"",
+    cb_gesture: "\"tap\", \"drag\", \"pinch\"...",
+    ay_loop: "Oder eine eigene Schleife, die <code>aos.frame()</code> aufruft.",
+    f_clear: "füllt alles", f_rect: "gefüllt", f_frame: "Umriss",
+    f_disc: "gefüllt", f_ring: "Umriss", f_text: "5x7, Großbuchstaben und Ziffern",
+    f_shade: "dunkelt ab oder hellt auf, in Sechzehnteln", f_touch: "x, y, gedrückt",
+    f_ms: "seit dem Start des Skripts", f_back: "das Gezeichnete bleibt als Hintergrund",
+    f_present: "zeigt es und wartet auf das nächste Bild",
+    ay_color: "Farben sind <code>0xRRGGBB</code>. Vorhanden sind <code>math</code>, <code>random</code>, " +
+              "<code>time</code>, <code>json</code>, <code>re</code> und <code>os</code>; die Karte ist " +
+              "<code>/</code>, Start ist <code>/python</code>. Kein <code>input()</code>: die Uhr " +
+              "hat keine Tastatur.",
+    pie: "Die Uhr führt das Skript aus, das in der App Python gewählt oder von hier geschickt wird. " +
+         "Solange es offen ist, überwacht sie seine Datei und startet es bei Änderung neu, Speichern " +
+         "genügt also. Ein Fehler startet nichts neu: er erscheint auf der Uhr und hier, mit seiner Zeile.",
+    guardando: "Speichere...", guardado: "Auf der Uhr gespeichert",
+    guardado_vivo: "Gespeichert — die Uhr führt es neu aus",
+    err_guardar: "Konnte nicht speichern", borrado: "Gelöscht", err_placa: "Keine Antwort von der Uhr",
+    err_leer: "Konnte das Skript nicht lesen", conf_borrar: "Dieses Skript von der Uhr löschen?",
+    falta_nombre: "Gib dem Skript einen Namen", nombre_malo: "Nur Buchstaben, Ziffern, - und _, und .py",
+    ya_existe: "Es gibt schon ein Skript mit diesem Namen",
+    corriendo: "läuft", con_nada: "Die Uhr hat noch kein Skript ausgeführt.",
+    con_cual: "auf der Uhr:", btn_editar: "Bearbeiten", btn_correr_fila: "Ausführen",
+    st_running: "läuft", st_ended: "beendet", st_error: "mit einem Fehler beendet",
+    mandado: "Geschickt: die Uhr öffnet Python und führt es aus", subidos: "Hochgeladen"
+  }
+};
+
+const t = k => aos.t(k);
+
+let archivos = [];
+let original = "";        /* the name it was opened with, to rename   */
+let corriendo = "";       /* the script the watch says it last ran    */
+let reloj = null;         /* the console's timer                      */
+
+/* A name the watch can run and the launcher can name: "py." + it fits the
+   loader's 40-byte id, and nothing the card or the portal would refuse. */
+function nombreValido(n) {
+  return /^[A-Za-z0-9][A-Za-z0-9_-]{0,32}\.py$/.test(n);
+}
+
+function url(op, nombre) {
+  return "/api/" + op + "?dir=" + encodeURIComponent(DIR) +
+         (nombre ? "&name=" + encodeURIComponent(nombre) : "");
+}
+
+/* ---------------------------------------------------------------- lista -- */
+
+async function mostrarLista() {
+  $("pantalla-lista").hidden = false;
+  $("editor").hidden = true;
+  try {
+    const r = await fetch(url("list") + "&_=" + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    archivos = (j.files || []).filter(f => !f.dir && /\.py$/i.test(f.name) && f.name[0] !== "_");
+  } catch (e) { archivos = []; aos.brindis(t("err_placa")); }
+
+  $("vacio").hidden = archivos.length > 0;
+  $("lista").innerHTML = "";
+  for (const f of archivos) {
+    const fila = document.createElement("div");
+    fila.className = "fila" + (f.name === corriendo ? " corriendo" : "");
+    fila.innerHTML = '<div class="nom"><b></b><span class="meta"></span></div>' +
+                     '<button class="sec ed"></button><button class="co"></button>';
+    fila.querySelector("b").textContent = f.name;
+    fila.querySelector(".meta").textContent = aos.humano(f.size) +
+        (f.name === corriendo ? " · " + t("corriendo") : "");
+    const ed = fila.querySelector(".ed");
+    ed.textContent = t("btn_editar");
+    ed.onclick = () => abrir(f.name);
+    const co = fila.querySelector(".co");
+    co.textContent = "▶ " + t("btn_correr_fila");
+    co.onclick = () => mandar(f.name);
+    $("lista").appendChild(fila);
+  }
+  arrancarConsola($("consola-lista"));
+}
+
+async function subir(files) {
+  for (const f of files) {
+    if (!nombreValido(f.name)) { aos.brindis(f.name + ": " + t("nombre_malo")); continue; }
+    try {
+      const r = await fetch(url("upload", f.name), { method: "POST", body: await f.text() });
+      if (!r.ok) throw new Error(r.status);
+    } catch (e) { aos.brindis(t("err_guardar")); return; }
+  }
+  aos.brindis(t("subidos"));
+  mostrarLista();
+}
+
+/* --------------------------------------------------------------- editor -- */
+
+async function abrir(nombre) {
+  original = nombre;
+  $("nombre").value = nombre;
+  decir("");
+  try {
+    const r = await fetch(url("download", nombre) + "&_=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    $("texto").value = await r.text();
+  } catch (e) { aos.brindis(t("err_leer")); return; }
+  $("pantalla-lista").hidden = true;
+  $("editor").hidden = false;
+  arrancarConsola($("consola"));
+}
+
+function nuevo() {
+  original = "";
+  $("nombre").value = "";
+  $("texto").value = PLANTILLA;
+  decir("");
+  $("pantalla-lista").hidden = true;
+  $("editor").hidden = false;
+  arrancarConsola($("consola"));
+  $("nombre").focus();
+}
+
+function decir(texto, clase) {
+  $("estado").textContent = texto;
+  $("estado").className = clase || "";
+}
+
+/* Saves; true when it did. Renaming is saving with the new name and
+   deleting the old one: the generic API has no rename. */
+async function guardar() {
+  let nombre = $("nombre").value.trim();
+  if (!nombre) { decir(t("falta_nombre"), "mal"); return false; }
+  if (!/\.py$/i.test(nombre)) nombre += ".py";
+  if (!nombreValido(nombre)) { decir(t("nombre_malo"), "mal"); return false; }
+  if (nombre !== original && archivos.some(f => f.name === nombre)) {
+    decir(t("ya_existe"), "mal"); return false;
+  }
+  decir(t("guardando"));
+  try {
+    const r = await fetch(url("upload", nombre), { method: "POST", body: $("texto").value });
+    if (!r.ok) throw new Error(r.status);
+    if (original && original !== nombre) {
+      await fetch(url("delete", original), { method: "POST" });
+      archivos = archivos.filter(f => f.name !== original);
+      if (corriendo === original) corriendo = nombre;
+    }
+    if (!archivos.some(f => f.name === nombre)) archivos.push({ name: nombre });
+    original = nombre;
+    $("nombre").value = nombre;
+    /* the one running is run again by the watch itself, within a second */
+    decir(nombre === corriendo ? t("guardado_vivo") : t("guardado"), "bien");
+    return true;
+  } catch (e) { decir(t("err_guardar"), "mal"); return false; }
+}
+
+/* The watch's app looks for _correr.txt when it opens and once a second
+   while it is in front: the name goes there, then the app is opened. */
+async function mandar(nombre) {
+  try {
+    const r = await fetch(url("upload", CORRER), { method: "POST", body: nombre + "\n" });
+    if (!r.ok) throw new Error(r.status);
+    await aos.post("/api/accion", { que: "abrir", id: APP });
+    aos.brindis(t("mandado"));
+  } catch (e) { aos.brindis(t("err_placa")); }
+}
+
+async function correr() {
+  if (await guardar()) mandar(original);
+}
+
+async function borrar() {
+  if (!original) { mostrarLista(); return; }
+  if (!confirm(t("conf_borrar"))) return;
+  try {
+    const r = await fetch(url("delete", original), { method: "POST" });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(t("borrado"));
+    mostrarLista();
+  } catch (e) { aos.brindis(t("err_placa")); }
+}
+
+/* -------------------------------------------------------------- consola -- */
+
+/* What the script printed, with its error (between 0x01 and 0x02) in red. */
+function pintarSalida(caja, texto) {
+  const partes = texto.split(/(\x01[^\x02]*\x02?)/);
+  for (const p of partes) {
+    if (!p) continue;
+    const s = document.createElement("span");
+    if (p[0] === "\x01") { s.className = "err"; s.textContent = p.replace(/[\x01\x02]/g, ""); }
+    else s.textContent = p;
+    caja.appendChild(s);
+  }
+}
+
+async function pintarConsola(caja) {
+  if (!caja) return;
+  let lineas = null;
+  try {
+    const r = await fetch(url("download", ESTADO) + "&_=" + Date.now(), { cache: "no-store" });
+    if (r.ok) lineas = (await r.text()).split("\n");
+  } catch (e) { return; /* no card or no watch: the console stays as it is */ }
+  caja.innerHTML = "";
+  if (!lineas || !lineas[0]) {
+    caja.className = "consola vacia";
+    caja.textContent = t("con_nada");
+    return;
+  }
+  corriendo = lineas[0].trim();
+  const st = (lineas[1] || "").trim();
+  caja.className = "consola";
+  const cab = document.createElement("span");
+  cab.className = "cual";
+  cab.textContent = t("con_cual") + " " + corriendo + " · " +
+      t(st === "running" ? "st_running" : st === "error" ? "st_error" : "st_ended");
+  caja.appendChild(cab);
+  const abajo = caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4;
+  pintarSalida(caja, lineas.slice(2).join("\n"));
+  if (abajo) caja.scrollTop = caja.scrollHeight;
+}
+
+/* Every three seconds and only with the tab in view: the watch's portal
+   goes deaf when it is hammered. */
+function arrancarConsola(caja) {
+  if (reloj) clearInterval(reloj);
+  pintarConsola(caja);
+  reloj = setInterval(() => { if (!document.hidden) pintarConsola(caja); }, 3000);
+}
+
+/* ---------------------------------------------------------------- editor's keys -- */
+
+/* Tab and Shift+Tab indent four spaces; Enter keeps the indent, and adds
+   four after a colon; Ctrl/Cmd+S saves, Ctrl/Cmd+Enter saves and runs. */
+$("texto").addEventListener("keydown", e => {
+  const ta = e.target;
+  if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); guardar(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); correr(); return; }
+  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const ini = v.lastIndexOf("\n", a - 1) + 1;
+    if (e.shiftKey) {
+      const quita = Math.min(4, (v.slice(ini).match(/^ */) || [""])[0].length);
+      ta.value = v.slice(0, ini) + v.slice(ini + quita);
+      ta.selectionStart = ta.selectionEnd = Math.max(ini, a - quita);
+    } else {
+      ta.value = v.slice(0, a) + "    " + v.slice(b);
+      ta.selectionStart = ta.selectionEnd = a + 4;
+    }
+  } else if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    const ini = v.lastIndexOf("\n", a - 1) + 1;
+    const linea = v.slice(ini, a);
+    let sangria = (linea.match(/^ */) || [""])[0];
+    if (/:\s*$/.test(linea)) sangria += "    ";
+    ta.value = v.slice(0, a) + "\n" + sangria + v.slice(b);
+    ta.selectionStart = ta.selectionEnd = a + 1 + sangria.length;
+  }
+});
+
+/* ----------------------------------------------------------------- atar -- */
+
+$("nuevo").onclick   = nuevo;
+$("subir").onclick   = () => $("archivo").click();
+$("archivo").onchange = e => { subir(Array.from(e.target.files)); e.target.value = ""; };
+$("volver").onclick  = mostrarLista;
+$("guardar").onclick = guardar;
+$("correr").onclick  = correr;
+$("borrar").onclick  = borrar;
+
+aos.init(TR).then(mostrarLista);
+</script>
+</body>
+</html>
