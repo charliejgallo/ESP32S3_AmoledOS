@@ -124,6 +124,8 @@ FACE_EXTRAS = {
                     ("face-agujas-variantes.png", "In the hand, Wall with the seconds, Amber, Sky, Bare, the date, dimmed")],
     "face.ferro": [("face-ferro-formas.png", "In silence, and its three shapes with sound: hedgehog, crown and drop"),
                    ("face-ferro-variantes.png", "Upright in the hand, tilted sideways, in silver, and dimmed")],
+    "face.ojos": [("face-ojos-tipos.png", "The five kinds: human, cat, robot, cartoon and owl"),
+                  ("face-ojos-gestos.png", "Looking, startled, a loud noise, charging, low battery, a yawn, asleep, dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
