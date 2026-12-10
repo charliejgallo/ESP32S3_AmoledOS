@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Twenty-five watchfaces — eighteen of
+368x448 AMOLED you can hold in your hand. Twenty-nine watchfaces — twenty-two of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, sixty-three more loaded from the microSD
 as shared objects — one of them a Lua interpreter, so a text file on the card
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are eighteen, most of them moved by the accelerometer.
+without a card. There are twenty-two, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -159,6 +159,28 @@ the date. Colours, dials and the dance from its page in the portal.
 |---|---|
 | <img src="docs/img/face-agujas.png" width="110"> | <img src="docs/img/face-agujas-baile.png" width="420" alt="A change of minute in the swirl"> |
 | [agujas](faces/face_agujas/README.md) | a change of minute, in the swirl |
+
+**v0.22.0: four that read the sensors.** **Ferrofluido**, a black, glossy
+magnetic drop behind the time: tilt the watch and it slides and sags towards
+the ground, and the sound of the room grows spikes on it that beat, the bass
+at the bottom and the treble at the top. **Ojos**, two big eyes over the
+time, human, cat, robot, cartoon or owl: they look where you tilt the watch,
+blink when you touch them, are startled when you lift it, squint at a loud
+noise, get sleepy with a low battery and sleep at night. **Horizonte**, a
+cockpit's attitude indicator with the time in the middle: sky and ground
+lean with the watch, the turn indicator reads the gyroscope, and a tap
+levels it wherever it is held; analog or glass cockpit. **Sismógrafo**, the
+watch's own seismogram: a pen writes how the watch moves on a running strip
+of paper, the time in the same ink, and a swipe shows the whole day as a
+helicorder sheet. Shapes, kinds, styles and colours on each one's page in
+the portal; the microphone only with the screen lit. Measured on the board,
+the watch still: Horizonte 12 frames a second at 1–2 % of the time,
+Ojos 19 at 6 %, Sismógrafo 14 at 20 %, Ferrofluido 11 at 36 %.
+
+| | | | |
+|---|---|---|---|
+| <img src="docs/img/face-ferro.png" width="110"> | <img src="docs/img/face-ojos.png" width="110"> | <img src="docs/img/face-horizonte.png" width="110"> | <img src="docs/img/face-sismografo.png" width="110"> |
+| [ferrofluido](faces/face_ferro/README.md) | [ojos](faces/face_ojos/README.md) | [horizonte](faces/face_horizonte/README.md) | [sismógrafo](faces/face_sismografo/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.

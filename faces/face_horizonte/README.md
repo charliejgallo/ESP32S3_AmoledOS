@@ -135,20 +135,3 @@ fixes the attitude, for screenshots:
 ```bash
 HORIZONTE_DEMO=10,4,12,30 AOS_SIM_FACE=face.horizonte ./build/amoledos_sim
 ```
-
-## For the general README
-
-The paragraph:
-
-> **Horizon** (`face.horizonte`): the attitude indicator of a cockpit with
-> the time in the middle. Sky and ground lean with the watch, a turn
-> indicator reads the gyroscope, and a tap levels it wherever it is held:
-> made for the hand as much as for the wrist. Analog (the round instrument,
-> with a turn coordinator) or glass cockpit (a flight display with a heading
-> tape), and its colours, from its page `/face_horizonte`.
-
-The row of the faces' table:
-
-```
-| **Horizon** (`face.horizonte`) | the attitude indicator of a cockpit, the time in the middle | Sky and ground lean with the watch, the turn indicator reads the gyroscope; a tap levels it where it is held. Analog or glass cockpit, colours and reading angle on its page, `/face_horizonte` ([its README](faces/face_horizonte/README.md)). |
-```

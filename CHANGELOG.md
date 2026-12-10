@@ -3,6 +3,14 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+- **Four watchfaces that read the sensors:** Ferrofluido (a magnetic drop
+  that leans with the watch and grows spikes with sound), Ojos (eyes that
+  follow the tilt, blink, squint at noise and sleep at night), Horizonte (a
+  cockpit's attitude indicator) and Sismógrafo (a pen writing the watch's
+  movement on a running strip, and the day as a helicorder sheet).
+
 ## v0.21.0 — 2026-12-09
 
 **Three apps, two watchfaces, and updates that are not cut halfway.** The

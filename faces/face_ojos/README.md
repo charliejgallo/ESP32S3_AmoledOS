@@ -153,25 +153,3 @@ a loud noise in a real room; and whether the tilt (gain, the 0.6 g jerk) feels
 right on the wrist and in the hand.
 
 `face_ojos.so`: 28 KB, face ABI 1, 67 symbols.
-
-## For the general README
-
-The paragraph, after Crono's:
-
-> **Ojos, eyes that watch you back.** Two big eyes over the time: human,
-> cat, robot, cartoon or owl, in colours of your own. They look where you
-> tilt the watch and glance about when it is still, blink when you touch
-> them, are startled when you lift it, squint at a loud noise (the
-> microphone, only with the screen lit), get sleepy with a low battery, yawn
-> now and then and sleep at night with Zs rising. Which of these they do is
-> chosen on its page in the portal. The eyes are drawn at the screen's full
-> resolution, and only when they move.
-
-The row:
-
-```markdown
-| | |
-|---|---|
-| <img src="docs/img/face-ojos.png" width="110"> | <img src="docs/img/face-ojos-tipos.png" width="420" alt="The five kinds of eyes: human, cat, robot, cartoon and owl"> |
-| [ojos](faces/face_ojos/README.md) | human, cat, robot, cartoon and owl |
-```

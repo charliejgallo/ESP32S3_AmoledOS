@@ -117,23 +117,3 @@ right in a real room; and whether a watch lying still really draws nothing
 (the IMU's noise against the dead band).
 
 `face_ferro.so`: 20 KB, face ABI 1, 73 symbols.
-
-## For the general README
-
-The paragraph, after Crono's (the version is the release's):
-
-**v0.2x.0: Ferrofluid, a magnetic drop.** A black, glossy drop behind the
-time. Tilt the watch and it slides and sags towards the ground, wobbling on a
-spring, with its highlights sliding over it; the sound of the room makes it
-grow spikes that beat, the bass at the bottom and the treble at the top.
-Hedgehog, crown or a drop whose edge ripples, and the colour of its shine, on
-its page in the portal. Still and silent it draws nothing; the microphone is
-closed whenever the screen is dimmed or off. (Measured on the board: to fill
-in, frames a second and `face_busy`.)
-
-The table under it:
-
-| | |
-|---|---|
-| <img src="docs/img/face-ferro.png" width="110"> | <img src="docs/img/face-ferro-formas.png" width="420" alt="Ferrofluid in silence, and its three shapes with sound: hedgehog, crown and drop"> |
-| [ferrofluid](faces/face_ferro/README.md) | in silence; hedgehog, crown and drop |

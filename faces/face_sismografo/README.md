@@ -177,26 +177,3 @@ nothing there): `SISMO_DEMO=1` adds a made-up quake every nine seconds and
 fills the day with a made-up one (a walk to work, lunch, a run in the
 evening); `SISMO_VIEW=dia` starts on the day; `SISMO_HORA=21` pretends it is
 that hour. The mouse is the wrist (`i` three times for "in the hand").
-
-## For the general README
-
-The paragraph:
-
-> **Sismógrafo, the watch's own seismogram.** A pen writes how the watch moves
-> on a strip of paper that runs under it, and the time above is written in
-> the same ink: a step, a jolt of the wrist, a knock that rings and dies away.
-> Four papers (a classic seismograph, an electrocardiogram, a polygraph with a
-> pen per axis, and a black one for the night), any ink, four scales from
-> ±0.05 g to ±1 g, from its page in the portal. A swipe sideways shows the
-> whole day as a helicorder sheet, one line an hour, from the steps the watch
-> counts and what the face measured. The paper is a ring of columns in PSRAM:
-> each frame draws one column and sends two `memcpy` per row.
-
-The row:
-
-```
-| | |
-|---|---|
-| <img src="docs/img/face-sismografo.png" width="110"> | <img src="docs/img/face-sismografo-papeles.png" width="420" alt="The Seismograph's four papers"> |
-| [sismografo](faces/face_sismografo/README.md) | four papers: classic, electrocardiogram, polygraph, night |
-```
