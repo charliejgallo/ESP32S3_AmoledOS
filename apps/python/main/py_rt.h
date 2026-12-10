@@ -46,9 +46,3 @@ bool     py_last_error(void);
 bool     py_exited(void);
 /* The heap after the last run: used and free bytes, and its whole size. */
 void     py_mem(size_t *used, size_t *free_, size_t *total);
-
-/* input(): the script asks the console for a line. While it waits,
- * py_wants_input() is true; the console answers with py_give_input().
- * Stop while it waits is a KeyboardInterrupt as usual. */
-bool     py_wants_input(void);
-void     py_give_input(const char *line);

@@ -70,13 +70,15 @@ typedef struct {
     struct { uint16_t hz, ms; } beeps[PYC_MAX_BEEPS];
     uint8_t     n_beeps;
     bool        framed;         /* aos.frame() was called at least once      */
+    bool        used;           /* the script reached for aos: the view shows
+                                 * the canvas instead of the output          */
     bool        wants_gestures; /* __main__ defines gesture(): no back swipe */
     uint16_t    ms_script;
     uint32_t    t_script;
 } pyc_t;
 
-/* The canvas of the Python app that is open: set by py_script.c, NULL in
- * the console (the aos module then says it only works in an app). */
+/* The canvas of the script that runs: set by py_script.c while one does
+ * (the aos module says it only works in an app when it is NULL). */
 extern pyc_t *pyc_current;
 
 /* Forgets what the aos module kept of the last script (its events, its

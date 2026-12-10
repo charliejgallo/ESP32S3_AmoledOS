@@ -1,27 +1,38 @@
 /*
- * PYTHON - a .py of /python/apps as an app of the launcher.
+ * PYTHON - running one script: the view shared by the list of aos.python
+ * and by each py.<name> of the launcher.
  *
- * P4OS's py_script.c on the watch's way of showing a frame, which is Lua's
- * (apps/lua/main/lua_app.c): the script draws into 184x224 on the
- * interpreter's worker; when it calls aos.frame() (or its tick and draw
- * come back) the canvas is handed over, and this view's 20 ms timer, in
- * the LVGL task, scales the rows that changed x2 with the bytes swapped and
- * pushes them to the panel with aos_hal_display_blit(), full-width bands
- * straight out of the big buffer. In the simulator there is no panel, so the
- * same buffer is an LVGL canvas and everything shows on the Mac.
+ * The watch only runs scripts; they are written in the portal's page. So
+ * this view shows what a script does, in one of two ways:
  *
- * The view also takes the finger: touch() events and the recogniser's
- * gestures, queued until the next frame, and where the fingers are now.
+ *   - its output, while it only prints: JetBrains Mono 16, 35 columns, a
+ *     traceback in red, and a bar of big buttons above y 390, where the
+ *     touch stops reading: ■ stops it while it runs (KeyboardInterrupt),
+ *     ↻ runs it again and ✕ leaves once it has ended. Signs and not words:
+ *     a script's app is "py.<name>", and the runtime loads no catalogue for
+ *     that id.
+ *   - its canvas, from the moment it reaches for the aos module: Lua's
+ *     184x224 at x2, filling the screen. The script draws on the
+ *     interpreter's worker; when it calls aos.frame() (or its tick and draw
+ *     come back) the canvas is handed over, and this view's 20 ms timer, in
+ *     the LVGL task, scales the rows that changed x2 with the bytes swapped
+ *     and pushes them to the panel with aos_hal_display_blit(), full-width
+ *     bands straight out of the big buffer, as Lua's app does. In the
+ *     simulator there is no panel, so the same buffer is an LVGL canvas. An
+ *     error shows over the picture with its traceback (tap: again); the
+ *     side button or the back swipe leave.
  *
- * A script that fails shows its error over its last picture, with the line
- * (tap to run it again); one that calls sys.exit() closes the app. While it
- * runs, the app watches its file and starts again when it changes, so
- * saving it from the portal is the whole step, as with Lua.
+ * Either way a mistake is a traceback, never a reboot, and sys.exit() ends
+ * the script like leaving does. While it is open the view watches the
+ * script's file and starts it again when it changes, so saving it from the
+ * portal is the whole step, as with Lua. What it printed and its error go to
+ * python/apps/_estado.txt, which the portal's page shows.
  */
 #include "py_app.h"
 #include "py_canvas.h"
 #include "py_mem.h"
 #include "py_rt.h"
+#include "py_term.h"
 
 #include "aos_app.h"
 #include "aos_fonts.h"
@@ -34,26 +45,38 @@
 #include <string.h>
 #include <sys/stat.h>
 
+LV_FONT_DECLARE(py_mono_16);
+
 #define PYS_FRAME_MS    20
 #define PYS_HEAP        (1024u * 1024)      /* to start: it grows */
 #define PYS_MAX_SOURCE  (128 * 1024)
 #define PYS_TAIL        2048                /* what the script printed last */
+#define PYS_STATE_MS    2000                /* _estado.txt, at most this often */
 #define BIG_W           (PYX_W * PYX_SCALE)
 #define BIG_H           (PYX_H * PYX_SCALE)
 
-typedef struct {
+/* the output's layout: the bar ends above y 390, the strip below is text */
+#define OUT_Y           10
+#define BAR_Y           334
+#define BAR_H           50
+#define STRIP_Y         398
+
+struct pys {
     aos_app_t  *self;
-    lv_obj_t   *root, *surface, *message;
+    lv_obj_t   *root, *box, *surface, *message;
+    lv_obj_t   *term, *bar, *b_stop, *b_again, *b_exit, *strip;
     lv_timer_t *timer;
     char        file[48];               /* "gatitos.py"                   */
     pyc_t       c;                      /* shared with the script's worker */
     uint16_t   *big;                    /* 368x448, what goes to the panel */
+    bool        canvas;                 /* the canvas is shown, not the output */
 
     bool        started;                /* the interpreter is up (or booting) */
     bool        posted;                 /* the script was handed to it     */
     bool        done;                   /* it ended                        */
     bool        want_reload, want_close;
-    uint32_t    last_post;
+    uint32_t    last_post, run_t0, run_ms;
+    uint32_t    strip_at;
 
     /* the finger and the gestures, waiting for the next frame */
     pyc_ev_t    pend[PYC_MAX_EVENTS];
@@ -63,11 +86,13 @@ typedef struct {
 
     char        tail[PYS_TAIL + 1];
     size_t      tail_n;
+    bool        state_dirty;
+    uint32_t    state_at;
 
     uint32_t    watch_at;
     time_t      watch_mtime;
     long        watch_size;
-} pys_t;
+};
 
 static uint32_t now_ms(void)
 {
@@ -102,13 +127,20 @@ static void tail_add(pys_t *s, const char *b, size_t n)
     memcpy(s->tail + s->tail_n, b, n);
     s->tail_n += n;
     s->tail[s->tail_n] = 0;
+    s->state_dirty = true;
 }
 
 static void output_drain(pys_t *s)
 {
-    char buf[512];
+    char buf[1024];
     size_t n;
-    while ((n = py_take_output(buf, sizeof buf)) > 0) tail_add(s, buf, n);
+    int rounds = 0;
+    /* a script that prints without a pause gets 16 KB a frame, and the
+     * watch stays responsive */
+    while (rounds++ < 16 && (n = py_take_output(buf, sizeof buf)) > 0) {
+        tail_add(s, buf, n);
+        if (s->term) term_write(s->term, buf, n, TERM_OUT);
+    }
 }
 
 /* the traceback: the last stretch between the runtime's 0x01 and 0x02 */
@@ -131,18 +163,122 @@ static void last_error(const pys_t *s, char *out, size_t n)
     out[len] = 0;
 }
 
-/* What the portal's page and anyone with the card can read, as Lua's app
- * does with lua/_estado.txt: the script on the first line, its error on the
- * rest (empty while it runs). */
-static void write_state(const pys_t *s, const char *error)
+/* python/apps/_estado.txt, for the portal's page: the script on the first
+ * line, then "running", "ended" or "error", then what it printed last, the
+ * traceback included (its 0x01 and 0x02 kept: the page paints it red) */
+static void write_state(pys_t *s)
 {
     char path[160];
+    s->state_dirty = false;
+    s->state_at = now_ms();
     if (!py_apps_path("_estado.txt", path, sizeof path)) return;
     FILE *f = fopen(path, "wb");
     if (!f) return;
-    fprintf(f, "%s\n%s\n", s->file, error ? error : "");
+    const char *st = !s->done ? "running" : py_last_error() ? "error" : "ended";
+    fprintf(f, "%s\n%s\n", s->file, st);
+    fwrite(s->tail, 1, s->tail_n, f);
     fclose(f);
 }
+
+/* ==========================================================================
+ * The output's bar and strip
+ * ========================================================================== */
+
+static void bar_refresh(pys_t *s)
+{
+    if (!s->bar) return;
+    bool running = !s->done;
+    if (running) {
+        lv_obj_remove_flag(s->b_stop, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(s->b_again, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(s->b_exit, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(s->b_stop, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(s->b_again, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(s->b_exit, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+/* the script, how long it has run (or ran), its heap: numbers, no words */
+static void strip_refresh(pys_t *s)
+{
+    if (!s->strip) return;
+    s->strip_at = now_ms();
+    uint32_t ms = s->done ? s->run_ms : (s->posted ? now_ms() - s->run_t0 : 0);
+    size_t used, free_, total;
+    py_mem(&used, &free_, &total);
+    char t[96];
+    snprintf(t, sizeof t, "%s  \xc2\xb7  %u.%u s  \xc2\xb7  %u KB", s->file,
+             (unsigned)(ms / 1000), (unsigned)(ms % 1000 / 100), (unsigned)(used / 1024));
+    lv_label_set_text(s->strip, t);
+}
+
+static void stop_cb(lv_event_t *e)
+{
+    (void)e;
+    py_interrupt();
+}
+
+static void again_cb(lv_event_t *e)
+{
+    pys_t *s = lv_event_get_user_data(e);
+    s->want_reload = true;
+}
+
+static void exit_cb(lv_event_t *e)
+{
+    pys_t *s = lv_event_get_user_data(e);
+    s->want_close = true;
+}
+
+static lv_obj_t *bar_button(pys_t *s, const char *sym, uint32_t color, lv_event_cb_t cb, int x, int w)
+{
+    lv_obj_t *b = lv_obj_create(s->bar);
+    lv_obj_remove_style_all(b);
+    lv_obj_set_size(b, w, BAR_H);
+    lv_obj_set_pos(b, x, 0);
+    lv_obj_set_style_bg_color(b, lv_color_hex(color), 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(b, lv_color_hex(0x5A5A66), LV_STATE_PRESSED);
+    lv_obj_set_style_radius(b, 14, 0);
+    lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, s);
+    lv_obj_t *l = lv_label_create(b);
+    lv_label_set_text(l, sym);
+    lv_obj_set_style_text_font(l, &aos_montserrat_28, 0);
+    lv_obj_set_style_text_color(l, lv_color_hex(0xF2F2F7), 0);
+    lv_obj_center(l);
+    return b;
+}
+
+static void output_build(pys_t *s)
+{
+    s->term = term_create(s->box, &py_mono_16);
+    lv_obj_set_pos(s->term, 10, OUT_Y);
+    lv_obj_set_size(s->term, 348, BAR_Y - 6 - OUT_Y);
+
+    s->bar = lv_obj_create(s->box);
+    lv_obj_remove_style_all(s->bar);
+    lv_obj_set_size(s->bar, 348, BAR_H);
+    lv_obj_set_pos(s->bar, 10, BAR_Y);
+    lv_obj_remove_flag(s->bar, LV_OBJ_FLAG_SCROLLABLE);
+    s->b_stop  = bar_button(s, LV_SYMBOL_STOP, 0xB3261E, stop_cb, 0, 348);
+    s->b_again = bar_button(s, LV_SYMBOL_REFRESH, 0x2A2A30, again_cb, 0, 170);
+    s->b_exit  = bar_button(s, LV_SYMBOL_CLOSE, 0x2A2A30, exit_cb, 178, 170);
+
+    s->strip = lv_label_create(s->box);
+    lv_obj_set_width(s->strip, 300);
+    lv_obj_set_pos(s->strip, 34, STRIP_Y);
+    lv_obj_set_style_text_align(s->strip, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(s->strip, &aos_montserrat_14, 0);
+    lv_obj_set_style_text_color(s->strip, lv_color_hex(0x8E8E93), 0);
+    lv_label_set_long_mode(s->strip, LV_LABEL_LONG_DOT);
+}
+
+/* ==========================================================================
+ * The canvas's error
+ * ========================================================================== */
 
 static void reload_cb(lv_event_t *e)
 {
@@ -153,7 +289,7 @@ static void reload_cb(lv_event_t *e)
 static void show_error(pys_t *s, const char *what)
 {
     if (!s->message) {
-        s->message = lv_obj_create(s->root);
+        s->message = lv_obj_create(s->box);
         lv_obj_remove_style_all(s->message);
         lv_obj_set_width(s->message, 340);
         lv_obj_set_height(s->message, LV_SIZE_CONTENT);
@@ -176,13 +312,9 @@ static void show_error(pys_t *s, const char *what)
         lv_obj_set_style_text_color(text, lv_color_hex(0xFF9F9F), 0);
         lv_obj_set_style_text_font(text, &aos_montserrat_14, 0);
 
+        /* "tap to run it again", as a sign */
         lv_obj_t *hint = lv_label_create(s->message);
-        lv_label_set_long_mode(hint, LV_LABEL_LONG_WRAP);
         lv_obj_set_width(hint, LV_PCT(100));
-        /* "tap to run it again", as a sign: an app of a script is
-         * "py.<name>", and the runtime loads no catalogue for that id, so
-         * what this view says is either a sign or MicroPython's own English,
-         * like the traceback above it */
         lv_label_set_text(hint, LV_SYMBOL_REFRESH);
         lv_obj_set_style_text_color(hint, lv_color_hex(0x8E8E93), 0);
         lv_obj_set_style_text_font(hint, &aos_montserrat_20, 0);
@@ -191,8 +323,20 @@ static void show_error(pys_t *s, const char *what)
     lv_label_set_text(lv_obj_get_child(s->message, 0), what);
     lv_obj_remove_flag(s->message, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(s->message);
+}
+
+/* A message of the view's own, where the script's output would be: in the
+ * output, or over the canvas. MicroPython's English, like the tracebacks. */
+static void say(pys_t *s, const char *what)
+{
+    if (s->canvas) {
+        show_error(s, what);
+    } else if (s->term) {
+        term_write(s->term, "\x01", 1, TERM_ERR);
+        term_write(s->term, what, strlen(what), TERM_ERR);
+        term_write(s->term, "\n\x02", 2, TERM_ERR);
+    }
     aos_hal_beep(220, 120);
-    write_state(s, what);
 }
 
 /* ==========================================================================
@@ -272,35 +416,54 @@ static void harvest(pys_t *s, bool all)
     uint32_t t0 = now_ms();
     if (all) pyx_dirty_all(&c->dirty);
     int16_t y0[PYX_MAX_DIRTY], y1[PYX_MAX_DIRTY];
-    int bands = bands_of(&c->dirty, y0, y1);
+    int bands = s->canvas ? bands_of(&c->dirty, y0, y1) : 0;
     int rows = 0;
     for (int b = 0; b < bands; b++) rows += y1[b] - y0[b];
     c->rows = (uint16_t)rows;
-    if (s->surface) {
 #ifdef AOS_SIM
-        for (int b = 0; b < bands; b++) {
-            pyx_rect_t r = { 0, y0[b], PYX_W, y1[b] };
-            pyx_expand(c->work, s->big, &r);
-        }
-        if (bands) lv_obj_invalidate(s->surface);
-#else
-        lv_area_t a;
-        lv_obj_get_coords(s->surface, &a);
-        for (int b = 0; b < bands; b++) {
-            expand_be(c->work, s->big, y0[b], y1[b]);
-            const uint16_t *px = s->big + (size_t)y0[b] * PYX_SCALE * BIG_W;
-            aos_hal_display_blit(a.x1, a.y1 + y0[b] * PYX_SCALE, BIG_W, (y1[b] - y0[b]) * PYX_SCALE, px);
-        }
-        /* what LVGL draws over the canvas (the error) has to win again */
-        if (bands && s->message && !lv_obj_has_flag(s->message, LV_OBJ_FLAG_HIDDEN)) lv_obj_invalidate(s->message);
-#endif
+    for (int b = 0; b < bands; b++) {
+        pyx_rect_t r = { 0, y0[b], PYX_W, y1[b] };
+        pyx_expand(c->work, s->big, &r);
     }
+    if (bands) lv_obj_invalidate(s->surface);
+#else
+    lv_area_t a;
+    lv_obj_get_coords(s->surface, &a);
+    for (int b = 0; b < bands; b++) {
+        expand_be(c->work, s->big, y0[b], y1[b]);
+        const uint16_t *px = s->big + (size_t)y0[b] * PYX_SCALE * BIG_W;
+        aos_hal_display_blit(a.x1, a.y1 + y0[b] * PYX_SCALE, BIG_W, (y1[b] - y0[b]) * PYX_SCALE, px);
+    }
+    /* what LVGL draws over the canvas (the error) has to win again */
+    if (bands && s->message && !lv_obj_has_flag(s->message, LV_OBJ_FLAG_HIDDEN)) lv_obj_invalidate(s->message);
+#endif
     c->ms_screen = (uint16_t)(now_ms() - t0);
     for (int i = 0; i < c->n_beeps; i++) aos_hal_beep(c->beeps[i].hz, c->beeps[i].ms);
     c->n_beeps = 0;
 }
 
-static int16_t to_canvas(int v, int origin)
+/* The script reached for aos: the output steps aside for the canvas. */
+static void to_canvas(pys_t *s)
+{
+    s->canvas = true;
+    lv_obj_add_flag(s->term, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s->bar, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s->strip, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(s->surface, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_background(s->surface);
+}
+
+static void to_output(pys_t *s)
+{
+    s->canvas = false;
+    lv_obj_remove_flag(s->term, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(s->bar, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(s->strip, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s->surface, LV_OBJ_FLAG_HIDDEN);
+    if (s->message) lv_obj_add_flag(s->message, LV_OBJ_FLAG_HIDDEN);
+}
+
+static int16_t canvas_xy(int v, int origin)
 {
     int d = v - origin;
     return (int16_t)(d >= 0 ? d / PYX_SCALE : -((-d + PYX_SCALE - 1) / PYX_SCALE));
@@ -318,18 +481,16 @@ static void snapshot(pys_t *s)
     c->touch_y = s->t_y;
     c->touch_down = s->t_down;
     c->fingers = 0;
-    if (s->surface) {
-        aos_touch_point_t pts[2];
-        aos_touch_points(pts);
-        lv_area_t a;
-        lv_obj_get_coords(s->surface, &a);
-        for (int i = 0; i < 2; i++) {
-            if (!pts[i].down) continue;
-            int n = c->fingers++;
-            c->finger_id[n] = pts[i].id;
-            c->finger_x[n] = to_canvas((int)pts[i].x, a.x1);
-            c->finger_y[n] = to_canvas((int)pts[i].y, a.y1);
-        }
+    aos_touch_point_t pts[2];
+    aos_touch_points(pts);
+    lv_area_t a;
+    lv_obj_get_coords(s->surface, &a);
+    for (int i = 0; i < 2; i++) {
+        if (!pts[i].down) continue;
+        int n = c->fingers++;
+        c->finger_id[n] = pts[i].id;
+        c->finger_x[n] = canvas_xy((int)pts[i].x, a.x1);
+        c->finger_y[n] = canvas_xy((int)pts[i].y, a.y1);
     }
     memcpy(c->ev, s->pend, sizeof(pyc_ev_t) * (size_t)s->n_pend);
     c->n_ev = s->n_pend;
@@ -343,7 +504,8 @@ static void try_start(pys_t *s)
     char path[160];
     if (!py_apps_path(s->file, path, sizeof path)) {
         s->posted = s->done = true;
-        show_error(s, "OSError: no card");
+        say(s, "OSError: no card");
+        bar_refresh(s);
         return;
     }
     FILE *f = fopen(path, "rb");
@@ -357,7 +519,8 @@ static void try_start(pys_t *s)
     if (!src) {
         if (f) fclose(f);
         s->posted = s->done = true;
-        show_error(s, len > PYS_MAX_SOURCE ? "OSError: the file is too big" : "OSError: cannot read it");
+        say(s, len > PYS_MAX_SOURCE ? "OSError: the file is too big" : "OSError: cannot read it");
+        bar_refresh(s);
         return;
     }
     size_t got = fread(src, 1, (size_t)len, f);
@@ -368,38 +531,45 @@ static void try_start(pys_t *s)
     c->t0 = c->t_script = now_ms();
     c->n_ev = 0;
     c->n_beeps = 0;
-    c->framed = c->wants_gestures = false;
+    c->framed = c->wants_gestures = c->used = false;
     py_aos_reset();
     pyc_current = c;
     ph_set(&c->phase, PYC_SCRIPT);
-    s->last_post = now_ms();
+    s->last_post = s->run_t0 = now_ms();
     s->posted = py_run(src, s->file, PY_APP);
     ps_free(src);
-    if (s->posted) write_state(s, NULL);
+    if (s->posted) write_state(s);
 }
 
-/* the run ended: what it drew stays on screen, with its error if it had one */
+/* The run ended: what it drew stays on screen, with its error if it had
+ * one; in the output the traceback is already there, in red. */
 static void finished(pys_t *s)
 {
     s->done = true;
+    s->run_ms = now_ms() - s->run_t0;
     output_drain(s);
+    if (s->c.used && !s->canvas) to_canvas(s);
     /* a script that drew once and ended never handed a frame over */
-    harvest(s, true);
+    if (s->canvas) harvest(s, true);
     if (py_last_error()) {
         char err[600];
         last_error(s, err, sizeof err);
-        show_error(s, err);
+        if (s->canvas) show_error(s, err);
+        aos_hal_beep(220, 120);
     } else if (py_exited()) {
-        s->want_close = true;           /* the tick closes it */
+        s->want_close = true;           /* the owner's tick closes it */
     }
+    bar_refresh(s);
+    strip_refresh(s);
+    write_state(s);
 }
 
 /* A script that takes gestures takes every drag: no back swipe cutting its
  * pinch (the side button still leaves), as in Lua. */
-static void gestures_flag(pys_t *s)
+static void gestures_flag(pys_t *s, bool on)
 {
     uint32_t f = AOS_APP_FLAG_NO_SWIPE | AOS_APP_FLAG_LONG_DRAG;
-    if (s->c.wants_gestures) s->self->desc.flags |= f;
+    if (on) s->self->desc.flags |= f;
     else s->self->desc.flags &= ~f;
 }
 
@@ -407,6 +577,8 @@ static void frame_cb(lv_timer_t *t)
 {
     pys_t *s = lv_timer_get_user_data(t);
     output_drain(s);
+    if (s->posted && !s->done && now_ms() - s->strip_at >= 250) strip_refresh(s);
+    if (s->state_dirty && now_ms() - s->state_at >= PYS_STATE_MS) write_state(s);
     if (!s->started || s->want_reload || s->want_close) return;     /* the tick's */
     if (!s->posted) {
         try_start(s);
@@ -418,8 +590,9 @@ static void frame_cb(lv_timer_t *t)
         return;
     }
     if (ph_get(&s->c.phase) != PYC_SHOW) return;
+    if (s->c.used && !s->canvas) to_canvas(s);
     harvest(s, false);
-    gestures_flag(s);
+    gestures_flag(s, s->c.wants_gestures);
     snapshot(s);
     ph_set(&s->c.phase, PYC_SCRIPT);
 }
@@ -443,14 +616,14 @@ static void touch_cb(lv_event_t *e)
 {
     pys_t *s = lv_event_get_user_data(e);
     lv_event_code_t code = lv_event_get_code(e);
-    if (!s->surface || s->done) return;
+    if (!s->canvas || s->done) return;
     lv_point_t p = { 0, 0 };
     lv_indev_t *indev = lv_indev_active();
     if (indev) lv_indev_get_point(indev, &p);
     lv_area_t a;
     lv_obj_get_coords(s->surface, &a);
-    s->t_x = to_canvas(p.x, a.x1);
-    s->t_y = to_canvas(p.y, a.y1);
+    s->t_x = canvas_xy(p.x, a.x1);
+    s->t_y = canvas_xy(p.y, a.y1);
     s->t_down = code == LV_EVENT_PRESSED || code == LV_EVENT_PRESSING;
     pyc_ev_t ev = { 0 };
     ev.x = s->t_x;
@@ -471,7 +644,7 @@ static void touch_cb(lv_event_t *e)
 static void gesture_cb(const aos_gesture_event_t *g, void *user)
 {
     pys_t *s = user;
-    if (s->done || !s->surface) return;
+    if (s->done || !s->canvas) return;
     pyc_ev_t ev = { 0 };
     ev.kind = PYC_EV_GESTURE;
     switch (g->type) {
@@ -488,8 +661,8 @@ static void gesture_cb(const aos_gesture_event_t *g, void *user)
     lv_area_t a;
     lv_obj_get_coords(s->surface, &a);
     const float k = (float)PYX_SCALE;
-    ev.x = to_canvas((int)g->x, a.x1);
-    ev.y = to_canvas((int)g->y, a.y1);
+    ev.x = canvas_xy((int)g->x, a.x1);
+    ev.y = canvas_xy((int)g->y, a.y1);
     if (g->type == AOS_GESTURE_DRAG) {
         ev.a = g->dx / k;
         ev.b = g->dy / k;
@@ -526,7 +699,7 @@ static void gesture_cb(const aos_gesture_event_t *g, void *user)
 }
 
 /* ==========================================================================
- * Starting and starting again
+ * Starting, starting again, closing
  * ========================================================================== */
 
 static void watch_mark(pys_t *s)
@@ -540,14 +713,15 @@ static void watch_mark(pys_t *s)
     s->watch_at = now_ms();
 }
 
-/* From the start: a new interpreter and a black canvas. */
+/* From the start: a new interpreter, a black canvas, an empty output. */
 static void reload(pys_t *s)
 {
     s->want_reload = false;
     if (s->started && !py_stop()) {
-        show_error(s, "RuntimeError: the script did not stop");
+        say(s, "RuntimeError: the script did not stop");
         s->started = false;
         s->done = true;
+        bar_refresh(s);
         return;
     }
     pyc_current = NULL;
@@ -555,43 +729,37 @@ static void reload(pys_t *s)
     s->tail_n = 0;
     s->tail[0] = 0;
     s->n_pend = 0;
-    if (s->message) lv_obj_add_flag(s->message, LV_OBJ_FLAG_HIDDEN);
     watch_mark(s);
+    gestures_flag(s, false);
+    to_output(s);
+    term_clear(s->term);
 
     pyc_t *c = &s->c;
     memset(c->work, 0, (size_t)PYX_W * PYX_H * 2);
     c->back_on = false;
     c->fb_used = false;
+    c->used = false;
     pyx_dirty_reset(&c->drawn);
     pyx_dirty_reset(&c->prev);
     pyx_dirty_reset(&c->dirty);
-    harvest(s, true);
     s->started = py_start(PYS_HEAP);
     if (!s->started) {
         s->done = true;
-        show_error(s, "MemoryError: no room for the interpreter");
+        say(s, "MemoryError: no room for the interpreter");
     }
+    bar_refresh(s);
+    strip_refresh(s);
 }
 
-/* "py.gatitos" -> "gatitos.py" */
-static void file_of(const char *id, char *out, size_t n)
-{
-    const char *base = id && !strncmp(id, "py.", 3) ? id + 3 : id;
-    snprintf(out, n, "%s.py", base ? base : "");
-}
-
-static void *pys_create(aos_app_t *self, lv_obj_t *root)
+pys_t *pys_open(aos_app_t *self, lv_obj_t *root, const char *file)
 {
     pys_t *s = ps_calloc(1, sizeof *s);
     if (!s) return NULL;
     s->self = self;
     s->root = root;
-    file_of(self->desc.id, s->file, sizeof s->file);
-    lv_obj_set_style_bg_color(root, lv_color_hex(0x000000), 0);
-    lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
-    lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLLABLE);
+    snprintf(s->file, sizeof s->file, "%s", file);
 
-    /* malloc and not lv_malloc: big means PSRAM, where a canvas belongs */
+    /* big means PSRAM, where a canvas belongs */
     pyc_t *c = &s->c;
     c->work = ps_calloc((size_t)PYX_W * PYX_H, 2);
     c->back = ps_calloc((size_t)PYX_W * PYX_H, 2);
@@ -605,16 +773,26 @@ static void *pys_create(aos_app_t *self, lv_obj_t *root)
     }
     pyx_buf_init(&c->buf, c->work, PYX_W, PYX_H);
 
+    /* everything of the view in one box on the root, so what was behind it
+     * (the list) comes back by deleting the box */
+    s->box = lv_obj_create(root);
+    lv_obj_remove_style_all(s->box);
+    lv_obj_set_size(s->box, BIG_W, BIG_H);
+    lv_obj_set_pos(s->box, 0, 0);
+    lv_obj_set_style_bg_color(s->box, lv_color_hex(0x000000), 0);
+    lv_obj_set_style_bg_opa(s->box, LV_OPA_COVER, 0);
+    lv_obj_remove_flag(s->box, LV_OBJ_FLAG_SCROLLABLE);
+
 #ifdef AOS_SIM
-    s->surface = lv_canvas_create(root);
+    s->surface = lv_canvas_create(s->box);
     lv_canvas_set_buffer(s->surface, s->big, BIG_W, BIG_H, LV_COLOR_FORMAT_RGB565);
     lv_image_set_antialias(s->surface, false);
 #else
-    s->surface = lv_obj_create(root);
+    s->surface = lv_obj_create(s->box);
     lv_obj_remove_style_all(s->surface);
 #endif
     lv_obj_set_size(s->surface, BIG_W, BIG_H);
-    lv_obj_align(s->surface, LV_ALIGN_TOP_LEFT, 0, 0);
+    lv_obj_set_pos(s->surface, 0, 0);
     lv_obj_remove_flag(s->surface, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(s->surface, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(s->surface, touch_cb, LV_EVENT_PRESSED, s);
@@ -622,68 +800,90 @@ static void *pys_create(aos_app_t *self, lv_obj_t *root)
     lv_obj_add_event_cb(s->surface, touch_cb, LV_EVENT_RELEASED, s);
     aos_gesture_attach(s->surface, 0, gesture_cb, s);
 
+    output_build(s);
     reload(s);
     s->timer = lv_timer_create(frame_cb, PYS_FRAME_MS, s);
     return s;
 }
 
-static void pys_destroy(aos_app_t *self, void *inst)
+bool pys_close(pys_t *s)
 {
-    (void)self;
-    pys_t *s = inst;
-    if (!s) return;
+    if (!s) return true;
     if (s->timer) lv_timer_delete(s->timer);
+    s->timer = NULL;
     bool stopped = !s->started || py_stop();
+    gestures_flag(s, false);
+    if (s->box) lv_obj_delete(s->box);
     if (!stopped) {
         /* its worker may still write into the canvas: a leak beats that */
         aos_hal_log("python", "%s: the script did not stop, its memory is left", s->file);
-        return;
+        return false;
     }
     pyc_current = NULL;
     ps_free(s->c.work);
     ps_free(s->c.back);
     ps_free(s->big);
     ps_free(s);
+    return true;
 }
 
-/* ~5 times a second: closing after sys.exit(), starting again after a tap
- * on the error, and the file watched once a second */
-static void pys_tick(aos_app_t *self, void *inst)
+/* ~5 times a second: starting again after ↻ or a tap on the error, and the
+ * file watched once a second. true when the view wants to be closed (✕,
+ * sys.exit()): the owner closes it from its tick. */
+bool pys_tick(pys_t *s)
 {
-    (void)self;
-    pys_t *s = inst;
-    if (!s) return;
-    if (s->want_close) {
-        s->want_close = false;
-        aos_ui_back();
-        return;
-    }
+    if (!s) return false;
+    if (s->want_close) return true;
     if (s->want_reload) {
         reload(s);
-        return;
+        return false;
     }
-    if (now_ms() - s->watch_at < 1000) return;
+    if (now_ms() - s->watch_at < 1000) return false;
     s->watch_at = now_ms();
     char path[160];
     struct stat st;
-    if (!py_apps_path(s->file, path, sizeof path) || stat(path, &st) != 0) return;
-    if (st.st_mtime == s->watch_mtime && (long)st.st_size == s->watch_size) return;
+    if (!py_apps_path(s->file, path, sizeof path) || stat(path, &st) != 0) return false;
+    if (st.st_mtime == s->watch_mtime && (long)st.st_size == s->watch_size) return false;
     reload(s);
+    return false;
 }
 
-/* The side button: a script that does not answer still leaves. */
-static bool pys_button(aos_app_t *self, void *inst, int action)
+/* ==========================================================================
+ * A script as an app of its own: py.<name>
+ * ========================================================================== */
+
+/* "py.gatitos" -> "gatitos.py" */
+static void file_of(const char *id, char *out, size_t n)
+{
+    const char *base = id && !strncmp(id, "py.", 3) ? id + 3 : id;
+    snprintf(out, n, "%s.py", base ? base : "");
+}
+
+static void *app_create(aos_app_t *self, lv_obj_t *root)
+{
+    char file[48];
+    file_of(self->desc.id, file, sizeof file);
+    lv_obj_set_style_bg_color(root, lv_color_hex(0x000000), 0);
+    lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
+    lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLLABLE);
+    return pys_open(self, root, file);
+}
+
+static void app_destroy(aos_app_t *self, void *inst)
 {
     (void)self;
-    (void)inst;
-    (void)action;
-    return false;
+    pys_close(inst);
+}
+
+static void app_tick(aos_app_t *self, void *inst)
+{
+    (void)self;
+    if (pys_tick(inst)) aos_ui_back();
 }
 
 void py_script_describe(aos_app_t *app)
 {
-    app->create  = pys_create;
-    app->destroy = pys_destroy;
-    app->tick    = pys_tick;
-    app->button  = pys_button;
+    app->create  = app_create;
+    app->destroy = app_destroy;
+    app->tick    = app_tick;
 }

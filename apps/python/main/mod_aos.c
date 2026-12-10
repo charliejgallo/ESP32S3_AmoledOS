@@ -88,6 +88,7 @@ static pyc_t *need(void)
         mp_raise_msg(&mp_type_RuntimeError,
                      MP_ERROR_TEXT("aos draws in a Python app: put the script in /python/apps"));
     }
+    c->used = true;
     return c;
 }
 
@@ -508,13 +509,15 @@ static MP_DEFINE_CONST_FUN_OBJ_0(aos_events_obj, aos_events);
  * nothing to do every frame and ends here, its drawing on screen. */
 static mp_obj_t aos_loop(void)
 {
-    need();
+    /* nothing of aos's is touched for a script without these functions:
+     * one that only prints stays in the output, not on a black canvas */
     mp_obj_t init = main_fn(MP_QSTR_init);
+    bool frames = main_fn(MP_QSTR_tick) || main_fn(MP_QSTR_draw) || main_fn(MP_QSTR_touch) ||
+                  main_fn(MP_QSTR_gesture);
+    if (!init && !frames) return mp_const_none;
+    need();
     if (init) mp_call_function_0(init);
-    if (!main_fn(MP_QSTR_tick) && !main_fn(MP_QSTR_draw) && !main_fn(MP_QSTR_touch) &&
-        !main_fn(MP_QSTR_gesture)) {
-        return mp_const_none;
-    }
+    if (!frames) return mp_const_none;
     mp_obj_t dt = MP_OBJ_NEW_SMALL_INT(0);
     for (;;) {
         /* looked up every frame: a script may define them as it goes */

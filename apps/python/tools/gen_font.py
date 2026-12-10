@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-The console's monospaced font: JetBrains Mono Regular (SIL Open Font
-License 1.1), ASCII and Latin-1, at 16 px (the text) and 20 px (the line
-being typed). Carried inside python.so: the firmware has no monospaced font,
-and Python's indentation wants one.
+The monospaced font a script's output is shown in: JetBrains Mono Regular
+(SIL Open Font License 1.1), ASCII and Latin-1, at 16 px. Carried inside
+python.so: the firmware has no monospaced font, and a traceback's
+indentation wants one.
 
-    python3 apps/python/tools/gen_font.py   -> main/py_mono_{16,20}.c
+    python3 apps/python/tools/gen_font.py   -> main/py_mono_16.c
 
 Needs lv_font_conv (npm install -g lv_font_conv). The TTF is fetched once
 into ~/.cache/amoledos-fonts and checked against its hash. The output is
@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@2.304/fonts/ttf/JetBrainsMono-Regular.ttf"
 SHA = "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f"
 CACHE = os.path.expanduser("~/.cache/amoledos-fonts/JetBrainsMono-Regular.ttf")
-SIZES = [16, 20]
+SIZES = [16]
 RANGE = "0x20-0x7E,0xA0-0xFF,0x2026"
 OUT = os.path.join(HERE, "main")
 

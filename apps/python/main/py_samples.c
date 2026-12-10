@@ -140,6 +140,26 @@ const py_sample_t py_samples[] = {
       "        b[3] = -abs(b[3]) if y < aos.H / 2 else abs(b[3])\012"
       "    aos.beep(820, 20)\012"
     },
+    { "primos.py", 515,
+      "# @name Primos\012"
+      "#\012"
+      "# A script that only prints: the watch shows its output as a terminal\012"
+      "# would, with \342\226\240 to stop it while it runs, and \342\206\273 and \342\234\225 when it ends.\012"
+      "import time\012"
+      "\012"
+      "t0 = time.ticks_ms()\012"
+      "primes = []\012"
+      "n = 2\012"
+      "while len(primes) < 120:\012"
+      "    if all(n % p for p in primes if p * p <= n):\012"
+      "        primes.append(n)\012"
+      "    n += 1\012"
+      "\012"
+      "print(\042The first %d primes:\042 % len(primes))\012"
+      "for i in range(0, len(primes), 6):\012"
+      "    print(\042\042.join(\042%5d\042 % p for p in primes[i:i + 6]))\012"
+      "print(\042in %d ms\042 % time.ticks_diff(time.ticks_ms(), t0))\012"
+    },
     { "reloj.py", 866,
       "# @name Reloj Py\012"
       "#\012"

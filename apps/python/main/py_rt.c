@@ -251,52 +251,6 @@ unsigned int py_random_seed(void)
     return (unsigned int)rng_next();
 }
 
-/* --- input() --------------------------------------------------------------------- */
-
-static int   s_want_input;                  /* the worker sets it, then waits      */
-static int   s_input_ready;                 /* the LVGL task sets it with s_input  */
-static char *s_input;
-
-bool py_wants_input(void)
-{
-    return ld(&s_want_input) && !ld(&s_input_ready);
-}
-
-void py_give_input(const char *line)
-{
-    if (!ld(&s_want_input) || ld(&s_input_ready)) return;
-    size_t n = strlen(line);
-    char *c = ps_malloc(n + 1);         /* freed by mod_sys.c with free(): the IDF's free takes any heap */
-    if (!c) return;
-    memcpy(c, line, n + 1);
-    s_input = c;
-    st(&s_input_ready, 1);
-}
-
-/* mod_sys.c's input(): on the worker */
-char *py_input_wait(void)
-{
-    st(&s_input_ready, 0);
-    st(&s_want_input, 1);
-    while (!ld(&s_input_ready)) {
-        nlr_buf_t nlr;
-        if (nlr_push(&nlr) == 0) {
-            py_wait_slice();
-            mp_handle_pending(true);           /* Stop raises here */
-            nlr_pop();
-        } else {
-            st(&s_want_input, 0);
-            nlr_jump(nlr.ret_val);
-        }
-        aos_hal_worker_sleep(20);
-    }
-    char *line = s_input;
-    s_input = NULL;
-    st(&s_want_input, 0);
-    st(&s_input_ready, 0);
-    return line;
-}
-
 /* --- the heap ---------------------------------------------------------------------- */
 
 /* MicroPython's heap starts at what py_start() is given and grows in more
@@ -477,8 +431,6 @@ bool py_start(size_t heap_bytes)
     s_mem_used = s_mem_free = 0;
     st(&s_cancel, 0);
     st(&s_job, 0);
-    st(&s_want_input, 0);
-    st(&s_input_ready, 0);
     st(&s_state, ST_BOOTING);
     if (!aos_hal_worker_start_on("python", py_main, NULL, STACK_BYTES, WORKER_CORE, WORKER_PRIO)) {
         st(&s_state, ST_OFF);
@@ -543,12 +495,11 @@ bool py_stop(void)
         big_free(s_out);
         heap_free_grown();
         ps_free(s_src);
-        ps_free(s_input);
     } else {
         aos_hal_log("python", "the interpreter did not stop: its memory is left");
     }
     s_heap = s_out = NULL;
-    s_src = s_input = NULL;
+    s_src = NULL;
     st(&s_cancel, 0);
     st(&s_job, 0);
     st(&s_state, ST_OFF);

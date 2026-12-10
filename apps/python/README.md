@@ -1,58 +1,54 @@
 # Python
 
-MicroPython 1.29 in one `.so`: a console with a keyboard of its own made for
-a finger on the watch, the card as Python's filesystem, and every `.py` in
-`/sdcard/python/apps` an app of its own in the launcher, drawing with an
-`aos` module that is Lua's (`docs/LUA.md`), so a script goes from one
-language to the other with little more than its syntax. A mistake in a
-program is a traceback, never a reboot.
+MicroPython 1.29 in one `.so`. The watch **runs** scripts; they are
+**written in the portal**, on the app's own page, `/python`. A script that
+prints shows its output on the watch as a terminal would; one that reaches
+for the `aos` module draws on the whole screen with Lua's module
+(`docs/LUA.md`), so a script goes from one language to the other with little
+more than its syntax. Every `.py` in `/sdcard/python/apps` is in the app's
+list and, after a restart, an app of its own in the launcher. A mistake is a
+traceback, never a reboot.
 
 | | | |
 |---|---|---|
-| <img src="../../docs/img/app-python.png" width="200"><br>The console: what is typed in blue, what comes back in white, a traceback in red. The line being typed sits right above the keys; the strip below y 390, which the touch does not reach, says what the interpreter is doing. | <img src="../../docs/img/app-python-123.png" width="200"><br>The keyboard's second page: digits and every other sign, Tab, and ↑ ↓ for the lines typed before. | <img src="../../docs/img/app-python-palabras.png" width="200"><br>The third: whole words, `print(` `range(` `def` `for` `else:`... one tap each. |
-| <img src="../../docs/img/app-python-texto.png" width="200"><br>A tap on the text sends the keyboard away to read with the whole screen; another brings it back. The card is `/`, and `open()`, `os` and `import` work on it. | <img src="../../docs/img/app-python-pelotas.png" width="200"><br>`pelotas.py` is Lua's `pelota.lua` line for line: the same `init`, `tick`, `draw`, `touch` and the same `aos` calls. 85 of 224 rows go to the panel. | <img src="../../docs/img/app-python-reloj.png" width="200"><br>`reloj.py` is a loop of its own around `aos.frame()`, the other way to write an app. |
+| <img src="../../docs/img/app-python.png" width="200"><br>The app: the scripts on the card, read every time the list is shown, and where to write them. | <img src="../../docs/img/app-python-salida.png" width="200"><br>A script that prints: its output in JetBrains Mono, and when it ends ↻ (again) and ✕ (back to the list). While it runs the bar is one red ■. | <img src="../../docs/img/app-python-error.png" width="200"><br>A mistake is the traceback in red, with the file and the line, under what the script printed before it. |
+| <img src="../../docs/img/app-python-pelotas.png" width="200"><br>A script that draws: `pelotas.py` is Lua's `pelota.lua` line for line, the same `init`, `tick`, `draw`, `touch` and the same `aos` calls. 84 of 224 rows go to the panel. | <img src="../../docs/img/app-python-reloj.png" width="200"><br>`reloj.py`, a loop of its own around `aos.frame()`, run from its own entry in the launcher. | <img src="../../docs/img/portal-python.png" width="200"><br>The portal's page: the scripts, an editor that indents as Python wants, *Save and run on the watch*, and what the watch printed. |
 
 ```bash
 # in the simulator (sim_fs is the fake card; the samples are written to
 # sim_fs/python/apps the first time)
 cd sim && cmake -B build && cmake --build build -j8
-AOS_SIM_VIEW=aos.python ./build/amoledos_sim                    # the console
-AOS_SIM_VIEW=py.pelotas ./build/amoledos_sim                    # an app
-PY_TYPE=$'2**100\nimport math\nmath.pi' AOS_SIM_VIEW=aos.python ./build/amoledos_sim
+AOS_SIM_VIEW=aos.python ./build/amoledos_sim                    # the list
+PY_RUN=primos.py AOS_SIM_VIEW=aos.python ./build/amoledos_sim   # straight into a script
+AOS_SIM_VIEW=py.pelotas ./build/amoledos_sim                    # a script's own app
 
-# the .so for the card
+# the page, against the same sim_fs
+python3 tools/portal_dev_server.py --port 8093                  # http://localhost:8093/python
+
+# the .so for the card, and its page
 tools/build_apps.sh python                    # apps/python/build/python.so
 ```
 
-`PY_TYPE` types lines into the console, `PY_KBD_PAGE=123|Py|ABC` opens the
-keyboard on that page and `PY_NO_KBD=1` starts with it away: switches for the
-simulator's pictures, as Lua's `LUA_RUN`. On the watch `getenv` is NULL, so
-they travel in the same binary and cost nothing.
-
-Under AddressSanitizer (`docs/internal/HANDOFF-APPS.md`, section 10) the
-simulator builds MicroPython itself without it (`aos_upy` in
-`sim/CMakeLists.txt`): its collector reads the whole stack on purpose, which
-ASan reports as an overflow. The app's own files stay instrumented. Run it
-with `ASAN_OPTIONS=use_sigaltstack=0`: macOS's ASan fails its own
-`sigaltstack` check when the worker's thread ends. So, the console with
-files, a 1000-entry dict, a traceback and Stop, `pelotas.py` and
-`estrellas.py` with taps, drags and a pinch, each closed while running:
-clean.
+`PY_RUN` is a switch for the simulator, as Lua's `LUA_RUN`: on the watch
+`getenv` is NULL, so it travels in the same binary and costs nothing.
 
 MicroPython itself is in `main/upy/`, written by `tools/gen_upy.sh` from the
 release tarball (checked by its hash) with this app's `main/mpconfigport.h`;
 `main/upy/VENDOR.md` says what the script changes. It is committed, like
 Lua's tree: the CI needs no download. Run the script again after changing
-`mpconfigport.h` or a `main/mod_*.c` with new names. The console's font is
-JetBrains Mono (SIL OFL 1.1), written into `main/py_mono_{16,20}.c` by
+`mpconfigport.h` or a `main/mod_*.c` with new names. The output's font is
+JetBrains Mono (SIL OFL 1.1), written into `main/py_mono_16.c` by
 `tools/gen_font.py`; the samples are carried as `main/py_samples.c`, written
 by `tools/gen_samples.py`.
 
 ## Where it comes from
 
-P4OS's `apps/python` (MicroPython 1.29 on the ESP32-P4), with what the S3
-and this screen change:
+P4OS's `apps/python` (MicroPython 1.29 on the ESP32-P4), with what the S3,
+this screen and this watch change:
 
+- **No console and no keyboard on the watch**: writing code with a finger
+  on 368 px is not how anyone wants to write it. The watch lists and runs;
+  the portal edits (Charlie's decision, 2026-12-09).
 - **Floats are single precision** (`MICROPY_FLOAT_IMPL_FLOAT`, as
   MicroPython's own ESP32 port). The S3's FPU has no doubles: every double
   operation is a libgcc call the firmware does not lend, and slow. The maths
@@ -65,47 +61,71 @@ and this screen change:
   not a thread of its own: core 0, priority 3, below LVGL's 4, with a
   millisecond off the core every 50 ms. `docs/APP-GUIDE.md` says why (the
   Cameras app froze the interface from core 0 at priority 5).
-- **The console and its keyboard are new**: P4OS's are for a 720 px screen
-  and a keyboard of 12 keys across.
 - **The canvas is Lua's**, 184x224 at x2, pushed to the panel in bands of
   rows with `aos_hal_display_blit()` as Lua's app does, instead of P4OS's
   retro canvas.
 - **Not here** (P4OS has them): the network (`socket`, `requests`, `mip`:
   the watch's TCP is for a worker and has no TLS, and it is a branch of its
-  own), the portal's page, `os.statvfs()`, a USB gamepad in `aos`.
+  own), `input()` (no keyboard: it raises `EOFError`), `os.statvfs()`, a USB
+  gamepad in `aos`.
 
-## The console
+## On the watch
 
-As on a computer: `def`, `for`, `if`... go on with `...` and an empty line
-runs them, the indentation follows (four more after a colon, ⌫ in the
-leading spaces takes four), and ↑ ↓ bring back the lines typed before, kept
-in `data/python_hist.txt`. `input()` asks the console for a line: while it
-waits the keyboard is there whatever was chosen. `help()` and
-`help('modules')` speak the interface's language.
+**The list** (`aos.python`) shows every `.py` of `python/apps`, by its
+`# @name` and its file, read from the card each time it is shown: a script
+saved from the portal is there at once. A tap runs it.
 
-The layout, for a finger on 368x448:
+**Running a script** opens one view, the same from the list and from a
+script's own entry in the launcher (`py.<name>`):
 
-| y | | |
-|---|---|---|
-| 10..118 | the text | JetBrains Mono 16, 35 columns; only the rows in view are drawn, 600 lines kept |
-| 122..162 | the line being typed | 20 px; a tap puts the cursor there. Beside it one button: the keyboard (hide/show), ✕ (drop a half-typed block, as Ctrl-C) or ■ (stop what runs) |
-| 168..390 | the keyboard | 8 keys across, 42x41 px each, all of it above y 390 |
-| 396..440 | the state | text only: the touch does not reach that strip |
+- While the script only prints, the view is its **output**: 35 columns of
+  JetBrains Mono 16, the last 600 lines kept, a traceback in red. Below it,
+  above y 390 where the touch stops reading, one bar: **■** stops the script
+  while it runs (`KeyboardInterrupt`, also inside `time.sleep()`), and when
+  it has ended **↻** runs it again and **✕** goes back to the list (or out
+  of a launcher entry). The strip below says the file, how long it ran and
+  its heap, in numbers.
+- From the moment the script reaches for `aos`, the view is its **canvas**,
+  the whole screen. An error shows over the last picture with the traceback
+  (a tap runs it again). The side button or the back swipe go back; a script
+  that defines `gesture()` takes every drag, so the swipe is off and the
+  side button is the way out, as in Lua.
 
-**The keyboard** has three pages. *abc* has the signs Python uses most on its
-top row, `( ) : . , " ' =`, so a call or a slice needs no page change; the
-letters go in alphabetical order (seven columns are not a QWERTY), with ⌫ ↵
-and Aa (a capital, one) down the right. *123* has the digits and every other
-sign, Tab, ↑ ↓, and the way to *Py*: twenty whole words, one tap each, after
-which the keyboard is back on the letters. A key types **when the finger
-lifts**, and a bubble above the finger shows which key it is on, so a finger
-that landed one key off slides to the right one before lifting. Only ⌫
-repeats when held: a finger resting on the glass, in a case held in the hand,
-does not type "jjjj".
+The buttons are signs and not words: a script's own app is `py.<name>`, and
+the runtime loads no catalogue for that id. The messages of the view's own
+are MicroPython's English, like the tracebacks (`OSError: no card`,
+`MemoryError`...).
 
-While a program runs the keyboard steps aside, so what it prints has the
-screen, and comes back when it ends. ■ or the side button stops it
-(`KeyboardInterrupt`), also inside `time.sleep()` and `input()`.
+`sys.exit()` ends a script as ✕ does. While the view is open it watches the
+script's file and runs it again when it changes, so saving in the portal is
+the whole step.
+
+## The portal's page (`web/python.html`)
+
+Served by the watch at `/python` once `python.html` is next to `python.so`
+in `/sdcard/apps` (`install_apps.sh` puts it there). It needs no firmware:
+the generic file API with `dir=sd/python/apps` is all of it.
+
+- **The scripts**, each with *Edit* and *▶ Run*; *New script*; *Upload .py*
+  (several at once).
+- **The editor**: Tab and Shift+Tab indent four spaces, Enter keeps the
+  indentation and adds four after a colon, ⌘S / Ctrl+S saves, ⌘↩ / Ctrl+Enter
+  saves and runs. The name field renames (save under the new name, delete
+  the old: the API has no rename). Names are letters, digits, `-` and `_`,
+  up to 33 before `.py`, so `py.<name>` fits the loader's 40-byte id.
+- **Run on the watch**: the page writes the script's name to
+  `python/apps/_correr.txt` and opens `aos.python` (`/api/accion`, the
+  portal's own "open on the watch"). The app looks for that file when it
+  opens and once a second while it is in front, deletes it and runs the
+  script, so it works for a script saved a moment ago, which has no
+  launcher entry until a restart.
+- **What the watch said**: the app writes `python/apps/_estado.txt` when a
+  script starts, every two seconds while its output grows, and when it ends:
+  the file on the first line, `running`, `ended` or `error` on the second,
+  then the last 2 KB it printed with the traceback between the bytes 0x01
+  and 0x02. The page reads it every three seconds while it is in view and
+  paints the traceback red.
+- Texts in es/en/de, in the page (`TR`), following the watch's language.
 
 ## Files
 
@@ -126,37 +146,25 @@ system's clock: `time.time()`, `localtime()`), `binascii`, `struct`,
 generator seeded by the clocks: not for keys, the firmware lends the app no
 hardware generator).
 
-## Apps
+## Scripts that draw
 
-Every `.py` in `/sdcard/python/apps` is an entry in the launcher, `py.<name>`
-(one whose name starts with `_` is a module for the others, not an app). A
-line in its head may name it:
+A `.py` in `python/apps` may name itself in its head:
 
 ```python
-# @name Pelotas Py              the launcher's name (else the file's)
+# @name Pelotas Py              the list's and the launcher's name (else the file's)
 ```
 
-An `.aic` beside it is its icon (`python3 tools/aic.py asm`). The first time
-the app finds no `/python/apps` it makes it with the samples (`scripts/`,
-carried inside the `.so`); a folder that is there, even empty, is left alone,
-so deleting a sample is for good. The same files go to the card from the
-release's zip of scripts. A new file shows in the launcher after a restart
-(the card is scanned at boot, as Lua's).
+An `.aic` beside it is its icon in the launcher (`python3 tools/aic.py
+asm`). One whose name starts with `_` is a module for the others, not a
+script. The first time the app finds no `/python/apps` it makes it with the
+samples (`scripts/`, carried inside the `.so`); a folder that is there, even
+empty, is left alone. The same files go to the card from the release's zip
+of scripts.
 
-While an app runs it watches its file and starts again when it changes, so
-saving is the whole step. An error shows over the canvas with its line and
-the traceback, and goes to `python/apps/_estado.txt` as Lua's goes to
-`lua/_estado.txt`; tapping it runs the script again. `sys.exit()` closes the
-app. Leaving stops the script, even one that catches `KeyboardInterrupt`.
-
-What an app's view says is a sign (↻) or MicroPython's own English
-(`OSError: no card`, `MemoryError`...), like the traceback above it: the
-runtime loads a catalogue by app id, and `py.<name>` has none.
-
-Two ways to write one, mixed if you like:
+Two ways to write one that draws, mixed if you like:
 
 ```python
-import aos                          # functions the app calls, as in Lua
+import aos                          # functions the view calls, as in Lua
 def init(): ...
 def tick(dt): ...                   # dt in ms
 def draw(): ...
@@ -176,9 +184,7 @@ while True:
 ```
 
 `touch()` and `gesture()` are called from `aos.frame()` in either style. A
-script that defines `gesture()` takes every drag, so the back swipe is off
-(the side button still leaves), as in Lua. A script with neither a loop nor
-functions draws once and its picture stays.
+script that draws once and ends leaves its picture on screen.
 
 ### The `aos` module
 
@@ -236,7 +242,8 @@ read them side by side.
 
 | File | Shows |
 |---|---|
-| `hola.py` | The smallest app, Lua's `hola.lua`: only `draw()`, and a disc that breathes. Its `.aic` is its icon. |
+| `primos.py` | A script that only prints: the first 120 primes and how long they took. |
+| `hola.py` | The smallest one that draws, Lua's `hola.lua`: only `draw()`, and a disc that breathes. Its `.aic` is its icon. |
 | `pelotas.py` | Lua's `pelota.lua` in Python: `init`, `tick`, `draw`, `touch`, a grid frozen with `aos.background()`, and `aos.stats()` on screen. |
 | `reloj.py` | A loop of its own with `aos.frame()`: `time.localtime()` in big digits, redrawn when the second changes. |
 | `estrellas.py` | `gesture()`: drag to steer the stars, pinch for their speed, double tap to stop. |
@@ -247,16 +254,16 @@ read them side by side.
   3. Every 64 jumps of the bytecode it checks for Stop and every 50 ms gives
   the core away for a millisecond, so a `while True: pass` does not starve
   app_main (which holds the LVGL lock) or the idle task (which feeds the
-  watchdog). Tried in the simulator: leaving the console with that loop
-  running stops it and the app closes cleanly.
+  watchdog). Tried in the simulator: leaving with that loop running stops it
+  and the view closes cleanly.
 - **The C stack is the worker's: 20 KB of internal RAM** (the HAL puts a
   worker's stack there). MicroPython checks it 4 KB before the end, so
   infinite recursion is `RuntimeError: maximum recursion depth exceeded`
-  and 150 nested parentheses parse; the console carries on.
+  and 150 nested parentheses parse.
 - **Everything else is PSRAM**: the heap starts at 1 MB and grows in areas as
   a program asks (to 4 MB, leaving the system 1.5 MB of PSRAM); emptied areas
-  go back, and all of it when the app closes. The output ring (32 KB), the
-  console's lines and history, the canvas and its 368x448 copy, and every
+  go back, and all of it when the script's view closes. The output ring
+  (32 KB), the output's lines, the canvas and its 368x448 copy, and every
   allocation the app makes go through `heap_caps_malloc(MALLOC_CAP_SPIRAM)`
   (`main/py_mem.h`): plain `malloc` below 1 KB lands in internal RAM on this
   build.
@@ -264,45 +271,51 @@ read them side by side.
   (`main/py_embed.c`): on the S3's windowed ABI the callers' frames live in
   the register file until they overflow, and `setjmp()` saves only the
   current one.
-- **All the apps of `python.so` share one interpreter** (the loader gives
-  them one copy of the module): the app in front has it, and it stops when
-  the app closes.
-- **An app's frame** (`main/py_script.c`, `main/mod_aos.c`): the script draws
-  into a buffer of its own on the worker; `aos.frame()` hands it to the LVGL
-  task's 20 ms timer, which pushes what changed to the panel and hands back
-  the finger and the events. One word, with acquire and release, says who
-  owns what.
+- **One interpreter per script run**: a new one each time a script starts
+  (↻, a change of its file, another script), stopped when it ends or the
+  view closes. All the apps of `python.so` share the module's copy.
+- **A frame** (`main/py_script.c`, `main/mod_aos.c`): the script draws into a
+  buffer of its own on the worker; `aos.frame()` hands it to the LVGL task's
+  20 ms timer, which pushes what changed to the panel and hands back the
+  finger and the events. One word, with acquire and release, says who owns
+  what.
+
+Under AddressSanitizer (`docs/internal/HANDOFF-APPS.md`, section 10) the
+simulator builds MicroPython itself without it (`aos_upy` in
+`sim/CMakeLists.txt`): its collector reads the whole stack on purpose, which
+ASan reports as an overflow. The app's own files stay instrumented. Run it
+with `ASAN_OPTIONS=use_sigaltstack=0`: macOS's ASan fails its own
+`sigaltstack` check when the worker's thread ends.
 
 ## Size and symbols
 
-`python.so` is **344 KB**; its code runs from PSRAM through the MMU like
+`python.so` is **320 KB**; its code runs from PSRAM through the MMU like
 every `.so`'s, so its size costs no internal RAM. `tools/build_apps.sh
-python` gives `ok`, **ABI 3, 149 undefined symbols, all of them already in
+python` gives `ok`, **ABI 3, 128 undefined symbols, all of them already in
 the firmware's table**: nothing had to be added. `setjmp`/`longjmp` (the
 exceptions), `heap_caps_*`, the file calls and the 64-bit helpers were lent
 for Lua already; the maths is inside the `.so`.
 
 ## What to try on the watch
 
-- **The internal heap** (`/api/status` "heap") with the console open, idle
-  and running a loop, and with an app open. The estimate is the worker's
-  20 KB stack and its task, plus ~100 bytes per open file (newlib's `FILE`).
-  Nothing else should move: compare with the app closed.
-- **Typing**: on the wrist and held in the pocket-watch case. Whether 42x41
-  keys are enough with the bubble and the lift-to-type, and whether the top
-  row of signs is where the thumb wants it.
-- **Stop**: ■ and the side button on `while True: pass`, on
-  `time.sleep(100)` and on `input()`. The watch must keep answering
-  meanwhile (the worker's 1 ms every 50 ms), and the watchdog must not fire
-  in a long loop.
+- **The internal heap** (`/api/status` "heap") with the list open, with a
+  script printing, and with one drawing. The estimate is the worker's 20 KB
+  stack and its task while a script runs, plus ~100 bytes per open file
+  (newlib's `FILE`); nothing with the list alone. Compare with the app
+  closed.
+- **The page**: `PAGES=1 ./tools/install_apps.sh charlie.local python`, then
+  new script, save, *Save and run on the watch* with the app closed, with
+  the list open and with another script running; rename; delete; upload.
+- **Stop**: ■ and the side button on `while True: pass` and on
+  `time.sleep(100)`. The watch must keep answering meanwhile (the worker's
+  1 ms every 50 ms), and the watchdog must not fire in a long loop.
 - **Speed**: `pelotas.py` and `estrellas.py` (it clears every frame), with
-  `aos.stats()` and the internal heap beside the fps; and `fib(24)` in the
-  console against P4OS's 481 ms (single floats do not matter there: it is
-  integers).
+  `aos.stats()` and the internal heap beside the fps; `primos.py`'s time
+  against P4OS.
 - **Files**: `open('/python/x.txt', 'w')`, a `readline()` loop over a long
   file, `import` of a module in `/python/lib`.
-- **Leaving and coming back** to the console several times, and from the
-  console to an app: the interpreter stops and starts again each time.
+- **Going back and forth**: list → script → ✕ → another script → back, and
+  a script's own launcher entry, several times.
 
 Python® is a registered trademark of the Python Software Foundation; this
 app uses the name to say what it runs, and is not affiliated with or
@@ -316,5 +329,5 @@ For the section "Written in Lua, on the watch", after Lua's two rows, or as
 a section of its own:
 
 ```markdown
-| <img src="docs/img/app-python.png" width="200"><br>**Python** — MicroPython 1.29 with a console and a keyboard of its own: eight keys across, a bubble over the finger, the signs Python uses most on the top row and a page of whole words. A traceback is red text, never a reboot. | <img src="docs/img/app-python-texto.png" width="200"><br>The card is `/`: `open()`, `os` and `import` as on any MicroPython board. A tap on the text sends the keyboard away to read. | <img src="docs/img/app-python-pelotas.png" width="200"><br>Every `.py` in `python/apps` is an app of the launcher, drawing with Lua's `aos` module: this is `pelota.lua` line for line. More in [apps/python/README.md](apps/python/README.md). |
+| <img src="docs/img/app-python-salida.png" width="200"><br>**Python** — MicroPython 1.29: the watch runs scripts and shows what they print, a traceback in red and never a reboot; ■ stops one, ↻ runs it again. | <img src="docs/img/portal-python.png" width="200"><br>They are written in the portal's own page, `/python`: an editor that indents as Python wants, *Save and run on the watch*, and what the watch printed below it. | <img src="docs/img/app-python-pelotas.png" width="200"><br>A script that uses the `aos` module draws on the whole screen with Lua's module: this is `pelota.lua` line for line. More in [apps/python/README.md](apps/python/README.md). |
 ```

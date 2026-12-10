@@ -1,10 +1,15 @@
 /*
  * PYTHON - what the port adds to MicroPython's builtins and sys: input()
- * asking the console, sys.stdin/stdout/stderr on the console, and help()
- * in the interface's language. From P4OS's mod_p4.c.
+ * and sys.stdin, which say there is no keyboard; sys.stdout/stderr on the
+ * script's output; and help() in the interface's language. From P4OS's
+ * mod_p4.c.
+ *
+ * The watch only runs scripts: they are written in the portal's page, so a
+ * script that asks for a line gets an EOFError that says so, as a program
+ * whose stdin is closed does on a computer.
  *
  * Named mod_*.c so tools/gen_upy.sh scans it for its names; no firmware
- * headers (the scan uses the Mac's compiler), so the two it needs are
+ * headers (the scan uses the Mac's compiler), so the one it needs is
  * declared here.
  */
 #include "py/builtin.h"
@@ -20,17 +25,19 @@
 const char *aos_tr(const char *s);         /* aos_i18n.h */
 #define _(s) aos_tr(s)
 
-char *py_input_wait(void);                 /* py_rt.c */
+static void no_keyboard(void)
+{
+    mp_raise_msg(&mp_type_EOFError, MP_ERROR_TEXT("input(): the watch has no keyboard"));
+}
 
 static mp_obj_t py_input(size_t n_args, const mp_obj_t *args)
 {
     if (n_args == 1) {
         mp_obj_print(args[0], PRINT_STR);
+        mp_print_str(MP_PYTHON_PRINTER, "\n");
     }
-    char *line = py_input_wait();
-    mp_obj_t s = mp_obj_new_str(line, strlen(line));
-    free(line);
-    return s;
+    no_keyboard();
+    return mp_const_none;
 }
 MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(py_input_obj, 0, 1, py_input);
 
@@ -41,39 +48,13 @@ typedef struct {
     int           fd;
 } py_stdio_t;
 
-/* what is left of the last line stdin read, for reads smaller than a line */
-static char  *s_in;
-static size_t s_in_len, s_in_pos;
-
 static mp_uint_t stdio_read(mp_obj_t self_in, void *buf, mp_uint_t size, int *errcode)
 {
-    py_stdio_t *self = MP_OBJ_TO_PTR(self_in);
-    if (self->fd != 0) {
-        *errcode = MP_EBADF;
-        return MP_STREAM_ERROR;
-    }
-    if (size == 0) return 0;
-    if (s_in_pos >= s_in_len) {
-        free(s_in);
-        s_in = NULL;
-        s_in_len = s_in_pos = 0;
-        char *line = py_input_wait();
-        size_t n = strlen(line);
-        s_in = realloc(line, n + 2);
-        if (!s_in) {
-            free(line);
-            *errcode = MP_ENOMEM;
-            return MP_STREAM_ERROR;
-        }
-        s_in[n] = '\n';
-        s_in[n + 1] = 0;
-        s_in_len = n + 1;
-    }
-    size_t n = s_in_len - s_in_pos;
-    if (n > size) n = size;
-    memcpy(buf, s_in + s_in_pos, n);
-    s_in_pos += n;
-    return n;
+    (void)self_in;
+    (void)buf;
+    (void)size;
+    (void)errcode;
+    return 0;                                   /* end of file: there is no keyboard */
 }
 
 static mp_uint_t stdio_write(mp_obj_t self_in, const void *buf, mp_uint_t size, int *errcode)
@@ -83,7 +64,7 @@ static mp_uint_t stdio_write(mp_obj_t self_in, const void *buf, mp_uint_t size, 
         *errcode = MP_EBADF;
         return MP_STREAM_ERROR;
     }
-    /* the console paints between these bytes red, as it does errors */
+    /* the output is painted red between these bytes, as errors are */
     if (self->fd == 2) mp_hal_stdout_tx_strn("\x01", 1);
     mp_hal_stdout_tx_strn(buf, size);
     if (self->fd == 2) mp_hal_stdout_tx_strn("\x02", 1);
@@ -134,8 +115,8 @@ const py_stdio_t mp_sys_stderr_obj = { { &py_stdio_type }, 2 };
 static const char *help_text(void)
 {
     /* one literal: the catalogue's key is the whole text. Lines of 34
-     * characters at most, the console's width. */
-    return _("Esto es MicroPython 1.29.\n\nEscribí algo y Enter:\n  2**100, sum(range(10))\n  'hola'.upper()\ndef, for, if... siguen con '...';\n  una línea vacía los corre.\nhelp('modules') lista los\n  módulos; help(math), uno.\nLa tarjeta es '/' y se empieza\n  en /python: open(), os e\n  import como en cualquier Python.\nCada .py de /python/apps es una\n  app del inicio que dibuja con\n  el módulo aos.\nTocá el texto para ver más; el\n  botón de al lado detiene lo\n  que corre.\n");
+     * characters at most, the output's width. */
+    return _("Esto es MicroPython 1.29.\n\nLos scripts se escriben en el\n  portal, en la página Python, y\n  el reloj los corre.\nhelp('modules') lista los\n  módulos; help(math), uno.\nLa tarjeta es '/' y se empieza\n  en /python: open(), os e\n  import como en cualquier Python.\nUn script que usa el módulo aos\n  dibuja en toda la pantalla.\n");
 }
 
 static void help_item(mp_obj_t name, mp_obj_t value)
