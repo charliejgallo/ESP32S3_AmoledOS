@@ -123,6 +123,26 @@ if(AOS_DOOM_SRC)
     target_compile_options(aos_doom PRIVATE -w)
 endif()
 
+# The NES's core (apps/nes/main/core: nofrendo, LGPL, third-party, and its
+# adapter) builds apart for the same reasons as Doom's, and with
+# nes_rename.h forced in: every app shares this one executable, and
+# nofrendo's globals (apu_init, mem_reset, ppu_*...) must not meet another
+# emulator's. -O2: the CPU and PPU loops are the whole frame.
+file(GLOB AOS_NES_SRC CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/../apps/nes/main/core/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../apps/nes/main/core/nofrendo/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../apps/nes/main/core/nofrendo/nes/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../apps/nes/main/core/nofrendo/mappers/*.c)
+if(AOS_NES_SRC)
+    add_library(aos_nes STATIC ${AOS_NES_SRC})
+    set(_aos_nes_core ${CMAKE_CURRENT_SOURCE_DIR}/../apps/nes/main/core)
+    target_include_directories(aos_nes PRIVATE
+        ${_aos_nes_core} ${_aos_nes_core}/nofrendo ${_aos_nes_core}/nofrendo/nes
+        ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/include)
+    target_compile_definitions(aos_nes PRIVATE AOS_SIM)
+    target_compile_options(aos_nes PRIVATE -w -O2 -include ${_aos_nes_core}/nes_rename.h)
+endif()
+
 add_executable(amoledos_sim
     main.c
     hal_sim.c
@@ -174,5 +194,6 @@ target_link_libraries(amoledos_sim PRIVATE lvgl ${SDL2_LIBRARIES} m
     $<$<BOOL:${AOS_LUA_SRC}>:aos_lua>
     $<$<BOOL:${AOS_UPY_SRC}>:aos_upy>
     $<$<BOOL:${AOS_DOOM_SRC}>:aos_doom>
+    $<$<BOOL:${AOS_NES_SRC}>:aos_nes>
     ${MBEDTLS_LIB} ${MBEDX509_LIB} ${MBEDCRYPTO_LIB} ${AVCODEC_LIBRARIES})
 target_link_directories(amoledos_sim PRIVATE ${SDL2_LIBRARY_DIRS} ${AVCODEC_LIBRARY_DIRS})
