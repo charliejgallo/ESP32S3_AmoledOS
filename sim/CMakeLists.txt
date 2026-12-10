@@ -141,6 +141,8 @@ if(AOS_NES_SRC)
         ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/include)
     target_compile_definitions(aos_nes PRIVATE AOS_SIM)
     target_compile_options(aos_nes PRIVATE -w -O2 -include ${_aos_nes_core}/nes_rename.h)
+endif()
+
 # The Game Boy's emulator (apps/gameboy/main/core: gnuboy, GPL, third-party,
 # and its adapter) lives below the glob too and builds apart, for Doom's
 # reasons, plus one: gnuboy's globals have generic names (GB, cart, cpu...)
