@@ -126,6 +126,8 @@ FACE_EXTRAS = {
                    ("face-ferro-variantes.png", "Upright in the hand, tilted sideways, in silver, and dimmed")],
     "face.ojos": [("face-ojos-tipos.png", "The five kinds: human, cat, robot, cartoon and owl"),
                   ("face-ojos-gestos.png", "Looking, startled, a loud noise, charging, low battery, a yawn, asleep, dimmed")],
+    "face.horizonte": [("face-horizonte-estilos.png", "Analog and glass cockpit, in the Classic colours and in Night and Dusk"),
+                       ("face-horizonte-variantes.png", "In the hand nose up, just levelled with a tap, and dimmed in both styles")],
 }
 
 # JPEG pictures: no wider than this on the page

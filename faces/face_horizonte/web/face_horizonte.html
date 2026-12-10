@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Horizonte</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Horizonte (docs/FACES.md). Escribe una sola cosa,
+     face_horizonte.cfg en dir=faces, lineas clave=valor:
+       estilo=analogico|glass
+       cielo=#RRGGBB
+       tierra=#RRGGBB
+       simbolo=#RRGGBB         el avioncito y el indice
+       hora=#RRGGBB
+       fecha=1|0
+       cero=0..80              el angulo de lectura: cuanto se inclina la cara
+                               hacia arriba con el horizonte nivelado. Un toque
+                               en el reloj nivela donde se lo tenga; poner otro
+                               angulo aca lo reemplaza
+       viraje=normal|invertido el sentido del indicador de viraje
+       fluida=0|1              25 cuadros por segundo en vez de 12: gasta mas
+                               bateria; la esfera lo lee al montarse (al
+                               volver de una app, o al elegirla de nuevo)
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. La vista previa imita el dibujo del reloj; el mouse (o el
+     dedo) sobre ella la inclina. -->
+<style>
+  [hidden] { display: none !important; }
+  .hz-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .hz-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .hz-previa { width: 184px; height: 224px; border-radius: 26px; background: #000; touch-action: none;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; cursor: crosshair; }
+  .hz-ajustes { width: 100%; }
+  .hz-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .hz-ajustes select { width: 100%; box-sizing: border-box; }
+  .hz-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .hz-check input { accent-color: var(--accent); }
+  .hz-paletas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hz-paleta { width: 44px; height: 28px; border-radius: 8px; border: 0; padding: 0; cursor: pointer;
+               outline: 2px solid transparent; outline-offset: 2px; }
+  .hz-paleta.sel { outline-color: var(--accent); }
+  .hz-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 8px;
+                color: var(--dim); font-size: 13px; }
+  .hz-colores span { display: flex; gap: 6px; align-items: center; }
+  .hz-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .hz-rango { display: flex; gap: 10px; align-items: center; }
+  .hz-rango input { flex: 1; }
+  .hz-rango b { min-width: 34px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Horizonte</h1></div>
+  <p class="sub" data-t="bajada">El horizonte artificial de una cabina, con la hora en el medio. El cielo y la
+  tierra se inclinan con el reloj y el indicador de viraje lee el giróscopo: girá sobre vos mismo con el
+  reloj en la mano y el avioncito se inclina. Un toque en la pantalla nivela el horizonte donde lo tengas.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="hz-arriba">
+      <div>
+        <canvas id="previa" class="hz-previa" width="368" height="448"></canvas>
+        <p class="sub" style="max-width:184px;font-size:12px" data-t="previa_nota">Pasá el mouse o el dedo por encima para inclinarla.</p>
+        <div class="hz-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="hz-ajustes">
+        <label for="estilo" data-t="l_estilo">Estilo</label>
+        <select id="estilo">
+          <option value="analogico" data-t="o_analogico">Analógico: el instrumento redondo de siempre</option>
+          <option value="glass" data-t="o_glass">Glass cockpit: la pantalla de una cabina moderna</option>
+        </select>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="hz-paletas" id="paletas"></div>
+        <div class="hz-colores">
+          <span><input type="color" id="cielo"><span data-t="c_cielo">Cielo</span></span>
+          <span><input type="color" id="tierra"><span data-t="c_tierra">Tierra</span></span>
+          <span><input type="color" id="simbolo"><span data-t="c_simbolo">El avión</span></span>
+          <span><input type="color" id="hora"><span data-t="c_hora">La hora</span></span>
+        </div>
+
+        <label for="cero"><span data-t="l_cero">Ángulo de lectura</span></label>
+        <div class="hz-rango"><input type="range" id="cero" min="0" max="80" step="5"><b id="nCero"></b></div>
+        <p class="sub" style="margin:4px 0 0" data-t="cero_nota">Cuánto se inclina la cara hacia arriba cuando lo mirás: con ese ángulo el horizonte queda nivelado. 0 es el reloj parado; en la mano, 30 a 40; en la muñeca, más. Un toque en el reloj nivela donde lo tengas, hasta que acá elijas otro.</p>
+
+        <label for="viraje" data-t="l_viraje">Indicador de viraje</label>
+        <select id="viraje">
+          <option value="normal" data-t="o_normal">Normal</option>
+          <option value="invertido" data-t="o_invertido">Invertido: si al girar a la derecha se inclina a la izquierda</option>
+        </select>
+
+        <div class="hz-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Mostrar la fecha</span></div>
+        <div class="hz-check"><input type="checkbox" id="fluida"><span data-t="c_fluida">Más fluida: 25 cuadros por segundo en vez de 12, gasta más batería</span></div>
+        <p class="sub" style="margin:4px 0 0 26px" data-t="fluida_nota">Se nota la próxima vez que la esfera vuelve a la pantalla: al salir de una app, o al elegirla de nuevo.</p>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Horizon",
+    bajada: "The attitude indicator of a cockpit, with the time in the middle. Sky and ground lean with the watch and the turn indicator reads the gyroscope: turn on the spot with the watch in your hand and the little aircraft banks. A tap on the screen levels the horizon wherever you hold it.",
+    previa_nota: "Move the mouse or your finger over it to tilt it.",
+    ver_aod: "Show it dimmed",
+    l_estilo: "Style",
+    o_analogico: "Analog: the classic round instrument",
+    o_glass: "Glass cockpit: the screen of a modern cockpit",
+    l_colores: "Colours", c_cielo: "Sky", c_tierra: "Ground", c_simbolo: "The aircraft", c_hora: "The time",
+    l_cero: "Reading angle",
+    cero_nota: "How far the face tips up when you look at it: at that angle the horizon is level. 0 is the watch standing up; in the hand, 30 to 40; on the wrist, more. A tap on the watch levels it wherever you hold it, until you choose another angle here.",
+    l_viraje: "Turn indicator", o_normal: "Normal",
+    o_invertido: "Reversed: if turning right banks it to the left",
+    c_fecha: "Show the date",
+    c_fluida: "More fluid: 25 frames a second instead of 12, uses more battery",
+    fluida_nota: "It shows the next time the face comes back to the screen: on leaving an app, or choosing it again.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    p_clasico: "Classic", p_glass: "Glass", p_noche: "Night", p_atardecer: "Dusk", p_oceano: "Ocean", p_gris: "Grey"
+  },
+  de: {
+    titulo: "Horizont",
+    bajada: "Der künstliche Horizont eines Cockpits, mit der Uhrzeit in der Mitte. Himmel und Erde neigen sich mit der Uhr, und der Wendezeiger liest das Gyroskop: Dreh dich mit der Uhr in der Hand um dich selbst, und das kleine Flugzeug legt sich in die Kurve. Ein Tippen auf den Bildschirm richtet den Horizont dort aus, wo du die Uhr hältst.",
+    previa_nota: "Fahr mit der Maus oder dem Finger darüber, um sie zu neigen.",
+    ver_aod: "Gedimmt ansehen",
+    l_estilo: "Stil",
+    o_analogico: "Analog: das klassische runde Instrument",
+    o_glass: "Glass Cockpit: der Bildschirm eines modernen Cockpits",
+    l_colores: "Farben", c_cielo: "Himmel", c_tierra: "Erde", c_simbolo: "Das Flugzeug", c_hora: "Die Uhrzeit",
+    l_cero: "Ablesewinkel",
+    cero_nota: "Wie weit das Zifferblatt beim Ablesen nach oben geneigt ist: bei diesem Winkel liegt der Horizont waagrecht. 0 ist die aufrecht stehende Uhr; in der Hand 30 bis 40; am Handgelenk mehr. Ein Tippen auf die Uhr richtet ihn dort aus, wo du sie hältst, bis du hier einen anderen Winkel wählst.",
+    l_viraje: "Wendezeiger", o_normal: "Normal",
+    o_invertido: "Umgekehrt: wenn er sich bei einer Rechtsdrehung nach links neigt",
+    c_fecha: "Das Datum zeigen",
+    c_fluida: "Flüssiger: 25 Bilder pro Sekunde statt 12, braucht mehr Akku",
+    fluida_nota: "Das wirkt, sobald das Zifferblatt wieder auf den Bildschirm kommt: beim Verlassen einer App oder wenn man es neu wählt.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    p_clasico: "Klassisch", p_glass: "Glass", p_noche: "Nacht", p_atardecer: "Abend", p_oceano: "Ozean", p_gris: "Grau"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_clasico: "Clásico", p_glass: "Glass", p_noche: "Noche", p_atardecer: "Atardecer", p_oceano: "Océano", p_gris: "Gris"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_horizonte.cfg";      /* beside the face, in the flash */
+const PALETAS = [
+  { id: "p_clasico",   cielo: "#2f86d9", tierra: "#8b5a2b", simbolo: "#ff9a1f" },
+  { id: "p_glass",     cielo: "#1f7be0", tierra: "#84552a", simbolo: "#ffd21f" },
+  { id: "p_noche",     cielo: "#1b2f5c", tierra: "#3a2a1c", simbolo: "#ff5a3c" },
+  { id: "p_atardecer", cielo: "#e2703a", tierra: "#3d2a4a", simbolo: "#ffe08a" },
+  { id: "p_oceano",    cielo: "#3cb4e6", tierra: "#0e4a6e", simbolo: "#ffffff" },
+  { id: "p_gris",      cielo: "#7c8794", tierra: "#2e3238", simbolo: "#ffb020" }
+];
+const COLORES = ["cielo", "tierra", "simbolo", "hora"];
+const CLAVES = ["estilo", "cielo", "tierra", "simbolo", "hora", "fecha", "cero", "viraje", "fluida"];
+let cfg = { estilo: "analogico", cielo: "#2f86d9", tierra: "#8b5a2b", simbolo: "#ff9a1f", hora: "#ffffff",
+            fecha: "1", cero: "35", viraje: "normal", fluida: "0" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["estilo", "cero", "viraje", ...COLORES]) $(k).value = cfg[k];
+  $("fecha").checked = cfg.fecha !== "0";
+  $("fluida").checked = cfg.fluida === "1";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  for (const k of ["estilo", "cero", "viraje", ...COLORES]) cfg[k] = $(k).value;
+  cfg.fecha = $("fecha").checked ? "1" : "0";
+  cfg.fluida = $("fluida").checked ? "1" : "0";
+  pintarAjustes();
+}
+
+function pintarAjustes() {
+  $("nCero").textContent = cfg.cero + "°";
+  for (const b of document.querySelectorAll(".hz-paleta")) {
+    b.classList.toggle("sel", b.dataset.cielo === cfg.cielo.toLowerCase() && b.dataset.tierra === cfg.tierra.toLowerCase());
+  }
+}
+
+for (const p of PALETAS) {
+  const b = document.createElement("button");
+  b.className = "hz-paleta";
+  b.dataset.cielo = p.cielo;
+  b.dataset.tierra = p.tierra;
+  b.title = tx(p.id);
+  b.style.background = "linear-gradient(180deg, " + p.cielo + " 50%, " + p.tierra + " 50%)";
+  b.onclick = () => { $("cielo").value = p.cielo; $("tierra").value = p.tierra; $("simbolo").value = p.simbolo; tomarAjustes(); };
+  $("paletas").appendChild(b);
+}
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+for (const k of ["estilo", "cero", "viraje", "fecha", "fluida", ...COLORES]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The same geometry as the face (face_horizonte.c), in its half-resolution
+   pixels, drawn twice as big. */
+const A = { cx: 92, cy: 94, ri: 64, ro: 80, rb: 88, k: 1.9 };
+const G = { cx: 92, cy: 100, k: 2.4, arc: 72, tape: 192, tk: 2.8, box: 17 };
+const ctx = $("previa").getContext("2d");
+let banco = 0, cabeceo = 0, objB = 8, objP = 3, rumbo = 0, tasa = 0, t = 0, manual = 0;
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function rgb(c) { return "rgb(" + c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(",") + ")"; }
+function luz(c, f) { return c.map(v => v + (255 - v) * f); }
+function osc(c, f) { return c.map(v => v * (1 - f)); }
+
+$("previa").addEventListener("pointermove", (e) => {
+  const r = e.target.getBoundingClientRect();
+  objB = ((e.clientX - r.left) / r.width - 0.5) * 120;
+  objP = -((e.clientY - r.top) / r.height - 0.5) * 50;
+  manual = 4;
+});
+
+/* sky and ground, the horizon at 'off' along 'down', inside a clip */
+function cieloTierra(cx, cy, off, b, clip) {
+  const sky = hex(cfg.cielo), gnd = hex(cfg.tierra);
+  ctx.save();
+  clip();
+  ctx.clip();
+  ctx.translate(cx, cy);
+  ctx.rotate(-b);
+  ctx.translate(0, off);
+  let g = ctx.createLinearGradient(0, -120, 0, 0);
+  g.addColorStop(0, rgb(osc(sky, 0.45))); g.addColorStop(1, rgb(luz(sky, 0.22)));
+  ctx.fillStyle = g; ctx.fillRect(-300, -400, 600, 400);
+  g = ctx.createLinearGradient(0, 0, 0, 120);
+  g.addColorStop(0, rgb(luz(gnd, 0.10))); g.addColorStop(1, rgb(osc(gnd, 0.45)));
+  ctx.fillStyle = g; ctx.fillRect(-300, 0, 600, 400);
+  ctx.fillStyle = "#fff"; ctx.fillRect(-300, -1.1, 600, 2.2);
+  ctx.restore();
+}
+
+function escalera(cx, cy, k, off, b, paso, max, clip, ancho) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-b);
+  ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff";
+  ctx.font = "7px Montserrat, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = -Math.round(max / paso); i <= Math.round(max / paso); i++) {
+    if (!i) continue;
+    const a = i * paso, v = off - a * k;
+    if (Math.abs(v) > clip) continue;
+    const diez = Math.abs(a) % 10 === 0, cinco = !diez && Math.abs(a) % 5 === 0;
+    const hw = diez ? ancho : cinco ? ancho / 2 : ancho / 4;
+    ctx.lineWidth = diez ? 1.6 : 1.3;
+    ctx.beginPath(); ctx.moveTo(-hw, v); ctx.lineTo(hw, v); ctx.stroke();
+    if (diez) { ctx.fillText(Math.abs(a), -hw - 8.5, v); ctx.fillText(Math.abs(a), hw + 8.5, v); }
+  }
+  ctx.restore();
+}
+
+function marca(cx, cy, deg, r0, r1, w) {
+  const s = Math.sin(deg * Math.PI / 180), c = Math.cos(deg * Math.PI / 180);
+  ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx + s * r0, cy - c * r0); ctx.lineTo(cx + s * r1, cy - c * r1); ctx.stroke();
+}
+
+function triangulo(cx, cy, ang, rTip, rBase, half, col) {
+  const s = Math.sin(ang), c = Math.cos(ang);
+  const tx = cx + s * rTip, ty = cy - c * rTip, bx = cx + s * rBase, by = cy - c * rBase;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tx, ty);
+  ctx.lineTo(bx + c * half, by + s * half); ctx.lineTo(bx - c * half, by - s * half); ctx.fill();
+}
+
+function simbolo(cx, cy, adentro, afuera, baja, col) {
+  ctx.lineCap = "round";
+  for (const [w, c] of [[5, "#000"], [3, col]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(cx + s * afuera, cy); ctx.lineTo(cx + s * adentro, cy); ctx.lineTo(cx + s * adentro, cy + baja); ctx.stroke();
+    }
+  }
+}
+
+function analogico(b, p) {
+  const off = p * A.k;
+  /* bezel */
+  const g = ctx.createLinearGradient(A.cx - A.rb, A.cy - A.rb, A.cx + A.rb, A.cy + A.rb);
+  g.addColorStop(0, "#5e6268"); g.addColorStop(1, "#16171a");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(A.cx, A.cy, A.rb, 0, 2 * Math.PI); ctx.fill();
+  for (const [x, y] of [[22, 24], [162, 24], [22, 166], [162, 166]]) {
+    ctx.fillStyle = "#2a2c30"; ctx.beginPath(); ctx.arc(x, y, 5.2, 0, 7); ctx.fill();
+    ctx.fillStyle = "#484b51"; ctx.beginPath(); ctx.arc(x - 0.8, y - 0.8, 4, 0, 7); ctx.fill();
+  }
+  cieloTierra(A.cx, A.cy, 0, b, () => { ctx.beginPath(); ctx.arc(A.cx, A.cy, A.ro + 0.5, 0, 7); });
+  cieloTierra(A.cx, A.cy, off, b, () => { ctx.beginPath(); ctx.arc(A.cx, A.cy, A.ri, 0, 7); });
+  ctx.save(); ctx.beginPath(); ctx.arc(A.cx, A.cy, A.ri, 0, 7); ctx.clip();
+  escalera(A.cx, A.cy, A.k, off, b, 5, 30, A.ri - 8, 16);
+  ctx.restore();
+  ctx.strokeStyle = "#0a0a0a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(A.cx, A.cy, A.ri + 0.5, 0, 7); ctx.stroke();
+  ctx.strokeStyle = "#000"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(A.cx, A.cy, A.ro + 0.3, 0, 7); ctx.stroke();
+  triangulo(A.cx, A.cy, -b, A.ri + 9, A.ri + 1.5, 4.5, "#f4f4f4");
+  ctx.strokeStyle = "#f2f2f2"; ctx.lineCap = "round";
+  for (const d of [10, 20, 30, 60, 90]) for (const s of [-1, 1]) {
+    const big = d >= 30; marca(A.cx, A.cy, s * d, A.ro - (big ? 13 : 8), A.ro - 1, big ? 2.4 : 1.6);
+  }
+  for (const s of [-1, 1]) triangulo(A.cx, A.cy, s * Math.PI / 4, A.ro - 7, A.ro - 1, 2.4, "#f2f2f2");
+  triangulo(A.cx, A.cy, 0, A.ro - 8, A.ro + 1, 4.6, cfg.simbolo);
+  simbolo(A.cx, A.cy, 37, A.ri - 5, 4, cfg.simbolo);
+  /* the turn coordinator */
+  const tc = 198, by = 217, ang = Math.max(-1.5, Math.min(1.5, tasa / 30)) * 20 * Math.PI / 180;
+  ctx.strokeStyle = "#f2f2f2"; ctx.lineWidth = 2;
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(A.cx + s * 30, tc); ctx.lineTo(A.cx + s * 38, tc); ctx.stroke();
+    const c = Math.cos(20 * Math.PI / 180), sn = Math.sin(20 * Math.PI / 180);
+    ctx.beginPath(); ctx.moveTo(A.cx + s * c * 30, tc + sn * 30); ctx.lineTo(A.cx + s * c * 38, tc + sn * 38); ctx.stroke();
+  }
+  ctx.strokeStyle = "#2c2f34"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(A.cx - 24, by); ctx.lineTo(A.cx + 24, by); ctx.stroke();
+  ctx.strokeStyle = "#b8bec6"; ctx.lineWidth = 8; ctx.stroke();
+  ctx.fillStyle = "#0a0a0c"; ctx.beginPath(); ctx.arc(A.cx + Math.max(-1, Math.min(1, Math.sin(b) * 1.4)) * 19, by, 3.6, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#f4f4f4"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(A.cx - Math.cos(ang) * 26, tc - Math.sin(ang) * 26); ctx.lineTo(A.cx + Math.cos(ang) * 26, tc + Math.sin(ang) * 26); ctx.stroke();
+  ctx.fillStyle = "#f4f4f4"; ctx.beginPath(); ctx.arc(A.cx, tc, 4.2, 0, 7); ctx.fill();
+  ctx.font = "8px Montserrat, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("L", A.cx - 45, tc + 9); ctx.fillText("R", A.cx + 45, tc + 9);
+}
+
+function glass(b, p) {
+  const off = p * G.k;
+  cieloTierra(G.cx, G.cy, off, b, () => { ctx.beginPath(); ctx.rect(0, 0, 184, G.tape); });
+  escalera(G.cx, G.cy, G.k, off, b, 2.5, 90, 58, 20);
+  ctx.strokeStyle = "#f4f4f4"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(G.cx, G.cy, G.arc, -Math.PI / 2 - Math.PI / 3, -Math.PI / 2 + Math.PI / 3); ctx.stroke();
+  for (const d of [10, 20, 30, 60]) for (const s of [-1, 1]) marca(G.cx, G.cy, s * d, G.arc, G.arc + (d >= 30 ? 9 : 5), 1.6);
+  for (const s of [-1, 1]) triangulo(G.cx, G.cy, s * Math.PI / 4, G.arc + 0.5, G.arc + 5, 2.2, "#f4f4f4");
+  triangulo(G.cx, G.cy, 0, G.arc + 1, G.arc + 8, 4.2, "#f4f4f4");
+  triangulo(G.cx, G.cy, -b, G.arc - 1, G.arc - 9, 5, "#f4f4f4");
+  simbolo(G.cx, G.cy, 37, 68, 6, cfg.simbolo);
+  /* the heading tape */
+  ctx.fillStyle = "#0d1014"; ctx.fillRect(0, G.tape, 184, 224 - G.tape);
+  ctx.fillStyle = "#3a4048"; ctx.fillRect(0, G.tape, 184, 1);
+  ctx.strokeStyle = "#d8dce2"; ctx.lineWidth = 1.2;
+  ctx.fillStyle = "#f4f4f4"; ctx.font = "8px Montserrat, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let d = Math.floor((rumbo - 36) / 5) * 5; d <= rumbo + 36; d += 5) {
+    const x = G.cx + (d - rumbo) * G.tk, diez = ((d % 10) + 10) % 10 === 0;
+    ctx.beginPath(); ctx.moveTo(x, G.tape + (diez ? 3 : 6)); ctx.lineTo(x, G.tape + 10); ctx.stroke();
+    const dd = ((d % 360) + 360) % 360;
+    if (dd % 30 === 0 && Math.abs(x - G.cx) > G.box + 5) ctx.fillText(dd % 90 === 0 ? "NESW"[dd / 90] : dd / 10, x, G.tape + 19);
+  }
+  const tr = Math.max(-46, Math.min(46, tasa / 30 * 30));
+  if (Math.abs(tr) > 0.6) {
+    ctx.strokeStyle = "#ff3cd2"; ctx.lineWidth = 2.4;
+    const x0 = G.cx + (tr > 0 ? G.box + 1 : -G.box - 1);
+    ctx.beginPath(); ctx.moveTo(x0, G.tape + 3); ctx.lineTo(x0 + tr, G.tape + 3); ctx.stroke();
+  }
+  ctx.fillStyle = "#f4f4f4"; ctx.fillRect(G.cx - G.box - 1, G.tape - 1, 2 * G.box + 2, 14);
+  ctx.fillStyle = "#000"; ctx.fillRect(G.cx - G.box, G.tape, 2 * G.box, 12);
+  ctx.fillStyle = "#f4f4f4";
+  const h = ((Math.round(rumbo) % 360) + 360) % 360;
+  ctx.fillText(String(h || 360).padStart(3, "0") + "°", G.cx, G.tape + 6.5);
+}
+
+function dibujar() {
+  const aod = $("verAod").checked, glassSt = cfg.estilo === "glass";
+  const cy = glassSt ? G.cy : A.cy;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 368, 448);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  const b = banco * Math.PI / 180;
+  if (aod) {
+    ctx.strokeStyle = "#4a4a4a"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(92 + s * (glassSt ? 68 : 59), cy); ctx.lineTo(92 + s * 37, cy); ctx.lineTo(92 + s * 37, cy + (glassSt ? 6 : 4)); ctx.stroke();
+    }
+  } else if (glassSt) {
+    glass(b, cabeceo);
+  } else {
+    analogico(b, cabeceo);
+  }
+  /* the time and the date */
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
+  ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = aod ? 0 : 8;
+  ctx.fillStyle = aod ? "#9a9a9a" : cfg.hora;
+  ctx.font = "bold 54px Montserrat, system-ui, sans-serif";
+  ctx.fillText(hh + ":" + mm, 184, 2 * cy + 2);
+  if (cfg.fecha !== "0") {
+    ctx.fillStyle = aod ? "#6a6a6a" : "#e8e8e8";
+    ctx.font = "16px Montserrat, system-ui, sans-serif";
+    const dias = { es: ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"], en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+                   de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] }[aos.idioma()] || ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+    ctx.fillText(dias[ahora.getDay()] + " " + ahora.getDate(), 184, glassSt ? 26 : 2 * (A.cy + (A.ro + A.rb) / 2) + 1);
+  }
+  ctx.shadowBlur = 0;
+}
+
+let antes = 0;
+function bucle(ms) {
+  if (ms - antes >= (cfg.fluida === "1" ? 40 : 80)) {   /* 12 or 25 a second, as the watch */
+    const dt = Math.min(0.25, (ms - antes) / 1000);
+    antes = ms; t += dt;
+    if (manual > 0) manual -= dt;
+    else { objB = 14 * Math.sin(t * 0.45); objP = 4 * Math.sin(t * 0.31); }
+    const k = 1 - Math.exp(-dt * 5);
+    const nb = banco + (objB - banco) * k;
+    tasa += ((nb - banco) / dt * 1.5 - tasa) * 0.3;
+    banco = nb; cabeceo += (objP - cabeceo) * k;
+    rumbo = (rumbo + tasa * dt + 360) % 360;
+    dibujar();
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>
