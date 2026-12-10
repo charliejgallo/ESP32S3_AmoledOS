@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Esqueleto</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Esqueleto face (docs/FACES.md). It writes one thing,
+     face_esqueleto.cfg in dir=faces, key=value lines:
+       metal=acero|oro|rosa|negro     the bridges, the plate, the chapter
+                                      ring and the hands
+       fondo=negro|azul|gris|verde|burdeos   what is seen through the
+                                      movement
+       fluida=0|1                     the tourbillon drawn 12.5 or 25 times
+                                      a second
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a sketch of the movement in its
+     colours, not the watch's own drawing. -->
+<style>
+  [hidden] { display: none !important; }
+  .fe-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fe-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fe-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fe-ajustes { width: 100%; }
+  .fe-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fe-ajustes select { width: 100%; box-sizing: border-box; }
+  .fe-grupo { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .fe-op { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+           border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+           text-align: left; font: inherit; }
+  .fe-op.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fe-muestra { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+  .fe-op b { display: block; font-size: 14px; }
+  .fe-op small { display: block; color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .fe-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Esqueleto</h1></div>
+  <p class="sub" data-t="bajada">Un reloj mecánico calado con un tourbillon de un minuto a las 6. A través
+  del dial gira todo el tren: el barrilete, la rueda de centro, la tercera y la jaula del tourbillon, que da
+  una vuelta por minuto y es el segundero. Adentro el volante oscila a 4 Hz, la espiral respira, el áncora
+  cambia de lado y la rueda de escape avanza en cada golpe.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fe-arriba">
+      <canvas id="previa" class="fe-previa" width="368" height="448"></canvas>
+      <div class="fe-ajustes">
+        <label data-t="l_metal">El metal</label>
+        <div class="fe-grupo" id="metales"></div>
+
+        <label data-t="l_fondo">El fondo, lo que se ve a través del movimiento</label>
+        <div class="fe-grupo" id="fondos"></div>
+
+        <label for="fluida" data-t="l_fluida">El tourbillon</label>
+        <select id="fluida">
+          <option value="0" data-t="o_normal">12,5 cuadros por segundo (gasta menos)</option>
+          <option value="1" data-t="o_fluida">Más fluido: 25 cuadros por segundo</option>
+        </select>
+        <p class="fe-nota" data-t="nota">El volante de un reloj mecánico oscila a 4 Hz: más rápido de lo que la
+        pantalla puede seguirlo. Cada cuadro lo muestra como lo vería una cámara, nítido en los extremos y
+        borroso al pasar por el centro. La jaula, que es el segundero, avanza 8 pasitos por segundo.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Esqueleto",
+    bajada: "A skeletonised mechanical watch with a one-minute tourbillon at 6. Through the dial the whole going train turns: the barrel, the centre wheel, the third wheel and the tourbillon's cage, which goes round once a minute and is the seconds hand. Inside it the balance swings at 4 Hz, the hairspring breathes, the pallet fork flips and the escape wheel steps at every beat.",
+    l_metal: "The metal",
+    m_acero: "Steel", d_acero: "Rhodium bridges, gilt wheels",
+    m_oro: "Gold", d_oro: "Yellow gold bridges and wheels",
+    m_rosa: "Rose gold", d_rosa: "Rose gold bridges and wheels",
+    m_negro: "Black", d_negro: "Ruthenium bridges, gilt wheels",
+    l_fondo: "The background, seen through the movement",
+    f_negro: "Black", f_azul: "Blue", f_gris: "Smoked", f_verde: "Green", f_burdeos: "Burgundy",
+    l_fluida: "The tourbillon",
+    o_normal: "12.5 frames a second (uses less)",
+    o_fluida: "Smoother: 25 frames a second",
+    nota: "The balance of a mechanical watch swings at 4 Hz: faster than the screen can follow it. Each frame shows it as a camera would, sharp at the ends of its swing and blurred through the middle. The cage, the seconds hand, advances in 8 small steps a second.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Esqueleto",
+    bajada: "Eine skelettierte mechanische Uhr mit einem Minutentourbillon bei 6 Uhr. Durch das Zifferblatt dreht sich das ganze Räderwerk: das Federhaus, das Minutenrad, das Kleinbodenrad und der Käfig des Tourbillons, der sich einmal pro Minute dreht und der Sekundenzeiger ist. In ihm schwingt die Unruh mit 4 Hz, die Spirale atmet, der Anker kippt und das Ankerrad rückt bei jedem Schlag vor.",
+    l_metal: "Das Metall",
+    m_acero: "Stahl", d_acero: "Rhodinierte Brücken, vergoldete Räder",
+    m_oro: "Gold", d_oro: "Brücken und Räder in Gelbgold",
+    m_rosa: "Roségold", d_rosa: "Brücken und Räder in Roségold",
+    m_negro: "Schwarz", d_negro: "Ruthenium-Brücken, vergoldete Räder",
+    l_fondo: "Der Hintergrund, durch das Werk gesehen",
+    f_negro: "Schwarz", f_azul: "Blau", f_gris: "Rauchgrau", f_verde: "Grün", f_burdeos: "Bordeaux",
+    l_fluida: "Das Tourbillon",
+    o_normal: "12,5 Bilder pro Sekunde (braucht weniger)",
+    o_fluida: "Flüssiger: 25 Bilder pro Sekunde",
+    nota: "Die Unruh einer mechanischen Uhr schwingt mit 4 Hz: schneller, als der Bildschirm ihr folgen kann. Jedes Bild zeigt sie wie eine Kamera: scharf an den Enden ihres Ausschlags, unscharf in der Mitte. Der Käfig, der Sekundenzeiger, rückt in 8 kleinen Schritten pro Sekunde vor.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  m_acero: "Acero", d_acero: "Puentes rodiados, ruedas doradas",
+  m_oro: "Oro", d_oro: "Puentes y ruedas de oro amarillo",
+  m_rosa: "Oro rosa", d_rosa: "Puentes y ruedas de oro rosa",
+  m_negro: "Negro", d_negro: "Puentes de rutenio, ruedas doradas",
+  f_negro: "Negro", f_azul: "Azul", f_gris: "Ahumado", f_verde: "Verde", f_burdeos: "Burdeos"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_esqueleto.cfg";      /* beside the face, in the flash */
+/* the same colours as face_esqueleto.c's METALS and FONDOS */
+const METALES = {
+  acero: { bridge: "#b9c0c8", bevel: "#f0f3f7", plate: "#7e858e", wheel: "#d2ae62", ring: "#c9ced6", print: "#1e2126", hand: "#e8ecf2", cage: "#d0d5dc" },
+  oro:   { bridge: "#cfaa64", bevel: "#f6e0a6", plate: "#9c7e46", wheel: "#ddbe7c", ring: "#d9b46a", print: "#2a2218", hand: "#eecd88", cage: "#ddc084" },
+  rosa:  { bridge: "#d6a084", bevel: "#f8d4c0", plate: "#a2735e", wheel: "#dcaa8a", ring: "#e0a88a", print: "#2c1c16", hand: "#f0bea4", cage: "#e6b8a0" },
+  negro: { bridge: "#2c2e33", bevel: "#b4bac2", plate: "#1a1c20", wheel: "#d2ae62", ring: "#2e3136", print: "#d8c08a", hand: "#e8c67e", cage: "#9097a0" }
+};
+const FONDOS = { negro: "#000000", azul: "#0c1e46", gris: "#1e232a", verde: "#0b2c1f", burdeos: "#3c0c16" };
+let cfg = { metal: "acero", fondo: "negro", fluida: "0" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "metal=" + cfg.metal + "\nfondo=" + cfg.fondo + "\nfluida=" + cfg.fluida + "\n";
+}
+
+async function leerCfg() {
+  let leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (METALES[leido.metal]) cfg.metal = leido.metal;
+  if (FONDOS[leido.fondo] !== undefined) cfg.fondo = leido.fondo;
+  cfg.fluida = leido.fluida === "1" ? "1" : "0";
+  $("fluida").value = cfg.fluida;
+  pintar();
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll("#metales .fe-op")) {
+    b.classList.toggle("sel", b.dataset.id === cfg.metal);
+    const m = METALES[b.dataset.id];
+    b.firstChild.style.background = "radial-gradient(circle, " + m.wheel + " 0 30%, " + m.bridge + " 31% 62%, " + m.ring + " 63%)";
+  }
+  for (const b of document.querySelectorAll("#fondos .fe-op")) {
+    b.classList.toggle("sel", b.dataset.id === cfg.fondo);
+    b.firstChild.style.background = "radial-gradient(circle, " + FONDOS[b.dataset.id] + " 0 70%, " + METALES[cfg.metal].ring + " 71%)";
+  }
+  dibujar();
+}
+
+function opciones(donde, ids, pre, desc, elegir) {
+  for (const id of ids) {
+    const b = document.createElement("button");
+    b.className = "fe-op";
+    b.dataset.id = id;
+    const m = document.createElement("span");
+    m.className = "fe-muestra";
+    const t = document.createElement("span");
+    const n = document.createElement("b"); n.dataset.t = pre + id;
+    t.append(n);
+    if (desc) {
+      const d = document.createElement("small"); d.dataset.t = desc + id;
+      t.append(d);
+    }
+    b.append(m, t);
+    b.onclick = () => { elegir(id); pintar(); };
+    $(donde).appendChild(b);
+  }
+}
+opciones("metales", Object.keys(METALES), "m_", "d_", (id) => { cfg.metal = id; });
+opciones("fondos", Object.keys(FONDOS), "f_", null, (id) => { cfg.fondo = id; });
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='m_'], [data-t^='d_'], [data-t^='f_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("fluida").onchange = () => { cfg.fluida = $("fluida").value; };
+
+$("guardar").onclick = async () => {
+  cfg.fluida = $("fluida").value;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The face's layout (face_esqueleto.c, geo_init), in screen pixels. */
+const CX = 184, CY = 224, TX = 184, TY = 310;
+const BX = 184, BY = 224 - 67.5;
+const T3 = (() => {
+  const a = 56.25, b = 54.4, d = 86, A = Math.acos((a * a + d * d - b * b) / (2 * a * d));
+  return [CX + a * Math.sin(A), CY + a * Math.cos(A)];
+})();
+const ctx = $("previa").getContext("2d");
+
+function polar(cx, cy, r, deg) { const a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; }
+function circ(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+function anillo(x, y, r0, r1, col) {
+  ctx.beginPath(); ctx.arc(x, y, r1, 0, Math.PI * 2); ctx.arc(x, y, r0, 0, Math.PI * 2, true);
+  ctx.fillStyle = col; ctx.fill("evenodd");
+}
+function barra(x0, y0, x1, y1, w, col) {
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.strokeStyle = col; ctx.stroke();
+}
+function rueda(x, y, r, rayos, ang, col) {
+  anillo(x, y, r - 6, r, col);
+  ctx.save(); ctx.setLineDash([1.6, 1.6]); anillo(x, y, r, r + 1.5, col); ctx.restore();
+  for (let i = 0; i < rayos; i++) {
+    const [ex, ey] = polar(x, y, r - 5, ang + i * 360 / rayos);
+    barra(x, y, ex, ey, 3.5, col);
+  }
+  circ(x, y, 6, col);
+}
+function dauphine(a, len, w, col) {
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(0, -len - 2); ctx.lineTo(w + 1.5, -20); ctx.lineTo((w + 1) * 0.6, 16); ctx.lineTo(-(w + 1) * 0.6, 16); ctx.lineTo(-w - 1.5, -20); ctx.closePath();
+  ctx.fillStyle = "#08080a"; ctx.fill();
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(0, -len); ctx.lineTo(s * w, -20); ctx.lineTo(s * w * 0.55, 14); ctx.lineTo(0, 14); ctx.closePath();
+    ctx.fillStyle = col; ctx.globalAlpha = s < 0 ? 1 : 0.7; ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+function dibujar() {
+  const m = METALES[cfg.metal], f = FONDOS[cfg.fondo];
+  const ahora = new Date();
+  const seg = ahora.getSeconds() + ahora.getMilliseconds() / 1000;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 368, 448);
+  circ(CX, CY, 158, f);
+  /* the plate */
+  anillo(CX, CY, 144, 161, m.plate);
+  anillo(TX, TY, 56, 66, m.plate);
+  /* the train */
+  rueda(BX, BY, 61, 5, 0, m.wheel);
+  rueda(CX, CY, 51, 4, ahora.getMinutes() * 6, m.wheel);
+  rueda(T3[0], T3[1], 49, 5, -seg * 0.8, m.wheel);
+  /* the bridges: the barrel's held at 11 and 1, the train's out to 4 and 8 */
+  const curva = (x0, y0, mx, my, x1, y1, w) => {
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1);
+    ctx.lineWidth = w; ctx.lineCap = "round"; ctx.strokeStyle = m.bridge; ctx.stroke();
+  };
+  for (const [a, b, sg] of [[324, 312, -1], [36, 48, 1]]) {
+    const [fx, fy] = polar(CX, CY, 149, a), [px, py] = polar(BX, BY, 24, b);
+    curva(px, py, (px + fx) / 2 + sg * 14, (py + fy) / 2 + 4, fx, fy, 16);
+  }
+  circ(BX, BY, 31, m.bridge);
+  const [cx0, cy0] = polar(CX, CY, 149, 116), [cx1, cy1] = polar(CX, CY, 149, 244);
+  curva(T3[0], T3[1], (T3[0] + cx0) / 2 + 8, (T3[1] + cy0) / 2 - 24, cx0, cy0, 13);
+  barra(T3[0], T3[1], CX, CY, 11, m.bridge);
+  curva(CX, CY, (CX + cx1) / 2 + 12, (CY + cy1) / 2 + 32, cx1, cy1, 13);
+  circ(CX, CY, 11, m.bridge); circ(T3[0], T3[1], 9.5, m.bridge);
+  circ(BX, BY, 27, m.bevel); circ(BX, BY, 6, "#2f5bd0");
+  /* the tourbillon: the cage turning with the seconds, the balance */
+  const cage = seg * 6;
+  anillo(TX, TY, 52, 57, m.cage);
+  anillo(TX, TY, 26, 30, "#d2a05a");
+  for (let i = 0; i < 3; i++) {
+    const [ex, ey] = polar(TX, TY, 53, cage + i * 120);
+    barra(TX, TY, ex, ey, 4, m.cage);
+  }
+  const [px, py] = polar(TX, TY, 58, cage);
+  circ(px, py, 3, "#2f5bd0");
+  circ(TX, TY, 4, "#b0142e");
+  anillo(TX, TY, 60.5, 69, m.bridge);
+  /* the chapter ring */
+  anillo(CX, CY, 158, 184, m.ring);
+  ctx.strokeStyle = m.hand; ctx.lineWidth = 5;
+  for (let h = 0; h < 12; h++) {
+    const [x0, y0] = polar(CX, CY, 161, h * 30), [x1, y1] = polar(CX, CY, 178, h * 30);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+  circ(CX, CY, 4, "#b0142e");
+  /* the hands */
+  const mi = ahora.getMinutes() + seg / 60, h = (ahora.getHours() % 12) + mi / 60;
+  dauphine(h * Math.PI / 6, 92, 7.5, m.hand);
+  dauphine(mi * Math.PI / 30, 140, 5.8, m.hand);
+  circ(CX, CY, 6, m.hand);
+}
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  setInterval(() => dibujar(), 125);
+});
+</script>
+</body>
+</html>
