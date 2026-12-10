@@ -17,12 +17,18 @@
  * a quarter of the screen's resolution (93x113, only inside each ball's box)
  * and doubled by linear interpolation into the half-resolution scene, through
  * a palette of 256 levels made once per band of 32 across the lamp (the bulb
- * lights the low end). Per pixel that is two adds and a table read. Only the
- * rows that changed go to the panel (face_clock.h's fk_show).
+ * lights the low end). Per pixel that is two adds and a table read.
  *
- * 12 frames a second (the host calls every 40 ms; every other call draws),
- * 25 with "smoother" on its page. Dimmed: the wax still, dark, the liquid
- * black, the time in grey.
+ * Drawn only as much as it moves: a blob is drawn again when it has moved
+ * 0.8 of a scene pixel (1.6 on the screen), and only the rows it reaches are
+ * computed; the light's axis only when it turned 2 degrees, so the IMU's
+ * noise does not redraw the whole liquid. A frame where nothing moved that
+ * far draws nothing. Of what is drawn, only the rows that changed go to the
+ * panel (face_clock.h's fk_show).
+ *
+ * 12 frames a second (frame_ms 80), 25 with "smoother" on its page (40, read
+ * when the face is mounted). Dimmed: the wax still, dark, the liquid black,
+ * the time in grey.
  *
  * Settings: face_lava.cfg beside the face, key=value lines written by its
  * page in the portal (cera, liquido, velocidad, fluida). Read when the face
@@ -45,8 +51,11 @@
 
 #define FACE_ID     "face.lava"
 #define CFG_FILE    "face_lava.cfg"
-#define STEP_MS     40              /* the host's calls: 25 a second */
-#define SLOW_MS     80              /* drawn every other one unless smoother */
+#define STEP_MS     80              /* 12 frames a second... */
+#define SMOOTH_MS   40              /* ...25 with "smoother" */
+#define MOVE_PX     0.8f            /* a blob is drawn again when it moved this
+                                     * far (scene pixels, 1.6 on the screen) */
+#define AXIS_COS    0.9994f         /* the lamp's light, when it turned 2 deg */
 #define CW          (FC_SW / 2 + 1) /* the field, a quarter of the screen */
 #define CH          (FC_SH / 2 + 1)
 #define NB          32              /* palette bands across the lamp */
@@ -71,6 +80,10 @@ typedef struct {
 } ball_t;
 
 typedef struct {
+    float x, y, s, ux, uy;
+} rball_t;
+
+typedef struct {
     uint32_t wax, liq;
     int      speed;         /* 0 slow, 1 normal, 2 fast */
     bool     smooth;
@@ -85,6 +98,9 @@ typedef struct {
     float      hx, hy;      /* the lamp's "down", unit, in the screen */
     float      pmin, pmax;  /* the screen's extent along it, from its centre */
     float      clock;       /* the lamp's own time, s */
+    rball_t    rb[NBALL];   /* the balls as last drawn */
+    float      rhx, rhy;    /* the axis as last drawn */
+    bool       full;        /* the next draw is the whole scene */
     uint32_t   acc;         /* ms since the last frame drawn */
     uint32_t   seed;
     ball_t     ball[NBALL];
@@ -130,24 +146,22 @@ static bool parse_hex(const char *v, uint32_t *out)
     return true;
 }
 
-/* Returns whether the file differs from the one read last time. */
-static bool cfg_load(lava_t *f)
+static void cfg_read(char *txt, size_t n)
 {
-    char path[128], txt[256];
+    char path[128];
     cfg_path(path, sizeof(path));
     txt[0] = '\0';
     FILE *fp = fopen(path, "r");
     if (fp) {
-        size_t got = fread(txt, 1, sizeof(txt) - 1, fp);
+        size_t got = fread(txt, 1, n - 1, fp);
         fclose(fp);
         txt[got] = '\0';
     }
-    if (f->cfg_sig[0] && strcmp(txt, f->cfg_sig) == 0) {
-        return false;
-    }
-    snprintf(f->cfg_sig, sizeof(f->cfg_sig), "%s", txt[0] ? txt : "-");
+}
 
-    cfg_t *c = &f->cfg;
+/* 'txt' is cut into lines in place */
+static void cfg_parse(char *txt, cfg_t *c)
+{
     c->wax = DEF_WAX;
     c->liq = DEF_LIQ;
     c->speed = 1;
@@ -178,6 +192,18 @@ static bool cfg_load(lava_t *f)
         }
         line = next;
     }
+}
+
+/* Returns whether the file differs from the one read last time. */
+static bool cfg_load(lava_t *f)
+{
+    char txt[256];
+    cfg_read(txt, sizeof(txt));
+    if (f->cfg_sig[0] && strcmp(txt, f->cfg_sig) == 0) {
+        return false;
+    }
+    snprintf(f->cfg_sig, sizeof(f->cfg_sig), "%s", txt[0] ? txt : "-");
+    cfg_parse(txt, &f->cfg);
     return true;
 }
 
@@ -410,28 +436,79 @@ static void advance(lava_t *f, float secs)
 /* Drawing                                                                    */
 /* -------------------------------------------------------------------------- */
 
-/* The field at a quarter of the screen: cell (i, j) is the scene's pixel
- * (2i, 2j). Each ball only inside its box; the stretch keeps its area. */
-static void field(lava_t *f)
+/* How far a ball as drawn reaches, in scene rows. */
+static float reach(const lava_t *f, int n)
+{
+    return f->ball[n].r * INFL * f->rb[n].s + 3;
+}
+
+/* What changed since the last draw: the balls that moved MOVE_PX or more
+ * (or stretched or turned as much) are taken as they are now, and the rows
+ * they reached and reach now are returned in [*y0, *y1). The lamp's axis
+ * only when it turned more than 2 degrees: the IMU's noise, the watch held
+ * still, would otherwise move the liquid's dither every frame and send the
+ * whole screen. False when nothing is to be drawn. */
+static bool snapshot(lava_t *f, int *y0, int *y1)
+{
+    float a = FC_SH, b = 0;
+    bool all = f->full || f->hx * f->rhx + f->hy * f->rhy < AXIS_COS;
+    if (all) {
+        f->rhx = f->hx;
+        f->rhy = f->hy;
+    }
+    for (int n = 0; n < NBALL; n++) {
+        const ball_t *bl = &f->ball[n];
+        rball_t *r = &f->rb[n];
+        float dx = bl->x - r->x, dy = bl->y - r->y;
+        /* the stretch's tip moves by its length times the turn */
+        float dot = bl->ux * r->ux + bl->uy * r->uy;
+        float turn = sqrtf(LV_MAX(0.0f, 2 * (1 - dot))) * (bl->s - 1) * bl->r * INFL;
+        float grow = fabsf(bl->s - r->s) * bl->r;
+        if (!all && dx * dx + dy * dy < MOVE_PX * MOVE_PX && turn < MOVE_PX && grow < MOVE_PX) {
+            continue;
+        }
+        float e = reach(f, n);
+        a = LV_MIN(a, r->y - e);
+        b = LV_MAX(b, r->y + e);
+        *r = (rball_t){ bl->x, bl->y, bl->s, bl->ux, bl->uy };
+        e = reach(f, n);
+        a = LV_MIN(a, r->y - e);
+        b = LV_MAX(b, r->y + e);
+    }
+    if (all) {
+        a = 0;
+        b = FC_SH;
+    }
+    f->full = false;
+    *y0 = LV_MAX(0, (int)a);
+    *y1 = LV_MIN(FC_SH, (int)b + 1);
+    return *y0 < *y1;
+}
+
+/* The field at a quarter of the screen, its rows j0..j1: cell (i, j) is the
+ * scene's pixel (2i, 2j). Each ball as last drawn, only inside its box; the
+ * stretch keeps its area. */
+static void field(lava_t *f, int cj0, int cj1)
 {
     float *F = f->field, *L = f->litf;
-    memset(F, 0, CW * CH * sizeof(float));
-    memset(L, 0, CW * CH * sizeof(float));
+    memset(F + cj0 * CW, 0, (size_t)(cj1 - cj0 + 1) * CW * sizeof(float));
+    memset(L + cj0 * CW, 0, (size_t)(cj1 - cj0 + 1) * CW * sizeof(float));
+    const float hx = f->rhx, hy = f->rhy;
     for (int n = 0; n < NBALL; n++) {
-        const ball_t *b = &f->ball[n];
-        float R = b->r * INFL;
+        const rball_t *b = &f->rb[n];
+        float r = f->ball[n].r, R = r * INFL;
         float ext = R * b->s;
         float ia = 1.0f / (R * b->s), ip = sqrtf(b->s) / R;
         int i0 = LV_MAX(0, (int)((b->x - ext) / 2)), i1 = LV_MIN(CW - 1, (int)((b->x + ext) / 2) + 1);
-        int j0 = LV_MAX(0, (int)((b->y - ext) / 2)), j1 = LV_MIN(CH - 1, (int)((b->y + ext) / 2) + 1);
+        int j0 = LV_MAX(cj0, (int)((b->y - ext) / 2)), j1 = LV_MIN(cj1, (int)((b->y + ext) / 2) + 1);
         float ux = b->ux, uy = b->uy;
         float dai = 2 * ux * ia, dpi = -2 * uy * ip;
         /* how far towards the bulb, over the ball's own radius */
-        float ir = 1.0f / b->r, dli = 2 * f->hx * ir;
+        float ir = 1.0f / r, dli = 2 * hx * ir;
         for (int j = j0; j <= j1; j++) {
             float dy = 2.0f * j - b->y, dx = 2.0f * i0 - b->x;
             float a = (dx * ux + dy * uy) * ia, p = (-dx * uy + dy * ux) * ip;
-            float l = (dx * f->hx + dy * f->hy) * ir;
+            float l = (dx * hx + dy * hy) * ir;
             float *row = F + j * CW, *lrow = L + j * CW;
             for (int i = i0; i <= i1; i++) {
                 float q = a * a + p * p;
@@ -448,13 +525,16 @@ static void field(lava_t *f)
         }
     }
     const float K = EDGE / TH;
-    for (int i = 0; i < CW * CH; i++) {
+    for (int i = cj0 * CW; i < (cj1 + 1) * CW; i++) {
         float v = F[i] * K;
         f->lvl[i] = v >= 255.0f ? 255 : (uint8_t)v;
         /* only the wax and the rim of its glow are lit so: the liquid
          * round a blob would show a ring */
-        float s = F[i] > 0.2f * TH ? L[i] / F[i] : 0.0f;
-        s = LV_CLAMP(-1.0f, s, 1.0f) * smooth01((F[i] * (1.0f / TH) - 0.6f) * 2.5f);
+        if (F[i] <= 0.6f * TH) {
+            f->lit[i] = 128;
+            continue;
+        }
+        float s = LV_CLAMP(-1.0f, L[i] / F[i], 1.0f) * smooth01((F[i] * (1.0f / TH) - 0.6f) * 2.5f);
         f->lit[i] = (uint8_t)(128 + (int)(s * 127));
     }
 }
@@ -468,24 +548,32 @@ static const int32_t DITHER[4][4] = {
     {  30720,  -2048,  22528, -10240 },
 };
 
+/* Draws what moved since the last draw (everything with f->full) and shows
+ * the rows that changed. */
 static void render(lava_t *f)
 {
     fk_t *k = &f->k;
+    int y0, y1;
+    if (!snapshot(f, &y0, &y1)) {
+        return;                         /* nothing moved enough to see */
+    }
     fk_bench_begin(k);
-    field(f);
+    /* an odd scene row reads two rows of the field */
+    field(f, y0 >> 1, LV_MIN(CH - 1, ((y1 - 1) >> 1) + 1));
     uint16_t *out = k->work;
     /* the band of a pixel is linear in x and y: 16.16 */
-    float span = f->pmax - f->pmin;
-    float kb = (NB - 1) / span;
-    int32_t bx = (int32_t)(f->hx * kb * 65536), by = (int32_t)(f->hy * kb * 65536);
-    int32_t b00 = (int32_t)(((-FC_SW / 2.0f + 0.5f) * f->hx + (-FC_SH / 2.0f + 0.5f) * f->hy - f->pmin)
+    const float hx = f->rhx, hy = f->rhy;
+    float pmax = fabsf(hx) * (FC_SW / 2.0f) + fabsf(hy) * (FC_SH / 2.0f);
+    float kb = (NB - 1) / (2 * pmax);
+    int32_t bx = (int32_t)(hx * kb * 65536), by = (int32_t)(hy * kb * 65536);
+    int32_t b00 = (int32_t)(((-FC_SW / 2.0f + 0.5f) * hx + (-FC_SH / 2.0f + 0.5f) * hy + pmax)
                             * kb * 65536);
     const int32_t bmax = (NB - 1) << 16;
     /* the side of the wax towards the bulb is lit as if it were LIT_BANDS
      * bands nearer it, the far side as if further: twice 'lit' - 256, in
      * bands 16.16 */
     const int32_t klit = (LIT_BANDS << 16) / 256;
-    for (int y = 0; y < FC_SH; y++) {
+    for (int y = y0; y < y1; y++) {
         const int c0 = (y >> 1) * CW, c1 = (y & 1) ? c0 + CW : c0;
         const uint8_t *r0 = f->lvl + c0, *r1 = f->lvl + c1;
         const uint8_t *l0 = f->lit + c0, *l1 = f->lit + c1;
@@ -531,6 +619,7 @@ static void text(lava_t *f, bool force)
 static void apply_cfg(lava_t *f)
 {
     build_pal(f);
+    f->full = true;
     text(f, true);
     render(f);
 }
@@ -544,8 +633,10 @@ static void frame(void *ctx, uint32_t dt_ms)
         return;
     }
     f->acc += dt_ms;
-    if (!f->cfg.smooth && f->acc < SLOW_MS - 10) {
-        return;                         /* 12 a second: the lava is slow */
+    /* frame_ms is taken when the face is mounted: "smoother" turned off
+     * since then halves the calls here, turned on waits for the next mount */
+    if (!f->cfg.smooth && f->acc < STEP_MS - 10) {
+        return;
     }
     uint32_t ms = LV_MIN(f->acc, 250u);
     f->acc = 0;
@@ -598,6 +689,7 @@ static void *create(lv_obj_t *root)
     advance(f, pre);
     build_pal(f);
     text(f, true);
+    f->full = true;
     render(f);
     return f;
 }
@@ -681,7 +773,13 @@ static bool lava_get(aos_watchface_t *face)
     face->flags    = AOS_FACE_FLAG_TOUCH;
     face->touch    = touch;
     face->frame    = frame;
-    face->frame_ms = STEP_MS;
+    /* "smoother" decides the host's rate: read here, which on the watch runs
+     * every time the face is mounted (in the simulator, once at start) */
+    char txt[256];
+    cfg_t c;
+    cfg_read(txt, sizeof(txt));
+    cfg_parse(txt, &c);
+    face->frame_ms = c.smooth ? SMOOTH_MS : STEP_MS;
     return true;
 }
 

@@ -98,16 +98,33 @@ Metaballs, computed small:
    the bulb (a blob is lit from below), with a 4x4 ordered dither so the
    liquid's dark gradient has no steps in RGB565. Per pixel: a few adds and a
    table read.
-4. **The present:** `face_clock.h`'s `fk_show`, only the rows that changed
-   (with the wax moving all over the lamp, most of them). The time and the
-   date are its masks, at full resolution with a dark halo, so the wax passes
-   behind them.
+4. **The present:** `face_clock.h`'s `fk_show`, only the rows that changed.
+   The time and the date are its masks, at full resolution with a dark halo,
+   so the wax passes behind them.
 
-The host calls `frame()` every 40 ms; unless "smoother" is on, every other
-call returns at once and the lamp draws 12 times a second. This is how the
-setting changes the rate without a restart (the host reads `frame_ms` once,
-when the face is mounted). **On the watch, `face_fps` counts the host's calls:
-it should read ~25 either way**, and `face_busy` is what tells the two apart.
+**Drawn only as much as it moves.** The first build drew the whole lamp every
+frame, and on the watch most of the screen went to the panel each time: about
+half the time busy at 10–12 frames a second. Now a blob is drawn again only
+when it has moved 0.8 of a scene pixel (1.6 on the screen), or stretched or
+turned as much; then only the rows it reached and reaches now are computed
+(field and pixels), and a frame where nothing moved that far draws nothing.
+The light's axis is redrawn only when it turned 2 degrees: the IMU's noise,
+the watch held still, would otherwise shift the liquid's dither every frame
+and send the whole screen. Rising blobs still move every frame; the pool and
+the slow ones every few. In the simulator, standing still at 12 frames a
+second, the rows sent fell from 183 a frame to 115 (2 300 a second to 1 375)
+and the drawing time by a third; 0.6 px kept 136, 1.0 px 108 but moves in
+steps of 2 screen pixels. The simulator's gravity has no noise: on the watch
+the first build sent nearly every row every frame, so the cut there should be
+larger. A check that compared each partial draw with a whole one, pixel by
+pixel, found no difference in 150 draws, a tilt included.
+
+The host calls `frame()` every 80 ms, 12 times a second, or every 40 ms with
+"smoother". The host reads `frame_ms` when the face is mounted, so the face
+reads `fluida` then (on the watch, every mount). Turned off while the face
+is on, it skips every other call at once; turned on, it takes effect the next
+time the face is mounted (an app closing, the picker). `face_fps` counts the
+host's calls, drawn or not: 12, or 25.
 
 Memory, all PSRAM (`malloc`): the two fields 2 x 41 KB, their levels 2 x
 10 KB, the palette 16 KB (~120 KB of its own), plus `face_clock.h`'s next
@@ -120,14 +137,15 @@ wax. Nothing moves and there are no frames.
 
 ## What the simulator showed, and what to measure on the watch
 
-Only the simulator: it says nothing about speed. There the throttle holds
-(12.4 frames a second, 24.8 with "smoother") and a frame changes 80–95 % of
-the scene's rows. To measure on the watch, with `/api/status`:
+The first build, on the watch held still (2026-12-10): `face_fps` 19–20
+(the host's calls at 40 ms; it drew every other one), `face_busy` 47–55 %,
+internal heap 138–153 KB, 7 ms to open. In the simulator, which says nothing
+about speed, drawing only what moved cut the rows sent by 40 %. To
+measure on the watch, with `/api/status`:
 
-- `face_busy` at 12 frames a second and with "smoother", standing in the hand
-  and flat on the wrist. Plasma and Fire, which also change most of the
-  screen, get 19–24 fps at 65–85 % busy; this one should be well under that at
-  12.
+- `face_busy` with `face_fps` 12, held still and moving, standing in the hand
+  and flat on the wrist; then with "smoother" (after a remount). The aim is
+  about half the first build's.
 - The heap (`heap` in `/api/status`) with the face on, against another face:
   everything is PSRAM, so it should not move.
 - That a tilt in the TPU pocket-watch case sends the pool to the low side
