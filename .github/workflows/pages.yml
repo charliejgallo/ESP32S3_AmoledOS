@@ -51,7 +51,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          # A release's own run uses that release: asked seconds after it is
+          # published, "the latest" still answered the one before (v0.22.0's
+          # page came out as v0.21.0's, 2026-12-10).
+          tag="${{ github.event.release.tag_name }}"
+          if [ -z "$tag" ]; then
+            tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          fi
+          echo "building the page for $tag"
           echo "tag=$tag" >> "$GITHUB_ENV"
           mkdir -p rel
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" -D rel \
