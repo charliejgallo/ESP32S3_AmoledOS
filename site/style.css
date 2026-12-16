@@ -330,3 +330,12 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px;
   .code pre { max-height: 380px; font-size: 12px; }
   .guides { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* a note the installer wants read first: only the v2 board has been tested */
+.notice {
+  max-width: 860px; margin: 16px 0 18px; padding: 14px 18px;
+  border: 1px solid #5a4220; border-left: 4px solid var(--warn); border-radius: 12px;
+  background: rgba(255, 159, 10, .08);
+}
+.notice p { margin: 0; color: var(--muted); font-size: 15px; }
+.notice strong { color: var(--warn); }

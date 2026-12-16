@@ -189,6 +189,16 @@
     <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. It takes a minute or two and is the
     only time the watch needs a cable: later versions arrive by themselves, from Settings → Update.</p>
 
+  <aside class="notice" aria-label="Tested on v2 boards only">
+    <p><strong>Tested on v2 boards only.</strong> Every feature and every number of this project comes from the
+      v2 of the board (CO5300 panel, CST820 touch). The firmware detects a v1 (SH8601 panel, FT3168 touch) at
+      run time and should work on it, but nobody has tried one yet. If you have a v1 and something does not
+      work, please <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues">open an issue</a> with
+      what you see (the portal's <code>/api/log</code> helps a lot), and we will fix it together.
+      <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/HARDWARE.md#one-binary-both-revisions">How
+      it tells them apart</a>.</p>
+  </aside>
+
   <ol class="steps">
     <li><strong>A computer with Chrome or Edge</strong> (Web Serial; Firefox and Safari do not have it).</li>
     <li><strong>A USB-C cable that carries data</strong>, not just charge, into the watch's USB-C port. It is
