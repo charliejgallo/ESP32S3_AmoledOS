@@ -140,6 +140,8 @@ FACE_EXTRAS = {
                   ("face-lava-variantes.png", "Rising from the pool, a column stretching, tilted right and left, and dimmed")],
     "face.zen": [("face-zen-variantes.png", "Light, grey and dark sand with furrows of different ages, dimmed, and the waves, circles and squares"),
                  ("face-zen-surcos.png", "Two furrows raked with the finger, then furrows fading until the sand is clean")],
+    "face.radar": [("face-radar-colores.png", "The six colour sets: sonar green, amber screen, ice blue, night red, WiFi blue and Bluetooth pink, phosphor white"),
+                   ("face-radar-variantes.png", "WiFi only, Bluetooth only, while scanning, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
