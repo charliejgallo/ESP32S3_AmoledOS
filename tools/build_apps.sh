@@ -54,6 +54,8 @@ grep -E '^# CONFIG_LV_[A-Z0-9_]+ is not set$' $ROOT/sdkconfig |
 echo "LVGL configuration synced from the firmware ($(wc -l < $LVCFG | tr -d ' ') options)"
 
 apps=${@:-$(ls $ROOT/apps | grep -v '\.cmake$'; ls $ROOT/faces 2>/dev/null)}
+# The compiler this ESP-IDF brings, to tell a build/ configured with another.
+TOOLCHAIN_DIR=${$(command -v xtensa-esp32s3-elf-gcc):h}
 problemas=0
 
 for app in ${(z)apps}; do
@@ -69,6 +71,16 @@ for app in ${(z)apps}; do
     cd $dir
 
     rm -rf build/so_objs
+    # A new ESP-IDF brings a new compiler, and a build/ configured with the
+    # old one stops at CMake ("Tool doesn't match supported version": every
+    # app, the move to v5.5.7 on 2026-12-19), because CMake keeps the
+    # compiler's path in its cache, the bootloader's too. When the cache names
+    # another toolchain, the app is configured again; its sources are kept.
+    if [ -n "$TOOLCHAIN_DIR" ] && [ -f build/CMakeCache.txt ] &&
+       ! grep -qF "$TOOLCHAIN_DIR" build/CMakeCache.txt; then
+        echo "  (another compiler than the one this build/ knew: configuring again)"
+        rm -rf build/CMakeCache.txt build/CMakeFiles build/bootloader build/bootloader-prefix
+    fi
     # The sdkconfig is only deleted when the LVGL config has gone stale:
     # regenerating it forces a full rebuild of LVGL, which is several minutes
     # per app.
