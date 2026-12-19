@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Thirty-seven watchfaces — thirty of
+368x448 AMOLED you can hold in your hand. Forty watchfaces — thirty-three of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, sixty-six more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are thirty, most of them moved by the accelerometer.
+without a card. There are thirty-three, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -219,6 +219,22 @@ face in the middle of a scan without a hitch.
 |---|---|---|
 | <img src="docs/img/face-radar.png" width="110"> | <img src="docs/img/face-jardin.png" width="110"> | <img src="docs/img/face-avisos.png" width="110"> |
 | [radar](faces/face_radar/README.md) | [jardín de pasos](faces/face_jardin/README.md) | [órbita](faces/face_avisos/README.md) |
+
+**And three more for v0.23.0.** **Cielo de hoy**, the real sky over your
+city right now: 840 stars, the constellations, the planets and the Moon in
+its phase, each where it is, worked out on the watch with no network; tilt
+it to look elsewhere, and by day a blue sky with the Sun. **Mundo**, a map
+of the world with the night where it really is, the city lights on the dark
+side and the time in two other cities with their own summer time. **Touch
+glow**, a black screen with only the time where a finger leaves a neon trace
+that fades like a mark on photoreactive paper; all black, it draws nothing.
+Measured on the board: Mundo 0 % (it draws once a minute), Touch glow 0 %
+at rest, Cielo de hoy 1 % at 12 frames a second.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/face-cielo.png" width="110"> | <img src="docs/img/face-mundo.png" width="110"> | <img src="docs/img/face-glow.png" width="110"> |
+| [cielo de hoy](faces/face_cielo/README.md) | [mundo](faces/face_mundo/README.md) | [touch glow](faces/face_glow/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.

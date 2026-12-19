@@ -16,6 +16,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   devices on a sonar; needs this firmware), Jardín de pasos (a plant that
   grows with the day's steps) and Órbita (the iPhone's notifications as
   planets round the time).
+- **Three more watchfaces:** Cielo de hoy (the real sky over your city, with
+  stars, constellations, planets and the Moon, worked out with no network),
+  Mundo (the world map with day and night, and two other cities' times) and
+  Touch glow (neon traces under the finger that fade like photoreactive
+  paper).
 
 ## v0.22.0 — 2026-12-10
 

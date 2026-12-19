@@ -223,18 +223,3 @@ positions against JPL Horizons as above. `tools/build_apps.sh face_cielo`:
 `CIELO_POS="lat,lon"` (or `none`), `CIELO_FECHA="2026-12-19 22:30"` (local
 time), `CIELO_VISTA="pitch,turn"` (degrees: `90,0` the zenith, `0,0` the
 horizon ahead), `CIELO_RUMBO=<deg>` (the way you face, 0 north).
-
-## For the general README
-
-**Cielo de hoy**, the real sky over your city right now with the time: 840
-stars with their brightness and colour, the constellations' lines and names,
-the planets and the Moon in its phase, each where it is, worked out on the
-watch with no network for the Clima app's place. Tilt the watch to look
-elsewhere (upright the horizon ahead, flat the zenith), tap a side to turn
-45 degrees; by day a blue sky with the Sun. Lines, names, planets, the
-colours (all red, for the dark) and the field on its page.
-
-| |
-|---|
-| <img src="docs/img/face-cielo.png" width="110"> |
-| [cielo de hoy](faces/face_cielo/README.md) |

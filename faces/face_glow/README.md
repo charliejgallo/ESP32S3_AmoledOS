@@ -118,19 +118,3 @@ steps); and how the screen timeout meets the longer fades (dimming clears
 the glow).
 
 `face_glow.so`: 16 KB, face ABI 1, 55 symbols.
-
-## For the general README
-
-**Touch glow** (`face.glow`): a black screen with only the time; wherever
-a finger touches or drags, a neon trace lights up with a white-hot core and
-a soft halo, then fades like a mark on photoreactive paper, quickly at first
-and then lingering dim, until only the time is left. The colour (seven neons
-or a rainbow that turns with time), the width and how long it takes to fade
-on its page, `/face_glow`. All black, it draws nothing.
-
-Its column in the table of faces (an image row and a link row):
-
-| |
-|---|
-| <img src="docs/img/face-glow.png" width="110"> |
-| [touch glow](faces/face_glow/README.md) |

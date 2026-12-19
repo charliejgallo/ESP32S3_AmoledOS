@@ -177,17 +177,3 @@ within 10 s; English and German.
 **Development switches** (simulator only; `getenv()` is NULL on the board):
 `MUNDO_FECHA="2026-06-21 12:00"` shows that moment (UTC), and
 `MUNDO_POS="lat,lon"` stands for the Clima's place (`MUNDO_POS=no`: none).
-
-## For the general README
-
-**Mundo**, a map of the world with the night drawn where it really is right
-now, worked out on the watch with no network: a soft twilight, the city
-lights on the night side, a small sun where it is overhead and a ring on
-your city. Under it, the time in two other cities with their own summer
-time, chosen on its page, without touching the watch's time zone.
-Realistic, minimal or neon.
-
-| | |
-|---|---|
-| <img src="docs/img/face-mundo.png" width="110"> | |
-| [mundo](faces/face_mundo/README.md) | |
