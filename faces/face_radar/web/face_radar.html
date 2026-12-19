@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Radar de redes</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Network radar face (docs/FACES.md). It writes one thing,
+     face_radar.cfg in dir=faces, key=value lines:
+       barrido=#rrggbb           the grid and the sweep
+       wifi=#rrggbb              the WiFi networks' blips
+       bt=#rrggbb                the Bluetooth devices' blips
+       mostrar=ambos|wifi|bt     what it looks for
+       intervalo=0|1|2|5|10      minutes between scans while lit (0: only on waking)
+       fluida=1|0                25 frames a second instead of 12
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview draws the same grid, trail and shapes
+     as face_radar.c, at the scene's resolution, over a made-up street. -->
+<style>
+  [hidden] { display: none !important; }
+  .fr-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fr-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fr-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fr-ajustes { width: 100%; }
+  .fr-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fr-ajustes select { width: 100%; box-sizing: border-box; }
+  .fr-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .fr-tema { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+             border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+             text-align: left; font: inherit; font-size: 14px; }
+  .fr-tema.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fr-muestra { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+  .fr-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fr-colores span { display: flex; gap: 6px; align-items: center; }
+  .fr-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fr-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fr-check input { accent-color: var(--accent); }
+  .fr-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+  .fr-leyenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px;
+                margin-top: 6px; font-size: 14px; }
+  .fr-leyenda div { display: flex; gap: 8px; align-items: center; }
+  .fr-leyenda canvas { width: 22px; height: 22px; flex: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Radar de redes</h1></div>
+  <p class="sub" data-t="bajada">Un sonar que barre la pantalla y muestra como puntos las redes WiFi y los
+  aparatos Bluetooth de alrededor, con la hora en el centro. Cuanto más fuerte la señal, más cerca del
+  centro; la forma dice qué es. Un punto se enciende cuando lo cruza la línea.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fr-arriba">
+      <canvas id="previa" class="fr-previa" width="184" height="224"></canvas>
+      <div class="fr-ajustes">
+        <label data-t="l_temas">Los colores</label>
+        <div class="fr-temas" id="temas"></div>
+
+        <label data-t="l_propios">O los tuyos</label>
+        <div class="fr-colores">
+          <span><input type="color" id="barrido"><span data-t="c_barrido">El barrido</span></span>
+          <span><input type="color" id="wifi"><span data-t="c_wifi">WiFi</span></span>
+          <span><input type="color" id="bt"><span data-t="c_bt">Bluetooth</span></span>
+        </div>
+
+        <label for="mostrar" data-t="l_mostrar">Qué muestra</label>
+        <select id="mostrar">
+          <option value="ambos" data-t="o_ambos">Redes WiFi y aparatos Bluetooth</option>
+          <option value="wifi" data-t="o_wifi">Solo redes WiFi</option>
+          <option value="bt" data-t="o_bt">Solo aparatos Bluetooth</option>
+        </select>
+
+        <label for="intervalo" data-t="l_intervalo">Cada cuánto busca</label>
+        <select id="intervalo">
+          <option value="0" data-t="o_0">Solo al despertar</option>
+          <option value="1" data-t="o_1">Al despertar y cada minuto</option>
+          <option value="2" data-t="o_2">Al despertar y cada 2 minutos</option>
+          <option value="5" data-t="o_5">Al despertar y cada 5 minutos</option>
+          <option value="10" data-t="o_10">Al despertar y cada 10 minutos</option>
+        </select>
+        <p class="fr-nota" data-t="nota_scan">Busca solo con la pantalla encendida y la esfera a la vista: una
+        vez al despertar (si la última fue hace más de un minuto) y después cada tanto mientras siga encendida;
+        un toque busca de nuevo. Primero la WiFi (unos 2 s) y después 6 s de Bluetooth, nunca las dos a la vez,
+        y solo con la radio que ya esté prendida. Atenuada no busca nunca.</p>
+
+        <div class="fr-check"><input type="checkbox" id="fluida"><span data-t="g_fluida">Más fluida: 25 cuadros por
+        segundo en vez de 12 (gasta más batería; encenderla vale desde la próxima vez que aparece la esfera)</span></div>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="l_leyenda">Qué es cada forma</h2>
+    <div class="fr-leyenda" id="leyenda"></div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Network radar",
+    bajada: "A sonar that sweeps the screen and shows the WiFi networks and the Bluetooth devices around as blips, with the time in the middle. The stronger the signal, the nearer the centre; the shape says what it is. A blip lights up as the line crosses it.",
+    l_temas: "The colours", l_propios: "Or your own", c_barrido: "The sweep", c_wifi: "WiFi", c_bt: "Bluetooth",
+    t_sonar: "Sonar green", t_ambar: "Amber screen", t_hielo: "Ice blue", t_rojo: "Night red",
+    t_dos: "WiFi blue, Bluetooth pink", t_blanco: "Phosphor white",
+    l_mostrar: "What it shows", o_ambos: "WiFi networks and Bluetooth devices", o_wifi: "WiFi networks only",
+    o_bt: "Bluetooth devices only",
+    l_intervalo: "How often it looks", o_0: "Only on waking", o_1: "On waking and every minute",
+    o_2: "On waking and every 2 minutes", o_5: "On waking and every 5 minutes", o_10: "On waking and every 10 minutes",
+    nota_scan: "It looks only with the screen lit and the face in view: once on waking (if the last time was over a minute ago) and then now and then while it stays lit; a tap looks again. First the WiFi (about 2 s), then 6 s of Bluetooth, never both at once, and only with a radio that is already on. Dimmed, it never looks.",
+    g_fluida: "Smoother: 25 frames a second instead of 12 (uses more battery; turning it on applies from the next time the face appears)",
+    l_leyenda: "What each shape is",
+    k_wifi: "WiFi network", k_phone: "Phone", k_computer: "Computer, keyboard, mouse", k_audio: "Headphones, speaker",
+    k_wear: "Watch, band, heart rate", k_tag: "Tag, beacon", k_sensor: "Sensor (thermometer...)", k_other: "Anything else",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Netzradar",
+    bajada: "Ein Sonar, das über den Bildschirm streicht und die WLAN-Netze und Bluetooth-Geräte in der Umgebung als Punkte zeigt, mit der Uhrzeit in der Mitte. Je stärker das Signal, desto näher an der Mitte; die Form sagt, was es ist. Ein Punkt leuchtet auf, wenn die Linie ihn überstreicht.",
+    l_temas: "Die Farben", l_propios: "Oder eigene", c_barrido: "Der Strahl", c_wifi: "WLAN", c_bt: "Bluetooth",
+    t_sonar: "Sonargrün", t_ambar: "Bernstein-Bildschirm", t_hielo: "Eisblau", t_rojo: "Nachtrot",
+    t_dos: "WLAN blau, Bluetooth rosa", t_blanco: "Phosphorweiß",
+    l_mostrar: "Was es zeigt", o_ambos: "WLAN-Netze und Bluetooth-Geräte", o_wifi: "Nur WLAN-Netze",
+    o_bt: "Nur Bluetooth-Geräte",
+    l_intervalo: "Wie oft es sucht", o_0: "Nur beim Aufwachen", o_1: "Beim Aufwachen und jede Minute",
+    o_2: "Beim Aufwachen und alle 2 Minuten", o_5: "Beim Aufwachen und alle 5 Minuten", o_10: "Beim Aufwachen und alle 10 Minuten",
+    nota_scan: "Es sucht nur bei eingeschaltetem Bildschirm und sichtbarem Zifferblatt: einmal beim Aufwachen (wenn die letzte Suche über eine Minute her ist) und danach ab und zu, solange er an bleibt; ein Tippen sucht erneut. Erst das WLAN (etwa 2 s), dann 6 s Bluetooth, nie beides zugleich, und nur mit einem Funk, der schon an ist. Gedimmt sucht es nie.",
+    g_fluida: "Flüssiger: 25 Bilder pro Sekunde statt 12 (braucht mehr Akku; eingeschaltet gilt es ab dem nächsten Erscheinen des Zifferblatts)",
+    l_leyenda: "Was jede Form ist",
+    k_wifi: "WLAN-Netz", k_phone: "Telefon", k_computer: "Computer, Tastatur, Maus", k_audio: "Kopfhörer, Lautsprecher",
+    k_wear: "Uhr, Armband, Puls", k_tag: "Tracker, Beacon", k_sensor: "Sensor (Thermometer...)", k_other: "Alles andere",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  t_sonar: "Verde sonar", t_ambar: "Pantalla ámbar", t_hielo: "Azul hielo", t_rojo: "Rojo nocturno",
+  t_dos: "WiFi azul, Bluetooth rosa", t_blanco: "Fósforo blanco",
+  k_wifi: "Red WiFi", k_phone: "Teléfono", k_computer: "Computadora, teclado, mouse", k_audio: "Auriculares, parlante",
+  k_wear: "Reloj, pulsera, pulso", k_tag: "Rastreador, baliza", k_sensor: "Sensor (termómetro...)", k_other: "Otra cosa"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_radar.cfg";     /* beside the face, in the flash */
+/* the first is the face's default (DEF_SWEEP, DEF_BLIP) */
+const TEMAS = [
+  { id: "sonar",  barrido: "#2bff6a", wifi: "#a8ffc0", bt: "#a8ffc0" },
+  { id: "ambar",  barrido: "#ffae1a", wifi: "#ffd27a", bt: "#ffd27a" },
+  { id: "hielo",  barrido: "#2ac8ff", wifi: "#a8ecff", bt: "#a8ecff" },
+  { id: "rojo",   barrido: "#ff2a1a", wifi: "#ff8a6a", bt: "#ff8a6a" },
+  { id: "dos",    barrido: "#2bff6a", wifi: "#3ad0ff", bt: "#ff5ad0" },
+  { id: "blanco", barrido: "#b8c8d8", wifi: "#ffffff", bt: "#fff0a0" }
+];
+let cfg = { barrido: TEMAS[0].barrido, wifi: TEMAS[0].wifi, bt: TEMAS[0].bt,
+            mostrar: "ambos", intervalo: "2", fluida: false };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "barrido=" + cfg.barrido + "\nwifi=" + cfg.wifi + "\nbt=" + cfg.bt + "\nmostrar=" + cfg.mostrar +
+         "\nintervalo=" + cfg.intervalo + "\nfluida=" + (cfg.fluida ? 1 : 0) + "\n";
+}
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["barrido", "wifi", "bt"]) {
+    const v = (leido[k] || "").toLowerCase();
+    if (HEX.test(v)) cfg[k] = v;
+  }
+  cfg.mostrar = ["wifi", "bt"].includes(leido.mostrar) ? leido.mostrar : "ambos";
+  cfg.intervalo = ["0", "1", "2", "5", "10"].includes(leido.intervalo) ? leido.intervalo : "2";
+  cfg.fluida = leido.fluida === "1";
+  $("mostrar").value = cfg.mostrar;
+  $("intervalo").value = cfg.intervalo;
+  $("fluida").checked = cfg.fluida;
+  pintar();
+}
+
+function pintar() {
+  for (const k of ["barrido", "wifi", "bt"]) $(k).value = cfg[k];
+  for (const b of document.querySelectorAll(".fr-tema")) {
+    const t = TEMAS.find((q) => q.id === b.dataset.id);
+    b.classList.toggle("sel", t.barrido === cfg.barrido && t.wifi === cfg.wifi && t.bt === cfg.bt);
+  }
+  leyenda();
+}
+
+for (const t of TEMAS) {
+  const b = document.createElement("button");
+  b.className = "fr-tema";
+  b.dataset.id = t.id;
+  const m = document.createElement("span");
+  m.className = "fr-muestra";
+  m.style.background = "radial-gradient(circle at 38% 40%, " + t.wifi + " 0 10%, transparent 12%), " +
+                       "radial-gradient(circle at 66% 62%, " + t.bt + " 0 10%, transparent 12%), " +
+                       "conic-gradient(from 0deg, " + t.barrido + "aa, #000 28%, #000 100%)";
+  m.style.boxShadow = "inset 0 0 0 2px " + t.barrido;
+  const n = document.createElement("span");
+  n.dataset.t = "t_" + t.id;
+  b.append(m, n);
+  b.onclick = () => { cfg.barrido = t.barrido; cfg.wifi = t.wifi; cfg.bt = t.bt; pintar(); };
+  $("temas").appendChild(b);
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='t_'], [data-t^='k_']")) el.textContent = tx(el.dataset.t);
+}
+
+for (const k of ["barrido", "wifi", "bt"]) $(k).oninput = () => { cfg[k] = $(k).value; pintar(); };
+$("mostrar").onchange = () => { cfg.mostrar = $("mostrar").value; };
+$("intervalo").onchange = () => { cfg.intervalo = $("intervalo").value; };
+$("fluida").onchange = () => { cfg.fluida = $("fluida").checked; };
+
+$("guardar").onclick = async () => {
+  cfg.mostrar = $("mostrar").value;
+  cfg.intervalo = $("intervalo").value;
+  cfg.fluida = $("fluida").checked;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- shapes -- */
+
+/* face_radar.c's sdf(): > 0 inside, in pixels */
+const KINDS = ["wifi", "phone", "computer", "audio", "wear", "tag", "sensor", "other"];
+const SIZE = [3.6, 3.3, 2.9, 3.9, 3.3, 1.8, 2.0, 2.4];
+function sdf(k, s, dx, dy) {
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  switch (k) {
+    case 0: return (s - (ax + ay)) * 0.7071;
+    case 2: case 6: return s - Math.max(ax, ay);
+    case 3: return s * 0.5 - Math.max(dy, 0.866 * dx - 0.5 * dy, -0.866 * dx - 0.5 * dy);
+    case 4: { const d = Math.hypot(dx, dy); return Math.max(0.75 - Math.abs(d - (s - 0.75)), 1 - d); }
+    default: return s - Math.hypot(dx, dy);
+  }
+}
+
+function rgb(h) {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+function leyenda() {
+  const L = $("leyenda");
+  L.textContent = "";
+  KINDS.forEach((k, i) => {
+    const d = document.createElement("div");
+    const c = document.createElement("canvas");
+    c.width = c.height = 11;
+    const g = c.getContext("2d"), im = g.createImageData(11, 11);
+    const col = rgb(i === 0 ? cfg.wifi : cfg.bt);
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
+      const a = Math.min(1, Math.max(0, sdf(i, SIZE[i], x + 0.5 - 5.5, y + 0.5 - 5.5) + 0.5));
+      const o = (y * 11 + x) * 4;
+      im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = a * 255;
+    }
+    g.putImageData(im, 0, 0);
+    c.style.imageRendering = "pixelated";
+    c.style.background = "#000";
+    c.style.borderRadius = "4px";
+    const n = document.createElement("span");
+    n.dataset.t = "k_" + k;
+    n.textContent = tx("k_" + k);
+    d.append(c, n);
+    L.appendChild(d);
+  });
+}
+
+/* ------------------------------------------------------------- preview -- */
+
+/* face_radar.c at the scene's 184x224: the grid, the trail and the blips,
+ * over a made-up street (the simulator's), all heard. */
+const radar = (() => {
+  const SW = 184, SH = 224, CX = 92, CY = 115, RAD = 87, TRAIL = 100 / 360, FLOOR = 100;
+  const ctx = $("previa").getContext("2d");
+  const img = ctx.createImageData(SW, SH);
+  const ang = new Float32Array(SW * SH), dist = new Float32Array(SW * SH);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const dx = x + 0.5 - CX, dy = y + 0.5 - CY;
+    let a = Math.atan2(dy, dx) / (2 * Math.PI);
+    if (a < 0) a += 1;
+    ang[y * SW + x] = a;
+    dist[y * SW + x] = Math.hypot(dx, dy);
+  }
+  const lin = (d, w) => Math.min(1, Math.max(0, 1 - (Math.abs(d) - w) * 1.4));
+  /* the grid's light, 0..1, as build_bg() */
+  const grid = new Float32Array(SW * SH);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const i = y * SW + x, d = dist[i], dx = x + 0.5 - CX, dy = y + 0.5 - CY;
+    if (d > RAD + 2) continue;
+    const r = d / RAD;
+    let a = d <= RAD ? 0.055 + 0.045 * (1 - r * r) : 0;
+    for (let k = 0; k < 3; k++) a = Math.max(a, 0.30 * lin(d - RAD * (0.4 + 0.2 * k), 0.25));
+    a = Math.max(a, 0.75 * lin(d - RAD, 0.6));
+    if (d > RAD * 0.36 && d < RAD) {
+      for (let k = 0; k < 6; k++) {
+        const t = k * Math.PI / 6;
+        a = Math.max(a, (k % 3 === 0 ? 0.24 : 0.14) * lin(Math.abs(dx * Math.sin(t) - dy * Math.cos(t)), 0.15));
+      }
+      const deg = ang[i] * 360, n10 = Math.round(deg / 10);
+      const arc = Math.abs(deg - n10 * 10) * Math.PI / 180 * d, big = n10 % 3 === 0;
+      if (d > RAD - (big ? 6 : 3)) a = Math.max(a, (big ? 0.7 : 0.45) * lin(arc, 0.2));
+    }
+    grid[i] = Math.min(1, a);
+  }
+  /* the street: kind, signal, angle (0..1) */
+  const CALLE = [
+    [0, -38, 0.13], [0, -46, 0.71], [0, -61, 0.33], [0, -67, 0.92], [0, -55, 0.52], [0, -72, 0.06],
+    [0, -79, 0.41], [0, -58, 0.81], [0, -83, 0.24], [0, -75, 0.62],
+    [1, -55, 0.18], [1, -66, 0.47], [3, -60, 0.58], [5, -84, 0.88], [2, -64, 0.29], [2, -70, 0.76],
+    [3, -78, 0.97], [4, -73, 0.37], [5, -90, 0.67], [6, -62, 0.09], [6, -71, 0.44], [4, -66, 0.84],
+    [7, -86, 0.55], [6, -80, 0.26], [5, -58, 0.70]
+  ].map(([k, rssi, a]) => {
+    const t = Math.min(1, Math.max(0, (-35 - rssi) / 55)), r = RAD * (0.37 + 0.58 * t);
+    /* out of the time's box, as place() */
+    for (let i = 0; i < 40; i++) {
+      const aa = a + ((i & 1) ? -1 : 1) * Math.floor((i + 1) / 2) * 1100 / 65536;
+      const dx = r * Math.cos(aa * 2 * Math.PI), dy = r * Math.sin(aa * 2 * Math.PI), m = SIZE[k] + 1.5;
+      if (Math.abs(dx) > 47 + m || dy < -18 - m || dy > 30 + m || i === 39) return { k, a: aa, x: CX + dx, y: CY + dy };
+    }
+  });
+
+  let barre = 0.75, antes = 0;
+  function dibujar() {
+    const sw = rgb(cfg.barrido), cw = rgb(cfg.wifi), cb = rgb(cfg.bt);
+    const ver = cfg.mostrar;
+    const px = new Float32Array(SW * SH * 3);
+    for (let i = 0; i < SW * SH; i++) {
+      let a = grid[i];
+      if (dist[i] <= RAD + 1) {
+        let behind = barre - ang[i];
+        behind -= Math.floor(behind);
+        if (behind < TRAIL) {
+          const t = behind / TRAIL, ta = behind * 256 / TRAIL < 3 ? 0.92 : 0.55 * Math.pow(1 - t, 1.8);
+          a = a + (1 - a) * ta;
+        }
+      }
+      px[i * 3] = sw[0] * a; px[i * 3 + 1] = sw[1] * a; px[i * 3 + 2] = sw[2] * a;
+    }
+    for (const b of CALLE) {
+      if ((b.k === 0 && ver === "bt") || (b.k !== 0 && ver === "wifi")) continue;
+      let behind = barre - b.a;
+      behind -= Math.floor(behind);
+      const lvl = Math.round((FLOOR + (255 - FLOOR) * Math.exp(-2.6 * behind)) / 17) * 17 / 255;
+      let c = b.k === 0 ? cw : cb;
+      if (lvl > 190 / 255) { const w = (lvl * 255 - 190) * 2 / 255; c = c.map((v) => v + (255 - v) * w); }
+      const s = SIZE[b.k], halo = s + 4, glow = lvl * 255 > 120 ? (lvl * 255 - 120) / 255 : 0;
+      for (let y = Math.floor(b.y - halo - 1); y <= b.y + halo + 1; y++) {
+        for (let x = Math.floor(b.x - halo - 1); x <= b.x + halo + 1; x++) {
+          if (x < 0 || y < 0 || x >= SW || y >= SH) continue;
+          const dx = x + 0.5 - b.x, dy = y + 0.5 - b.y, o = (y * SW + x) * 3;
+          let a = 0;
+          if (glow) { const d = Math.hypot(dx, dy); if (d < halo) a = (1 - d / halo) ** 2 * glow * 0.55; }
+          for (let j = 0; j < 3; j++) px[o + j] += (c[j] - px[o + j]) * a;
+          const cov = Math.min(1, Math.max(0, sdf(b.k, s, dx, dy) + 0.5)) * lvl;
+          for (let j = 0; j < 3; j++) px[o + j] += (c[j] - px[o + j]) * cov;
+        }
+      }
+    }
+    const d = img.data;
+    for (let i = 0; i < SW * SH; i++) {
+      d[i * 4] = px[i * 3]; d[i * 4 + 1] = px[i * 3 + 1]; d[i * 4 + 2] = px[i * 3 + 2]; d[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    /* the time over it, as on the watch: light, with a dark halo */
+    const ahora = new Date();
+    const hhmm = String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 6;
+    ctx.font = "500 31px Montserrat, system-ui, sans-serif";
+    ctx.fillStyle = "rgb(" + sw.map((v) => Math.round(255 + (v - 255) * 0.2)).join(",") + ")";
+    ctx.fillText(hhmm, SW / 2, 112);
+    ctx.shadowBlur = 0;
+  }
+
+  function cuadro(t) {
+    const dt = antes ? Math.min(0.25, (t - antes) / 1000) : 0;
+    antes = t;
+    barre = (barre + dt / 5) % 1;
+    dibujar();
+    requestAnimationFrame(cuadro);
+  }
+  return { empezar: () => requestAnimationFrame(cuadro) };
+})();
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  radar.empezar();
+});
+</script>
+</body>
+</html>
