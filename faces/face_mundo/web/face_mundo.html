@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Mundo</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the World face (docs/FACES.md). It writes one thing,
+     face_mundo.cfg in dir=faces, key=value lines:
+       estilo=realista|minimalista|neon   the map's style
+       mar=#rrggbb                        the sea
+       tierra=#rrggbb                     the land (minimal and neon; realistic
+                                          has Natural Earth's colours)
+       luces=#rrggbb                      the city lights at night
+       marca=#rrggbb                      the ring on your place
+       ver_luces=1|0                      the city lights on the night side
+       centro=tu|greenwich                the map's centre
+       c1=Name|lat|lon|POSIX TZ           the first city
+       c2=...                             the second
+     A city's time is worked out on the watch from its POSIX TZ string
+     (faces/face_mundo/main/mundo_tz.h); the system's time zone is never
+     touched. The list's strings are the IANA database's own (the last line
+     of each zone's file), checked by faces/face_mundo/test/tz_check.py; the
+     "now there" under each city runs the same rules here, in JavaScript.
+     The face reads the file when it is made, when the screen lights and
+     every 10 s while it is lit. -->
+<style>
+  [hidden] { display: none !important; }
+  .fm-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .fm-ajustes select, .fm-ajustes input[type=text] { width: 100%; box-sizing: border-box; }
+  .fm-estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .fm-estilo { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px;
+               border: 1px solid #2c2c31; background: #141418; color: #f2f2f7; cursor: pointer;
+               text-align: left; font: inherit; font-size: 14px; }
+  .fm-estilo.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fm-estilo canvas { width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; background: #000; }
+  .fm-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fm-colores span { display: flex; gap: 6px; align-items: center; }
+  .fm-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fm-check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .fm-check input { accent-color: var(--accent); }
+  .fm-nota { color: var(--dim); font-size: 13px; margin-top: 6px; }
+  .fm-ciudades { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 560px) { .fm-ciudades { grid-template-columns: 1fr; } }
+  .fm-ciudad h3 { margin: 0 0 4px; font-size: 15px; }
+  .fm-ahora { font-size: 14px; margin-top: 8px; }
+  .fm-ahora b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .fm-otra { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .fm-otra .ancho { grid-column: 1 / -1; }
+  .fm-mal { color: #ff453a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Mundo</h1></div>
+  <p class="sub" data-t="bajada">Un planisferio con el día y la noche moviéndose en vivo: la línea entre los dos
+  está donde de verdad está hoy, con el crepúsculo suave y las luces de las ciudades del lado de la noche. Tu
+  ciudad (la del Clima) es un anillo; abajo, la hora de dos ciudades más.</p>
+
+  <nav class="paginas"></nav>
+
+  <section class="fm-ajustes">
+    <label data-t="l_estilo">El mapa</label>
+    <div class="fm-estilos" id="estilos"></div>
+
+    <label data-t="l_colores">Los colores</label>
+    <div class="fm-colores">
+      <span><input type="color" id="mar"><span data-t="c_mar">El mar</span></span>
+      <span id="tierra-caja"><input type="color" id="tierra"><span data-t="c_tierra">La tierra</span></span>
+      <span><input type="color" id="luces"><span data-t="c_luces">Las luces</span></span>
+      <span><input type="color" id="marca"><span data-t="c_marca">Tu ciudad</span></span>
+      <button id="restablecer" class="sec" data-t="restablecer">Los del estilo</button>
+    </div>
+    <p class="fm-nota" id="nota-real" data-t="nota_real">En el realista, la tierra tiene los colores del relieve
+    de Natural Earth.</p>
+
+    <div class="fm-check"><input type="checkbox" id="ver_luces"><span data-t="g_luces">Las luces de las
+    ciudades de noche</span></div>
+
+    <label for="centro" data-t="l_centro">El centro del mapa</label>
+    <select id="centro">
+      <option value="tu" data-t="o_tu">Tu ubicación (la del Clima)</option>
+      <option value="greenwich" data-t="o_greenwich">Greenwich</option>
+    </select>
+    <p class="fm-nota" data-t="nota_lugar">Tu ubicación es la que elegiste en el Clima. Sin una, el mapa va sin
+    anillo y centrado en Greenwich.</p>
+  </section>
+
+  <section>
+    <h2 data-t="l_ciudades">Las otras dos ciudades</h2>
+    <div class="fm-ciudades">
+      <div class="fm-ciudad fm-ajustes" id="ciudad0"></div>
+      <div class="fm-ciudad fm-ajustes" id="ciudad1"></div>
+    </div>
+    <p class="fm-nota" data-t="nota_tz">El reloj tiene una sola zona horaria, la del sistema, y esta esfera no la
+    cambia: la hora de cada ciudad la calcula ella con su regla, que dice su diferencia con Greenwich y cuándo
+    empieza y termina su horario de verano. Para una ciudad que no está en la lista, elegí «Otra» y escribí su
+    regla en formato POSIX TZ (por ejemplo CET-1CEST,M3.5.0,M10.5.0/3 para Madrid; es la última línea del
+    archivo de su zona en /usr/share/zoneinfo).</p>
+
+    <div class="fila" style="margin-top:14px">
+      <button id="guardar" data-t="guardar">Guardar</button>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "World",
+    bajada: "A map of the world with the day and the night moving on it: the line between them is where it really is today, with a soft twilight and the city lights on the night side. Your city (the Weather app's) is a ring; under it, the time in two more cities.",
+    l_estilo: "The map", e_realista: "Realistic", e_minimalista: "Minimal", e_neon: "Neon",
+    l_colores: "The colours", c_mar: "The sea", c_tierra: "The land", c_luces: "The lights", c_marca: "Your city",
+    restablecer: "The style's own",
+    nota_real: "In the realistic one, the land has Natural Earth's relief colours.",
+    g_luces: "The city lights at night",
+    l_centro: "The map's centre", o_tu: "Your place (the Weather app's)", o_greenwich: "Greenwich",
+    nota_lugar: "Your place is the one chosen in the Weather app. Without one, the map has no ring and is centred on Greenwich.",
+    l_ciudades: "The two other cities", ciudad: "City", otra: "Other...",
+    o_nombre: "Name on the watch", o_lat: "Latitude", o_lon: "Longitude", o_tz: "Rule (POSIX TZ)",
+    ahora: "Now there", verano: "summer time", tz_mal: "This rule is not valid", coord_mal: "Latitude -90..90, longitude -180..180",
+    nota_tz: "The watch has one time zone, the system's, and this face does not change it: it works out each city's time itself from its rule, which says its difference from Greenwich and when its summer time starts and ends. For a city not on the list, choose “Other” and write its rule in POSIX TZ form (for example CET-1CEST,M3.5.0,M10.5.0/3 for Madrid; it is the last line of its zone's file in /usr/share/zoneinfo).",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Welt",
+    bajada: "Eine Weltkarte, auf der Tag und Nacht live wandern: die Linie zwischen beiden liegt da, wo sie heute wirklich liegt, mit weicher Dämmerung und den Lichtern der Städte auf der Nachtseite. Deine Stadt (die der Wetter-App) ist ein Ring; darunter die Uhrzeit zweier weiterer Städte.",
+    l_estilo: "Die Karte", e_realista: "Realistisch", e_minimalista: "Minimal", e_neon: "Neon",
+    l_colores: "Die Farben", c_mar: "Das Meer", c_tierra: "Das Land", c_luces: "Die Lichter", c_marca: "Deine Stadt",
+    restablecer: "Die des Stils",
+    nota_real: "Bei der realistischen hat das Land die Relieffarben von Natural Earth.",
+    g_luces: "Die Lichter der Städte bei Nacht",
+    l_centro: "Die Mitte der Karte", o_tu: "Dein Ort (der der Wetter-App)", o_greenwich: "Greenwich",
+    nota_lugar: "Dein Ort ist der in der Wetter-App gewählte. Ohne einen hat die Karte keinen Ring und ist auf Greenwich zentriert.",
+    l_ciudades: "Die zwei anderen Städte", ciudad: "Stadt", otra: "Andere...",
+    o_nombre: "Name auf der Uhr", o_lat: "Breite", o_lon: "Länge", o_tz: "Regel (POSIX TZ)",
+    ahora: "Jetzt dort", verano: "Sommerzeit", tz_mal: "Diese Regel ist ungültig", coord_mal: "Breite -90..90, Länge -180..180",
+    nota_tz: "Die Uhr hat eine einzige Zeitzone, die des Systems, und dieses Zifferblatt ändert sie nicht: die Uhrzeit jeder Stadt rechnet es selbst aus ihrer Regel aus, die ihren Abstand zu Greenwich sagt und wann ihre Sommerzeit beginnt und endet. Für eine Stadt, die nicht in der Liste steht, wähle „Andere“ und schreib ihre Regel im POSIX-TZ-Format (zum Beispiel CET-1CEST,M3.5.0,M10.5.0/3 für Madrid; es ist die letzte Zeile der Datei ihrer Zone in /usr/share/zoneinfo).",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  e_realista: "Realista", e_minimalista: "Minimalista", e_neon: "Neón",
+  ciudad: "Ciudad", otra: "Otra...", o_nombre: "Nombre en el reloj", o_lat: "Latitud", o_lon: "Longitud",
+  o_tz: "Regla (POSIX TZ)", ahora: "Ahora allí", verano: "horario de verano", tz_mal: "Esta regla no es válida",
+  coord_mal: "Latitud -90..90, longitud -180..180",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla", fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_mundo.cfg";     /* beside the face, in the flash */
+
+/* face_mundo.c's STYLE_DEF: sea, land, lights, mark */
+const ESTILOS = {
+  realista:    { mar: "#0b2d5b", tierra: "#9bb07a", luces: "#ffc35a", marca: "#ff453a" },
+  minimalista: { mar: "#1b2331", tierra: "#e6e6e6", luces: "#ffb54a", marca: "#ff453a" },
+  neon:        { mar: "#000000", tierra: "#00e5ff", luces: "#ff2bd6", marca: "#7cff4f" }
+};
+const COLORES = ["mar", "tierra", "luces", "marca"];
+const COL_CIUDAD = ["#5ac8fa", "#ffb340"];
+
+/* name (or [es, en, de]), latitude, longitude, POSIX TZ, IANA zone */
+const CIUDADES = [
+  ["Buenos Aires", -34.60, -58.38, "<-03>3", "America/Argentina/Buenos_Aires"],
+  ["Córdoba", -31.42, -64.18, "<-03>3", "America/Argentina/Cordoba"],
+  ["Montevideo", -34.90, -56.19, "<-03>3", "America/Montevideo"],
+  ["Santiago de Chile", -33.45, -70.67, "<-04>4<-03>,M9.1.6/24,M4.1.6/24", "America/Santiago"],
+  ["Asunción", -25.26, -57.58, "<-03>3", "America/Asuncion"],
+  ["São Paulo", -23.55, -46.63, "<-03>3", "America/Sao_Paulo"],
+  [["Río de Janeiro","Rio de Janeiro","Rio de Janeiro"], -22.91, -43.17, "<-03>3", "America/Sao_Paulo"],
+  ["La Paz", -16.50, -68.15, "<-04>4", "America/La_Paz"],
+  ["Lima", -12.05, -77.04, "<-05>5", "America/Lima"],
+  ["Bogotá", 4.71, -74.07, "<-05>5", "America/Bogota"],
+  ["Caracas", 10.49, -66.88, "<-04>4", "America/Caracas"],
+  [["Ciudad de México","Mexico City","Mexiko-Stadt"], 19.43, -99.13, "CST6", "America/Mexico_City"],
+  [["La Habana","Havana","Havanna"], 23.11, -82.37, "CST5CDT,M3.2.0/0,M11.1.0/1", "America/Havana"],
+  [["Nueva York","New York","New York"], 40.71, -74.01, "EST5EDT,M3.2.0,M11.1.0", "America/New_York"],
+  ["Toronto", 43.65, -79.38, "EST5EDT,M3.2.0,M11.1.0", "America/Toronto"],
+  ["Chicago", 41.88, -87.63, "CST6CDT,M3.2.0,M11.1.0", "America/Chicago"],
+  ["Denver", 39.74, -104.99, "MST7MDT,M3.2.0,M11.1.0", "America/Denver"],
+  [["Los Ángeles","Los Angeles","Los Angeles"], 34.05, -118.24, "PST8PDT,M3.2.0,M11.1.0", "America/Los_Angeles"],
+  ["San Francisco", 37.77, -122.42, "PST8PDT,M3.2.0,M11.1.0", "America/Los_Angeles"],
+  ["Vancouver", 49.28, -123.12, "MST7", "America/Vancouver"],
+  ["Anchorage", 61.22, -149.90, "AKST9AKDT,M3.2.0,M11.1.0", "America/Anchorage"],
+  ["Honolulu", 21.31, -157.86, "HST10", "Pacific/Honolulu"],
+  [["Reikiavik","Reykjavik","Reykjavík"], 64.15, -21.94, "GMT0", "Atlantic/Reykjavik"],
+  [["Lisboa","Lisbon","Lissabon"], 38.72, -9.14, "WET0WEST,M3.5.0/1,M10.5.0", "Europe/Lisbon"],
+  [["Londres","London","London"], 51.51, -0.13, "GMT0BST,M3.5.0/1,M10.5.0", "Europe/London"],
+  [["Dublín","Dublin","Dublin"], 53.35, -6.26, "GMT0IST,M3.5.0/1,M10.5.0", "Europe/Dublin"],
+  ["Madrid", 40.42, -3.70, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Madrid"],
+  ["Barcelona", 41.39, 2.17, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Madrid"],
+  [["París","Paris","Paris"], 48.86, 2.35, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Paris"],
+  [["Ámsterdam","Amsterdam","Amsterdam"], 52.37, 4.90, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Amsterdam"],
+  [["Berlín","Berlin","Berlin"], 52.52, 13.40, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Berlin"],
+  [["Múnich","Munich","München"], 48.14, 11.58, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Berlin"],
+  [["Zúrich","Zurich","Zürich"], 47.38, 8.54, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Zurich"],
+  [["Viena","Vienna","Wien"], 48.21, 16.37, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Vienna"],
+  [["Roma","Rome","Rom"], 41.90, 12.50, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Rome"],
+  [["Estocolmo","Stockholm","Stockholm"], 59.33, 18.07, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Stockholm"],
+  [["Varsovia","Warsaw","Warschau"], 52.23, 21.01, "CET-1CEST,M3.5.0,M10.5.0/3", "Europe/Warsaw"],
+  [["Atenas","Athens","Athen"], 37.98, 23.73, "EET-2EEST,M3.5.0/3,M10.5.0/4", "Europe/Athens"],
+  ["Helsinki", 60.17, 24.94, "EET-2EEST,M3.5.0/3,M10.5.0/4", "Europe/Helsinki"],
+  [["Kiev","Kyiv","Kyjiw"], 50.45, 30.52, "EET-2EEST,M3.5.0/3,M10.5.0/4", "Europe/Kyiv"],
+  [["Estambul","Istanbul","Istanbul"], 41.01, 28.98, "<+03>-3", "Europe/Istanbul"],
+  [["Moscú","Moscow","Moskau"], 55.76, 37.62, "MSK-3", "Europe/Moscow"],
+  [["El Cairo","Cairo","Kairo"], 30.04, 31.24, "EET-2EEST,M4.5.5/0,M10.5.4/24", "Africa/Cairo"],
+  ["Lagos", 6.52, 3.38, "WAT-1", "Africa/Lagos"],
+  ["Nairobi", -1.29, 36.82, "EAT-3", "Africa/Nairobi"],
+  [["Johannesburgo","Johannesburg","Johannesburg"], -26.20, 28.05, "SAST-2", "Africa/Johannesburg"],
+  [["Jerusalén","Jerusalem","Jerusalem"], 31.77, 35.21, "IST-2IDT,M3.4.4/26,M10.5.0", "Asia/Jerusalem"],
+  [["Dubái","Dubai","Dubai"], 25.20, 55.27, "<+04>-4", "Asia/Dubai"],
+  [["Teherán","Tehran","Teheran"], 35.69, 51.39, "<+0330>-3:30", "Asia/Tehran"],
+  [["Karachi","Karachi","Karatschi"], 24.86, 67.01, "PKT-5", "Asia/Karachi"],
+  ["Delhi", 28.61, 77.21, "IST-5:30", "Asia/Kolkata"],
+  [["Bombay","Mumbai","Mumbai"], 19.08, 72.88, "IST-5:30", "Asia/Kolkata"],
+  [["Katmandú","Kathmandu","Kathmandu"], 27.72, 85.32, "<+0545>-5:45", "Asia/Kathmandu"],
+  [["Daca","Dhaka","Dhaka"], 23.81, 90.41, "<+06>-6", "Asia/Dhaka"],
+  ["Bangkok", 13.76, 100.50, "<+07>-7", "Asia/Bangkok"],
+  [["Singapur","Singapore","Singapur"], 1.35, 103.82, "<+08>-8", "Asia/Singapore"],
+  [["Yakarta","Jakarta","Jakarta"], -6.21, 106.85, "WIB-7", "Asia/Jakarta"],
+  [["Hong Kong","Hong Kong","Hongkong"], 22.32, 114.17, "HKT-8", "Asia/Hong_Kong"],
+  [["Pekín","Beijing","Peking"], 39.90, 116.40, "CST-8", "Asia/Shanghai"],
+  [["Shanghái","Shanghai","Shanghai"], 31.23, 121.47, "CST-8", "Asia/Shanghai"],
+  [["Taipéi","Taipei","Taipeh"], 25.03, 121.57, "CST-8", "Asia/Taipei"],
+  ["Manila", 14.60, 120.98, "PST-8", "Asia/Manila"],
+  [["Seúl","Seoul","Seoul"], 37.57, 126.98, "KST-9", "Asia/Seoul"],
+  [["Tokio","Tokyo","Tokio"], 35.68, 139.69, "JST-9", "Asia/Tokyo"],
+  ["Perth", -31.95, 115.86, "AWST-8", "Australia/Perth"],
+  [["Adelaida","Adelaide","Adelaide"], -34.93, 138.60, "ACST-9:30ACDT,M10.1.0,M4.1.0/3", "Australia/Adelaide"],
+  ["Brisbane", -27.47, 153.03, "AEST-10", "Australia/Brisbane"],
+  [["Sídney","Sydney","Sydney"], -33.87, 151.21, "AEST-10AEDT,M10.1.0,M4.1.0/3", "Australia/Sydney"],
+  ["Melbourne", -37.81, 144.96, "AEST-10AEDT,M10.1.0,M4.1.0/3", "Australia/Melbourne"],
+  ["Auckland", -36.85, 174.76, "NZST-12NZDT,M9.5.0,M4.1.0/3", "Pacific/Auckland"]
+];
+const DEFECTO = ["Madrid", "Tokio"];
+
+let cfg = { estilo: "realista", ...ESTILOS.realista, ver_luces: true, centro: "tu", c: [null, null] };
+
+/* ---------------------------------------------------------- POSIX TZ -- */
+
+/* mundo_tz.h in JavaScript: the offset east of UTC, in seconds, or null */
+function tzParse(s) {
+  let p = 0;
+  const nombre = () => {
+    if (s[p] === "<") { const q = s.indexOf(">", p); if (q < 0) return false; p = q + 1; return true; }
+    const a = p;
+    while (p < s.length && /[A-Za-z]/.test(s[p])) p++;
+    return p - a >= 3;
+  };
+  const num = () => { const m = /^\d+/.exec(s.slice(p)); if (!m) return null; p += m[0].length; return +m[0]; };
+  const hms = () => {
+    let sg = 1;
+    if (s[p] === "+" || s[p] === "-") { sg = s[p] === "-" ? -1 : 1; p++; }
+    const h = num(); if (h === null) return null;
+    let m = 0, x = 0;
+    if (s[p] === ":") { p++; m = num(); if (m === null) return null;
+      if (s[p] === ":") { p++; x = num(); if (x === null) return null; } }
+    return sg * (h * 3600 + m * 60 + x);
+  };
+  const regla = () => {
+    const r = { secs: 7200 };
+    if (s[p] === "M") {
+      p++; r.k = "M"; r.m = num(); if (s[p++] !== ".") return null; r.w = num(); if (s[p++] !== ".") return null;
+      r.d = num();
+      if (r.m === null || r.w === null || r.d === null || r.m < 1 || r.m > 12 || r.w < 1 || r.w > 5 || r.d > 6) return null;
+    } else if (s[p] === "J") {
+      p++; r.k = "J"; r.d = num(); if (r.d === null || r.d < 1 || r.d > 365) return null;
+    } else {
+      r.k = "n"; r.d = num(); if (r.d === null || r.d > 365) return null;
+    }
+    if (s[p] === "/") { p++; r.secs = hms(); if (r.secs === null) return null; }
+    return r;
+  };
+  if (!s || !nombre()) return null;
+  let off = hms(); if (off === null) return null;
+  const z = { std: -off, dst: -off + 3600, verano: false };
+  if (p === s.length) return z;
+  if (!nombre()) return null;
+  z.verano = true;
+  if (p < s.length && s[p] !== ",") { off = hms(); if (off === null) return null; z.dst = -off; }
+  if (s[p] === ",") {
+    p++; z.ini = regla(); if (!z.ini || s[p++] !== ",") return null; z.fin = regla(); if (!z.fin) return null;
+  } else {
+    z.ini = { k: "M", m: 3, w: 2, d: 0, secs: 7200 }; z.fin = { k: "M", m: 11, w: 1, d: 0, secs: 7200 };
+  }
+  return p === s.length ? z : null;
+}
+
+function tzCuando(y, r) {
+  const bis = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  let dia;
+  if (r.k === "J") dia = Date.UTC(y, 0, r.d + (bis && r.d >= 60 ? 1 : 0));
+  else if (r.k === "n") dia = Date.UTC(y, 0, 1 + r.d);
+  else {
+    const pri = new Date(Date.UTC(y, r.m - 1, 1)), largo = new Date(Date.UTC(y, r.m, 0)).getUTCDate();
+    let md = 1 + (r.d - pri.getUTCDay() + 7) % 7 + (r.w - 1) * 7;
+    while (md > largo) md -= 7;
+    dia = Date.UTC(y, r.m - 1, md);
+  }
+  return dia / 1000 + r.secs;
+}
+
+function tzOffset(z, t) {
+  if (!z.verano) return [z.std, false];
+  const y = new Date((t + z.std) * 1000).getUTCFullYear();
+  const a = tzCuando(y, z.ini) - z.std, b = tzCuando(y, z.fin) - z.dst;
+  const dst = a < b ? (t >= a && t < b) : !(t >= b && t < a);
+  return [dst ? z.dst : z.std, dst];
+}
+
+/* ------------------------------------------------------------ cities -- */
+
+const nombreDe = (c) => Array.isArray(c[0]) ? c[0][{ es: 0, en: 1, de: 2 }[aos.idioma()] ?? 1] : c[0];
+const nombres = (c) => Array.isArray(c[0]) ? c[0] : [c[0]];
+
+/* "Name|lat|lon|TZ" -> { nombre, lat, lon, tz, i } (i: its place on the list, or -1) */
+function ciudadDe(v) {
+  const f = (v || "").split("|");
+  if (f.length !== 4 || !f[0] || !tzParse(f[3])) return null;
+  const c = { nombre: f[0], lat: +f[1], lon: +f[2], tz: f[3], i: -1 };
+  c.i = CIUDADES.findIndex((q) => q[3] === c.tz && Math.abs(q[1] - c.lat) < 0.02 && Math.abs(q[2] - c.lon) < 0.02);
+  return c;
+}
+
+function deLista(i) {
+  const q = CIUDADES[i];
+  return { nombre: nombreDe(q), lat: q[1], lon: q[2], tz: q[3], i };
+}
+
+function limpio(s) {
+  /* the watch's fonts are Latin-1; the file's separators are | and the line */
+  s = s.replace(/[|\r\n]/g, " ").replace(/[^\x20-\x7e -ÿ]/g, "").trim();
+  while (new TextEncoder().encode(s).length > 31) s = s.slice(0, -1);
+  return s;
+}
+
+function armarCiudad(k) {
+  const caja = $("ciudad" + k);
+  caja.innerHTML =
+    '<h3 style="color:' + COL_CIUDAD[k] + '">' + tx("ciudad") + " " + (k + 1) + "</h3>" +
+    '<select id="sel' + k + '"></select>' +
+    '<div class="fm-otra" id="otra' + k + '" hidden>' +
+    '<label class="ancho">' + tx("o_nombre") + '<input type="text" id="nom' + k + '" maxlength="31"></label>' +
+    '<label>' + tx("o_lat") + '<input type="text" id="lat' + k + '" inputmode="decimal"></label>' +
+    '<label>' + tx("o_lon") + '<input type="text" id="lon' + k + '" inputmode="decimal"></label>' +
+    '<label class="ancho">' + tx("o_tz") + '<input type="text" id="tz' + k + '" spellcheck="false"></label>' +
+    "</div>" +
+    '<div class="fm-ahora" id="ahora' + k + '"></div>';
+  const sel = $("sel" + k);
+  const orden = CIUDADES.map((q, i) => i).sort((a, b) => nombreDe(CIUDADES[a]).localeCompare(nombreDe(CIUDADES[b])));
+  for (const i of orden) {
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = nombreDe(CIUDADES[i]);
+    sel.appendChild(o);
+  }
+  const o = document.createElement("option");
+  o.value = "otra";
+  o.textContent = tx("otra");
+  sel.appendChild(o);
+  sel.onchange = () => {
+    if (sel.value === "otra") {
+      const c = cfg.c[k];
+      cfg.c[k] = { nombre: c.nombre, lat: c.lat, lon: c.lon, tz: c.tz, i: -1 };
+    } else {
+      cfg.c[k] = deLista(+sel.value);
+    }
+    pintarCiudad(k);
+  };
+  for (const id of ["nom", "lat", "lon", "tz"]) {
+    $(id + k).oninput = () => {
+      const c = cfg.c[k];
+      c.nombre = limpio($("nom" + k).value);
+      c.lat = parseFloat($("lat" + k).value.replace(",", "."));
+      c.lon = parseFloat($("lon" + k).value.replace(",", "."));
+      c.tz = $("tz" + k).value.trim();
+      ahora(k);
+    };
+  }
+}
+
+function pintarCiudad(k) {
+  const c = cfg.c[k];
+  $("sel" + k).value = c.i >= 0 ? String(c.i) : "otra";
+  $("otra" + k).hidden = c.i >= 0;
+  $("nom" + k).value = c.nombre;
+  $("lat" + k).value = c.lat;
+  $("lon" + k).value = c.lon;
+  $("tz" + k).value = c.tz;
+  ahora(k);
+}
+
+function valida(c) {
+  return c.nombre && tzParse(c.tz) && isFinite(c.lat) && isFinite(c.lon) &&
+         Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180;
+}
+
+function ahora(k) {
+  const c = cfg.c[k], el = $("ahora" + k), z = tzParse(c.tz);
+  if (!z) { el.innerHTML = '<span class="fm-mal">' + tx("tz_mal") + "</span>"; return; }
+  if (!(isFinite(c.lat) && isFinite(c.lon) && Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180)) {
+    el.innerHTML = '<span class="fm-mal">' + tx("coord_mal") + "</span>"; return;
+  }
+  const t = Math.floor(Date.now() / 1000), [off, dst] = tzOffset(z, t);
+  const d = new Date((t + off) * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  const a = Math.abs(off), utc = "UTC" + (off < 0 ? "−" : "+") + Math.floor(a / 3600) +
+            (a % 3600 ? ":" + String(a / 60 % 60).padStart(2, "0") : "");
+  el.innerHTML = tx("ahora") + ": <b>" + hh + "</b> <span class=\"dim\">(" + utc + (dst ? ", " + tx("verano") : "") + ")</span>";
+}
+
+/* ------------------------------------------------------------ styles -- */
+
+/* a made-up coast, enough to see the style's sea, land, lights and dusk */
+function muestra(cv, estilo, col) {
+  const W = 92, H = 40, g = cv.getContext("2d"), im = g.createImageData(W, H);
+  const rgb = (h) => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+  const mar = rgb(col.mar), tie = rgb(col.tierra), luz = rgb(col.luces);
+  const tierra = (x, y) => {
+    const a = 0.5 + 0.5 * Math.sin(x * 0.11) * Math.cos(y * 0.13 + 1) + 0.35 * Math.sin(x * 0.05 + y * 0.08);
+    return a > 0.62 ? Math.min(1, (a - 0.62) * 8) : 0;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dia = Math.min(1, Math.max(0, (52 - x + 6 * Math.sin(y * 0.09)) / 10));
+    let a = tierra(x, y), c;
+    if (estilo === "minimalista") {
+      const cx = Math.floor(x / 4) * 4 + 2, cy = Math.floor(y / 4) * 4 + 2;
+      const on = tierra(cx, cy) > 0.5, d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      a = on ? Math.min(1, Math.max(0, 1.8 - d)) : 0;
+    }
+    const L = estilo === "realista" ? [146, 160, 110] : tie;
+    const lit = estilo === "neon" ? Math.max(0, 1 - Math.abs(a - 0.5) * 2.2) : 0;
+    const base = estilo === "neon" ? mar.map((v, i) => v + (tie[i] - v) * 0.1 * a) : mar.map((v, i) => v + (L[i] - v) * a);
+    const noche = base.map((v, i) => v * (estilo === "neon" ? 0.5 : 0.18));
+    const luces = cfg.ver_luces && a > 0.6 && ((x * 7 + y * 13) % 11 === 0) ? 1 : 0;
+    c = [0, 1, 2].map((i) => {
+      let d = base[i] + tie[i] * lit, n = noche[i] + tie[i] * lit * 0.3 + luz[i] * luces;
+      return n + (d - n) * dia;
+    });
+    const o = (y * W + x) * 4;
+    im.data[o] = c[0]; im.data[o + 1] = c[1]; im.data[o + 2] = c[2]; im.data[o + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+}
+
+function pintarEstilos() {
+  for (const b of document.querySelectorAll(".fm-estilo")) {
+    const e = b.dataset.id;
+    b.classList.toggle("sel", e === cfg.estilo);
+    muestra(b.querySelector("canvas"), e, e === cfg.estilo ? cfg : ESTILOS[e]);
+  }
+  for (const k of COLORES) $(k).value = cfg[k];
+  $("tierra-caja").hidden = cfg.estilo === "realista";
+  $("nota-real").hidden = cfg.estilo !== "realista";
+}
+
+for (const e of Object.keys(ESTILOS)) {
+  const b = document.createElement("button");
+  b.className = "fm-estilo";
+  b.dataset.id = e;
+  const cv = document.createElement("canvas");
+  cv.width = 92; cv.height = 40;
+  const n = document.createElement("span");
+  n.dataset.t = "e_" + e;
+  b.append(cv, n);
+  b.onclick = () => { cfg.estilo = e; Object.assign(cfg, ESTILOS[e]); pintarEstilos(); };
+  $("estilos").appendChild(b);
+}
+for (const k of COLORES) $(k).oninput = () => { cfg[k] = $(k).value; pintarEstilos(); };
+$("restablecer").onclick = () => { Object.assign(cfg, ESTILOS[cfg.estilo]); pintarEstilos(); };
+$("ver_luces").onchange = () => { cfg.ver_luces = $("ver_luces").checked; pintarEstilos(); };
+$("centro").onchange = () => { cfg.centro = $("centro").value; };
+
+/* ---------------------------------------------------------- settings -- */
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  cfg.estilo = ESTILOS[leido.estilo] ? leido.estilo : "realista";
+  Object.assign(cfg, ESTILOS[cfg.estilo]);
+  for (const k of COLORES) {
+    const v = (leido[k] || "").toLowerCase();
+    if (HEX.test(v)) cfg[k] = v;
+  }
+  cfg.ver_luces = leido.ver_luces !== "0";
+  cfg.centro = leido.centro === "greenwich" ? "greenwich" : "tu";
+  for (let k = 0; k < 2; k++) {
+    cfg.c[k] = ciudadDe(leido["c" + (k + 1)]) ||
+               deLista(CIUDADES.findIndex((q) => nombres(q).includes(DEFECTO[k])));
+  }
+  $("ver_luces").checked = cfg.ver_luces;
+  $("centro").value = cfg.centro;
+  pintarEstilos();
+  for (let k = 0; k < 2; k++) pintarCiudad(k);
+}
+
+function cfgTexto() {
+  let s = "estilo=" + cfg.estilo + "\n";
+  for (const k of COLORES) s += k + "=" + cfg[k] + "\n";
+  s += "ver_luces=" + (cfg.ver_luces ? 1 : 0) + "\ncentro=" + cfg.centro + "\n";
+  cfg.c.forEach((c, k) => {
+    s += "c" + (k + 1) + "=" + limpio(c.nombre) + "|" + (+c.lat).toFixed(2) + "|" + (+c.lon).toFixed(2) + "|" + c.tz + "\n";
+  });
+  return s;
+}
+
+$("guardar").onclick = async () => {
+  for (let k = 0; k < 2; k++) {
+    if (!valida(cfg.c[k])) { aos.brindis(tx("ciudad") + " " + (k + 1) + ": " + tx("tz_mal")); return; }
+  }
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll("[data-t^='e_']")) b.textContent = tx(b.dataset.t);
+  armarCiudad(0);
+  armarCiudad(1);
+  await leerCfg();
+  setInterval(() => { ahora(0); ahora(1); }, 15000);
+});
+</script>
+</body>
+</html>

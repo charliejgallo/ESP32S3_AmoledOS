@@ -148,6 +148,8 @@ FACE_EXTRAS = {
                     ("face-avisos-variantes.png", "A tap on a planet, on the moon and on the sun; no notifications; dimmed")],
     "face.cielo": [("face-cielo-vistas.png", "The eastern horizon with Orion rising, the zenith, the north-east with the watch tilted, and the wide field"),
                    ("face-cielo-variantes.png", "Dusk, the afternoon with the Sun, all in red for the dark, and dimmed")],
+    "face.mundo": [("face-mundo-estilos.png", "The three styles: realistic, minimal and neon"),
+                   ("face-mundo-variantes.png", "The June solstice with New York and Sydney, the March equinox centred on Greenwich, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
