@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Jardín de pasos</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Jardin de pasos (docs/FACES.md). Escribe una sola
+     cosa, face_jardin.cfg en dir=faces, lineas clave=valor:
+       planta=girasol|bonsai|cactus
+       flor=#RRGGBB  hojas=#RRGGBB  maceta=#RRGGBB   (vacios: los de la planta)
+       meta=0                  la del reloj (la de Actividad)
+       meta=1000..50000        una propia, solo de la esfera
+       quieto=0|30|60|90|120   minutos quieto hasta que se marchita (0 = nunca)
+       noche=0..23  dia=0..23  de que hora a que hora duerme
+       vaiven=1|0              el leve vaiven de las hojas
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. Nunca cambia la meta del reloj. La vista previa dibuja la
+     planta con las mismas medidas que face_jardin.c. -->
+<style>
+  [hidden] { display: none !important; }
+  .jd-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .jd-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .jd-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .jd-ajustes { width: 100%; }
+  .jd-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .jd-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .jd-check input { accent-color: var(--accent); }
+  .jd-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jd-tipo { padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .jd-tipo.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .jd-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .jd-colores span { display: flex; gap: 6px; align-items: center; }
+  .jd-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .jd-probar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 200px; }
+  .jd-probar button { padding: 4px 8px; font-size: 12px; }
+  .jd-probar button.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .jd-sub { margin: 2px 0 0 0; }
+  .jd-meta { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text); }
+  .jd-meta label { margin: 0; color: var(--text); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .jd-meta input[type=number] { width: 90px; }
+  .jd-horas { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Jardín de pasos</h1></div>
+  <p class="sub" data-t="bajada">Una planta que crece con los pasos del día. A la mañana es una semilla; brota con los
+  primeros pasos, suma hojas y altura a medida que caminás y florece al llegar a la meta. Si pasás mucho rato quieto
+  se marchita un poco, y se recupera al moverte. De noche duerme, y cada día queda en el estante de abajo.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="jd-arriba">
+      <div>
+        <canvas id="previa" class="jd-previa" width="368" height="448"></canvas>
+        <div class="jd-probar" id="estados"></div>
+      </div>
+      <div class="jd-ajustes">
+        <label data-t="l_planta">La planta</label>
+        <div class="jd-tipos" id="tipos"></div>
+        <p class="sub jd-sub" id="nota_planta"></p>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="jd-colores">
+          <span><input type="color" id="flor"><span data-t="c_flor">La flor</span></span>
+          <span><input type="color" id="hojas"><span id="t_hojas"></span></span>
+          <span><input type="color" id="maceta"><span data-t="c_maceta">La maceta</span></span>
+          <button id="porDefecto" data-t="por_defecto">Los de siempre</button>
+        </div>
+
+        <label data-t="l_meta">La meta: florece al llegar</label>
+        <div class="jd-meta">
+          <label><input type="radio" name="meta" id="meta_reloj" value="reloj"><span id="t_meta_reloj"></span></label>
+          <label><input type="radio" name="meta" id="meta_propia" value="propia"><span data-t="o_propia">Una propia:</span>
+            <input type="number" id="meta_n" min="1000" max="50000" step="500"><span data-t="pasos">pasos</span></label>
+        </div>
+        <p class="sub jd-sub" data-t="meta_nota">La meta propia es solo de esta esfera: la del reloj no cambia (se cambia en la app Actividad).</p>
+
+        <label data-t="l_quieto">Se marchita si estás quieto</label>
+        <select id="quieto">
+          <option value="30" data-t="o_30">media hora</option>
+          <option value="60" data-t="o_60">una hora</option>
+          <option value="90" data-t="o_90">una hora y media</option>
+          <option value="120" data-t="o_120">dos horas</option>
+          <option value="0" data-t="o_nunca">nunca</option>
+        </select>
+        <p class="sub jd-sub" data-t="quieto_nota">Solo de día, y apenas: las hojas caen y pierden color. Con unos pasos se recupera en pocos minutos.</p>
+
+        <label data-t="l_noche">Duerme de noche</label>
+        <div class="jd-horas"><span data-t="desde">de</span><select id="noche"></select>
+          <span data-t="hasta">a</span><select id="dia"></select></div>
+
+        <div class="jd-check"><input type="checkbox" id="vaiven"><span data-t="c_vaiven">Un leve vaivén de las hojas</span></div>
+        <p class="sub jd-sub" data-t="vaiven_nota">Cuatro cuadros por segundo. Sin él la planta solo se dibuja cuando cambia.</p>
+
+        <p class="sub jd-sub" data-t="estante_nota">El estante guarda los últimos seis días en la memoria del reloj; tocá una maceta y arriba aparecen sus pasos. Tocando la planta, los de hoy contra la meta.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Step garden",
+    bajada: "A plant that grows with the day's steps. In the morning it is a seed; it sprouts with the first steps, adds leaves and height as you walk and flowers when you reach the goal. Sit still for long and it wilts a little, and walking brings it back. At night it sleeps, and every day stays on the shelf below.",
+    l_planta: "The plant",
+    k_girasol: "Sunflower", k_bonsai: "Bonsai", k_cactus: "Cactus",
+    n_girasol: "Grows tall leaf by leaf, opens a big flower at the goal, and a second one past half again.",
+    n_bonsai: "A twisting trunk that puts out pads of leaves; at the goal it is covered in blossom.",
+    n_cactus: "A column that grows arms; at the goal a flower opens on top, past half again another on an arm.",
+    l_colores: "Colours", c_flor: "The flower", c_hojas: "The leaves", c_cuerpo: "The body", c_maceta: "The pot",
+    por_defecto: "The usual ones",
+    l_meta: "The goal: it flowers on reaching it",
+    meta_reloj: "The watch's (Activity's)", meta_reloj_n: "The watch's (Activity's): {n} steps",
+    o_propia: "One of its own:", pasos: "steps",
+    meta_nota: "Its own goal is only this watchface's: the watch's goal does not change (that one is set in the Activity app).",
+    l_quieto: "It wilts if you sit still for",
+    o_30: "half an hour", o_60: "an hour", o_90: "an hour and a half", o_120: "two hours", o_nunca: "never",
+    quieto_nota: "Only by day, and only a little: the leaves droop and lose colour. A few steps bring it back within minutes.",
+    l_noche: "It sleeps at night", desde: "from", hasta: "to",
+    c_vaiven: "A gentle sway of the leaves",
+    vaiven_nota: "Four frames a second. Without it the plant is only drawn when it changes.",
+    estante_nota: "The shelf keeps the last six days in the watch's memory; tap a pot and its steps show at the top. Tap the plant for today's against the goal.",
+    e_semilla: "Seed", e_brote: "Sprout", e_crece: "Growing", e_capullo: "Bud", e_flor: "Goal",
+    e_dos: "Goal x1.5", e_marchita: "Wilted", e_noche: "Night",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Schrittgarten",
+    bajada: "Eine Pflanze, die mit den Schritten des Tages wächst. Morgens ist sie ein Samen; mit den ersten Schritten keimt sie, bekommt beim Gehen Blätter und Höhe und blüht, wenn du das Ziel erreichst. Sitzt du lange still, welkt sie ein wenig, und Bewegung bringt sie zurück. Nachts schläft sie, und jeder Tag bleibt unten im Regal.",
+    l_planta: "Die Pflanze",
+    k_girasol: "Sonnenblume", k_bonsai: "Bonsai", k_cactus: "Kaktus",
+    n_girasol: "Wächst Blatt für Blatt in die Höhe, öffnet am Ziel eine große Blüte und bei anderthalbfachem Ziel eine zweite.",
+    n_bonsai: "Ein gewundener Stamm, der Blätterpolster treibt; am Ziel ist er voller Blüten.",
+    n_cactus: "Eine Säule, die Arme bekommt; am Ziel öffnet sich oben eine Blüte, bei anderthalbfachem Ziel eine an einem Arm.",
+    l_colores: "Farben", c_flor: "Die Blüte", c_hojas: "Die Blätter", c_cuerpo: "Der Körper", c_maceta: "Der Topf",
+    por_defecto: "Die üblichen",
+    l_meta: "Das Ziel: beim Erreichen blüht sie",
+    meta_reloj: "Das der Uhr (aus Aktivität)", meta_reloj_n: "Das der Uhr (aus Aktivität): {n} Schritte",
+    o_propia: "Ein eigenes:", pasos: "Schritte",
+    meta_nota: "Das eigene Ziel gilt nur für dieses Zifferblatt: das Ziel der Uhr ändert sich nicht (das stellt man in der App Aktivität ein).",
+    l_quieto: "Sie welkt, wenn du still sitzt, nach",
+    o_30: "einer halben Stunde", o_60: "einer Stunde", o_90: "anderthalb Stunden", o_120: "zwei Stunden", o_nunca: "nie",
+    quieto_nota: "Nur tagsüber und nur ein wenig: die Blätter hängen und verlieren Farbe. Ein paar Schritte, und in wenigen Minuten ist sie wieder da.",
+    l_noche: "Nachts schläft sie", desde: "von", hasta: "bis",
+    c_vaiven: "Ein leichtes Wiegen der Blätter",
+    vaiven_nota: "Vier Bilder pro Sekunde. Ohne wird die Pflanze nur gezeichnet, wenn sie sich ändert.",
+    estante_nota: "Das Regal behält die letzten sechs Tage im Speicher der Uhr; tippe auf einen Topf, und oben stehen seine Schritte. Ein Tippen auf die Pflanze zeigt die heutigen gegen das Ziel.",
+    e_semilla: "Samen", e_brote: "Keim", e_crece: "Wächst", e_capullo: "Knospe", e_flor: "Ziel",
+    e_dos: "Ziel x1,5", e_marchita: "Welk", e_noche: "Nacht",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  k_girasol: "Girasol", k_bonsai: "Bonsái", k_cactus: "Cactus",
+  n_girasol: "Crece hoja por hoja, abre una flor grande en la meta y otra pasada la meta y media.",
+  n_bonsai: "Un tronco retorcido que echa copas de hojas; en la meta se cubre de flores.",
+  n_cactus: "Una columna a la que le salen brazos; en la meta abre una flor arriba, pasada la meta y media otra en un brazo.",
+  c_hojas: "Las hojas", c_cuerpo: "El cuerpo",
+  meta_reloj: "La del reloj (la de Actividad)", meta_reloj_n: "La del reloj (la de Actividad): {n} pasos",
+  e_semilla: "Semilla", e_brote: "Brote", e_crece: "Creciendo", e_capullo: "Capullo", e_flor: "Meta",
+  e_dos: "Meta x1,5", e_marchita: "Marchita", e_noche: "Noche",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_jardin.cfg";        /* beside the face, in the flash */
+const CLAVES = ["planta", "flor", "hojas", "maceta", "meta", "quieto", "noche", "dia", "vaiven"];
+const PLANTAS = ["girasol", "bonsai", "cactus"];
+/* the same as DEF_COL in face_jardin.c: flower, leaves, pot */
+const DEF = { girasol: ["#ffc21a", "#4fa34a", "#c4673f"], bonsai: ["#ff9ec8", "#3f9a4e", "#3e6487"],
+              cactus: ["#ff4f9a", "#5daa6a", "#d9a066"] };
+
+let cfg = { planta: "girasol", flor: "", hojas: "", maceta: "", meta: "0", quieto: "60",
+            noche: "22", dia: "7", vaiven: "1" };
+let metaReloj = 0;
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.filter(k => cfg[k] !== "").map(k => k + "=" + cfg[k]).join("\n") + "\n";
+}
+function color(i) { const k = ["flor", "hojas", "maceta"][i]; return cfg[k] || DEF[cfg.planta][i]; }
+function meta() { return +cfg.meta > 0 ? +cfg.meta : (metaReloj || 8000); }
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!DEF[cfg.planta]) cfg.planta = "girasol";
+  try {
+    const s = await (await fetch("/api/status")).json();
+    if (s.steps_goal) metaReloj = s.steps_goal;
+  } catch (e) {}
+  $("quieto").value = cfg.quieto;
+  $("noche").value = cfg.noche;
+  $("dia").value = cfg.dia;
+  $("vaiven").checked = cfg.vaiven !== "0";
+  const propia = +cfg.meta > 0;
+  $("meta_propia").checked = propia;
+  $("meta_reloj").checked = !propia;
+  $("meta_n").value = propia ? cfg.meta : (metaReloj || 8000);
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  cfg.quieto = $("quieto").value;
+  cfg.noche = $("noche").value;
+  cfg.dia = $("dia").value;
+  cfg.vaiven = $("vaiven").checked ? "1" : "0";
+  if ($("meta_propia").checked) {
+    let n = Math.round(+$("meta_n").value || 8000);
+    n = Math.max(1000, Math.min(50000, n));
+    $("meta_n").value = n;
+    cfg.meta = String(n);
+  } else {
+    cfg.meta = "0";
+  }
+  $("meta_n").disabled = !$("meta_propia").checked;
+}
+
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".jd-tipo")) b.classList.toggle("sel", b.dataset.tipo === cfg.planta);
+  $("flor").value = color(0);
+  $("hojas").value = color(1);
+  $("maceta").value = color(2);
+  $("t_hojas").textContent = tx(cfg.planta === "cactus" ? "c_cuerpo" : "c_hojas");
+  $("nota_planta").textContent = tx("n_" + cfg.planta);
+  $("t_meta_reloj").textContent = metaReloj ? tx("meta_reloj_n").replace("{n}", metaReloj) : tx("meta_reloj");
+  $("meta_n").disabled = !$("meta_propia").checked;
+}
+
+for (let h = 0; h < 24; h++) {
+  for (const id of ["noche", "dia"]) {
+    const o = document.createElement("option");
+    o.value = String(h);
+    o.textContent = String(h).padStart(2, "0") + ":00";
+    $(id).appendChild(o);
+  }
+}
+for (const p of PLANTAS) {
+  const b = document.createElement("button");
+  b.className = "jd-tipo";
+  b.dataset.tipo = p;
+  b.onclick = () => { cfg.planta = p; cfg.flor = cfg.hojas = cfg.maceta = ""; pintarAjustes(); };
+  $("tipos").appendChild(b);
+}
+for (const k of ["flor", "hojas", "maceta"]) $(k).oninput = () => { cfg[k] = $(k).value; };
+$("porDefecto").onclick = () => { cfg.flor = cfg.hojas = cfg.maceta = ""; pintarAjustes(); };
+for (const k of ["quieto", "noche", "dia", "vaiven", "meta_reloj", "meta_propia", "meta_n"]) $(k).onchange = tomarAjustes;
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The plant drawn as face_jardin.c draws it: the same shapes and sizes, in
+   screen pixels (the canvas is 368x448, shown at half). */
+const ctx = $("previa").getContext("2d");
+const ESTADOS = { semilla: [0, 0, 0], brote: [0.07, 0, 0], crece: [0.55, 0, 0], capullo: [0.85, 0, 0],
+                  flor: [1.08, 0, 0], dos: [1.55, 0, 0], marchita: [0.6, 0.75, 0], noche: [1.08, 0, 1] };
+let estado = "flor", antes = 0;
+const PI = Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t) { t = clamp(t, 0, 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function css(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + (a === undefined ? 1 : a) + ")"; }
+const BLACK = [0, 0, 0], WHITE = [255, 255, 255];
+let O = { x: 184, y: 292, s: 1 };
+const X = (x) => O.x + O.s * x, Y = (y) => O.y + O.s * y;
+
+function ell(x, y, rx, ry, ang, c, a) {
+  if (rx <= 0 || ry <= 0) return;
+  ctx.fillStyle = css(c, a);
+  ctx.beginPath(); ctx.ellipse(X(x), Y(y), rx * O.s, ry * O.s, ang || 0, 0, 2 * PI); ctx.fill();
+}
+function stroke(ax, ay, ra, bx, by, rb, c, a) {
+  ctx.fillStyle = css(c, a);
+  const AX = X(ax), AY = Y(ay), BX = X(bx), BY = Y(by), RA = ra * O.s, RB = rb * O.s;
+  const dx = BX - AX, dy = BY - AY, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+  ctx.beginPath();
+  ctx.moveTo(AX + nx * RA, AY + ny * RA); ctx.lineTo(BX + nx * RB, BY + ny * RB);
+  ctx.lineTo(BX - nx * RB, BY - ny * RB); ctx.lineTo(AX - nx * RA, AY - ny * RA); ctx.fill();
+  ctx.beginPath(); ctx.arc(AX, AY, RA, 0, 2 * PI); ctx.arc(BX, BY, RB, 0, 2 * PI); ctx.fill();
+}
+function leaf(bx, by, ang, len, wid, c, vein, a) {
+  const L = len * O.s, H = wid * 0.5 * O.s, ca = Math.cos(ang), sa = Math.sin(ang);
+  const P = (u, v) => [X(bx) + ca * u - sa * v, Y(by) + sa * u + ca * v];
+  const half = (side) => {
+    const g = ctx.createLinearGradient(...P(0, 0), ...P(0, side * H));
+    g.addColorStop(0, css(c, a)); g.addColorStop(1, css(mix(c, side < 0 ? WHITE : BLACK, side < 0 ? 0.16 : 0.22), a));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(...P(0, 0));
+    ctx.bezierCurveTo(...P(L * 0.15, side * H * 1.15), ...P(L * 0.62, side * H * 1.05), ...P(L, 0));
+    ctx.closePath(); ctx.fill();
+  };
+  half(-1); half(1);
+  if (vein && O.s > 0.6) {
+    ctx.strokeStyle = css(mix(c, BLACK, 0.38), a); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(L * 0.9, 0)); ctx.stroke();
+  }
+}
+
+function tint(c, k, L) {
+  if (L.wilt > 0) c = mix(c, hex("#9c8a3c"), L.wilt * k);
+  if (L.night > 0) { c = mix(c, hex("#22304e"), 0.35 * L.night); c = mix(c, BLACK, 70 / 255 * L.night); }
+  return c;
+}
+function look(p, wilt, night, sway, planta) {
+  const L = { p, wilt, night, sway, planta };
+  L.flower = tint(hex(color(0)), 0.35, L);
+  L.leaf = tint(hex(color(1)), 0.7, L);
+  L.leaf_dk = mix(L.leaf, BLACK, 0.3);
+  L.stem = tint(mix(hex(color(1)), hex("#6b7a2a"), 0.35), 0.6, L);
+  L.trunk = tint(hex("#76523a"), 0.2, L);
+  L.pot = hex(color(2));
+  if (night) L.pot = mix(mix(L.pot, hex("#22304e"), 0.3), BLACK, 60 / 255);
+  return L;
+}
+
+const POTS = { girasol: [56, 10, 50, 40, 42, false], bonsai: [72, 6, 68, 62, 22, true], cactus: [54, 10, 48, 38, 42, false] };
+function band(y0, y1, hw0, hw1, c, lit) {
+  const g = ctx.createLinearGradient(X(-hw0), 0, X(hw0), 0);
+  g.addColorStop(0, css(mix(c, WHITE, 0.22 * lit))); g.addColorStop(0.3, css(c)); g.addColorStop(1, css(mix(c, BLACK, 0.45)));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(X(-hw0), Y(y0)); ctx.lineTo(X(hw0), Y(y0)); ctx.lineTo(X(hw1), Y(y1)); ctx.lineTo(X(-hw1), Y(y1)); ctx.fill();
+}
+function pot(L) {
+  const [rim_hw, rim_h, top_hw, bot_hw, body_h, feet] = POTS[L.planta];
+  const b0 = rim_h - 1, b1 = b0 + body_h;
+  ell(0, b1 + 1, bot_hw + 10, 3.5, 0, [22, 22, 22]);
+  if (feet) for (const f of [-0.62, 0, 0.62]) { const o = O.x; O.x += f * bot_hw * O.s; band(b1 - 1, b1 + 4, 7, 6, mix(L.pot, BLACK, 0.35), 0.5); O.x = o; }
+  band(b0, b1, top_hw, bot_hw, L.pot, 1);
+  band(-1, rim_h, rim_hw, rim_hw, mix(L.pot, WHITE, 0.08), 1.4);
+  ell(0, -1, rim_hw, 5.5, 0, mix(L.pot, WHITE, 0.2));
+  const soil = night => night ? hex("#22180f") : hex("#3a2718");
+  ell(0, -0.6, rim_hw - 5, 3.8, 0, soil(L.night));
+  ell(0, -1.6, rim_hw - 9, 2, 0, mix(soil(L.night), WHITE, 0.06));
+  return (b0 + b1) / 2;
+}
+function seed(L) {
+  ell(0, -1.5, 16, 4.5, 0, hex("#4e3626")); ell(-2, -2.8, 10, 2.5, 0, hex("#5e4430"));
+  ell(2, -5, 5.5, 3.4, -0.35, tint(hex("#9a7a48"), 0, L)); ell(1, -5.8, 2.6, 1.3, -0.35, tint(hex("#d8bc84"), 0, L), 0.8);
+}
+function clipSoil(fn) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 368, O.y + 1); ctx.clip(); fn(); ctx.restore(); }
+
+function head(L, cx, cy, size, bow, open) {
+  const k = 1 - 0.5 * bow; cx += 5 * bow * size; cy += 8 * bow * size;
+  const R = 11.5 * size, PL = 18.5 * size * (0.55 + 0.45 * open), PW = 7.5 * size;
+  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 17; i++) {
+    const a = (i + (ring ? 0.5 : 0)) * 2 * PI / 17 + 0.2, dx = Math.cos(a), dy = Math.sin(a) * k, m = Math.hypot(dx, dy);
+    leaf(cx + dx * R * 0.72, cy + dy * R * 0.72, Math.atan2(dy, dx), PL * m * (ring ? 0.92 : 1), PW, ring ? L.flower : mix(L.flower, BLACK, 0.3), false, 1);
+  }
+  const disk = tint(hex("#4a2e14"), 0.2, L);
+  ell(cx, cy, R, R * k, 0, disk); ell(cx, cy, R * 0.62, R * 0.62 * k, 0, mix(disk, L.flower, 0.12));
+  if (O.s > 0.5) for (let i = 1; i < 40; i++) { const r = R * 0.9 * Math.sqrt(i / 40), a = i * 2.39996; ell(cx + Math.cos(a) * r, cy + Math.sin(a) * r * k, 0.9, 0.9, 0, mix(disk, hex("#c89a40"), 0.45), 0.8); }
+}
+function girasol(L) {
+  const g = clamp(L.p, 0, 1), w = L.wilt, h = 12 + 104 * Math.pow(g, 0.85);
+  const bend = L.sway * 3 * (h / 140) + w * 22 * (h / 140), nat = 3 * g, wb = 1.6 + 3.4 * g, wt = 1.1 + 1.4 * g;
+  const SX = t => bend * t * t + nat * Math.sin(PI * t) + w * 14 * t ** 4, SY = t => -h * t * (1 - 0.16 * w * t ** 3);
+  clipSoil(() => { for (let i = 0; i < 10; i++) { const t0 = i / 10, t1 = (i + 1) / 10; stroke(SX(t0), SY(t0) + (i ? 0 : 3), wb + (wt - wb) * t0, SX(t1), SY(t1), wb + (wt - wb) * t1, L.stem); } });
+  const fold = 0.28 * L.night, tc = clamp(15 / h, 0, 1), ca = 1 - clamp((g - 0.55) / 0.3, 0, 1);
+  if (ca > 0) { const cl = 8 + 6 * clamp(g * 4, 0, 1); for (const s of [-1, 1]) leaf(SX(tc), SY(tc), s > 0 ? -0.35 + 1.2 * w - fold : PI + 0.35 - 1.2 * w + fold, cl, cl * 0.62, L.leaf, false, ca); }
+  for (let k = 0; k < 8; k++) {
+    const grow = clamp((g - 0.08 - k * 0.1) / 0.18, 0, 1); if (grow <= 0) break;
+    const t = clamp((20 + k * 11) / h, 0, 0.94), s = k & 1 ? 1 : -1, len = (38 - 2.4 * k) * (0.3 + 0.7 * grow) * (1 - 0.12 * w);
+    const droop = 1.45 * w + 0.06 * L.sway * s - fold;
+    leaf(SX(t) + s * wb * 0.5, SY(t), s > 0 ? -0.3 + droop : PI + 0.3 - droop, len, len * (0.58 - 0.1 * w), k % 3 === 1 ? mix(L.leaf, WHITE, 0.05) : L.leaf, true, 1);
+  }
+  const tx = SX(1), ty = SY(1), p = L.p, bow = clamp(L.night + 0.9 * w, 0, 1);
+  if (p >= 1.35) { const gs = clamp((p - 1.35) / 0.15, 0, 1), sx = SX(0.62), sy = SY(0.62), ex = sx + 30 + 4 * gs, ey = sy - 12 - 4 * gs;
+    stroke(sx, sy, wt * 0.9, ex, ey, wt * 0.7, L.stem); head(L, ex, ey - 2, 0.45 + 0.15 * gs, bow, 1 - 0.6 * L.night); }
+  if (p >= 1) head(L, tx, ty - 3, 1.12 + clamp(p - 1, 0, 0.5) * 0.4, bow, 1 - 0.6 * L.night);
+  else if (p >= 0.72) {
+    const b = (p - 0.72) / 0.28, rb = 4 + 6 * b;
+    if (p > 0.9) for (let i = 0; i < 7; i++) leaf(tx, ty - rb * 0.6, -PI / 2 + (i - 3) * 0.32, rb * (0.7 + 6 * (p - 0.9)), rb * 0.5, L.flower, false, 1);
+    ell(tx, ty - rb * 0.6, rb, rb * 0.85, 0, L.leaf_dk);
+    for (let i = 0; i < 5; i++) leaf(tx, ty - rb * 0.2, -PI / 2 + (i - 2) * 0.55, rb * 1.3, rb * 0.55, L.leaf, false, 1);
+  } else if (h > 16) { leaf(tx, ty, -PI / 2 - 0.5 + w, 6, 3.5, L.leaf, false, 1); leaf(tx, ty, -PI / 2 + 0.5 + w, 6, 3.5, L.leaf, false, 1); }
+}
+const PAD = [[0, 0, 1, 0.55], [-0.62, 0.12, 0.58, 0.42], [0.62, 0.12, 0.58, 0.42], [-0.3, -0.28, 0.55, 0.42], [0.32, -0.3, 0.52, 0.4], [-0.85, 0.25, 0.35, 0.28], [0.88, 0.22, 0.34, 0.27]];
+function pad(L, cx, cy, R) {
+  for (const q of PAD) ell(cx + q[0] * R, cy + q[1] * R + R * 0.14, q[2] * R, q[3] * R, 0, mix(L.leaf, BLACK, 0.45));
+  for (const q of PAD) ell(cx + q[0] * R, cy + q[1] * R, q[2] * R * 0.92, q[3] * R * 0.85, 0, L.leaf);
+  for (const q of PAD.slice(0, 5)) ell(cx + q[0] * R - R * 0.08, cy + q[1] * R - R * 0.12, q[2] * R * 0.55, q[3] * R * 0.42, 0, mix(L.leaf, WHITE, 0.14), 0.75);
+}
+function blossoms(L, cx, cy, R, n, sd, open) {
+  let s = sd * 2654435761 >>> 0;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const fr = 1.5 + 1.3 * open;
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 2 * PI, r = Math.sqrt(rnd()) * 0.85, x = cx + Math.cos(a) * r * R, y = cy + Math.sin(a) * r * R * 0.5 - R * 0.08;
+    if (open > 0.5) { for (let k = 0; k < 5; k++) { const pa = k * 2 * PI / 5 + i; ell(x + Math.cos(pa) * fr * 0.55, y + Math.sin(pa) * fr * 0.55, fr * 0.5, fr * 0.5, 0, L.flower); }
+      ell(x, y, fr * 0.3, fr * 0.3, 0, mix(L.flower, hex("#fff2b0"), 0.6)); }
+    else ell(x, y, fr * 0.7, fr * 0.7, 0, L.flower);
+  }
+}
+function bonsai(L) {
+  const g = clamp(L.p, 0, 1), w = L.wilt, h = 10 + 96 * Math.pow(g, 0.8), wb = 2 + 9 * g, wt = 1.4 + 2.6 * g, sw = L.sway * 1.6;
+  const TX = t => g * (15 * Math.sin(2.6 * t) - 6 * t) + (sw + 3 * w) * t * t, TY = t => -h * t;
+  clipSoil(() => {
+    for (let i = 0; i < 10; i++) { const t0 = i / 10, t1 = (i + 1) / 10; stroke(TX(t0), TY(t0) + (i ? 0 : 3), wb + (wt - wb) * t0, TX(t1), TY(t1), wb + (wt - wb) * t1, L.trunk); }
+    for (let i = 0; i < 9; i++) { const t0 = i / 10, t1 = (i + 1) / 10, r0 = wb + (wt - wb) * t0, r1 = wb + (wt - wb) * t1;
+      stroke(TX(t0) - r0 * 0.45, TY(t0), r0 * 0.25, TX(t1) - r1 * 0.45, TY(t1), r1 * 0.25, mix(L.trunk, WHITE, 0.18), 0.7); }
+  });
+  if (g < 0.06) { leaf(TX(1), TY(1), -PI / 2 - 0.7, 7, 4, L.leaf, false, 1); leaf(TX(1), TY(1), -PI / 2 + 0.7, 7, 4, L.leaf, false, 1); return; }
+  const pads = [], sag = 10 * w;
+  [[0.42, -1], [0.6, 1], [0.78, -1]].forEach(([t, s], k) => {
+    const grow = clamp((g - 0.18 - 0.2 * k) / 0.25, 0, 1); if (grow <= 0) return;
+    const len = (32 - 5 * k) * grow * (0.6 + 0.4 * g), sx = TX(t), sy = TY(t), ex = sx + s * len, ey = sy - len * 0.22 + sag, r0 = (1 + 2.6 * g) * (0.5 + 0.5 * grow);
+    stroke(sx, sy, r0, (sx + ex) / 2, (sy + ey) / 2 - 2, r0 * 0.8, L.trunk); stroke((sx + ex) / 2, (sy + ey) / 2 - 2, r0 * 0.8, ex, ey, r0 * 0.6, L.trunk);
+    pads.push([ex, ey - 2, (8 + 10 * grow) * (1 - 0.05 * k)]);
+  });
+  pads.push([TX(1), TY(1) - 3 + sag * 0.5, 7 + 13 * g]);
+  for (const q of pads) pad(L, ...q);
+  const p = L.p;
+  if (p >= 0.88) { const n = p >= 1.5 ? 10 : p >= 1 ? 5 + Math.floor((p - 1) * 10) : 2, open = p >= 1 ? 1 - 0.7 * L.night : 0.2;
+    pads.forEach((q, i) => blossoms(L, ...q, n, i + 1, open)); }
+}
+function cflower(L, cx, cy, size, open) {
+  const spread = 0.45 + 0.75 * open;
+  for (let ring = 0; ring < 2; ring++) { const n = ring ? 6 : 7;
+    for (let i = 0; i < n; i++) leaf(cx, cy, -PI / 2 + ((i + (ring ? 0.5 : 0)) / (n - 1 + (ring ? 1 : 0)) - 0.5) * 2 * spread, (ring ? 11.5 : 13) * size, 6 * size, ring ? L.flower : mix(L.flower, BLACK, 0.28), false, 1); }
+  ell(cx, cy - 2.5 * size, 2.6 * size, 2.6 * size, 0, tint(hex("#ffe14a"), 0, L), open);
+}
+function cactus(L) {
+  const g = clamp(L.p, 0, 1), w = L.wilt, h = 10 + 112 * Math.pow(g, 0.9);
+  let r = (8 + 7 * g) * (1 - 0.1 * w); r = Math.min(r, h * 0.55);
+  const lean = 13 * w + 0.8 * L.sway, CX = t => lean * t * t, body = L.leaf, dk = mix(body, BLACK, 0.35), lt = mix(body, WHITE, 0.2), ty = -h + r;
+  const arms = [];
+  for (let a = 0; a < 2; a++) {
+    const ga = clamp((g - (a ? 0.62 : 0.4)) / (a ? 0.33 : 0.4), 0, 1); if (ga <= 0) continue;
+    const s = a ? 1 : -1, t = a ? 0.55 : 0.4, ay = -h * t, ax = CX(t), ra = r * 0.62, ox = ax + s * (r + 7) * (0.4 + 0.6 * ga), top = ay - ga * h * (a ? 0.26 : 0.34) - ra * 0.3;
+    stroke(ax, ay, ra, ox, ay, ra, body); stroke(ox, ay, ra, ox + lean * 0.3, top, ra, body);
+    stroke(ox + s * ra * 0.4, ay, ra * 0.3, ox + s * ra * 0.4 + lean * 0.3, top, ra * 0.25, s > 0 ? dk : lt, 0.6);
+    arms.push([ox + lean * 0.3, top - ra]);
+  }
+  clipSoil(() => {
+    stroke(CX(0), 4, r, CX(1), ty, r, body);
+    stroke(CX(0) - r * 0.55, 4, r * 0.3, CX(1) - r * 0.5, ty, r * 0.28, lt, 0.55);
+    stroke(CX(0) + r * 0.6, 4, r * 0.32, CX(1) + r * 0.55, ty, r * 0.3, dk, 0.6);
+    for (const s of [-1, 1]) stroke(CX(0) + s * r * 0.3, 2, 0.5, CX(0.95) + s * r * 0.3, ty - r * 0.4, 0.4, dk, 0.7);
+  });
+  const p = L.p, open = 1 - 0.75 * L.night;
+  if (p >= 1) { cflower(L, CX(1), -h + 2, 1 + clamp(p - 1, 0, 0.5) * 0.4, open);
+    if (p >= 1.4 && arms.length) cflower(L, arms[0][0], arms[0][1] + 2, 0.55 + 0.2 * clamp((p - 1.4) / 0.1, 0, 1), open); }
+  else if (p >= 0.8) { const b = (p - 0.8) / 0.2; ell(CX(1), -h - 1 - 2 * b, 2.5 + 2 * b, 3 + 3 * b, 0, mix(L.flower, body, 0.45 - 0.3 * b)); }
+}
+function planta(L) {
+  if (L.p <= 0) return seed(L);
+  ({ girasol, bonsai, cactus })[L.planta](L);
+}
+
+function dibujar(ms) {
+  const [p, wilt, night] = ESTADOS[estado];
+  const t = ms / 1000;
+  const sway = cfg.vaiven !== "0" && !night ? Math.round((Math.sin(t * 2 * PI / 5.5) * 0.8 + Math.sin(t * 2 * PI / 2.3) * 0.2) * 6) / 6 : 0;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 368, 448);
+  const L = look(p, wilt * 0.75, night, sway, cfg.planta);
+  O = { x: 184, y: cfg.planta === "bonsai" ? 310 : 292, s: 1 };
+  if (night) {
+    ctx.fillStyle = "rgba(216,212,192,0.8)"; ctx.beginPath(); ctx.arc(300, 168, 11, 0, 2 * PI); ctx.fill();
+    ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(305, 164, 10, 0, 2 * PI); ctx.fill();
+    ctx.fillStyle = "#8c8c9c"; for (const [x, y] of [[60, 160], [92, 210], [270, 230], [330, 196], [46, 250], [236, 152]]) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 2 * PI); ctx.fill(); }
+  }
+  const potY = pot(L);
+  const n = Math.round(p * meta());
+  const pc = hex(color(2)), lum = (pc[0] * 3 + pc[1] * 6 + pc[2]) / 10;
+  ctx.fillStyle = css(lum > 110 ? mix(pc, BLACK, 0.62) : mix(pc, WHITE, 0.6)); ctx.font = "500 20px Montserrat, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(String(n), 184, Y(potY));
+  planta(L);
+  /* the time and the date */
+  ctx.fillStyle = "#f4f4f4"; ctx.font = "500 74px Montserrat, sans-serif"; ctx.fillText(night ? "23:10" : "18:30", 184, 62);
+  ctx.fillStyle = css(mix([154, 154, 154], hex(color(1)), 0.3)); ctx.font = "500 20px Montserrat, sans-serif"; ctx.fillText("SÁB 19", 184, 120);
+  /* the shelf, a made-up week */
+  ctx.fillStyle = "#4a3424"; ctx.fillRect(14, 401, 340, 4);
+  [9100, 3000, 6500, 0, 12500, 8200].reverse().forEach((st, i) => {
+    const x = 184 + (i - 2.5) * 58, [rim_hw, rim_h, , , body_h, feet] = POTS[cfg.planta];
+    O = { x, y: 402 - (rim_h - 1 + body_h + (feet ? 4 : 0)) * 0.27, s: 0.27 };
+    const M = look(st / 8000, 0, 0, 0, cfg.planta); pot(M); planta(M);
+    ctx.fillStyle = "#8a8a8a"; ctx.font = "500 15px Montserrat, sans-serif"; ctx.fillText(["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE"][i], x, 424);
+  });
+}
+function bucle(ms) {
+  if (ms - antes >= 250) { antes = ms; dibujar(ms); }   /* four a second, as the watch */
+  requestAnimationFrame(bucle);
+}
+
+for (const e of Object.keys(ESTADOS)) {
+  const b = document.createElement("button");
+  b.dataset.estado = e;
+  b.onclick = () => { estado = e; for (const o of $("estados").children) o.classList.toggle("sel", o === b); };
+  $("estados").appendChild(b);
+}
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".jd-tipo")) b.textContent = tx("k_" + b.dataset.tipo);
+  for (const b of $("estados").children) b.textContent = tx("e_" + b.dataset.estado);
+  $("estados").children[4].classList.add("sel");
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>

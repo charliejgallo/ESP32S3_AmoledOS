@@ -142,6 +142,8 @@ FACE_EXTRAS = {
                  ("face-zen-surcos.png", "Two furrows raked with the finger, then furrows fading until the sand is clean")],
     "face.radar": [("face-radar-colores.png", "The six colour sets: sonar green, amber screen, ice blue, night red, WiFi blue and Bluetooth pink, phosphor white"),
                    ("face-radar-variantes.png", "WiFi only, Bluetooth only, while scanning, and dimmed")],
+    "face.jardin": [("face-jardin-dia.png", "A day of the sunflower: seed, sprout, growing, wilted, bud, the goal, past 1.5 times the goal, asleep"),
+                    ("face-jardin-plantas.png", "The bonsai and the cactus: growing, in flower, asleep")],
 }
 
 # JPEG pictures: no wider than this on the page
