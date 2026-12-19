@@ -140,6 +140,8 @@ FACE_EXTRAS = {
                   ("face-lava-variantes.png", "Rising from the pool, a column stretching, tilted right and left, and dimmed")],
     "face.zen": [("face-zen-variantes.png", "Light, grey and dark sand with furrows of different ages, dimmed, and the waves, circles and squares"),
                  ("face-zen-surcos.png", "Two furrows raked with the finger, then furrows fading until the sand is clean")],
+    "face.jardin": [("face-jardin-dia.png", "A day of the sunflower: seed, sprout, growing, wilted, bud, the goal, past 1.5 times the goal, asleep"),
+                    ("face-jardin-plantas.png", "The bonsai and the cactus: growing, in flower, asleep")],
 }
 
 # JPEG pictures: no wider than this on the page
