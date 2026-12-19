@@ -60,6 +60,7 @@ in `faces/face_hello`.
 | **Zen garden** (`face.zen`) | the time amid raked sand and stones: a karesansui | The rake's rings go round each stone and round the time, lines, waves, circles or a chequerboard across the rest, lit by a grazing light. **Drag a finger** and a rake follows it, cutting new furrows that fade by themselves over the hours (1 h to a day) until the sand is clean; they are kept in the flash. A quick swipe is still the launcher or the control centre, a finger held still the picker. The sand (light, grey, dark), the pattern, up to five stones placed by touch and how long a furrow lasts on its page, `/face_zen`. Dimmed, the time in grey ([its README](../faces/face_zen/README.md)). |
 | **Network radar** (`face.radar`) | the time at the centre of a sonar whose sweep shows the WiFi networks and the Bluetooth devices around as blips | A blip's distance from the centre is its signal (-35 dBm near the time, -90 at the rim) and its shape what it is: a diamond a network, a dot a phone, a square a computer, a triangle headphones, a ring a watch or a band, a small dot a tag, a small square a sensor; the angle is the address's hash, so a device keeps its place. A blip lights up as the line crosses it and dims over the turn; a new one appears when the line first reaches it, one no longer heard goes out as the line passes. **It scans only lit and in view**: once on waking, then every 1, 2, 5 or 10 minutes while lit, the WiFi (`aos_hal_net_scan_start`, in a task of the firmware's own; v0.23.0 or later) and then 6 s of passive Bluetooth at a quarter duty, never both at once, never turning a radio on, never dimmed; **a tap** looks again. Six colour sets or any three, WiFi, Bluetooth or both and the interval on its page, `/face_radar`; 12 frames a second, or 25. Dimmed, the last blips still in grey and the time ([its README](../faces/face_radar/README.md)). |
 | **Step garden** (`face.jardin`) | a plant in a pot that grows with the day's steps, under the time | A seed at midnight sprouts with the first steps and adds height and leaves as you walk; at the goal (the watch's, from Activity, or one of its own) it flowers, past half again a second flower opens. Still for an hour (by default) in the day's hours it wilts a little, and a few steps bring it back; at night it sleeps under the Moon. At the day's end it goes on a **shelf of the last six days**, kept in the NVS; **a tap** on a pot shows that day's steps, on the plant today's against the goal. A sunflower, a bonsai or a cactus, its colours, the goal, the wilting, the night and a gentle sway (4 fps) on its page, `/face_jardin`. Dimmed, the time in grey and the plant a dim silhouette ([its README](../faces/face_jardin/README.md)). |
+| **Notification orbit** (`face.avisos`) | the time as a sun, and every iPhone notification still on the watch's list a planet going round it | One planet an app, in the app's colour (WhatsApp green, Mail blue, Calendar red...), bigger the more it has, each notification after the first a moon of its own; the planets keep their place and **turn slowly**, the inner ones faster. **The phone's battery is a moon** on the outer track, lit as much as it is full, red under 20 %. With nothing waiting it is a quiet system: the sun, the stars and that moon. **A tap on a planet** says what it is (the app, how many, the latest title), on the moon the battery, on the sun how many there are; it only reads the list, reading and deleting are still the notification centre's. Solar system, neon or minimal, the sun's and the orbits' colours and one colour for every planet on its page, `/face_avisos`; 12 frames a second, 24 with "smoother". Dimmed, the time in grey and a dim dot for each planet ([its README](../faces/face_avisos/README.md)). |
 
 ### Home's list
 
@@ -201,6 +202,24 @@ wheels are drawn again only in their own box when they step; everything in
 the tourbillon's aperture turns about one point and is a polar texture
 (rows are radii, columns angles), so a frame recomposes only the aperture's
 120x120 box with lookups.
+
+### Notification orbit's file, and what it reads
+
+<img src="img/face-avisos-estilos.png" width="760" alt="Notification orbit: solar system, neon and minimal">
+
+Notification orbit's settings are `face_avisos.cfg` beside the face,
+`key=value` lines written by its page: `estilo` (`realista`, `neon`,
+`minimal`), `sol` and `orbitas` (`#RRGGBB`, none for the style's own),
+`planetas` (`app` or `uno`) and `uno` (`#RRGGBB`), `luna`, `fecha` and
+`fluida` (`1` for 24 frames a second, counted from the next mount); the face
+reads it when it is made, when the screen lights and every 10 s while it is
+lit. It keeps no preference. It reads the notification centre's list
+(`aos_hal_notif_count`, `aos_hal_notif_at`) and the phone's battery
+(`aos_hal_bt_phone_battery`) once a second lit and once a minute dimmed, and
+never takes a notification off the list. The stars, the sun and the orbits
+are drawn once into a buffer in PSRAM; a frame redraws only the bodies that
+moved half a scene pixel, in their old and new boxes, so a still system
+draws nothing.
 
 ## Choosing one
 
