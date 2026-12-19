@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Touch glow</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Touch glow face (docs/FACES.md). It writes one thing,
+     face_glow.cfg in dir=faces, key=value lines:
+       color=verde|cian|azul|violeta|magenta|rojo|naranja|arcoiris
+       grosor=fino|medio|grueso
+       desvanecido=5|15|30|60|120|300   seconds until a trace is black
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview draws with the face's own model
+     (face_glow.c: the afterglow curve, the profile, the colours), at the
+     same half resolution: draw on it with the mouse or a finger. -->
+<style>
+  .gl-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .gl-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .gl-previa { width: 184px; height: 224px; border-radius: 26px; background: #000; touch-action: none;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; cursor: crosshair; }
+  .gl-pie { color: var(--dim); font-size: 12px; text-align: center; margin-top: 10px; max-width: 184px; }
+  .gl-ajustes { width: 100%; }
+  .gl-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .gl-ajustes select { width: 100%; box-sizing: border-box; }
+  .gl-colores { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .gl-color { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+              border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+              text-align: left; font: inherit; }
+  .gl-color.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .gl-muestra { width: 26px; height: 26px; border-radius: 50%; flex: none; }
+  .gl-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Touch glow</h1></div>
+  <p class="sub" data-t="bajada">La pantalla negra, solo con la hora. Donde tocás o arrastrás el dedo se
+  enciende un trazo de neón que se va apagando solo, como una lámpara UV sobre papel fotoreactivo: un
+  destello, el color y un brillo tenue que dura hasta volver al negro.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="gl-arriba">
+      <div>
+        <canvas id="previa" class="gl-previa" width="184" height="224"></canvas>
+        <p class="gl-pie" data-t="pie">Dibujá acá con el mouse o el dedo.</p>
+      </div>
+      <div class="gl-ajustes">
+        <label data-t="l_color">El color del neón</label>
+        <div class="gl-colores" id="colores"></div>
+
+        <label for="grosor" data-t="l_grosor">El grosor del trazo</label>
+        <select id="grosor">
+          <option value="fino" data-t="o_fino">Fino</option>
+          <option value="medio" data-t="o_medio">Medio</option>
+          <option value="grueso" data-t="o_grueso">Grueso</option>
+        </select>
+
+        <label for="desvanecido" data-t="l_desvanecido">Cuánto tarda en volver al negro</label>
+        <select id="desvanecido">
+          <option value="5" data-t="o_5">5 segundos</option>
+          <option value="15" data-t="o_15">15 segundos</option>
+          <option value="30" data-t="o_30">30 segundos</option>
+          <option value="60" data-t="o_60">1 minuto</option>
+          <option value="120" data-t="o_120">2 minutos</option>
+          <option value="300" data-t="o_300">5 minutos</option>
+        </select>
+        <p class="gl-nota" data-t="nota">El trazo brilla fuerte al principio, baja rápido y se queda tenue la
+        mayor parte del tiempo. Cuando la pantalla se atenúa queda solo la hora y lo que brillaba se borra.
+        Mientras algo brilla la esfera se dibuja hasta 25 veces por segundo; todo en negro, no dibuja nada.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Touch glow",
+    bajada: "A black screen with only the time. Wherever you touch or drag a finger a neon trace lights up and fades by itself, like a UV lamp on photoreactive paper: a flash, the colour, and a dim glow that lasts until it is black again.",
+    pie: "Draw here with the mouse or a finger.",
+    l_color: "The neon's colour",
+    c_verde: "Green", c_cian: "Cyan", c_azul: "Blue", c_violeta: "Violet",
+    c_magenta: "Magenta", c_rojo: "Red", c_naranja: "Orange", c_arcoiris: "Rainbow",
+    l_grosor: "The trace's width", o_fino: "Fine", o_medio: "Medium", o_grueso: "Thick",
+    l_desvanecido: "How long until it is black again",
+    o_5: "5 seconds", o_15: "15 seconds", o_30: "30 seconds", o_60: "1 minute", o_120: "2 minutes", o_300: "5 minutes",
+    nota: "A trace glows strongly at first, drops quickly and stays dim for most of the time. When the screen dims only the time is left and what was glowing is cleared. While something glows the face is drawn up to 25 times a second; all black, it draws nothing.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Touch glow",
+    bajada: "Ein schwarzer Bildschirm, nur mit der Uhrzeit. Wo du tippst oder den Finger ziehst, leuchtet eine Neonspur auf und verblasst von selbst, wie eine UV-Lampe auf fotoreaktivem Papier: ein Aufblitzen, die Farbe und ein schwaches Nachleuchten, bis alles wieder schwarz ist.",
+    pie: "Zeichne hier mit der Maus oder dem Finger.",
+    l_color: "Die Farbe des Neons",
+    c_verde: "Grün", c_cian: "Cyan", c_azul: "Blau", c_violeta: "Violett",
+    c_magenta: "Magenta", c_rojo: "Rot", c_naranja: "Orange", c_arcoiris: "Regenbogen",
+    l_grosor: "Die Breite der Spur", o_fino: "Fein", o_medio: "Mittel", o_grueso: "Dick",
+    l_desvanecido: "Wie lange es dauert, bis alles wieder schwarz ist",
+    o_5: "5 Sekunden", o_15: "15 Sekunden", o_30: "30 Sekunden", o_60: "1 Minute", o_120: "2 Minuten", o_300: "5 Minuten",
+    nota: "Eine Spur leuchtet zuerst hell, fällt schnell ab und bleibt dann die meiste Zeit schwach. Wenn der Bildschirm gedimmt wird, bleibt nur die Uhrzeit, und was leuchtete, wird gelöscht. Solange etwas leuchtet, wird das Zifferblatt bis zu 25-mal pro Sekunde gezeichnet; alles schwarz, zeichnet es nichts.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  c_verde: "Verde", c_cian: "Cian", c_azul: "Azul", c_violeta: "Violeta",
+  c_magenta: "Magenta", c_rojo: "Rojo", c_naranja: "Naranja", c_arcoiris: "Arcoíris"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_glow.cfg";       /* beside the face, in the flash */
+/* the same neons as face_glow.c's COL_RGB */
+const COLORES = {
+  verde: 0x39FF6A, cian: 0x00E6FF, azul: 0x2F6BFF, violeta: 0x9A4DFF,
+  magenta: 0xFF2FD2, rojo: 0xFF2A48, naranja: 0xFF8A1C, arcoiris: null
+};
+let cfg = { color: "verde", grosor: "medio", desvanecido: 30 };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "color=" + cfg.color + "\ngrosor=" + cfg.grosor + "\ndesvanecido=" + cfg.desvanecido + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (leido.color in COLORES) cfg.color = leido.color;
+  if (["fino", "medio", "grueso"].includes(leido.grosor)) cfg.grosor = leido.grosor;
+  const s = parseInt(leido.desvanecido, 10);
+  if ([5, 15, 30, 60, 120, 300].includes(s)) cfg.desvanecido = s;
+  $("grosor").value = cfg.grosor;
+  $("desvanecido").value = String(cfg.desvanecido);
+  aplicar();
+}
+
+function hex(rgb) { return "#" + rgb.toString(16).padStart(6, "0"); }
+
+for (const id of Object.keys(COLORES)) {
+  const b = document.createElement("button");
+  b.className = "gl-color";
+  b.dataset.id = id;
+  const m = document.createElement("span");
+  m.className = "gl-muestra";
+  m.style.background = COLORES[id] === null
+    ? "conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
+    : "radial-gradient(circle, #fff 0 18%, " + hex(COLORES[id]) + " 42%, " + hex(COLORES[id]) + "33 72%, transparent 74%)";
+  const n = document.createElement("span");
+  n.dataset.t = "c_" + id;
+  b.append(m, n);
+  b.onclick = () => { cfg.color = id; aplicar(); };
+  $("colores").appendChild(b);
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='c_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("grosor").onchange = () => { cfg.grosor = $("grosor").value; aplicar(); };
+$("desvanecido").onchange = () => { cfg.desvanecido = parseInt($("desvanecido").value, 10); };
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* face_glow.c's model, at its half resolution: a phase per cell on the
+ * afterglow curve, a profile across the stroke, a colour table. */
+const SW = 184, SH = 224, U_END = 4095, NHUE = 64, RES = 4;
+const CORE = { fino: 1.4, medio: 2.3, grueso: 3.6 };
+const u = new Uint16Array(SW * SH).fill(U_END);
+const hue = new Uint8Array(SW * SH);
+const curva = new Uint8Array(U_END + 1), inv = new Uint16Array(256);
+let perfil = [], alcance = 0, lut = [];
+
+(function () {
+  for (let i = 0; i <= U_END; i++) {
+    const s = i / U_END;
+    const b = s >= 1 ? 0 : 0.5 * Math.exp(-s / 0.035) + 0.5 * Math.pow(1 - s, 1.8);
+    curva[i] = Math.max(0, Math.min(255, Math.round(b * 255)));
+  }
+  curva[U_END] = 0;
+  let k = 0;
+  for (let b = 255; b >= 0; b--) {
+    while (k < U_END && curva[k] > b) k++;
+    inv[b] = k;
+  }
+})();
+
+function tono(h) {
+  const f = h * 6 / NHUE, i = Math.floor(f), t = f - i;
+  const c = [[1, t, 0], [1 - t, 1, 0], [0, 1, t], [0, 1 - t, 1], [t, 0, 1], [1, 0, 1 - t]][i % 6];
+  return (Math.floor(c[0] * 255) << 16) | (Math.floor(c[1] * 255) << 8) | Math.floor(c[2] * 255);
+}
+
+function aplicar() {
+  for (const b of document.querySelectorAll(".gl-color")) b.classList.toggle("sel", b.dataset.id === cfg.color);
+  lut = [];
+  for (let h = 0; h < NHUE; h++) {
+    const rgb = cfg.color === "arcoiris" ? tono(h) : COLORES[cfg.color];
+    const nr = (rgb >> 16) & 255, ng = (rgb >> 8) & 255, nb = rgb & 255;
+    const fila = new Uint8Array(256 * 3);
+    for (let l = 0; l < 256; l++) {
+      const b = l / 255, k = Math.min(1, b / 0.7);
+      let w = Math.max(0, Math.min(1, (b - 0.68) / 0.32));
+      w = w * (2 - w) * 0.9;
+      fila[l * 3] = nr * k * (1 - w) + 255 * w;
+      fila[l * 3 + 1] = ng * k * (1 - w) + 255 * w;
+      fila[l * 3 + 2] = nb * k * (1 - w) + 255 * w;
+    }
+    lut.push(fila);
+  }
+  const rc = CORE[cfg.grosor], rh = rc * 3.5 + 5;
+  alcance = rh;
+  perfil = [];
+  for (let i = 0; i <= 24 * RES; i++) {
+    const d = i / RES, e0 = rc * 0.45;
+    let core = 1;
+    if (d > e0) { const t = Math.min(1, (d - e0) / (rc - e0)); core = 1 - t * t * (3 - 2 * t); }
+    const q1 = d / (rc + 2.5), q2 = d / (rh * 0.55);
+    const halo = 0.52 * Math.exp(-q1 * q1) + 0.2 * Math.exp(-q2 * q2);
+    perfil.push(d >= rh ? 0 : Math.round(Math.max(core, halo) * 255));
+  }
+}
+
+function hueAhora() { return Math.floor(performance.now() / (4000 / NHUE)) % NHUE; }
+
+/* a segment in the canvas' cells, as deposit() */
+function depositar(ax, ay, bx, by, h) {
+  const r = alcance, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - r)), x1 = Math.min(SW, Math.ceil(Math.max(ax, bx) + r));
+  const y0 = Math.max(0, Math.floor(Math.min(ay, by) - r)), y1 = Math.min(SH, Math.ceil(Math.max(ay, by) + r));
+  for (let y = y0; y < y1; y++) {
+    const py = y + 0.5 - ay;
+    for (let x = x0; x < x1; x++) {
+      const px = x + 0.5 - ax;
+      let t = l2 > 1e-6 ? (px * dx + py * dy) / l2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = px - t * dx, ey = py - t * dy, d2 = ex * ex + ey * ey;
+      if (d2 >= r * r) continue;
+      const p = perfil[Math.min(perfil.length - 1, Math.floor(Math.sqrt(d2) * RES))];
+      const i = y * SW + x;
+      if (p <= curva[u[i]]) continue;
+      u[i] = inv[p];
+      hue[i] = h;
+    }
+  }
+}
+
+const lienzo = $("previa"), ctx = lienzo.getContext("2d");
+const img = ctx.createImageData(SW, SH);
+let ultimo = performance.now(), acc = 0, dedo = null;
+
+function punto(e) {
+  const r = lienzo.getBoundingClientRect();
+  return [(e.clientX - r.left) * SW / r.width, (e.clientY - r.top) * SH / r.height];
+}
+lienzo.addEventListener("pointerdown", (e) => {
+  lienzo.setPointerCapture(e.pointerId);
+  dedo = punto(e);
+  depositar(dedo[0], dedo[1], dedo[0], dedo[1], hueAhora());
+});
+lienzo.addEventListener("pointermove", (e) => {
+  if (!dedo) return;
+  const p = punto(e);
+  depositar(dedo[0], dedo[1], p[0], p[1], hueAhora());
+  dedo = p;
+});
+for (const ev of ["pointerup", "pointercancel"]) lienzo.addEventListener(ev, () => { dedo = null; });
+
+function cuadro(ahora) {
+  const fade = cfg.desvanecido * 1000;
+  acc += Math.min(ahora - ultimo, fade) * U_END;
+  ultimo = ahora;
+  const du = Math.floor(acc / fade);
+  acc -= du * fade;
+  const d = img.data;
+  for (let i = 0; i < SW * SH; i++) {
+    if (u[i] < U_END && du) u[i] = Math.min(U_END, u[i] + du);
+    const l = curva[u[i]], f = lut[hue[i]];
+    d[i * 4] = f[l * 3]; d[i * 4 + 1] = f[l * 3 + 1]; d[i * 4 + 2] = f[l * 3 + 2]; d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  /* the time over it, with the face's dark halo */
+  const h = new Date();
+  const hora = String(h.getHours()).padStart(2, "0") + ":" + String(h.getMinutes()).padStart(2, "0");
+  ctx.font = "600 44px Montserrat, system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
+  ctx.fillStyle = "#f2f2f2";
+  ctx.fillText(hora, SW / 2, SH / 2);
+  ctx.shadowBlur = 0;
+  requestAnimationFrame(cuadro);
+}
+
+aos.init(TR).then(async () => {
+  nombres();
+  aplicar();
+  await leerCfg();
+  /* a first stroke, so the preview shows something */
+  for (let i = 0; i < 40; i++) {
+    const t0 = i / 40, t1 = (i + 1) / 40;
+    const f = (t) => [20 + t * 144, 62 + 22 * Math.sin(t * 2 * Math.PI)];
+    const [ax, ay] = f(t0), [bx, by] = f(t1);
+    depositar(ax, ay, bx, by, (i * 1.5) % NHUE | 0);
+  }
+  requestAnimationFrame(cuadro);
+});
+</script>
+</body>
+</html>

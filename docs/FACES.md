@@ -61,6 +61,7 @@ in `faces/face_hello`.
 | **Network radar** (`face.radar`) | the time at the centre of a sonar whose sweep shows the WiFi networks and the Bluetooth devices around as blips | A blip's distance from the centre is its signal (-35 dBm near the time, -90 at the rim) and its shape what it is: a diamond a network, a dot a phone, a square a computer, a triangle headphones, a ring a watch or a band, a small dot a tag, a small square a sensor; the angle is the address's hash, so a device keeps its place. A blip lights up as the line crosses it and dims over the turn; a new one appears when the line first reaches it, one no longer heard goes out as the line passes. **It scans only lit and in view**: once on waking, then every 1, 2, 5 or 10 minutes while lit, the WiFi (`aos_hal_net_scan_start`, in a task of the firmware's own; v0.23.0 or later) and then 6 s of passive Bluetooth at a quarter duty, never both at once, never turning a radio on, never dimmed; **a tap** looks again. Six colour sets or any three, WiFi, Bluetooth or both and the interval on its page, `/face_radar`; 12 frames a second, or 25. Dimmed, the last blips still in grey and the time ([its README](../faces/face_radar/README.md)). |
 | **Step garden** (`face.jardin`) | a plant in a pot that grows with the day's steps, under the time | A seed at midnight sprouts with the first steps and adds height and leaves as you walk; at the goal (the watch's, from Activity, or one of its own) it flowers, past half again a second flower opens. Still for an hour (by default) in the day's hours it wilts a little, and a few steps bring it back; at night it sleeps under the Moon. At the day's end it goes on a **shelf of the last six days**, kept in the NVS; **a tap** on a pot shows that day's steps, on the plant today's against the goal. A sunflower, a bonsai or a cactus, its colours, the goal, the wilting, the night and a gentle sway (4 fps) on its page, `/face_jardin`. Dimmed, the time in grey and the plant a dim silhouette ([its README](../faces/face_jardin/README.md)). |
 | **Notification orbit** (`face.avisos`) | the time as a sun, and every iPhone notification still on the watch's list a planet going round it | One planet an app, in the app's colour (WhatsApp green, Mail blue, Calendar red...), bigger the more it has, each notification after the first a moon of its own; the planets keep their place and **turn slowly**, the inner ones faster. **The phone's battery is a moon** on the outer track, lit as much as it is full, red under 20 %. With nothing waiting it is a quiet system: the sun, the stars and that moon. **A tap on a planet** says what it is (the app, how many, the latest title), on the moon the battery, on the sun how many there are; it only reads the list, reading and deleting are still the notification centre's. Solar system, neon or minimal, the sun's and the orbits' colours and one colour for every planet on its page, `/face_avisos`; 12 frames a second, 24 with "smoother". Dimmed, the time in grey and a dim dot for each planet ([its README](../faces/face_avisos/README.md)). |
+| **Touch glow** (`face.glow`) | the time alone on black, and neon traces wherever a finger touches or drags | **Touch or drag a finger** and a neon trace lights under it, a white-hot core in a soft halo, that fades by itself like a mark a UV lamp leaves on photoreactive paper: quickly at first, then lingering dim until only the time is left. A stroke that sets off sideways is the face's at once; one that sets off up or down waits 120 ms, so the launcher and the control centre still open with a quick swipe; a finger held still is the picker. The neon (green, cyan, blue, violet, magenta, red, orange, or a rainbow that turns with time), the width and how long a trace lasts (5 s to 5 min) on its page, `/face_glow`; up to 25 frames a second while something glows, nothing at all once it is black. Dimmed, the time in grey ([its README](../faces/face_glow/README.md)). |
 
 ### Home's list
 
@@ -220,6 +221,20 @@ never takes a notification off the list. The stars, the sun and the orbits
 are drawn once into a buffer in PSRAM; a frame redraws only the bodies that
 moved half a scene pixel, in their old and new boxes, so a still system
 draws nothing.
+
+### Touch glow's file
+
+<img src="img/face-glow-desvanecido.png" width="760" alt="Touch glow: three strokes fading over 15 s">
+
+Touch glow's settings are `face_glow.cfg` beside the face, `key=value` lines
+written by its page: `color` (`verde`, `cian`, `azul`, `violeta`, `magenta`,
+`rojo`, `naranja`, `arcoiris`), `grosor` (`fino`, `medio`, `grueso`) and
+`desvanecido` (seconds: `5`, `15`, `30`, `60`, `120`, `300`); the face reads
+it when it is made, when the screen lights and every 10 s while it is lit.
+It keeps nothing else: what glows is cleared when the screen dims. The glow
+is a phase per half-resolution cell on one afterglow curve, in PSRAM; the
+fade walks only the rows' lit spans and shows only the rows that changed,
+so a black screen draws nothing.
 
 ## Choosing one
 

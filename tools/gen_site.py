@@ -146,6 +146,8 @@ FACE_EXTRAS = {
                     ("face-jardin-plantas.png", "The bonsai and the cactus: growing, in flower, asleep")],
     "face.avisos": [("face-avisos-estilos.png", "The three styles: solar system, neon and minimal"),
                     ("face-avisos-variantes.png", "A tap on a planet, on the moon and on the sun; no notifications; dimmed")],
+    "face.glow": [("face-glow-desvanecido.png", "Three strokes fading over 15 s: white-hot, neon, dimmer and thinner, a faint trace"),
+                  ("face-glow-variantes.png", "The rainbow, fine cyan, thick magenta, orange, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
