@@ -146,6 +146,8 @@ FACE_EXTRAS = {
                     ("face-jardin-plantas.png", "The bonsai and the cactus: growing, in flower, asleep")],
     "face.avisos": [("face-avisos-estilos.png", "The three styles: solar system, neon and minimal"),
                     ("face-avisos-variantes.png", "A tap on a planet, on the moon and on the sun; no notifications; dimmed")],
+    "face.mundo": [("face-mundo-estilos.png", "The three styles: realistic, minimal and neon"),
+                   ("face-mundo-variantes.png", "The June solstice with New York and Sydney, the March equinox centred on Greenwich, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
