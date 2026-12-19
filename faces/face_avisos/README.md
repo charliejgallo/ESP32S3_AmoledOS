@@ -138,13 +138,3 @@ proportions): with four apps and nine notifications, 12 frames a second and
 (twelve planets, the largest bands), at 12 and 24 frames a second; the
 internal heap beside them; and that the app names the real iPhone sends
 (the end of each bundle id) get their colours.
-
-## For the general README
-
-**Notification orbit** (`face.avisos`): the time is a sun and every iPhone
-notification still on the watch's list a planet going round it, in its app's
-colour, the ones of the same app as its moons; the phone's battery is a moon
-with its phase. A tap on a planet says what it is. Solar system, neon or
-minimal, and the colours, on its page.
-
-| <img src="docs/img/face-avisos.png" width="120"> | **Notification orbit** | the unread notifications as planets round the time, the phone's battery as a moon | `face_avisos.so` |

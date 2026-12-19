@@ -157,19 +157,3 @@ scan stopped, what was heard kept), English, German and the pseudo-language.
 
 **Development switches** (simulator only; `getenv()` is NULL on the board):
 `RADAR_SWEEP=<deg>` sets where the line starts (0 = up, clockwise).
-
-## For the general README
-
-A paragraph:
-
-> **Network radar** (`face.radar`): the time at the centre of a sonar screen
-> whose sweep shows the WiFi networks and Bluetooth devices around as blips,
-> nearer the centre the stronger the signal, shaped by what they are
-> (network, phone, computer, headphones, watch, tag, sensor). It scans only
-> with the screen lit and the face in view, once on waking and then every
-> few minutes, never continuously and never dimmed. Colours, what it shows
-> and how often it looks on its page, `/face_radar`.
-
-The row of the faces' table:
-
-| **Network radar** (`face.radar`) | the time in a sonar that shows the WiFi networks and Bluetooth devices around | Distance is the signal, the shape what the device is; scans only lit, on waking and every few minutes. Colours, sources and interval on its page, `/face_radar`. |

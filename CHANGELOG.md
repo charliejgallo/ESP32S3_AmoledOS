@@ -3,6 +3,20 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+- **Built with ESP-IDF 5.5.7** (and its esp-14.4.0 compiler). The symbol
+  table the apps see is unchanged, so every app keeps loading.
+  `tools/build_apps.sh` configures an app again when its build was made with
+  another compiler.
+- **A WiFi scan in the background** for code that cannot wait or own a task:
+  `aos_hal_net_scan_start()` and `aos_hal_net_scan_result()`. The simulator
+  gets network scans too, with made-up networks.
+- **Three watchfaces that look around:** Radar (WiFi networks and Bluetooth
+  devices on a sonar; needs this firmware), Jardín de pasos (a plant that
+  grows with the day's steps) and Órbita (the iPhone's notifications as
+  planets round the time).
+
 ## v0.22.0 — 2026-12-10
 
 **Python, two emulators and nine watchfaces.** MicroPython runs scripts

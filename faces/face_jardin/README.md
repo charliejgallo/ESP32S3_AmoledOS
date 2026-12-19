@@ -130,13 +130,3 @@ Development switches, read with `getenv()` (always NULL on the watch):
 ```bash
 AOS_SIM_FACE=face.jardin JARDIN_PASOS=7000+200 ./build/amoledos_sim
 ```
-
-## For the general README
-
-**Step garden** (`face.jardin`): a plant in a pot that grows with the day's
-steps, from a seed at midnight to a flower at the goal, wilting a little if
-you sit still for long and sleeping at night; the last six days stay on a
-shelf of small pots under it. A sunflower, a bonsai or a cactus, its colours,
-the goal (the watch's or its own) and the wilting from its page.
-
-| <img src="docs/img/face-jardin.png" width="120"> | **Step garden** | a plant that grows with the day's steps and flowers at the goal, with a shelf of the last six days |

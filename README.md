@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Thirty-four watchfaces — twenty-seven of
+368x448 AMOLED you can hold in your hand. Thirty-seven watchfaces — thirty of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, sixty-six more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are twenty-seven, most of them moved by the accelerometer.
+without a card. There are thirty, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -201,6 +201,24 @@ and Criatura about 25 % at 12–14 frames a second, Lámpara de lava 32–46 %.
 |---|---|---|---|---|
 | <img src="docs/img/face-esqueleto.png" width="110"> | <img src="docs/img/face-pendulo.png" width="110"> | <img src="docs/img/face-lava.png" width="110"> | <img src="docs/img/face-zen.png" width="110"> | <img src="docs/img/face-criatura.png" width="110"> |
 | [esqueleto](faces/face_esqueleto/README.md) | [péndulo](faces/face_pendulo/README.md) | [lámpara de lava](faces/face_lava/README.md) | [jardín zen](faces/face_zen/README.md) | [criatura](faces/face_criatura/README.md) |
+
+**v0.23.0: three that look around.** **Radar**, a sonar screen whose sweep
+shows the WiFi networks and Bluetooth devices around as blips, nearer the
+centre the stronger the signal and shaped by what they are; it scans only
+with the screen lit, once on waking and then every few minutes, never
+dimmed. **Jardín de pasos**, a plant that grows with the day's steps from a
+seed at midnight to a flower at the goal, wilts a little if you sit still
+for long, and keeps the last six days on a shelf of small pots. **Órbita**,
+the time as a sun with every iPhone notification still on the watch as a
+planet in its app's colour, and the phone's battery as a moon with its
+phase. Measured on the board: Órbita 0–1 % of the time (no phone near),
+Jardín 6–9 % at 3 frames a second, Radar 24–29 % at 11, and six changes of
+face in the middle of a scan without a hitch.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/face-radar.png" width="110"> | <img src="docs/img/face-jardin.png" width="110"> | <img src="docs/img/face-avisos.png" width="110"> |
+| [radar](faces/face_radar/README.md) | [jardín de pasos](faces/face_jardin/README.md) | [órbita](faces/face_avisos/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.
