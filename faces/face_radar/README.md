@@ -124,33 +124,36 @@ lines; the face reads it when it is made, when the screen lights and every
 | `intervalo` | minutes between scans while lit: `0` (only on waking), `1`, `2`, `5`, `10` |
 | `fluida` | `1` for 25 frames a second, `0` for 12 |
 
-## What the simulator showed, and what to measure on the watch
+## What was measured, and what is left
 
-Tried only in the simulator, whose scans are its own: nine test networks
-for the WiFi (`sim/hal_sim.c`, 1.5 s, the signals a little different every
-time), and for the Bluetooth `sim/ble_sim.c`'s neighbourhood (phones,
-AirPods, a Mac, a mouse, a watch, thermometers, beacons). Seen there: the sweep and its trail, the blips
-appearing as the line reaches them, the six colour sets, WiFi only and
-Bluetooth only, the page saving and the face picking it up lit within 10 s,
-dimming in the middle of the Bluetooth window (the scan stopped, what was
-heard kept), English, German and the pseudo-language.
+**On the watch** (2026-12-19, the firmware with the background WiFi scan,
+the Bluetooth off), from `/api/status`:
 
-To measure on the watch, with `/api/status`:
+- `face_fps` 11 at the default 12 frames a second, `face_busy` 24-29 %;
+  internal heap 139-154 KB.
+- A real scan found nine networks and drew them where they belong.
+- Six changes of face in the middle of a scan (0.4 to 0.9 s after waking),
+  and NES opened with a scan under way: no restart, no new errors in the
+  log, and the WiFi stayed connected throughout.
 
-- `face_fps` and `face_busy` at 12 fps and with "smoother": the trail's rows
-  are up to the whole height when the line is near vertical and about a
-  third when it is horizontal.
-- `heap` (internal) with the face on, and **during a WiFi scan** (the
-  firmware's scan task and whatever the scan itself takes).
-- **The battery:** `%/h` lit with the face on and scans every 2 minutes,
-  against the same with "only on waking", and against Lava or Digital lit.
-- **Coexistence:** the WiFi and the link with the iPhone (notifications, the
-  music) during and after a scan; that the WiFi stays connected through it.
-- That opening an app or changing faces in the middle of a WiFi scan is
-  instant, and that the next scan does not show the last one's networks.
-- That real devices are classified sensibly (iPhones, AirPods, a Mac, a
-  Garmin or a Mi Band...), and that the RSSI range (-35 to -90 dBm) fills the
-  radar in a real house.
+**In the simulator**, whose scans are its own (nine test networks for the
+WiFi in `sim/hal_sim.c`, 1.5 s; for the Bluetooth `sim/ble_sim.c`'s
+neighbourhood of phones, AirPods, a Mac, a mouse, a watch, thermometers and
+beacons): the sweep and its trail, the blips appearing as the line reaches
+them, the six colour sets, WiFi only and Bluetooth only, the page saving and
+the face picking it up lit within 10 s, dimming in the middle of a scan (the
+scan stopped, what was heard kept), English, German and the pseudo-language.
+
+**Not measured yet:**
+
+- **The battery:** `%/h` lit with scans every 2 minutes against "only on
+  waking", and against Lava or Digital lit.
+- **The Bluetooth on the watch:** with the Bluetooth on, the six-second
+  window at a quarter duty, the link with the iPhone (notifications, the
+  music) during and after it, and whether real devices are classified
+  sensibly (iPhones, AirPods, a Mac, a Garmin or a Mi Band...).
+- `face_busy` with "smoother" (25 frames a second), and whether the RSSI
+  range (-35 to -90 dBm) fills the radar in a real house.
 
 **Development switches** (simulator only; `getenv()` is NULL on the board):
 `RADAR_SWEEP=<deg>` sets where the line starts (0 = up, clockwise).
