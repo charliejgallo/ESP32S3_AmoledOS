@@ -1332,6 +1332,16 @@ typedef struct {
  * failure. Blocks for a couple of seconds: call it from a task that can wait. */
 int aos_hal_net_scan(aos_wifi_ap_t *out, int max);
 
+/* The same scan in the background, for code that cannot wait or own a task
+ * (a watchface): start returns at once, false when the radio is off
+ * (aos_hal_net_enabled() false), a scan is already running, or it could not
+ * start. The scan runs in a task of the firmware's own, so the caller may go
+ * away meanwhile. result is -1 while it runs (or none was started); once it
+ * is done it fills up to max entries, returns how many (0: none found) and
+ * forgets them. Never blocks. (v0.23.0) */
+bool aos_hal_net_scan_start(void);
+int  aos_hal_net_scan_result(aos_wifi_ap_t *out, int max);
+
 /* --------------------------------------------------------------------------
  * Network survey
  *
