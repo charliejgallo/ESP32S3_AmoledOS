@@ -23,8 +23,10 @@
  * and the face is in view. One on waking (if the last was over a minute ago),
  * then every 1, 2, 5 or 10 minutes while the screen stays lit (its page;
  * "only on waking" too), and a tap asks for one (15 s apart at least). First
- * the WiFi, aos_hal_net_scan(), which blocks for a couple of seconds and so
- * runs in the HAL's worker; then six seconds of Bluetooth, passive, at a
+ * the WiFi, aos_hal_net_scan_start(), which runs in a task of the firmware's
+ * own while the face asks aos_hal_net_scan_result() five times a second (it
+ * says -1 until the networks are there, about 1.5 s); then six seconds of
+ * Bluetooth, passive, at a
  * quarter of the radio's time (aos_hal_ble_scan_*). Never the two at once. The
  * WiFi only if the WiFi is on and the Bluetooth only if it is on: the face
  * never turns a radio on. Dimmed, under an app, the launcher or the control
@@ -41,9 +43,10 @@
  * page (barrido, wifi, bt, mostrar, intervalo, fluida). Read when the face is
  * made, when the screen lights and every 10 s while lit.
  *
- * In the simulator, which has no aos_hal_net_scan, the WiFi scan is a made-up
- * neighbourhood (sim_net_scan below); the Bluetooth is the simulator's own
- * (sim/ble_sim.c). RADAR_SWEEP=<deg> sets where the line starts (0 = up).
+ * In the simulator both scans are the simulator's: nine networks of its own
+ * for the WiFi, sim/ble_sim.c's neighbourhood for the Bluetooth.
+ * RADAR_SWEEP=<deg> sets where the line starts (0 = up).
+ * Needs the firmware of v0.23.0 or later (aos_hal_net_scan_start).
  */
 #include "aos_watchface.h"
 #include "aos_theme.h"
@@ -143,16 +146,15 @@ typedef struct {
     uint8_t    gen;
     /* the scans */
     int        state;
-    bool       wake, aborted, started_worker, started_ble;
+    bool       wake, aborted, started_ble;
     uint32_t   last_scan, phase_t0;
     lv_timer_t *poll;
     aos_ble_adv_t rx[64];
     wres_t     wres[NWIFI];
-    aos_wifi_ap_t aps[NWIFI];   /* the worker's, until it is done */
+    aos_wifi_ap_t aps[NWIFI];
     bool       w_on, b_on;      /* the radios, looked at every few seconds */
     uint32_t   radio_ms;
-    volatile int  wn;
-    volatile bool wdone;
+    int        wn;
     /* the text */
     char       top_txt[48], stat_txt[64], hhmm[8], date[24];
 } radar_t;
@@ -859,51 +861,16 @@ static void apply_colours(radar_t *f)
 /* The scans                                                                  */
 /* -------------------------------------------------------------------------- */
 
-#ifdef AOS_SIM_BUILTIN
-/* The simulator has no aos_hal_net_scan: a made-up street of networks, each
- * a few dB different every time and the faint ones now and then missing.
- * The names are invented. */
-static int sim_net_scan(aos_wifi_ap_t *out, int max)
+/* The networks the scan found, into wres. */
+static void wifi_take(radar_t *f, int n)
 {
-    static const struct { const char *ssid; int rssi; bool secure; } NET[] = {
-        { "Casa", -38, true }, { "Casa_5G", -46, true }, { "Fibra-2F81", -61, true },
-        { "Depto 4B", -67, true }, { "Invitados", -55, false }, { "Telecentro-91a0", -72, true },
-        { "Kiosco", -79, false }, { "DIRECT-7c-Impresora", -58, true }, { "Movistar_44E1", -83, true },
-        { "Cafe del barrio", -86, false }, { "TP-Link_3A2C", -75, true }, { "Hotspot de Ana", -64, true },
-        { "Oficina", -88, true }, { "Claro_FB12", -91, true },
-    };
-    static uint32_t seed = 0x1234567u;
-    aos_hal_worker_sleep(1800);
-    int n = 0;
-    for (size_t i = 0; i < sizeof(NET) / sizeof(NET[0]) && n < max; i++) {
-        int r = NET[i].rssi + (int)(fc_rand(&seed) % 7) - 3;
-        if (r < -85 && fc_rand(&seed) % 3 == 0) continue;
-        snprintf(out[n].ssid, sizeof(out[n].ssid), "%s", NET[i].ssid);
-        out[n].rssi = r;
-        out[n].secure = NET[i].secure;
-        n++;
-    }
-    return n;
-}
-#define NET_SCAN sim_net_scan
-#else
-#define NET_SCAN aos_hal_net_scan
-#endif
-
-/* In the HAL's worker: the WiFi scan blocks for a couple of seconds. It only
- * fills the face's own array and raises a flag; the LVGL side reads them. */
-static void wifi_job(void *arg)
-{
-    radar_t *f = arg;
-    aos_wifi_ap_t *aps = f->aps;
-    int n = NET_SCAN(aps, NWIFI);
     for (int i = 0; i < n && i < NWIFI; i++) {
-        memcpy(f->wres[i].ssid, aps[i].ssid, sizeof(f->wres[i].ssid));
-        f->wres[i].rssi = aps[i].rssi;
-        f->wres[i].secure = aps[i].secure;
+        memcpy(f->wres[i].ssid, f->aps[i].ssid, sizeof(f->wres[i].ssid));
+        f->wres[i].ssid[sizeof(f->wres[i].ssid) - 1] = '\0';
+        f->wres[i].rssi = f->aps[i].rssi;
+        f->wres[i].secure = f->aps[i].secure;
     }
-    f->wn = n;
-    f->wdone = true;
+    f->wn = LV_MIN(n, NWIFI);
 }
 
 static void wifi_apply(radar_t *f)
@@ -1018,10 +985,11 @@ static void scan_start(radar_t *f)
     f->wake = false;
     f->state = SC_IDLE;
     if ((f->cfg.show & SRC_WIFI) && aos_hal_net_enabled()) {
-        f->wdone = false;
+        /* a result left over from a scan this face started before it was
+         * last taken down is not this scan's */
+        aos_hal_net_scan_result(f->aps, NWIFI);
         f->wn = 0;
-        if (aos_hal_worker_start("radar", wifi_job, f, 6144)) {
-            f->started_worker = true;
+        if (aos_hal_net_scan_start()) {
             f->state = SC_WIFI;
             f->phase_t0 = now_ms();
         }
@@ -1030,7 +998,7 @@ static void scan_start(radar_t *f)
         ble_begin(f);
     }
     if (f->state == SC_IDLE) {
-        /* nothing could start (both radios off, or the worker busy) */
+        /* nothing could start (both radios off, or a scan already running) */
         f->last_scan = now_ms() | 1;
         texts(f, false);
         return;
@@ -1049,10 +1017,15 @@ static void poll_cb(lv_timer_t *t)
         f->aborted = true;
     }
     if (f->state == SC_WIFI) {
-        if (!f->wdone) return;      /* the worker cannot be hurried */
-        aos_hal_worker_stop();
-        f->started_worker = false;
-        if (f->wn >= 0) wifi_apply(f);
+        int n = aos_hal_net_scan_result(f->aps, NWIFI);
+        if (n < 0) {
+            /* still running; the firmware's task ends it by itself, so a face
+             * cut short only stops waiting (after 10 s, something is wrong) */
+            if (f->aborted || now_ms() - f->phase_t0 > 10000) scan_end(f);
+            return;
+        }
+        wifi_take(f, n);
+        wifi_apply(f);
         if (!ble_begin(f)) {
             scan_end(f);
         }
@@ -1201,15 +1174,6 @@ static void destroy(void *ctx)
     }
     if (f->started_ble) {
         aos_hal_ble_scan_stop();
-    }
-    if (f->started_worker) {
-        /* the module goes right after this: the worker must be out of its
-         * code first. aos_hal_net_scan cannot be interrupted; it takes a
-         * couple of seconds at most. */
-        for (int waited = 0; !f->wdone && waited < 8000; waited += 10) {
-            aos_hal_worker_sleep(10);
-        }
-        aos_hal_worker_stop();
     }
     fk_deinit(&f->k);
     free(f->bg);

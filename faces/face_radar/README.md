@@ -47,9 +47,11 @@ scans continuously:
   the screen stays lit (2 by default), or never ("only on waking"). Between
   scans the sweep animates the last results.
 - **First the WiFi, then the Bluetooth, never both at once.** The WiFi is
-  `aos_hal_net_scan()`, which blocks for a couple of seconds and so runs in
-  the HAL's worker (the face fills its own array and raises a flag; the LVGL
-  side reads them). Then six seconds of Bluetooth, **passive** (no scan
+  `aos_hal_net_scan_start()`, which runs in a task of the firmware's own
+  (born for the scan, gone when it ends) while the face asks
+  `aos_hal_net_scan_result()` five times a second: -1 until the networks are
+  there, about a second and a half. It does not take the apps' one worker,
+  and the face may be unloaded at any moment. Then six seconds of Bluetooth, **passive** (no scan
   requests: names are not needed) at a **quarter of the radio's time**
   (`aos_hal_ble_scan_start(false, 25)`), each device at the average of what
   it was heard at.
@@ -60,12 +62,12 @@ scans continuously:
 - **Dimmed, under an app, the launcher or the control centre, a scan under
   way is cut short**: a timer of the face's own, alive only while it scans,
   checks `aos_watchface_live()` five times a second and stops the
-  Bluetooth. The WiFi scan cannot be interrupted; it ends by itself and its
-  networks are kept. Dimmed nothing is ever scanned.
-- `destroy()` stops the Bluetooth and, if the WiFi scan is still running,
-  waits for it (a couple of seconds at most) before `aos_hal_worker_stop()`:
-  the module is unloaded right after, and the worker must be out of its
-  code.
+  Bluetooth. A WiFi scan under way is left to the firmware's task, which ends
+  it by itself; the face only stops waiting, and throws away what it left
+  before starting the next one. Dimmed nothing is ever scanned.
+- `destroy()` stops the Bluetooth and the timer, and waits for nothing.
+- **It needs the firmware of v0.23.0 or later**, the first that lends
+  `aos_hal_net_scan_start()` and `aos_hal_net_scan_result()`.
 
 ## How it is drawn
 
@@ -87,8 +89,7 @@ Then `fk_show` sends only the rows that differ from the screen. The text is
 again only when they change. 12 frames a second (`frame_ms` 84), 25 with
 "smoother" (40, read when the face is mounted). Everything is PSRAM: the two
 buffers above, `face_clock.h`'s scene, work and canvas (~580 KB), about 750
-KB in all, nothing internal; the worker's stack (6 KB, internal) only for
-the two seconds of a WiFi scan.
+KB in all, nothing internal.
 
 **Dimmed:** black, the rim faint, the blips last seen as still grey shapes,
 the time in grey. No trail, no frames, no scans.
@@ -125,11 +126,10 @@ lines; the face reads it when it is made, when the screen lights and every
 
 ## What the simulator showed, and what to measure on the watch
 
-Tried only in the simulator, which has no `aos_hal_net_scan`: there the WiFi
-scan is a made-up street of fourteen networks (`sim_net_scan`, 1.8 s, a few
-dB different every time), and the Bluetooth is the simulator's own
-neighbourhood (`sim/ble_sim.c`: phones, AirPods, a Mac, a mouse, a watch,
-thermometers, beacons). Seen there: the sweep and its trail, the blips
+Tried only in the simulator, whose scans are its own: nine test networks
+for the WiFi (`sim/hal_sim.c`, 1.5 s, the signals a little different every
+time), and for the Bluetooth `sim/ble_sim.c`'s neighbourhood (phones,
+AirPods, a Mac, a mouse, a watch, thermometers, beacons). Seen there: the sweep and its trail, the blips
 appearing as the line reaches them, the six colour sets, WiFi only and
 Bluetooth only, the page saving and the face picking it up lit within 10 s,
 dimming in the middle of the Bluetooth window (the scan stopped, what was
@@ -141,14 +141,13 @@ To measure on the watch, with `/api/status`:
   are up to the whole height when the line is near vertical and about a
   third when it is horizontal.
 - `heap` (internal) with the face on, and **during a WiFi scan** (the
-  worker's 6 KB stack, and whatever the scan itself takes).
+  firmware's scan task and whatever the scan itself takes).
 - **The battery:** `%/h` lit with the face on and scans every 2 minutes,
   against the same with "only on waking", and against Lava or Digital lit.
 - **Coexistence:** the WiFi and the link with the iPhone (notifications, the
   music) during and after a scan; that the WiFi stays connected through it.
-- That opening an app during the two seconds of a WiFi scan works (the
-  face is suspended after the app is made; an app that starts its own
-  worker at once would find the HAL's one taken until the scan ends).
+- That opening an app or changing faces in the middle of a WiFi scan is
+  instant, and that the next scan does not show the last one's networks.
 - That real devices are classified sensibly (iPhones, AirPods, a Mac, a
   Garmin or a Mi Band...), and that the RSSI range (-35 to -90 dBm) fills the
   radar in a real house.
