@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Cielo de hoy</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Sky tonight face (docs/FACES.md). It writes one thing,
+     face_cielo.cfg in dir=faces, key=value lines:
+       lineas=1|0                  the constellations' lines
+       nombres=1|0                 the constellations' names
+       estrellas=1|0               the bright stars' names
+       planetas=1|0                the planets and their names
+       colores=reales|blancos|rojo the stars' own colours, all white, or
+                                   everything red (for the eyes in the dark)
+       campo=normal|amplio         100 or 150 degrees across
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a made-up corner of the sky round
+     Orion drawn the way face_cielo.c draws (at twice its scale), not tonight's sky. -->
+<style>
+  .fc-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fc-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fc-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fc-ajustes { width: 100%; }
+  .fc-ajustes label.t { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .fc-ajustes select { width: 100%; box-sizing: border-box; }
+  .fc-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .fc-check input { accent-color: var(--accent); }
+  .fc-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Cielo de hoy</h1></div>
+  <p class="sub" data-t="bajada">El cielo de verdad sobre tu ciudad en este momento, con la hora: las estrellas
+  con su brillo y su color, las constelaciones, los planetas y la Luna en su fase. Inclinando el reloj se mira
+  hacia otro lado. Se calcula en el reloj, sin red, para la ciudad elegida en Clima.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fc-arriba">
+      <canvas id="previa" class="fc-previa" width="184" height="224"></canvas>
+      <div class="fc-ajustes">
+        <label class="t" data-t="l_ver">Qué se ve</label>
+        <div class="fc-check"><input type="checkbox" id="lineas"><span data-t="g_lineas">Las líneas de las constelaciones</span></div>
+        <div class="fc-check"><input type="checkbox" id="nombres"><span data-t="g_nombres">Los nombres de las constelaciones</span></div>
+        <div class="fc-check"><input type="checkbox" id="estrellas"><span data-t="g_estrellas">Los nombres de las estrellas más brillantes</span></div>
+        <div class="fc-check"><input type="checkbox" id="planetas"><span data-t="g_planetas">Los planetas</span></div>
+
+        <label class="t" for="colores" data-t="l_colores">Los colores</label>
+        <select id="colores">
+          <option value="reales" data-t="o_reales">Los de cada estrella</option>
+          <option value="blancos" data-t="o_blancos">Estrellas blancas</option>
+          <option value="rojo" data-t="o_rojo">Todo en rojo, para mirar de noche sin encandilarse</option>
+        </select>
+
+        <label class="t" for="campo" data-t="l_campo">Cuánto cielo entra</label>
+        <select id="campo">
+          <option value="normal" data-t="o_normal">Normal: 100 grados de lado a lado</option>
+          <option value="amplio" data-t="o_amplio">Amplio: 150 grados, las constelaciones más chicas</option>
+        </select>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="l_como">Cómo se mira</h2>
+    <p class="fc-nota" data-t="como">El reloj no tiene brújula, así que supone que mirás hacia el ecuador: al
+    norte si estás en el hemisferio sur, al sur en el norte, que es por donde pasan la Luna y los planetas. Un
+    toque en la mitad izquierda o derecha de la pantalla gira 45 grados para ese lado, y el reloj lo recuerda.
+    Con el reloj derecho frente a vos se ve el horizonte; acostándolo boca arriba, el cielo sobre tu cabeza;
+    bajando el borde derecho o el izquierdo, el cielo hacia ese lado. Abajo dice hacia dónde mirás y a qué
+    altura.</p>
+    <p class="fc-nota" data-t="dia">De día el cielo es celeste, con el Sol y la Luna si están arriba; en el
+    crepúsculo aparecen primero las estrellas más brillantes. Sin ciudad elegida en Clima, la esfera lo pide.</p>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Sky tonight",
+    bajada: "The real sky over your city right now, with the time: the stars with their brightness and colour, the constellations, the planets and the Moon in its phase. Tilt the watch to look somewhere else. Worked out on the watch, offline, for the city chosen in Clima.",
+    l_ver: "What it shows", g_lineas: "The constellations' lines", g_nombres: "The constellations' names",
+    g_estrellas: "The brightest stars' names", g_planetas: "The planets",
+    l_colores: "The colours", o_reales: "Each star's own", o_blancos: "White stars",
+    o_rojo: "Everything in red, to look at it at night without losing your dark sight",
+    l_campo: "How much sky fits", o_normal: "Normal: 100 degrees across", o_amplio: "Wide: 150 degrees, the constellations smaller",
+    l_como: "How to look",
+    como: "The watch has no compass, so it assumes you face the equator: north in the southern hemisphere, south in the northern, which is where the Moon and the planets go. A tap on the left or the right half of the screen turns 45 degrees that way, and the watch remembers it. With the watch upright in front of you it shows the horizon; laid flat, face up, the sky above your head; lowering its right or its left edge, the sky that way. At the bottom it says where you are looking and how high.",
+    dia: "By day the sky is blue, with the Sun and the Moon if they are up; at dusk the brightest stars come out first. With no city chosen in Clima, the face asks for one.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ", n_orion: "Orion", n_can: "Canis Major", n_betel: "Betelgeuse", n_rigel: "Rigel",
+    n_sirio: "Sirius", n_jup: "Jupiter"
+  },
+  de: {
+    titulo: "Himmel heute",
+    bajada: "Der echte Himmel über deiner Stadt in diesem Moment, mit der Uhrzeit: die Sterne mit ihrer Helligkeit und Farbe, die Sternbilder, die Planeten und der Mond in seiner Phase. Neigt man die Uhr, sieht man woandershin. Auf der Uhr berechnet, ohne Netz, für die in Clima gewählte Stadt.",
+    l_ver: "Was es zeigt", g_lineas: "Die Linien der Sternbilder", g_nombres: "Die Namen der Sternbilder",
+    g_estrellas: "Die Namen der hellsten Sterne", g_planetas: "Die Planeten",
+    l_colores: "Die Farben", o_reales: "Die jedes Sterns", o_blancos: "Weiße Sterne",
+    o_rojo: "Alles in Rot, um nachts zu schauen, ohne geblendet zu werden",
+    l_campo: "Wie viel Himmel hineinpasst", o_normal: "Normal: 100 Grad von Rand zu Rand", o_amplio: "Weit: 150 Grad, die Sternbilder kleiner",
+    l_como: "Wie man schaut",
+    como: "Die Uhr hat keinen Kompass, also nimmt sie an, dass du zum Äquator schaust: nach Norden auf der Südhalbkugel, nach Süden auf der Nordhalbkugel, wo der Mond und die Planeten ziehen. Ein Tippen auf die linke oder rechte Hälfte dreht 45 Grad in diese Richtung, und die Uhr merkt es sich. Aufrecht vor dir zeigt sie den Horizont; flach mit dem Display nach oben den Himmel über dir; senkt man den rechten oder linken Rand, den Himmel dort. Unten steht, wohin du schaust und wie hoch.",
+    dia: "Tagsüber ist der Himmel blau, mit der Sonne und dem Mond, wenn sie oben sind; in der Dämmerung erscheinen zuerst die hellsten Sterne. Ohne in Clima gewählte Stadt bittet das Zifferblatt darum.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ", n_orion: "Orion", n_can: "Großer Hund", n_betel: "Beteigeuze", n_rigel: "Rigel",
+    n_sirio: "Sirius", n_jup: "Jupiter"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ", n_orion: "Orión", n_can: "Perro Mayor", n_betel: "Betelgeuse", n_rigel: "Rigel",
+  n_sirio: "Sirio", n_jup: "Júpiter"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_cielo.cfg";     /* beside the face, in the flash */
+let cfg = { lineas: true, nombres: true, estrellas: true, planetas: true, colores: "reales", campo: "normal" };
+
+function cfgTexto() {
+  return "lineas=" + (cfg.lineas ? 1 : 0) + "\nnombres=" + (cfg.nombres ? 1 : 0) +
+         "\nestrellas=" + (cfg.estrellas ? 1 : 0) + "\nplanetas=" + (cfg.planetas ? 1 : 0) +
+         "\ncolores=" + cfg.colores + "\ncampo=" + cfg.campo + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["lineas", "nombres", "estrellas", "planetas"]) cfg[k] = leido[k] !== "0";
+  cfg.colores = ["blancos", "rojo"].includes(leido.colores) ? leido.colores : "reales";
+  cfg.campo = leido.campo === "amplio" ? "amplio" : "normal";
+  for (const k of ["lineas", "nombres", "estrellas", "planetas"]) $(k).checked = cfg[k];
+  $("colores").value = cfg.colores;
+  $("campo").value = cfg.campo;
+  previa();
+}
+
+for (const k of ["lineas", "nombres", "estrellas", "planetas"]) {
+  $(k).onchange = () => { cfg[k] = $(k).checked; previa(); };
+}
+$("colores").onchange = () => { cfg.colores = $("colores").value; previa(); };
+$("campo").onchange = () => { cfg.campo = $("campo").value; previa(); };
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* A corner of the sky round Orion, as the face draws it at half scale: the
+ * stars (J2000 right ascension and declination, magnitude, B-V), the
+ * figure, a planet and the horizon. */
+const STARS = [
+  [88.79, 7.41, 0.50, 1.85, "n_betel"], [78.63, -8.20, 0.12, -0.03, "n_rigel"], [81.28, 6.35, 1.64, -0.22],
+  [86.94, -9.67, 2.06, -0.17], [85.19, -1.94, 1.77, -0.21], [84.05, -1.20, 1.69, -0.18],
+  [83.00, -0.30, 2.23, -0.22], [83.78, 9.93, 3.39, -0.16], [101.29, -16.72, -1.46, 0.00, "n_sirio"],
+  [95.67, -17.96, 1.98, -0.23], [104.66, -28.97, 1.50, -0.21], [107.10, -26.39, 1.83, 0.68],
+  [111.02, -29.30, 2.45, -0.08], [105.76, -23.83, 3.02, -0.12], [68.98, 16.51, 0.85, 1.54],
+  [83.18, -5.39, 2.77, -0.24], [74.64, 1.71, 3.69, -0.07], [72.46, 6.96, 3.19, 0.45]
+];
+const LINES = [[0, 4], [2, 6], [4, 5], [5, 6], [4, 3], [6, 1], [0, 7], [7, 2], [0, 2],
+               [8, 9], [8, 13], [13, 11], [11, 10], [11, 12]];
+const FAINT = [];
+(() => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 40; i++) FAINT.push([60 + r() * 60, -35 + r() * 50, 3.6 + r() * 0.8, r() * 1.4 - 0.2]); })();
+
+function bvRgb(bv) {
+  const T = [[-0.4, 150, 180, 255], [-0.2, 175, 200, 255], [0, 215, 225, 255], [0.3, 245, 245, 255],
+             [0.6, 255, 242, 225], [0.9, 255, 225, 185], [1.2, 255, 205, 150], [1.5, 255, 185, 120],
+             [1.9, 255, 170, 100]];
+  let i = 0;
+  while (i < T.length - 2 && bv > T[i + 1][0]) i++;
+  const t = Math.min(1, Math.max(0, (bv - T[i][0]) / (T[i + 1][0] - T[i][0])));
+  return [1, 2, 3].map((j) => T[i][j] + (T[i + 1][j] - T[i][j]) * t);
+}
+
+function tinte(c) {
+  if (cfg.colores !== "rojo") return c;
+  const l = Math.min(255, (c[0] * 77 + c[1] * 150 + c[2] * 29) / 256 * 1.25);
+  return [l, l / 14, 0];
+}
+const css = (c, a = 1) => "rgba(" + c.map(Math.round).join(",") + "," + a + ")";
+
+function previa() {
+  const ctx = $("previa").getContext("2d"), W = 184, H = 224;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  /* stereographic round (RA 92, Dec -8), east on the left as seen from
+   * below; twice the watch's scale, so that this small canvas shows it */
+  const f = cfg.campo === "amplio" ? 120 : 197, cx = W / 2, cy = 120;
+  const ra0 = 92 * Math.PI / 180, de0 = -8 * Math.PI / 180;
+  const pr = (ra, de) => {
+    ra *= Math.PI / 180; de *= Math.PI / 180;
+    const c = Math.sin(de0) * Math.sin(de) + Math.cos(de0) * Math.cos(de) * Math.cos(ra - ra0);
+    const k = 2 * f / (1 + c);
+    return [cx - k * Math.cos(de) * Math.sin(ra - ra0),
+            cy - k * (Math.cos(de0) * Math.sin(de) - Math.sin(de0) * Math.cos(de) * Math.cos(ra - ra0))];
+  };
+  const P = STARS.map((s) => pr(s[0], s[1]));
+  if (cfg.lineas) {
+    ctx.strokeStyle = css(tinte(cfg.colores === "rojo" ? [110, 40, 40] : [80, 115, 170]), 0.65);
+    ctx.lineWidth = 0.6;
+    for (const [a, b] of LINES) { ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke(); }
+  }
+  const estrella = (x, y, mag, bv) => {
+    const r = (0.65 + 0.62 * Math.min(6, Math.max(0, 3.6 - mag))) * 0.6 + 0.2;
+    const c = tinte(cfg.colores === "blancos" ? [235, 238, 245] : bvRgb(bv));
+    const inten = Math.min(1, Math.max(0.36, 0.42 + 0.17 * (4.6 - mag)));
+    if (mag < 1) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+      g.addColorStop(0, css(c, 0.3)); g.addColorStop(1, css(c, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = css(c, inten);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  };
+  for (const s of FAINT) { const [x, y] = pr(s[0], s[1]); estrella(x, y, s[2], s[3]); }
+  STARS.forEach((s, i) => estrella(P[i][0], P[i][1], s[2], s[3]));
+  ctx.font = "8px Montserrat, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  if (cfg.planetas) {
+    const [x, y] = pr(112, 21);
+    estrella(x, y, -2.2, 0.8);
+    ctx.fillStyle = css(tinte([250, 228, 195]), 0.9);
+    ctx.textAlign = "left";
+    ctx.fillText(tx("n_jup"), x + 5, y);
+  }
+  if (cfg.estrellas) {
+    ctx.fillStyle = css(tinte([150, 150, 156]));
+    ctx.textAlign = "left";
+    STARS.forEach((s, i) => { if (s[4]) ctx.fillText(tx(s[4]), P[i][0] + 4, P[i][1]); });
+  }
+  if (cfg.nombres) {
+    ctx.fillStyle = css(tinte(cfg.colores === "rojo" ? [120, 45, 45] : [78, 104, 150]));
+    ctx.textAlign = "center";
+    const o = pr(80, 2), c = pr(104, -21);
+    ctx.fillText(tx("n_orion"), o[0], o[1] + 4);
+    ctx.fillText(tx("n_can"), c[0], c[1] + 14);
+  }
+  /* the ground */
+  ctx.fillStyle = css(tinte([13, 14, 11]));
+  ctx.beginPath(); ctx.ellipse(W / 2, H + 330, 400, 380, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = css(tinte([85, 100, 90])); ctx.lineWidth = 0.8; ctx.stroke();
+  /* the time, as on the watch */
+  const ahora = new Date();
+  const hhmm = String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 5;
+  ctx.font = "500 24px Montserrat, system-ui, sans-serif";
+  ctx.fillStyle = css(tinte([238, 238, 242]));
+  ctx.fillText(hhmm, W / 2, 22);
+  ctx.shadowBlur = 0;
+}
+
+aos.init(TR).then(async () => {
+  await leerCfg();
+  setInterval(previa, 30000);
+});
+</script>
+</body>
+</html>
