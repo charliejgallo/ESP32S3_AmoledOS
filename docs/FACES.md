@@ -58,6 +58,7 @@ in `faces/face_hello`.
 | **Pendulum** (`face.pendulo`) | the time on a pendulum clock's dial, the pendulum swinging behind the glass of its door | The pendulum is worked out every frame with the accelerometer's gravity, so it **hangs towards the real ground**: turn the watch in your hand and the case turns round it. An escapement's push at the bottom keeps it beating at 14 degrees; **shake the watch** and it is thrown against the sides of the case and calms down over ten seconds; flat on the table it stops. **A tap on the door** pushes it. Antique wood, bronze or modern, the colours, the seconds hand and an optional tick-tock on the speaker on its page, `/face_pendulo`. Dimmed, black, the hands and the still pendulum in grey ([its README](../faces/face_pendulo/README.md)). |
 | **Lava lamp** (`face.lava`) | the time in front of a lava lamp | Blobs of wax rise slowly from a pool, stretch, melt into each other and sink again behind the digits, as the low end warms them and the top cools them. **Tilt the watch** and the pool slides to the low side, the heat goes with it and the blobs climb the other way; **a tap on a blob** warms it and sends it up. The colours of the wax and the liquid (six classic pairs, or any two) and the speed on its page, `/face_lava`; 12 frames a second, 25 with "smoother". Dimmed, the wax still and dark on black and the time in grey ([its README](../faces/face_lava/README.md)). |
 | **Zen garden** (`face.zen`) | the time amid raked sand and stones: a karesansui | The rake's rings go round each stone and round the time, lines, waves, circles or a chequerboard across the rest, lit by a grazing light. **Drag a finger** and a rake follows it, cutting new furrows that fade by themselves over the hours (1 h to a day) until the sand is clean; they are kept in the flash. A quick swipe is still the launcher or the control centre, a finger held still the picker. The sand (light, grey, dark), the pattern, up to five stones placed by touch and how long a furrow lasts on its page, `/face_zen`. Dimmed, the time in grey ([its README](../faces/face_zen/README.md)). |
+| **Notification orbit** (`face.avisos`) | the time as a sun, and every iPhone notification still on the watch's list a planet going round it | One planet an app, in the app's colour (WhatsApp green, Mail blue, Calendar red...), bigger the more it has, each notification after the first a moon of its own; the planets keep their place and **turn slowly**, the inner ones faster. **The phone's battery is a moon** on the outer track, lit as much as it is full, red under 20 %. With nothing waiting it is a quiet system: the sun, the stars and that moon. **A tap on a planet** says what it is (the app, how many, the latest title), on the moon the battery, on the sun how many there are; it only reads the list, reading and deleting are still the notification centre's. Solar system, neon or minimal, the sun's and the orbits' colours and one colour for every planet on its page, `/face_avisos`; 12 frames a second, 24 with "smoother". Dimmed, the time in grey and a dim dot for each planet ([its README](../faces/face_avisos/README.md)). |
 
 ### Home's list
 
@@ -199,6 +200,24 @@ wheels are drawn again only in their own box when they step; everything in
 the tourbillon's aperture turns about one point and is a polar texture
 (rows are radii, columns angles), so a frame recomposes only the aperture's
 120x120 box with lookups.
+
+### Notification orbit's file, and what it reads
+
+<img src="img/face-avisos-estilos.png" width="760" alt="Notification orbit: solar system, neon and minimal">
+
+Notification orbit's settings are `face_avisos.cfg` beside the face,
+`key=value` lines written by its page: `estilo` (`realista`, `neon`,
+`minimal`), `sol` and `orbitas` (`#RRGGBB`, none for the style's own),
+`planetas` (`app` or `uno`) and `uno` (`#RRGGBB`), `luna`, `fecha` and
+`fluida` (`1` for 24 frames a second, counted from the next mount); the face
+reads it when it is made, when the screen lights and every 10 s while it is
+lit. It keeps no preference. It reads the notification centre's list
+(`aos_hal_notif_count`, `aos_hal_notif_at`) and the phone's battery
+(`aos_hal_bt_phone_battery`) once a second lit and once a minute dimmed, and
+never takes a notification off the list. The stars, the sun and the orbits
+are drawn once into a buffer in PSRAM; a frame redraws only the bodies that
+moved half a scene pixel, in their old and new boxes, so a still system
+draws nothing.
 
 ## Choosing one
 

@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Órbita de notificaciones</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Orbita de notificaciones (docs/FACES.md). Escribe
+     una sola cosa, face_avisos.cfg en dir=faces, lineas clave=valor:
+       estilo=realista|neon|minimal
+       sol=#RRGGBB             el sol y la hora (vacio: el del estilo)
+       orbitas=#RRGGBB         las orbitas (vacio: el del estilo)
+       planetas=app|uno        del color de su app, o todos de un color
+       uno=#RRGGBB             ese color
+       fluida=1|0              24 cuadros por segundo en vez de 12
+       fecha=1|0
+       luna=1|0                la bateria del telefono como una luna
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida; "fluida" vale desde que la esfera se vuelve a montar.
+     La vista previa dibuja como face_avisos.c, con notificaciones de
+     ejemplo y el tiempo seis veces mas rapido. -->
+<style>
+  [hidden] { display: none !important; }
+  .fv-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fv-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fv-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fv-ajustes { width: 100%; }
+  .fv-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fv-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .fv-check input { accent-color: var(--accent); }
+  .fv-estilos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fv-estilo { padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .fv-estilo.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fv-colores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 4px;
+                color: var(--dim); font-size: 13px; }
+  .fv-colores span { display: flex; gap: 6px; align-items: center; }
+  .fv-colores input[type=color] { width: 40px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fv-sub { margin: 2px 0 0 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Órbita de notificaciones</h1></div>
+  <p class="sub" data-t="bajada">La hora es un sol. Cada notificación del iPhone que sigue en la lista del
+  reloj es un planeta que gira a su alrededor, del color de su app; la batería del teléfono es una luna
+  con su fase. Tocando un planeta se ve de qué es.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fv-arriba">
+      <div>
+        <canvas id="previa" class="fv-previa" width="368" height="448"></canvas>
+        <div class="fv-check"><input type="checkbox" id="verVacio"><span data-t="ver_vacio">Sin notificaciones</span></div>
+        <div class="fv-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="fv-ajustes">
+        <label data-t="l_estilo">El estilo</label>
+        <div class="fv-estilos" id="estilos"></div>
+
+        <label data-t="l_colores">Colores</label>
+        <div class="fv-colores">
+          <span><input type="color" id="sol"><span data-t="c_sol">El sol y la hora</span></span>
+          <span><input type="color" id="orbitas"><span data-t="c_orbitas">Las órbitas</span></span>
+          <button id="porDefecto" data-t="por_defecto">Los del estilo</button>
+        </div>
+
+        <label data-t="l_planetas">Los planetas</label>
+        <div class="fv-check"><input type="radio" name="planetas" id="pApp"><span data-t="p_app">Del color de su app (WhatsApp verde, Mail azul...)</span></div>
+        <div class="fv-check"><input type="radio" name="planetas" id="pUno"><span data-t="p_uno">Todos de un color</span>
+          <input type="color" id="uno"></div>
+
+        <label data-t="l_mas">Más</label>
+        <div class="fv-check"><input type="checkbox" id="luna"><span data-t="g_luna">La batería del teléfono como una luna</span></div>
+        <div class="fv-check"><input type="checkbox" id="fecha"><span data-t="g_fecha">Mostrar la fecha</span></div>
+        <div class="fv-check"><input type="checkbox" id="fluida"><span data-t="g_fluida">Más fluida</span></div>
+        <p class="sub fv-sub" data-t="fluida_nota">24 cuadros por segundo en vez de 12: gasta algo más de batería. Vale desde la próxima vez que se pone la esfera.</p>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Notification orbit",
+    bajada: "The time is a sun. Every iPhone notification still on the watch's list is a planet going round it, in its app's colour; the phone's battery is a moon with its phase. Touch a planet to see what it is.",
+    ver_vacio: "No notifications", ver_aod: "Show it dimmed",
+    l_estilo: "The style", e_realista: "Solar system", e_neon: "Neon", e_minimal: "Minimal",
+    l_colores: "Colours", c_sol: "The sun and the time", c_orbitas: "The orbits", por_defecto: "The style's own",
+    l_planetas: "The planets", p_app: "In their app's colour (WhatsApp green, Mail blue...)", p_uno: "All in one colour",
+    l_mas: "More", g_luna: "The phone's battery as a moon", g_fecha: "Show the date", g_fluida: "Smoother",
+    fluida_nota: "24 frames a second instead of 12: it uses a little more battery. It counts from the next time the face is put on.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Benachrichtigungs-Orbit",
+    bajada: "Die Uhrzeit ist eine Sonne. Jede iPhone-Mitteilung, die noch in der Liste der Uhr steht, ist ein Planet, der sie umkreist, in der Farbe seiner App; der Akku des Telefons ist ein Mond mit seiner Phase. Ein Planet zeigt bei Berührung, was er ist.",
+    ver_vacio: "Keine Mitteilungen", ver_aod: "Gedimmt ansehen",
+    l_estilo: "Der Stil", e_realista: "Sonnensystem", e_neon: "Neon", e_minimal: "Minimal",
+    l_colores: "Farben", c_sol: "Die Sonne und die Uhrzeit", c_orbitas: "Die Umlaufbahnen", por_defecto: "Die des Stils",
+    l_planetas: "Die Planeten", p_app: "In der Farbe ihrer App (WhatsApp grün, Mail blau ...)", p_uno: "Alle in einer Farbe",
+    l_mas: "Mehr", g_luna: "Der Akku des Telefons als Mond", g_fecha: "Das Datum zeigen", g_fluida: "Flüssiger",
+    fluida_nota: "24 Bilder pro Sekunde statt 12: braucht etwas mehr Akku. Gilt ab dem nächsten Mal, wenn das Zifferblatt aufgelegt wird.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  e_realista: "Sistema solar", e_neon: "Neón", e_minimal: "Minimalista"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_avisos.cfg";    /* beside the face, in the flash */
+const CHECKS = ["luna", "fecha", "fluida"];
+const CLAVES = ["estilo", "sol", "orbitas", "planetas", "uno", ...CHECKS];
+const ESTILOS = ["realista", "neon", "minimal"];
+/* the same as SUN_DEF / ORBIT_DEF in face_avisos.c */
+const SOL = { realista: "#ffb43a", neon: "#ff3fd2", minimal: "#ffffff" };
+const ORB = { realista: "#7f8fb0", neon: "#27e0ff", minimal: "#ffffff" };
+
+let cfg = { estilo: "realista", sol: "", orbitas: "", planetas: "app", uno: "#9fd8ff", luna: "1", fecha: "1", fluida: "0" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.filter(k => cfg[k] !== "").map(k => k + "=" + cfg[k]).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!ESTILOS.includes(cfg.estilo)) cfg.estilo = "realista";
+  for (const k of CHECKS) $(k).checked = cfg[k] === "1";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  for (const k of CHECKS) cfg[k] = $(k).checked ? "1" : "0";
+  cfg.planetas = $("pUno").checked ? "uno" : "app";
+  pintarAjustes();
+}
+
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".fv-estilo")) b.classList.toggle("sel", b.dataset.estilo === cfg.estilo);
+  $("sol").value = cfg.sol || SOL[cfg.estilo];
+  $("orbitas").value = cfg.orbitas || ORB[cfg.estilo];
+  $("uno").value = cfg.uno;
+  $("pApp").checked = cfg.planetas !== "uno";
+  $("pUno").checked = cfg.planetas === "uno";
+  $("uno").disabled = cfg.planetas !== "uno";
+  fondo = null;
+}
+
+for (const e of ESTILOS) {
+  const b = document.createElement("button");
+  b.className = "fv-estilo";
+  b.dataset.estilo = e;
+  b.onclick = () => { cfg.estilo = e; cfg.sol = cfg.orbitas = ""; pintarAjustes(); };
+  $("estilos").appendChild(b);
+}
+$("sol").oninput = () => { cfg.sol = $("sol").value; pintarAjustes(); };
+$("orbitas").oninput = () => { cfg.orbitas = $("orbitas").value; pintarAjustes(); };
+$("uno").oninput = () => { cfg.uno = $("uno").value; pintarAjustes(); };
+$("porDefecto").onclick = () => { cfg.sol = cfg.orbitas = ""; pintarAjustes(); };
+for (const k of [...CHECKS, "pApp", "pUno"]) $(k).onchange = tomarAjustes;
+$("verVacio").onchange = () => { fondo = null; };
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* Drawn as face_avisos.c draws it, at half resolution (184x224) and doubled;
+   only the time is the browser's font. The notifications are examples. */
+const SW = 184, SH = 224, CX = 92, CY = 103, SUN_R = 36;
+const ORBIT_R = [50, 63, 76], ORBIT_MS = [110000, 170000, 250000];
+const MOON_TRACK = 85, MOON_R = 5.6, MOON_MS = 420000, SAT_MS = 24000, SAT_R = 1.7;
+const EJEMPLO = [               /* slot, colour, how many */
+  [0, "#25d366", 3], [2, "#1e8cff", 1], [4, "#ff453a", 1], [6, "#e1306c", 2], [8, "#2aabee", 1]
+];
+const BATERIA = 64;
+const ctx = $("previa").getContext("2d");
+const chico = document.createElement("canvas");
+chico.width = SW; chico.height = SH;
+const cctx = chico.getContext("2d");
+const img = cctx.createImageData(SW, SH);
+let fondo = null;               /* the stars, the sun and the orbits */
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function mix(a, b, t) { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+const cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+
+/* the simulator's xorshift, for the same sky */
+function rnd(s) { let x = s.v >>> 0 || 0x9E3779B9; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; s.v = x; return x; }
+function rndf(s) { return (rnd(s) & 0xFFFFFF) / 16777216; }
+
+function px(buf, x, y, c, a) {
+  x |= 0; y |= 0;
+  if (x < 0 || y < 0 || x >= SW || y >= SH || a <= 0) return;
+  const i = (y * SW + x) * 3;
+  const o = [buf[i], buf[i + 1], buf[i + 2]], m = mix(o, c, a);
+  buf[i] = m[0]; buf[i + 1] = m[1]; buf[i + 2] = m[2];
+}
+
+function planetas() {
+  return $("verVacio").checked ? [] : EJEMPLO;
+}
+
+function hacerFondo() {
+  const st = cfg.estilo, S = hex(cfg.sol || SOL[st]), O = hex(cfg.orbitas || ORB[st]);
+  const b = new Float32Array(SW * SH * 3);
+  const s = { v: 0x5EED1234 };
+  if (st !== "minimal") {
+    const TINT = ["#ffffff", "#cfdfff", "#ffe8c8", "#ffffff"].map(hex);
+    const n = st === "realista" ? 240 : 80;
+    for (let i = 0; i < n; i++) {
+      const x = (rndf(s) * SW) | 0, y = (rndf(s) * SH) | 0;
+      let v = rndf(s); v = v * v * v;
+      const c = st === "neon" ? mix(WHITE, O, 140 / 255) : TINT[rnd(s) & 3];
+      const a = (st === "neon" ? 25 + 110 * v : 35 + 220 * v) / 255;
+      px(b, x, y, c, a);
+      if (a > 200 / 255) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) px(b, x + dx, y + dy, c, a / 4);
+    }
+    if (st === "realista") {
+      for (let i = 0; i < 700; i++) {
+        const t = rndf(s), off = (rndf(s) + rndf(s) + rndf(s) - 1.5) * 26;
+        const x = -10 + t * (SW + 20), y = 30 + 0.62 * x + off;
+        px(b, x, y, hex("#bfc8e8"), (10 + 40 * rndf(s)) / 255);
+      }
+    }
+  }
+  const usadas = new Set(planetas().map(p => (p[0] / 4) | 0));
+  const alfa = (st === "realista" ? 60 : st === "neon" ? 95 : 45) / 255, w = st === "neon" ? 0.9 : 0.7;
+  const orbita = (R, a, rayada) => {
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+      const dx = x + 0.5 - CX, dy = y + 0.5 - CY, d = Math.hypot(dx, dy);
+      const v = cl(1 - Math.abs(d - R) / w, 0, 1);
+      if (v <= 0) continue;
+      if (rayada && (((Math.atan2(dy, dx) + Math.PI) * 90 / (2 * Math.PI)) | 0) & 1) continue;
+      px(b, x, y, O, v * a);
+    }
+  };
+  for (const o of usadas) orbita(ORBIT_R[o], alfa, false);
+  if (cfg.luna === "1") orbita(MOON_TRACK, alfa * 2 / 3, true);
+  const core = mix(S, WHITE, 180 / 255), r = SUN_R;
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const d = Math.hypot(x + 0.5 - CX, y + 0.5 - CY);
+    if (st === "realista") {
+      if (d > r - 1) {
+        const e = Math.max(d - r, 0);
+        const g1 = cl(1 - e / (r * 0.45), 0, 1), g2 = cl(1 - e / (r * 0.9), 0, 1);
+        px(b, x, y, S, (150 * g1 * g1 + 45 * g2 * g2) / 255);
+      }
+      if (d < r + 0.5) {
+        const t = Math.min(d / r, 1);
+        let c = mix(core, S, t * t);
+        c = mix(BLACK, c, (255 - 40 * t ** 4) / 255);
+        px(b, x, y, c, cl(r - d + 0.5, 0, 1));
+      }
+    } else if (st === "neon") {
+      const edge = cl(1 - Math.abs(d - r) / 1.2, 0, 1);
+      const out = d > r ? cl(1 - (d - r) / 11, 0, 1) : 0, inn = d < r ? cl(1 - (r - d) / 8, 0, 1) : 0;
+      px(b, x, y, edge > 0.7 ? mix(S, WHITE, 110 / 255) : S, Math.max(edge, out * out * 0.55, inn * inn * 0.3));
+    } else {
+      px(b, x, y, S, cl(1 - Math.abs(d - r) / 0.7, 0, 1) * 110 / 255);
+    }
+  }
+  return b;
+}
+
+function alrededor(b, x, y, reach, f) {
+  for (let py = Math.max(0, Math.floor(y - reach)); py < Math.min(SH, Math.ceil(y + reach) + 1); py++)
+    for (let qx = Math.max(0, Math.floor(x - reach)); qx < Math.min(SW, Math.ceil(x + reach) + 1); qx++)
+      f(qx, py, qx + 0.5 - x, py + 0.5 - y);
+}
+function disco(b, x, y, r, c, a) {
+  alrededor(b, x, y, r + 1, (qx, qy, dx, dy) => px(b, qx, qy, c, cl(r - Math.hypot(dx, dy) + 0.5, 0, 1) * a));
+}
+function esfera(b, x, y, r, c) {
+  let lx = CX - x, ly = CY - y; const ll = Math.hypot(lx, ly) || 1;
+  lx = lx / ll * 0.78; ly = ly / ll * 0.78;
+  const spec = mix(c, WHITE, 200 / 255);
+  alrededor(b, x, y, r + 1.6, (qx, qy, dx, dy) => {
+    const d = Math.hypot(dx, dy);
+    if (d > r + 0.5) {
+      const h = cl(1 - (d - r) / 1.6, 0, 1), side = cl((dx * lx + dy * ly) / r, 0, 1);
+      px(b, qx, qy, c, h * h * (30 + 60 * side) / 255);
+      return;
+    }
+    const nx = dx / r, ny = dy / r, q = nx * nx + ny * ny, nz = q < 1 ? Math.sqrt(1 - q) : 0;
+    const lam = nx * lx + ny * ly + nz * 0.62;
+    let k = mix(BLACK, c, 0.1 + 0.9 * cl(lam, 0, 1));
+    if (lam > 0.86) k = mix(k, spec, (lam - 0.86) * 900 / 255);
+    px(b, qx, qy, k, cl(r - d + 0.5, 0, 1));
+  });
+}
+function neon(b, x, y, r, c, halo) {
+  const hot = mix(c, WHITE, 90 / 255);
+  alrededor(b, x, y, r + halo + 1, (qx, qy, dx, dy) => {
+    const d = Math.hypot(dx, dy);
+    const edge = cl(1 - Math.abs(d - (r - 0.6)) / 0.95, 0, 1), out = d > r ? cl(1 - (d - r) / halo, 0, 1) : 0;
+    let v = Math.max(edge, out * out * 0.5);
+    if (d < r - 0.6) v = Math.max(v, 0.2);
+    px(b, qx, qy, edge > 0.75 ? hot : c, v);
+  });
+}
+
+function dibujar(t) {
+  const aod = $("verAod").checked, st = cfg.estilo;
+  if (!fondo) fondo = hacerFondo();
+  const b = aod ? new Float32Array(SW * SH * 3) : Float32Array.from(fondo);
+  for (const [s, col, n] of planetas()) {
+    const o = (s / 4) | 0, j = s % 4;
+    const ang = o * 0.9 + j * Math.PI / 2 + 2 * Math.PI * ((t % ORBIT_MS[o]) / ORBIT_MS[o]);
+    const x = CX + ORBIT_R[o] * Math.cos(ang), y = CY - ORBIT_R[o] * Math.sin(ang);
+    const c = hex(cfg.planetas === "uno" ? cfg.uno : col);
+    if (aod) { disco(b, x, y, 2.2, mix(BLACK, c, 120 / 255), 1); continue; }
+    const r = 5.0 + 0.8 * Math.min(n - 1, 4), sats = Math.min(n - 1, 5);
+    const sa = 2 * Math.PI * (((t + s * 7919) % SAT_MS) / SAT_MS);
+    for (let k = 0; k < sats; k++) {
+      const d = r + 3.8 + (k & 1 ? 0.8 : 0), an = sa + k * 2 * Math.PI / sats;
+      const sx = x + d * Math.cos(an), sy = y - d * Math.sin(an);
+      if (st === "neon") { disco(b, sx, sy, SAT_R + 1.4, c, 60 / 255); disco(b, sx, sy, SAT_R * 0.8, mix(c, WHITE, 120 / 255), 1); }
+      else if (st === "realista") esfera(b, sx, sy, SAT_R, mix(c, hex("#d8d8d8"), 150 / 255));
+      else disco(b, sx, sy, SAT_R, mix(c, WHITE, 90 / 255), 1);
+    }
+    if (st === "neon") neon(b, x, y, r, c, 3.2);
+    else if (st === "realista") esfera(b, x, y, r, c);
+    else disco(b, x, y, r, c, 1);
+  }
+  if (!aod && cfg.luna === "1") {
+    const ang = 2.3 + 2 * Math.PI * ((t % MOON_MS) / MOON_MS);
+    const x = CX + MOON_TRACK * Math.cos(ang), y = CY - MOON_TRACK * Math.sin(ang), r = MOON_R;
+    const lit = hex(st === "neon" ? "#cfe8ff" : st === "realista" ? "#e8e3d6" : "#ffffff");
+    const dark = hex(st === "minimal" ? "#242424" : "#1c2026");
+    const cosphi = 1 - 2 * BATERIA / 100;
+    alrededor(b, x, y, r + 1, (qx, qy, dx, dy) => {
+      const d = Math.hypot(dx, dy), cov = cl(r - d + 0.5, 0, 1);
+      if (cov <= 0) return;
+      const rx = Math.sqrt(Math.max(0, r * r - dy * dy));
+      const tt = cl(dx - rx * cosphi + 0.5, 0, 1);
+      let c = mix(dark, lit, tt);
+      if (st === "realista" && tt > 0) { const q = cl(d / r, 0, 1); c = mix(BLACK, c, (255 - 70 * q ** 3) / 255); }
+      px(b, qx, qy, c, cov);
+    });
+  }
+  for (let i = 0, k = 0; i < SW * SH; i++, k += 3) {
+    img.data[i * 4] = b[k]; img.data[i * 4 + 1] = b[k + 1]; img.data[i * 4 + 2] = b[k + 2]; img.data[i * 4 + 3] = 255;
+  }
+  cctx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(chico, 0, 0, 368, 448);
+
+  /* the time and the date over the sun */
+  const S = hex(cfg.sol || SOL[st]);
+  const rgb = (c) => "rgb(" + c.map(v => Math.round(v)).join(",") + ")";
+  let ct = WHITE, cd = hex("#8e8e93");
+  if (aod) { ct = hex("#9a9a9a"); cd = hex("#6a6a6a"); }
+  else if (st === "realista") { ct = mix(BLACK, S, 50 / 255); cd = mix(BLACK, S, 95 / 255); }
+  else if (st === "neon") { ct = mix(S, WHITE, 100 / 255); cd = S; }
+  const ahora = new Date();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = rgb(ct);
+  ctx.font = "500 44px Montserrat, system-ui, sans-serif";
+  ctx.fillText(String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0"), 184, CY * 2 - 10);
+  if (cfg.fecha === "1") {
+    ctx.fillStyle = rgb(cd);
+    ctx.font = "500 17px Montserrat, system-ui, sans-serif";
+    ctx.fillText(ahora.toLocaleDateString(aos.idioma(), { weekday: "short" }) + " " + ahora.getDate(), 184, CY * 2 + 36);
+  }
+}
+
+let antes = 0, reloj = 0;
+function bucle(ms) {
+  if (ms - antes >= 84) {               /* 12 a second, as the watch */
+    reloj += (ms - antes) * 6;          /* six times faster, to see them go */
+    antes = ms;
+    dibujar(reloj);
+  }
+  requestAnimationFrame(bucle);
+}
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".fv-estilo")) b.textContent = tx("e_" + b.dataset.estilo);
+  await leerCfg();
+  requestAnimationFrame(bucle);
+});
+</script>
+</body>
+</html>

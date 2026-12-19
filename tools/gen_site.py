@@ -140,6 +140,8 @@ FACE_EXTRAS = {
                   ("face-lava-variantes.png", "Rising from the pool, a column stretching, tilted right and left, and dimmed")],
     "face.zen": [("face-zen-variantes.png", "Light, grey and dark sand with furrows of different ages, dimmed, and the waves, circles and squares"),
                  ("face-zen-surcos.png", "Two furrows raked with the finger, then furrows fading until the sand is clean")],
+    "face.avisos": [("face-avisos-estilos.png", "The three styles: solar system, neon and minimal"),
+                    ("face-avisos-variantes.png", "A tap on a planet, on the moon and on the sun; no notifications; dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
