@@ -61,6 +61,7 @@ in `faces/face_hello`.
 | **Network radar** (`face.radar`) | the time at the centre of a sonar whose sweep shows the WiFi networks and the Bluetooth devices around as blips | A blip's distance from the centre is its signal (-35 dBm near the time, -90 at the rim) and its shape what it is: a diamond a network, a dot a phone, a square a computer, a triangle headphones, a ring a watch or a band, a small dot a tag, a small square a sensor; the angle is the address's hash, so a device keeps its place. A blip lights up as the line crosses it and dims over the turn; a new one appears when the line first reaches it, one no longer heard goes out as the line passes. **It scans only lit and in view**: once on waking, then every 1, 2, 5 or 10 minutes while lit, the WiFi (`aos_hal_net_scan_start`, in a task of the firmware's own; v0.23.0 or later) and then 6 s of passive Bluetooth at a quarter duty, never both at once, never turning a radio on, never dimmed; **a tap** looks again. Six colour sets or any three, WiFi, Bluetooth or both and the interval on its page, `/face_radar`; 12 frames a second, or 25. Dimmed, the last blips still in grey and the time ([its README](../faces/face_radar/README.md)). |
 | **Step garden** (`face.jardin`) | a plant in a pot that grows with the day's steps, under the time | A seed at midnight sprouts with the first steps and adds height and leaves as you walk; at the goal (the watch's, from Activity, or one of its own) it flowers, past half again a second flower opens. Still for an hour (by default) in the day's hours it wilts a little, and a few steps bring it back; at night it sleeps under the Moon. At the day's end it goes on a **shelf of the last six days**, kept in the NVS; **a tap** on a pot shows that day's steps, on the plant today's against the goal. A sunflower, a bonsai or a cactus, its colours, the goal, the wilting, the night and a gentle sway (4 fps) on its page, `/face_jardin`. Dimmed, the time in grey and the plant a dim silhouette ([its README](../faces/face_jardin/README.md)). |
 | **Notification orbit** (`face.avisos`) | the time as a sun, and every iPhone notification still on the watch's list a planet going round it | One planet an app, in the app's colour (WhatsApp green, Mail blue, Calendar red...), bigger the more it has, each notification after the first a moon of its own; the planets keep their place and **turn slowly**, the inner ones faster. **The phone's battery is a moon** on the outer track, lit as much as it is full, red under 20 %. With nothing waiting it is a quiet system: the sun, the stars and that moon. **A tap on a planet** says what it is (the app, how many, the latest title), on the moon the battery, on the sun how many there are; it only reads the list, reading and deleting are still the notification centre's. Solar system, neon or minimal, the sun's and the orbits' colours and one colour for every planet on its page, `/face_avisos`; 12 frames a second, 24 with "smoother". Dimmed, the time in grey and a dim dot for each planet ([its README](../faces/face_avisos/README.md)). |
+| **Sky tonight** (`face.cielo`) | the real sky over the watch's place right now, with the time | 840 stars from the Yale Bright Star Catalogue with their brightness and colour, the constellations' lines and names, Mercury, Venus, Mars, Jupiter and Saturn, and the Moon lit from where the Sun is, each where it really is, worked out on the watch from the clock and the Clima app's place with no network (within 0.03 degree of JPL Horizons). The watch has no compass, so it takes you to face the equator; **the tilt is the view**: upright the horizon ahead, flat the zenith, lower an edge to look that way; **a tap on a half** turns 45 degrees that way, kept in the NVS. By day a blue sky with the Sun, at dusk the brightest stars first; the ground hides what is set and carries the cardinal points. Drawn at full resolution into one buffer in PSRAM, only when the view moves or the minute turns, at most 12 frames a second. Lines, names, planets, the colours (the stars' own, white, or all red for the dark) and the field (100 or 150 degrees) on its page, `/face_cielo`. Dimmed, the time in grey and the brightest stars as faint points ([its README](../faces/face_cielo/README.md)). |
 
 ### Home's list
 
@@ -220,6 +221,21 @@ never takes a notification off the list. The stars, the sun and the orbits
 are drawn once into a buffer in PSRAM; a frame redraws only the bodies that
 moved half a scene pixel, in their old and new boxes, so a still system
 draws nothing.
+
+### Sky tonight's file, and where it looks
+
+<img src="img/face-cielo-vistas.png" width="760" alt="Sky tonight: the eastern horizon, the zenith, turned north-east, and the wide field">
+
+Sky tonight's settings are `face_cielo.cfg` beside the face, `key=value`
+lines written by its page: `lineas`, `nombres`, `estrellas`, `planetas` (`1`
+or `0`), `colores` (`reales`, `blancos`, `rojo`) and `campo` (`normal`,
+`amplio`); the face reads it when it is made, when the screen lights and
+every 10 s while it is lit. The way you face is a preference, `cielo_rumbo`
+(degrees from north), written by the taps; with none it is the equator's.
+The place is Clima's (`clima_lat`, `clima_lon`); without one the face asks
+for it. The stars are the Yale Bright Star Catalogue (public domain) and the
+figures and names d3-celestial's (BSD 3-Clause), embedded in the `.so`; the
+face's README has where they come from and the licence.
 
 ## Choosing one
 
