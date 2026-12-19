@@ -4890,6 +4890,57 @@ int aos_hal_net_scan(aos_wifi_ap_t *out, int max)
     return n;
 }
 
+/* aos_hal_net_scan() in a task of its own, for the Radar watchface
+ * (2026-12-19): a face has no task to block, and the apps' one worker is
+ * not its to take (an app opened meanwhile would find it busy). The task
+ * exists only while it scans; it calls the WiFi driver, which may reach the
+ * NVS, so its 4 KB stack is internal. The results wait in PSRAM. */
+#define NET_SCAN_BG_MAX 32
+static aos_wifi_ap_t *s_scan_bg;            /* PSRAM, NET_SCAN_BG_MAX */
+static volatile int   s_scan_bg_n = -1;     /* -1: nothing ready */
+static volatile bool  s_scan_bg_running;
+
+static void net_scan_bg_task(void *arg)
+{
+    (void)arg;
+    int n = aos_hal_net_scan(s_scan_bg, NET_SCAN_BG_MAX);
+    s_scan_bg_n = n < 0 ? 0 : n;
+    s_scan_bg_running = false;
+    vTaskDelete(NULL);
+}
+
+bool aos_hal_net_scan_start(void)
+{
+    if (s_scan_bg_running || !aos_hal_net_enabled()) {
+        return false;
+    }
+    if (!s_scan_bg) {
+        s_scan_bg = heap_caps_calloc(NET_SCAN_BG_MAX, sizeof(aos_wifi_ap_t),
+                                     MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        if (!s_scan_bg) {
+            return false;
+        }
+    }
+    s_scan_bg_n = -1;
+    s_scan_bg_running = true;
+    if (xTaskCreate(net_scan_bg_task, "aos_netscan", 4096, NULL, 3, NULL) != pdPASS) {
+        s_scan_bg_running = false;
+        return false;
+    }
+    return true;
+}
+
+int aos_hal_net_scan_result(aos_wifi_ap_t *out, int max)
+{
+    if (!out || max <= 0 || s_scan_bg_running || s_scan_bg_n < 0) {
+        return -1;
+    }
+    int n = s_scan_bg_n < max ? s_scan_bg_n : max;
+    memcpy(out, s_scan_bg, (size_t)n * sizeof(*out));
+    s_scan_bg_n = -1;
+    return n;
+}
+
 
 bool aos_hal_net_enabled(void)
 {

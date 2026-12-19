@@ -2551,6 +2551,49 @@ static bool s_net_ap;
 
 void        aos_hal_net_enable(bool on) { s_net_on = on; }
 bool        aos_hal_net_enabled(void)   { return s_net_on; }
+
+/* The board's network scans, with made-up networks: the simulator has no
+ * radio. aos_hal_net_scan() answers at once; the background one "takes" the
+ * board's 1.5 s, and the signals wander a little from one scan to the next. */
+static const struct { const char *ssid; int rssi; bool secure; } SIM_NETS[] = {
+    { "Casa", -42, true }, { "Casa_5G", -55, true }, { "Vecino 2B", -67, true },
+    { "Fibertel WiFi 371", -72, true }, { "Cafe Libre", -78, false },
+    { "Impresora HP-3F2A", -81, true }, { "iPhone de Ana", -63, true },
+    { "Movistar_9C40", -86, true }, { "Invitados", -74, false },
+};
+int aos_hal_net_scan(aos_wifi_ap_t *out, int max)
+{
+    if (!out || max <= 0) {
+        return -1;
+    }
+    int n = 0;
+    unsigned seed = (unsigned)(aos_hal_uptime_ms() / 1000);
+    for (size_t i = 0; i < sizeof(SIM_NETS) / sizeof(SIM_NETS[0]) && n < max; i++) {
+        snprintf(out[n].ssid, sizeof(out[n].ssid), "%s", SIM_NETS[i].ssid);
+        out[n].rssi = SIM_NETS[i].rssi + (int)((seed * 7u + (unsigned)i * 13u) % 7u) - 3;
+        out[n].secure = SIM_NETS[i].secure;
+        n++;
+    }
+    return n;
+}
+
+static uint64_t s_scan_bg_at;       /* 0: no scan; otherwise when it started */
+bool aos_hal_net_scan_start(void)
+{
+    if (!s_net_on || s_scan_bg_at) {
+        return false;
+    }
+    s_scan_bg_at = aos_hal_uptime_ms() | 1;
+    return true;
+}
+int aos_hal_net_scan_result(aos_wifi_ap_t *out, int max)
+{
+    if (!out || max <= 0 || !s_scan_bg_at || aos_hal_uptime_ms() - s_scan_bg_at < 1500) {
+        return -1;
+    }
+    s_scan_bg_at = 0;
+    return aos_hal_net_scan(out, max);
+}
 bool        aos_hal_net_has_credentials(void) { return s_net_creds; }
 void        aos_hal_net_forget(void)    { s_net_creds = false; }
 
