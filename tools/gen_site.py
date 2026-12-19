@@ -150,6 +150,8 @@ FACE_EXTRAS = {
                    ("face-cielo-variantes.png", "Dusk, the afternoon with the Sun, all in red for the dark, and dimmed")],
     "face.mundo": [("face-mundo-estilos.png", "The three styles: realistic, minimal and neon"),
                    ("face-mundo-variantes.png", "The June solstice with New York and Sydney, the March equinox centred on Greenwich, and dimmed")],
+    "face.glow": [("face-glow-desvanecido.png", "Three strokes fading over 15 s: white-hot, neon, dimmer and thinner, a faint trace"),
+                  ("face-glow-variantes.png", "The rainbow, fine cyan, thick magenta, orange, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
