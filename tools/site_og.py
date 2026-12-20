@@ -4,10 +4,13 @@ it shows on Reddit, Hackaday, a chat or a search result.
 
     python3 tools/site_og.py            # writes site/og.png
 
-Three watchfaces of docs/img in watch frames beside the name. Run it again
-when those captures change; the PNG is committed, the page does not make it.
+Three watchfaces of docs/img in watch frames beside the name, and how many
+watchfaces and apps there are. tools/gen_site.py draws it again for every
+build with the release's own counts (draw()), so it does not fall behind;
+site/og.png is the copy a local build without Pillow falls back on.
 """
 import os
+import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +19,7 @@ FONT = os.path.join(ROOT, "apps", "sudoku", "tools", "fonts", "Rubik-Medium.ttf"
 OUT = os.path.join(ROOT, "site", "og.png")
 
 W, H = 1200, 630
-SHOTS = ["face-kaleido.png", "face-acuario.png", "face-paisaje.png"]
+SHOTS = ["face-cielo.png", "face-acuario.png", "face-paisaje.png"]
 
 
 def watch(path, h):
@@ -38,7 +41,8 @@ def watch(path, h):
     return frame
 
 
-def main():
+def draw(out=OUT, faces=None, apps=None):
+    """The picture, to out. faces and apps are the counts its last line says."""
     bg = Image.new("RGB", (W, H), (0, 0, 0))
     # a soft blue glow behind the watches, on the panel's black
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -67,10 +71,14 @@ def main():
     d.text((70, 280), "A smartwatch firmware", font=mid, fill=(236, 236, 244))
     d.text((70, 330), "for the ESP32-S3", font=mid, fill=(236, 236, 244))
     d.text((70, 420), "Waveshare ESP32-S3-Touch-AMOLED-1.8", font=small, fill=(160, 166, 186))
-    d.text((70, 460), "23 watchfaces · 80+ apps and games · MIT", font=small, fill=(160, 166, 186))
-    bg.save(OUT, optimize=True)
-    print(OUT)
+    line = (f"{faces} watchfaces · {apps} apps and games · MIT" if faces and apps
+            else "Watchfaces · apps and games · MIT")
+    d.text((70, 460), line, font=small, fill=(160, 166, 186))
+    bg.save(out, optimize=True)
+    return out
 
 
 if __name__ == "__main__":
-    main()
+    # by hand: python3 tools/site_og.py [watchfaces apps]
+    n = [int(x) for x in sys.argv[1:3]] if len(sys.argv) >= 3 else [None, None]
+    print(draw(OUT, *n))

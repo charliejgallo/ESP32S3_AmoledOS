@@ -64,8 +64,21 @@ jobs:
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" -D rel \
             -p 'amoledos-firmware-files.zip' -p 'amoledos-store.json'
           unzip -q rel/amoledos-firmware-files.zip -d rel/fw
+          # its title, and the published release before it: the page shows
+          # what is new against that one's catalogue ("New in <tag>")
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name -q .name > rel/title.txt
+          prev=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+                   --limit 50 --json tagName,publishedAt \
+                   -q "sort_by(.publishedAt) | reverse | map(.tagName) | .[(index(\"$tag\") // -1) + 1] // empty")
+          echo "previous release: ${prev:-none}"
+          if [ -n "$prev" ] && gh release download "$prev" --repo "$GITHUB_REPOSITORY" -D rel/prev \
+               -p 'amoledos-store.json'; then
+            echo "prev=--prev-store=rel/prev/amoledos-store.json" >> "$GITHUB_ENV"
+          fi
       - name: the page
-        run: python3 tools/gen_site.py --release "$tag" --store rel/amoledos-store.json --fw rel/fw --out _site
+        run: |
+          python3 tools/gen_site.py --release "$tag" --store rel/amoledos-store.json --fw rel/fw --out _site \
+            --title "$(cat rel/title.txt)" $prev
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
