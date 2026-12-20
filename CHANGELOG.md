@@ -3,7 +3,12 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.23.1 — 2026-12-20
+
+**An easier first Wi-Fi.** The setup network's screen points straight at the
+Wi-Fi form, and the README and the project page walk through the setup step
+by step, with pictures. Nothing else changed: the apps and watchfaces of
+v0.23.0 stay as they are.
 
 - **Setting up Wi-Fi is easier to follow.** The setup network's screen shows
   the address of the Wi-Fi form, `http://192.168.4.1/wifi`, not the portal's
