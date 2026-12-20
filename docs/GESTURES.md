@@ -151,8 +151,8 @@ why a pinch survives it and a two-finger rotation would not.
 - `seq` moves only when `0x02..0x0A` change, so a consumer sees each chip
   sample once however often LVGL reads.
 - Any other controller (the v1's FT3168, documented as two-point) keeps the
-  driver's read and the frame copies up to two points from it. **Untested**:
-  nobody here has a v1.
+  driver's read and the frame copies up to two points from it. One finger and
+  the calibration work on a v1 ([issue #6](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/6)); **two fingers are untested**.
 - `aos_hal_touch_regs()` gives the raw view its 15 registers.
 
 New symbols, nothing removed or reshaped: **no app needs rebuilding**.
@@ -294,6 +294,7 @@ puts back what the chip had on closing.
   two-finger controls side by side or in columns, not on that diagonal).
   Doom's FIRE with the stick far out is where it still shows.
 - Other apps that would take a pinch: Chatarra's map, the Pixel Art gallery.
-- **A v1 board** (FT3168) has never run any of this: its second finger would
+- **A v1 board** (FT3168) runs the firmware, one finger and the calibration
+  included ([issue #6](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/6)), but nobody has reported two fingers on it: its second finger would
   come from the stock driver's point list, and the filters were tuned on the
   CST820's faults. Reports welcome as issues.

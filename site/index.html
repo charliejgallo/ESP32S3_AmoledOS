@@ -192,10 +192,12 @@
     <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. It takes a minute or two and is the
     only time the watch needs a cable: later versions arrive by themselves, from Settings → Update.</p>
 
-  <aside class="notice" aria-label="Tested on v2 boards only">
-    <p><strong>Tested on v2 boards only.</strong> Every feature and every number of this project comes from the
+  <aside class="notice" aria-label="Both revisions of the board">
+    <p><strong>Both revisions of the board.</strong> Every feature and every number of this project comes from the
       v2 of the board (CO5300 panel, CST820 touch). The firmware detects a v1 (SH8601 panel, FT3168 touch) at
-      run time and should work on it, but nobody has tried one yet. If you have a v1 and something does not
+      run time, and a v1 has now run it: <a href="https://github.com/Lcutus1122">Lcutus1122</a> flashed v0.22.0
+      on one and <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/6">reported back</a> that the screen, the touch and its calibration and the
+      languages all work. Thank you! If you have a v1 and something does not
       work, please <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues">open an issue</a> with
       what you see (the portal's <code>/api/log</code> helps a lot), and we will fix it together.
       <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/HARDWARE.md#one-binary-both-revisions">How
@@ -227,10 +229,14 @@
     <li>Put in a <strong>microSD card formatted as FAT32</strong>. An empty one is fine.</li>
     <li>The watch starts in Spanish: <strong>Ajustes → Idioma</strong> switches it to English or German.
       Then calibrate the touch, in Settings → Touch.</li>
-    <li><strong>Wi-Fi</strong>: Settings → Wi-Fi → Set up network raises an access point and shows a QR code;
-      join it with a phone and pick your 2.4 GHz network.</li>
-    <li>Open the portal at <code>amoledos.local</code> and get the apps and faces you want from the
-      <strong>Store</strong>.</li>
+    <li><strong>Wi-Fi</strong>: Settings → Wi-Fi → <strong>Set up network</strong>. The watch raises its own
+      network and shows its password and a QR code: join it with a phone (stay on it when the phone says it
+      has no internet), open <code>http://192.168.4.1/wifi</code>, pick your 2.4 GHz network and type its
+      password. Then put the phone back on your usual Wi-Fi.
+      <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS#connecting-to-wi-fi">Step by step, and what
+      to do if it does not connect</a>.</li>
+    <li>Open the portal at <code>amoledos.local</code> (or the address shown in Settings → Wi-Fi) and get the
+      apps and faces you want from the <strong>Store</strong>.</li>
   </ol>
 
   <details>

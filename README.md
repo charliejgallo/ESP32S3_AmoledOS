@@ -898,10 +898,13 @@ more through the portal (`amoledos.bin` on the front page, see
 [step 4](#4-from-then-on-updates-and-apps-over-wifi)), and updates itself after
 that.
 
-> **Tested on v2 boards only.** Every feature and every number in this
-> repository comes from the v2 of the board (CO5300 panel, CST820 touch).
-> The firmware detects a v1 (SH8601 + FT3168) at run time and should work
-> on it, but nobody has tried one yet. If you have a v1 and something does
+> **Both revisions of the board.** Every feature and every number in this
+> repository comes from the v2 (CO5300 panel, CST820 touch). The firmware
+> detects a v1 (SH8601 + FT3168) at run time, and a v1 has now run it:
+> [Lcutus1122](https://github.com/Lcutus1122) flashed v0.22.0 on one and
+> [reported back](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/6): the screen comes up clean, the touch and its
+> calibration work, and switching languages is fine. Thank you! Two-finger
+> gestures are still untested there. If you have a v1 and something does
 > not work, please [open an issue](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues)
 > with what you see (the portal's `/api/log` helps a lot), and we will fix it
 > together. See [HARDWARE.md](docs/HARDWARE.md#one-binary-both-revisions).
@@ -978,10 +981,60 @@ The watch starts in Spanish; the settings are **Ajustes** in the launcher.
    coordinates a little differently, and it is the first thing to suspect
    when a button seems to need a second tap. **Try gestures**, on the same
    page, shows both fingers and the gestures as the apps see them.
-3. **Wifi**: Settings → Wi-Fi → **Set up network** raises an access point
-   and shows a QR code; join it with a phone and pick your network. The
-   clock sets itself over NTP, and the web portal answers at the watch's
-   address or at `<name>.local`, both shown in Settings → Wi-Fi.
+3. **Wi-Fi**: connect the watch to your network, as below. It takes a
+   couple of minutes, once.
+
+#### Connecting to Wi-Fi
+
+The watch has no keyboard, so your network and its password are typed on a
+phone (or a computer), in a page the watch serves from a small network of
+its own.
+
+1. **On the watch:** Settings → Wi-Fi → **Set up network**. The watch raises
+   its own network, `AmoledOS-` and four characters, and shows its name, its
+   password and a QR code.
+2. **On the phone:** scan that QR with the camera and join, or join
+   `AmoledOS-…` by hand with the password on the watch's screen. The phone
+   will say the network has **no internet**: that is right, stay on it (on
+   Android, *Keep connection* or *Use without internet*). If the next step
+   does not load, turn mobile data off for a minute.
+3. **Open `http://192.168.4.1/wifi` in the browser.** No page opens by
+   itself, as it does at a hotel: type the address. It must be `http://`,
+   not `https://`.
+4. **Scan for networks**, tap yours, type its password and **Save and
+   connect**. The page says the network was saved, and a moment later the
+   watch's own network goes down: that is expected, it is joining yours.
+5. **Put the phone back on your usual Wi-Fi.** On the watch, Settings →
+   Wi-Fi now says connected and shows its address. The portal is at that
+   address, or at `http://amoledos.local` (or the name you gave the watch).
+   The clock sets itself from the internet.
+
+The first network the watch joins is **trusted**: its portal opens there
+without asking. On any other network, the portal first asks the watch,
+which beeps and shows a four-digit code to allow your browser
+([docs/SECURITY.md](docs/SECURITY.md)). Settings → Wi-Fi, under *Web
+portal*, chooses which networks are trusted.
+
+**If it does not connect:**
+
+- **Only 2.4 GHz.** The watch does not see 5 GHz networks. A router that
+  gives both bands one name is fine; a 5 GHz-only network is not in the
+  list.
+- **Hidden networks are not listed**: make yours visible while you set the
+  watch up.
+- **The watch says *connection failed***: almost always the password.
+  **Set up network** again and retype it; capitals count.
+- **`amoledos.local` does not open** (some Android phones and Windows PCs do
+  not resolve `.local` names): use the address shown in Settings → Wi-Fi.
+- **A guest network, or a router with "client isolation"**, does not let your
+  phone reach the watch: use your main network.
+- **The portal is slow or does not answer**: wake the watch. With the screen
+  off its Wi-Fi sleeps deeply to save battery, so the first page can take a
+  second or two; and away from its network it stops looking until the
+  screen comes on again.
+- **No Wi-Fi at all?** Settings → USB → **Keyboard + network** serves the
+  same portal over the cable, at `http://192.168.7.1`
+  ([the USB port](#the-usb-port)).
 
 ### 4. From then on: updates and apps over wifi
 
