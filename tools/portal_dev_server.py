@@ -311,6 +311,9 @@ def ha_pedir(base, camino, cuerpo=None):
         return -2, ""
 
 
+# --docs: invented data fit for the README's pictures (see main()).
+DOCS = False
+
 class Handler(BaseHTTPRequestHandler):
     base = ""
     app_abierta = ""
@@ -583,13 +586,22 @@ class Handler(BaseHTTPRequestHandler):
 
         elif url.path == "/api/scan":
             # Invented networks, including one with tags: it is the case that
-            # broke the page before the name was escaped.
-            self._send(200, json.dumps({"redes": [
-                {"ssid": "casa", "rssi": -42, "segura": True},
-                {"ssid": "vecino", "rssi": -71, "segura": True},
-                {"ssid": "<img src=x onerror=alert(1)>", "rssi": -80,
-                 "segura": False},
-            ]}))
+            # broke the page before the name was escaped. --docs leaves it out
+            # and names them as a README's pictures want.
+            if DOCS:
+                redes = [
+                    {"ssid": "Home WiFi", "rssi": -42, "segura": True},
+                    {"ssid": "Neighbours 2B", "rssi": -67, "segura": True},
+                    {"ssid": "Cafe Libre", "rssi": -78, "segura": False},
+                ]
+            else:
+                redes = [
+                    {"ssid": "casa", "rssi": -42, "segura": True},
+                    {"ssid": "vecino", "rssi": -71, "segura": True},
+                    {"ssid": "<img src=x onerror=alert(1)>", "rssi": -80,
+                     "segura": False},
+                ]
+            self._send(200, json.dumps({"redes": redes}))
 
         elif url.path in ("/", "/index.html"):
             with open(INICIO_PAGE, "rb") as page:
@@ -648,7 +660,7 @@ class Handler(BaseHTTPRequestHandler):
                 "light_sleep": False, "power_on": "power key",
                 "last_power_off": "power key held", "boot_reason": "power-on",
                 "uptime_s": int(time.time()) % 100000, "display": 0,   # aos_display_state_t: 0 is lit
-                "ssid": "casa", "rssi": -52, "ip": "127.0.0.1",
+                "ssid": "Home WiFi" if DOCS else "casa", "rssi": -52, "ip": "127.0.0.1",
                 "wifi_on": str(d.get("wifi_on", "1")) == "1",
                 "ap": str(d.get("ap_activo", "0")) == "1", "ap_ip": "192.168.4.1",
                 "bt": "connected" if str(d.get("bt_on", "1")) == "1" else "off",
@@ -970,8 +982,12 @@ def main():
     parser.add_argument("--port", type=int, default=8088)
     parser.add_argument("--login", action="store_true",
                         help="answer like a watch on a network it does not trust")
+    parser.add_argument("--docs", action="store_true",
+                        help="plain invented data for the documentation's pictures")
     args = parser.parse_args()
     Handler.login = args.login
+    global DOCS
+    DOCS = args.docs
 
     Handler.base = args.root
     for name in DIRS:

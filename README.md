@@ -990,6 +990,11 @@ The watch has no keyboard, so your network and its password are typed on a
 phone (or a computer), in a page the watch serves from a small network of
 its own.
 
+| 1. On the watch | 2. Its own network | 3–4. On the phone |
+|---|---|---|
+| <img src="docs/img/wifi-setup-settings.png" width="220" alt="Settings, Wi-Fi: the Set up network button, and the network and address once connected"> | <img src="docs/img/wifi-setup-ap.png" width="220" alt="The setup network's screen: its name, password, a QR code and the address of the form"> | <img src="docs/img/wifi-setup-form.png" width="180" alt="The form on a phone: the networks found, one chosen and its password"> |
+| **Set up network**. Once connected, this same page shows the network and the watch's address. | The name, the password and a QR to join; below it, the address to open. | Pick your network, type its password, **Save and connect**. |
+
 1. **On the watch:** Settings → Wi-Fi → **Set up network**. The watch raises
    its own network, `AmoledOS-` and four characters, and shows its name, its
    password and a QR code.

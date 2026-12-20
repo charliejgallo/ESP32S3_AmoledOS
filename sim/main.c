@@ -461,23 +461,73 @@ static void shot_dump(const char *path)
         printf("[shot] snapshot failed\n");
         exit(1);
     }
+    uint32_t w = buf->header.w, h = buf->header.h;
+    /* Copied out and freed before anything else: LVGL's heap does not hold
+     * two whole-screen snapshots at once. LVGL's RGB888 is B, G, R. */
+    uint8_t *rgb = malloc((size_t)w * h * 3);
+    if (!rgb) {
+        printf("[shot] out of memory\n");
+        exit(1);
+    }
+    for (uint32_t y = 0; y < h; y++) {
+        const uint8_t *row = (const uint8_t *)buf->data + y * buf->header.stride;
+        for (uint32_t x = 0; x < w; x++) {
+            uint8_t *px = rgb + ((size_t)y * w + x) * 3;
+            px[0] = row[x * 3 + 2];
+            px[1] = row[x * 3 + 1];
+            px[2] = row[x * 3 + 0];
+        }
+    }
+    lv_draw_buf_destroy(buf);
+
+    /* What hangs off lv_layer_top (the setup network's window, the control
+     * centre, a notification, a prompt) is not part of the screen, though the
+     * panel and the watch's /api/captura show it: each visible child is
+     * snapshotted with its alpha (ARGB8888 is B, G, R, A) and laid over. */
+    lv_obj_t *layer = lv_layer_top();
+    for (uint32_t i = 0; i < lv_obj_get_child_count(layer); i++) {
+        lv_obj_t *c = lv_obj_get_child(layer, (int32_t)i);
+        if (lv_obj_has_flag(c, LV_OBJ_FLAG_HIDDEN)) {
+            continue;
+        }
+        lv_draw_buf_t *top = lv_snapshot_take(c, LV_COLOR_FORMAT_ARGB8888);
+        if (!top) {
+            printf("[shot] could not snapshot an overlay\n");
+            continue;
+        }
+        lv_area_t a;
+        lv_obj_get_coords(c, &a);
+        for (uint32_t y = 0; y < top->header.h; y++) {
+            int32_t sy = a.y1 + (int32_t)y;
+            if (sy < 0 || sy >= (int32_t)h) {
+                continue;
+            }
+            const uint8_t *trow = (const uint8_t *)top->data + y * top->header.stride;
+            for (uint32_t x = 0; x < top->header.w; x++) {
+                int32_t sx = a.x1 + (int32_t)x;
+                if (sx < 0 || sx >= (int32_t)w) {
+                    continue;
+                }
+                const uint8_t *t = trow + x * 4;
+                unsigned a8 = t[3];
+                uint8_t *px = rgb + ((size_t)sy * w + (size_t)sx) * 3;
+                for (int k = 0; k < 3; k++) {
+                    px[k] = (uint8_t)((t[2 - k] * a8 + px[k] * (255u - a8)) / 255u);
+                }
+            }
+        }
+        lv_draw_buf_destroy(top);
+    }
+
     FILE *f = fopen(path, "wb");
     if (!f) {
         printf("[shot] cannot write %s\n", path);
         exit(1);
     }
-    uint32_t w = buf->header.w, h = buf->header.h;
     fprintf(f, "P6\n%u %u\n255\n", w, h);
-    for (uint32_t y = 0; y < h; y++) {
-        const uint8_t *row = (const uint8_t *)buf->data + y * buf->header.stride;
-        for (uint32_t x = 0; x < w; x++) {
-            /* LVGL's RGB888 is B, G, R in memory */
-            uint8_t px[3] = { row[x * 3 + 2], row[x * 3 + 1], row[x * 3 + 0] };
-            fwrite(px, 1, 3, f);
-        }
-    }
+    fwrite(rgb, 1, (size_t)w * h * 3, f);
     fclose(f);
-    lv_draw_buf_destroy(buf);
+    free(rgb);
     printf("[shot] %s: %ux%u\n", path, w, h);
 }
 
