@@ -397,8 +397,11 @@ static void ap_box_open(lv_event_t *event)
     lv_label_set_long_mode(ayuda, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(ayuda, LV_TEXT_ALIGN_CENTER, 0);
 
+    /* Straight to the form, not the portal's home: whoever is setting the
+     * watch up has nothing else to do there, and finding Wi-Fi in the side
+     * menu was the step a v1 owner stumbled on (issue #6). */
     char url[64];
-    snprintf(url, sizeof(url), "http://%s/", aos_hal_net_ap_ip());
+    snprintf(url, sizeof(url), "http://%s/wifi", aos_hal_net_ap_ip());
     lv_obj_t *url_lbl = aos_label(box, url, aos_font_small, AOS_C_ACCENT);
     lv_obj_set_style_text_align(url_lbl, LV_TEXT_ALIGN_CENTER, 0);
 

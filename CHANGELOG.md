@@ -3,6 +3,15 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+- **Setting up Wi-Fi is easier to follow.** The setup network's screen shows
+  the address of the Wi-Fi form, `http://192.168.4.1/wifi`, not the portal's
+  home. The README has a step-by-step guide with what to check when the
+  watch does not connect.
+- **A v1 board runs AmoledOS**, reported in issue #6: the screen, the touch
+  and its calibration and the languages work.
+
 ## v0.23.0 — 2026-12-20
 
 **Six watchfaces and ESP-IDF 5.5.7.** Faces that look around (the WiFi

@@ -998,9 +998,10 @@ its own.
    will say the network has **no internet**: that is right, stay on it (on
    Android, *Keep connection* or *Use without internet*). If the next step
    does not load, turn mobile data off for a minute.
-3. **Open `http://192.168.4.1/wifi` in the browser.** No page opens by
-   itself, as it does at a hotel: type the address. It must be `http://`,
-   not `https://`.
+3. **Open `http://192.168.4.1/wifi` in the browser**, the address under the
+   QR. No page opens by itself, as it does at a hotel: type it. It must be
+   `http://`, not `https://`. (Before v0.23.1 the watch showed only
+   `http://192.168.4.1/`; Wi-Fi is then in the portal's side menu.)
 4. **Scan for networks**, tap yours, type its password and **Save and
    connect**. The page says the network was saved, and a moment later the
    watch's own network goes down: that is expected, it is joining yours.
