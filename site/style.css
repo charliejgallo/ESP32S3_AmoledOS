@@ -339,3 +339,9 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px;
 }
 .notice p { margin: 0; color: var(--muted); font-size: 15px; }
 .notice strong { color: var(--warn); }
+
+/* what came with the latest release, under the hero */
+.new-sec .intro a { white-space: nowrap; }
+.new-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 18px; }
+@media (max-width: 1000px) { .new-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .new-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }

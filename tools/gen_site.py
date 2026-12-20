@@ -234,6 +234,45 @@ def shot_name(url):
     return os.path.basename(url)
 
 
+def new_items(store_items, prev_path):
+    """What this release's catalogue has that the previous release's did not:
+    the watchfaces first, then the apps, each in the catalogue's order."""
+    if not prev_path:
+        return []
+    with open(prev_path, encoding="utf-8") as f:
+        before = {i["id"] for i in json.load(f)["items"]}
+    new = [i for i in store_items if i["id"] not in before]
+    return [i for i in new if i["kind"] == "face"] + [i for i in new if i["kind"] == "app"]
+
+
+def new_html(items, release, title):
+    """The section "New in <release>": what came with it, as the watch shows
+    it. Nothing when there is nothing new, or no previous catalogue to tell."""
+    if not items:
+        return ""
+    faces = sum(1 for i in items if i["kind"] == "face")
+    apps = len(items) - faces
+    what = " and ".join(x for x in (
+        f"{faces} watchface{'s' if faces != 1 else ''}" if faces else "",
+        f"{apps} app{'s' if apps != 1 else ''}" if apps else "") if x)
+    lead = esc(title[0].upper() + title[1:]) + "." if title else f"{what.capitalize()}."
+    out = [f'<section id="new" class="new-sec">',
+           f'  <h2>New in {esc(release)}</h2>',
+           f'  <p class="intro">{lead} <a href="{REPO}/releases/tag/{esc(release)}">The release notes</a>.</p>',
+           '  <ul class="faces new-list">']
+    for i in items:
+        name, about = en(i["name"]), en(i.get("about"))
+        shot = shot_name(i["shots"][0]) if i.get("shots") else ""
+        kind = "watchface" if i["kind"] == "face" else "app"
+        out.append(f'    <li><button type="button" class="face" data-id="{esc(i["id"])}">'
+                   f'<span class="watch"><img loading="lazy" src="shots/{esc(shot)}" width="368" height="448" '
+                   f'alt="The {esc(name)} {kind}"></span>'
+                   f'<b>{esc(name)}</b><span>{esc(about)}</span></button></li>')
+    out.append("  </ul>")
+    out.append("</section>")
+    return "\n".join(out)
+
+
 def faces_html(faces, builtin):
     out = ['  <ul class="faces">']
     for f in faces:
@@ -489,6 +528,8 @@ def main():
     ap.add_argument("--fw", help="amoledos-firmware-files.zip, unpacked")
     ap.add_argument("--out", default="_site")
     ap.add_argument("--base", default=BASE, help="the page's address, ending in /")
+    ap.add_argument("--prev-store", help="the previous release's amoledos-store.json: what is new is shown first")
+    ap.add_argument("--title", default="", help="the release's title, after its tag: the line under \"New in\"")
     a = ap.parse_args()
 
     if os.path.exists(a.out):
@@ -509,6 +550,9 @@ def main():
     page = os.path.join(a.out, "index.html")
     with open(page, encoding="utf-8") as f:
         s = f.read()
+    fresh = new_items(apps + faces, a.prev_store)
+    title = re.sub(r"^\s*v?\d+(\.\d+)*\s*[—–:-]\s*", "", a.title).strip()
+    s = s.replace("<!-- @@NEW@@ -->", new_html(fresh, a.release, title))
     s = s.replace("<!-- @@FACES@@ -->", faces_html(faces, BUILTIN_FACES))
     s = s.replace("<!-- @@APPS@@ -->", apps_html(cats, apps, fw_icons))
     s = s.replace("<!-- @@BUILTIN@@ -->", builtin_html(fw_apps, fw_icons))
@@ -564,12 +608,20 @@ def main():
                 f"  <url><loc>{a.base}</loc><lastmod>{today}</lastmod></url>\n"
                 "</urlset>\n")
 
+    # the preview picture, with this release's counts; the committed one if
+    # Pillow is missing
+    try:
+        import site_og
+        site_og.draw(os.path.join(a.out, "og.png"), len(faces) + len(BUILTIN_FACES), len(apps) + len(fw_apps))
+    except ImportError:
+        print("no Pillow: og.png is the committed one", file=sys.stderr)
+
     # GitHub Pages would otherwise run Jekyll over it
     open(os.path.join(a.out, ".nojekyll"), "w").close()
 
     parts = firmware(a.fw, a.out, a.release) if a.fw else []
     print(f"{a.out}: release {a.release}, {len(apps)} apps ({games} games) and {len(faces)} watchfaces "
-          f"from the Store, {len(fw_apps)} apps in the firmware, {n_shots} pictures"
+          f"from the Store ({len(fresh)} new), {len(fw_apps)} apps in the firmware, {n_shots} pictures"
           + (f" ({fetched} downloaded)" if fetched else "")
           + (", firmware " + ", ".join(f"{p['path']}@{p['offset']:#x}" for p in sorted(parts, key=lambda p: p["offset"]))
              if parts else ", no firmware"))
