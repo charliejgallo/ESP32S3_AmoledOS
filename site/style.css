@@ -345,3 +345,37 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px;
 .new-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 18px; }
 @media (max-width: 1000px) { .new-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .new-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
+
+/* Wi-Fi, step by step: a picture beside each step it shows */
+.wifi-title { margin-top: 34px !important; scroll-margin-top: 70px; font-size: 22px; }
+.wifi-lead { color: var(--muted); max-width: 860px; margin: 0 0 14px; }
+.wifi-steps { list-style: none; counter-reset: wstep; padding: 0; margin: 0; max-width: 860px; display: grid; gap: 12px; }
+.wifi-steps > li {
+  counter-increment: wstep; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px;
+}
+.wifi-steps > li.no-pic { grid-template-columns: minmax(0, 1fr); }
+.wifi-steps figure { margin: 0; }
+.wifi-steps figure.phone {
+  padding: 5px; border-radius: 22px; background: #16161b; box-shadow: 0 0 0 1px #34343c;
+}
+.wifi-steps figure.phone img { display: block; width: 100%; height: auto; border-radius: 17px; }
+.wifi-steps h4 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+.wifi-steps h4::before {
+  content: counter(wstep); flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff; font-size: 14px;
+}
+.wifi-steps h4 code { font-size: .85em; }
+.wifi-steps p { margin: 0; color: var(--muted); font-size: 15px; }
+.wifi-steps p strong { color: var(--text); }
+.wifi-note { max-width: 860px; margin: 14px 0 0; }
+.wifi-help ul { padding-left: 20px; color: var(--muted); font-size: 15px; }
+.wifi-help li { margin: 6px 0; }
+.wifi-help li strong { color: var(--text); }
+@media (max-width: 600px) {
+  .wifi-steps > li { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .wifi-steps h4 { font-size: 16px; align-items: flex-start; }
+  .wifi-steps h4::before { width: 24px; height: 24px; font-size: 13px; }
+  .wifi-steps p { font-size: 14.5px; }
+}

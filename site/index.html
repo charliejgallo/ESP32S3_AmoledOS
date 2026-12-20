@@ -193,13 +193,14 @@
     only time the watch needs a cable: later versions arrive by themselves, from Settings → Update.</p>
 
   <aside class="notice" aria-label="Both revisions of the board">
-    <p><strong>Both revisions of the board.</strong> Every feature and every number of this project comes from the
-      v2 of the board (CO5300 panel, CST820 touch). The firmware detects a v1 (SH8601 panel, FT3168 touch) at
-      run time, and a v1 has now run it: <a href="https://github.com/Lcutus1122">Lcutus1122</a> flashed v0.22.0
-      on one and <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/6">reported back</a> that the screen, the touch and its calibration and the
-      languages all work. Thank you! If you have a v1 and something does not
-      work, please <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues">open an issue</a> with
-      what you see (the portal's <code>/api/log</code> helps a lot), and we will fix it together.
+    <p><strong>Both revisions of the board.</strong> AmoledOS was built and measured on the v2 of the board
+      (CO5300 panel, CST820 touch), and the same firmware detects a v1 (SH8601 panel, FT3168 touch) by itself.
+      The first v1 has run it: <a href="https://github.com/Lcutus1122">Lcutus1122</a> flashed v0.22.0 on one and
+      <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/6">reported back</a> that the screen, the
+      touch and its calibration, and the language switch all work. Thank you! Two-finger gestures are still
+      untested on a v1. If you have one and something does not work, please
+      <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/issues">open an issue</a> with what you see (the
+      portal's <code>/api/log</code> helps a lot), and we will fix it together.
       <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/HARDWARE.md#one-binary-both-revisions">How
       it tells them apart</a>.</p>
   </aside>
@@ -229,15 +230,80 @@
     <li>Put in a <strong>microSD card formatted as FAT32</strong>. An empty one is fine.</li>
     <li>The watch starts in Spanish: <strong>Ajustes → Idioma</strong> switches it to English or German.
       Then calibrate the touch, in Settings → Touch.</li>
-    <li><strong>Wi-Fi</strong>: Settings → Wi-Fi → <strong>Set up network</strong>. The watch raises its own
-      network and shows its password and a QR code: join it with a phone (stay on it when the phone says it
-      has no internet), open <code>http://192.168.4.1/wifi</code>, pick your 2.4 GHz network and type its
-      password. Then put the phone back on your usual Wi-Fi.
-      <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS#connecting-to-wi-fi">Step by step, and what
-      to do if it does not connect</a>.</li>
+    <li><strong>Wi-Fi</strong>: the watch has no keyboard, so a phone types your network's password.
+      <a href="#wifi">Step by step, below</a>.</li>
     <li>Open the portal at <code>amoledos.local</code> (or the address shown in Settings → Wi-Fi) and get the
       apps and faces you want from the <strong>Store</strong>.</li>
   </ol>
+
+  <h3 id="wifi" class="wifi-title">Connecting to Wi-Fi</h3>
+  <p class="wifi-lead">The watch has no keyboard, so your network and its password are typed on a phone (or a
+    computer), in a page the watch serves from a small network of its own. Five steps, a couple of minutes.</p>
+  <ol class="wifi-steps">
+    <li>
+      <figure class="watch"><img loading="lazy" src="img/wifi-setup-settings.png" width="368" height="448"
+        alt="Settings, Wi-Fi: the Set up network button, and the network and address once connected"></figure>
+      <div><h4>On the watch: Set up network</h4>
+        <p>Settings → Wi-Fi → <strong>Set up network</strong>. The watch raises its own network,
+          <code>AmoledOS-</code> and four characters. Once it is connected, this same page shows your network
+          and the watch's address.</p></div>
+    </li>
+    <li>
+      <figure class="watch"><img loading="lazy" src="img/wifi-setup-ap.png" width="368" height="448"
+        alt="The setup network's screen: its name, its password, a QR code and the address of the form"></figure>
+      <div><h4>On the phone: join the watch's network</h4>
+        <p>Scan the QR with the camera, or join <code>AmoledOS-…</code> by hand with the password on the
+          watch's screen. The phone will say the network has <strong>no internet</strong>: that is right, stay
+          on it (on Android, <em>Keep connection</em> or <em>Use without internet</em>). If the next step does not
+          load, turn mobile data off for a minute.</p></div>
+    </li>
+    <li class="no-pic">
+      <div><h4>Open <code>http://192.168.4.1/wifi</code></h4>
+        <p>In the phone's browser: the address under the QR. No page opens by itself, as it does at a hotel:
+          type it, and with <code>http://</code>, not <code>https://</code>. (Before v0.23.1 the watch showed only
+          <code>http://192.168.4.1/</code>; Wi-Fi is then in the portal's side menu.)</p></div>
+    </li>
+    <li>
+      <figure class="phone"><img loading="lazy" src="img/wifi-setup-form.png" width="750" height="1100"
+        alt="The form on a phone: the networks found, one chosen, its password typed, and Save and connect"></figure>
+      <div><h4>Pick your network, type its password</h4>
+        <p><strong>Scan for networks</strong>, tap yours, type its password and <strong>Save and connect</strong>.
+          The page says the network was saved, and a moment later the watch's own network goes down: that is
+          expected, it is joining yours.</p></div>
+    </li>
+    <li class="no-pic">
+      <div><h4>Back to your usual Wi-Fi</h4>
+        <p>Put the phone back on your network. On the watch, Settings → Wi-Fi now says connected and shows its
+          address; the portal is there, or at <code>http://amoledos.local</code> (or the name you gave the
+          watch). The clock sets itself from the internet.</p></div>
+    </li>
+  </ol>
+  <p class="small wifi-note">The first network the watch joins is <strong>trusted</strong>: its portal opens there
+    without asking. On any other, the portal first asks the watch, which beeps and shows a four-digit code to
+    allow your browser (<a href="https://github.com/charliejgallo/ESP32S3_AmoledOS/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>).
+    Settings → Wi-Fi, under <em>Web portal</em>, chooses which networks are trusted.</p>
+
+  <details class="wifi-help">
+    <summary>If it does not connect</summary>
+    <ul>
+      <li><strong>Only 2.4 GHz.</strong> The watch does not see 5 GHz networks. A router that gives both bands one
+        name is fine; a 5 GHz-only network is not in the list.</li>
+      <li><strong>Hidden networks are not listed</strong>: make yours visible while you set the watch up.</li>
+      <li><strong>The watch says <em>connection failed</em></strong>: almost always the password. Set up network
+        again and retype it; capitals count.</li>
+      <li><strong><code>amoledos.local</code> does not open</strong> (some Android phones and Windows PCs do not
+        resolve <code>.local</code> names): use the address shown in Settings → Wi-Fi.</li>
+      <li><strong>A guest network, or a router with "client isolation"</strong>, does not let your phone reach the
+        watch: use your main network.</li>
+      <li><strong>The portal is slow or does not answer</strong>: wake the watch. With the screen off its Wi-Fi
+        sleeps deeply to save battery, so the first page can take a second or two; and away from its network it
+        stops looking until the screen comes on again.</li>
+      <li><strong>No Wi-Fi at all?</strong> Settings → USB → <strong>Keyboard + network</strong> serves the same
+        portal over the cable, at <code>http://192.168.7.1</code>.</li>
+    </ul>
+    <p class="small">The same guide, in the README:
+      <a href="https://github.com/charliejgallo/ESP32S3_AmoledOS#connecting-to-wi-fi">Connecting to Wi-Fi</a>.</p>
+  </details>
 
   <details>
     <summary>Flashing with esptool instead</summary>
