@@ -3,7 +3,12 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.23.0 — 2026-12-20
+
+**Six watchfaces and ESP-IDF 5.5.7.** Faces that look around (the WiFi
+networks and Bluetooth devices near, the day's steps, the iPhone's
+notifications, the real sky, the world's day and night) and one you draw on
+with a finger. No app changed: the apps of v0.22.0 keep loading.
 
 - **Built with ESP-IDF 5.5.7** (and its esp-14.4.0 compiler). The symbol
   table the apps see is unchanged, so every app keeps loading.
