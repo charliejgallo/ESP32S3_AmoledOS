@@ -15,7 +15,7 @@ extern "C" {
 
 /* Opens the screen with the network's name and its QR. False -and nothing
  * opens- when the watch has no network saved or the QR would not fit. It
- * stays until its Done button or aos_ui_wifi_share_close(). (v0.23.2) */
+ * stays until its Done button or aos_ui_wifi_share_close(). (v0.24.0) */
 bool aos_ui_wifi_share_open(void);
 
 /* Closes it; true if it was open. An app that opened it calls this from its

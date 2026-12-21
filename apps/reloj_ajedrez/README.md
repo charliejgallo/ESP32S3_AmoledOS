@@ -124,13 +124,3 @@ cc -I apps/reloj_ajedrez/main apps/reloj_ajedrez/bench/bench.c \
   and that the long press on the middle button is easy enough on the table
   and in the pocket-watch case.
 - That the screen really stays on through a long game.
-
-## For the general README
-
-A chess clock for the table, the AA of the November batch: each half of the
-screen is one player's, the top one turned round, and tapping yours starts
-the other's. Increment, Bronstein, delay, a time per turn for any board game
-and the hourglass; eleven ready-made controls and three of your own. The row
-goes after Sorteos:
-
-| <img src="docs/img/app-reloj-ajedrez.png" width="200"><br>**Reloj de ajedrez** — a chess clock for two across a table: each half of the screen is one player's, the top one turned round to read from the other side, and tapping yours starts the other's. Increment, Bronstein, delay, a time per turn for any board game, and the hourglass. | <img src="docs/img/app-reloj-ajedrez-poco.png" width="200"><br>Only the half on turn listens, pausing is a long press and the side button never ends a game. Under ten seconds, red digits with tenths and a beep; the flag falls with three tones. | <img src="docs/img/app-reloj-ajedrez-ritmos.png" width="200"><br>Eleven ready-made controls and three of your own. The digits are seven segments of plain rectangles mirrored for the far player: no transform, no layer. More in [apps/reloj_ajedrez/README.md](apps/reloj_ajedrez/README.md). |

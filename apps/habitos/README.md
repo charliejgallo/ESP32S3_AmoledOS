@@ -174,13 +174,3 @@ disagree, and the streaks.
 | `tools/hb_seed.py` | invented history for the simulator |
 
 The app keeps no preferences of its own: everything is in the three files.
-
-## For the general README
-
-**Hábitos** logs habits, weight or mood: one tap on the watch marks the day,
-with the streak and two weeks in a chart, and its portal page, `/habitos`,
-logs any day, shows the long history and sets up the habits. The watch and
-the page each write only their own file on the card and the later entry wins,
-so neither overwrites the other.
-
-| <img src="docs/img/app-habitos.png" width="200"><br>**Hábitos** — a log of habits, weight or mood. A tap on a habit's circle marks today (done, one more glass, a number, a face); the row shows the streak and the last seven days. | <img src="docs/img/app-habitos-peso.png" width="200"><br>A habit opens to two weeks as a chart, with its goal; tap a day to change it, so yesterday is one tap away. A weight starts from the last one, so it is a tap or two. | <img src="docs/img/app-habitos-animo.png" width="200"><br>The page `/habitos` logs any day, draws a year as a calendar or a line, exports CSV and edits the habits. Watch and page each write their own file on the card and the later entry wins, so they never overwrite each other. More in [apps/habitos/README.md](apps/habitos/README.md). |

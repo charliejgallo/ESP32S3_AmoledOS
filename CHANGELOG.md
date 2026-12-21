@@ -9,6 +9,10 @@ Newest first. Versions are git tags; what is above the latest tag is on
   saved network's name and a QR a phone's camera joins it with. The firmware
   draws it, so the password never reaches an app; card apps can open it with
   `aos_ui_wifi_share_open()`. Tried with a phone on the watch.
+- **Three apps:** Reloj de ajedrez (a chess clock for two across a table,
+  with increment, delay and an hourglass), Hábitos (habits, weight or mood,
+  with its portal page) and QR (your Wi-Fi, contact and links as codes to
+  scan; it needs this firmware for the Wi-Fi one).
 
 ## v0.23.1 — 2026-12-20
 

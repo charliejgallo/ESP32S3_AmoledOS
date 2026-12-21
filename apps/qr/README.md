@@ -104,13 +104,3 @@ the simulator, another process, reads the file when it starts.
   way out, by back, by the side button and by the long press to the clock.
 - That a swipe back with the Wi-Fi QR open closes the QR and not the app.
 - The page: save with the app open and see the cards change within 2 s.
-
-## For the general README
-
-**QR** shows codes for another phone to scan: the watch's Wi-Fi through the
-firmware's own share screen, so the password never reaches the app; your
-contact as a vCard; and up to five links, set up from its portal page `/qr`.
-
-A row for the apps table, after Sorteos:
-
-| <img src="docs/img/app-qr.png" width="200"><br>**QR** — codes for somebody else's phone to scan: your Wi-Fi without reading out the password, your contact as a vCard and up to five links. One card each, swiped up, at full brightness with the screen held on. | <img src="docs/img/app-qr-wifi.png" width="200"><br>The Wi-Fi's code is the firmware's own "share this network" screen: the app opens it and never sees the password. | <img src="docs/img/app-qr-contacto.png" width="200"><br>The contact and the links come from the app's portal page, `/qr`, and land in its preferences file on the card; the app redraws by itself. More in [apps/qr/README.md](apps/qr/README.md). |
