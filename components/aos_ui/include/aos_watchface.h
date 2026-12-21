@@ -27,9 +27,12 @@ extern "C" {
  * from modules (v0.15.0): seven built in and five on the release's card
  * already make twelve. 24 was full on 2026-12-09: seven built in and
  * seventeen modules, and the eighteenth (Agujas) logged "not registered".
- * 48 now, the table in PSRAM (aos_watchface.c), so the room costs no internal
- * RAM. Only the firmware sizes anything with it: not part of the face ABI. */
-#define AOS_MAX_WATCHFACES  48
+ * 48 then, the table in PSRAM (aos_watchface.c), so the room costs no internal
+ * RAM. Only the firmware sizes anything with it: not part of the face ABI.
+ * 96 on 2026-12-21: seven built in and thirty-six modules made 43, with four
+ * more on the way, while the flash partition was a third full (Settings >
+ * About). The table and aos_dynapp.c's file records are in PSRAM. */
+#define AOS_MAX_WATCHFACES  96
 
 /* Bumped whenever aos_watchface_t, or what a face module is promised, changes.
  * The loader refuses a face module built against another number. */

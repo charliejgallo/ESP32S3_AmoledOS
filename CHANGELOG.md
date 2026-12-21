@@ -14,6 +14,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
   1.6 of 4.8 MB for 36 faces), the portal's Home too, and the Store says so
   plainly when a face would not fit, instead of failing halfway:
   `aos_hal_flash_fs_usage()`.
+- **Room for 96 watchfaces**, built in and modules together (it was 48, and
+  43 were in use). The table lives in PSRAM: no internal RAM spent.
 - **Three apps:** Reloj de ajedrez (a chess clock for two across a table,
   with increment, delay and an hourglass), Hábitos (habits, weight or mood,
   with its portal page) and QR (your Wi-Fi, contact and links as codes to
