@@ -144,13 +144,3 @@ battery with `invertido`.
 `face_hablada.so`: 128 KB (the two fonts are ~105 KB of it: 70 the digits, 37 the date), face ABI 1,
 57 symbols. The fonts are made by `tools/gen_font.py` from Rubik Medium
 (SIL OFL 1.1, the TTF the Sudoku app carries).
-
-## For the general README
-
-- In the list of faces: **Talking** (`face.hablada`), the first
-  accessibility face: the time very large, and a tap says it out loud in
-  the watch's language, as a person says it ("Son las diez y cuarto", "Es
-  ist halb elf"); without a voice, in tones like a minute repeater. On the
-  hour by itself if asked, high-contrast colours on its page.
-- In what's new for v0.25.0: the watch speaks, and Talking is the face
-  that uses it.

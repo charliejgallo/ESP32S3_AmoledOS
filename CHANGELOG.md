@@ -16,6 +16,10 @@ Newest first. Versions are git tags; what is above the latest tag is on
   card from `<card>/lang/<xx>/web/<page>.json` (es/en/de stay inside each
   page). Tried with the French pack on the watch: Settings and the apps in
   French, "Couver un œuf" drawn whole.
+- **Speech ahead of the first word**: `aos_hal_say_prepare()` loads the
+  voice before anything is said, for what speaks on a tap.
+- **Hablada**, a watchface: the time very large, said out loud on a tap in
+  the watch's language, or in tones with no voice.
 
 ## v0.24.0 — 2026-12-21
 
