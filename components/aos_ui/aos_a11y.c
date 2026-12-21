@@ -149,7 +149,7 @@ void aos_a11y_say_time(void)
     int lang = hp_lang(code ? code : "es");
     char phrase[160];
     if (lang >= 0 && lang < HP_NVOICE && aos_hal_say_has(hp_code(lang)) &&
-        hp_time(lang, tm.tm_hour, tm.tm_min, false, phrase, sizeof phrase) &&
+        hp_time(lang, tm.tm_hour, tm.tm_min, aos_hal_clock_12h(), phrase, sizeof phrase) &&
         aos_hal_say_lang(phrase, hp_code(lang))) {
         return;
     }

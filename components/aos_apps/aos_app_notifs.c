@@ -63,7 +63,7 @@ static void cuando_texto(time_t cuando, char *out, size_t cap)
     aos_hal_time_now(&ahora);
 
     if (t.tm_year == ahora.tm_year && t.tm_yday == ahora.tm_yday) {
-        snprintf(out, cap, "%02d:%02d", t.tm_hour, t.tm_min);
+        aos_ui_time_hm(out, cap, t.tm_hour, t.tm_min);   /* 12/24 h */
     } else {
         snprintf(out, cap, "%d %s", t.tm_mday, aos_month_name(t.tm_mon));
     }

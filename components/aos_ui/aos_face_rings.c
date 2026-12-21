@@ -1,6 +1,7 @@
 /*
  * AmoledOS - Rings face: battery, steps and the hour's progress.
  */
+#include "aos_ui.h"   /* the 12/24-hour helpers */
 #include "aos_watchface.h"
 #include "aos_theme.h"
 #include "aos_i18n.h"
@@ -100,7 +101,7 @@ static void refresh(void *ctx, const struct tm *now)
 
     char buf[48];
     char hhmm[8];
-    snprintf(hhmm, sizeof(hhmm), "%02d:%02d", now->tm_hour, now->tm_min);
+    aos_ui_time_hm(hhmm, sizeof(hhmm), now->tm_hour, now->tm_min);   /* 12/24 h */
     if (strcmp(face->last, hhmm) != 0) {
         memcpy(face->last, hhmm, sizeof(face->last));
         lv_label_set_text(face->time, hhmm);
@@ -123,6 +124,10 @@ static void refresh(void *ctx, const struct tm *now)
     }
 
     snprintf(buf, sizeof(buf), _("%u pasos    %d%%"), (unsigned)steps, percent);
+    if (aos_ui_ampm(now->tm_hour)[0]) {
+        size_t n = strlen(buf);
+        snprintf(buf + n, sizeof(buf) - n, "    %s", aos_ui_ampm(now->tm_hour));
+    }
     lv_label_set_text(face->caption, buf);
 }
 

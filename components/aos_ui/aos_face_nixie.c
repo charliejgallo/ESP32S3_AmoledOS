@@ -13,6 +13,7 @@
  * the ghost eight, the grids and the glass. On AMOLED black is a pixel
  * switched off, and a whole tube lit all night is not justified.
  */
+#include "aos_ui.h"   /* the 12/24-hour helpers */
 #include "aos_watchface.h"
 #include "aos_theme.h"
 #include "aos_i18n.h"
@@ -197,8 +198,9 @@ static void refresh(void *ctx, const struct tm *now)
         return;
     }
 
-    tube_set(&face->tube[0], (char)('0' + now->tm_hour / 10));
-    tube_set(&face->tube[1], (char)('0' + now->tm_hour % 10));
+    int hour = aos_ui_hour(now->tm_hour);     /* 12/24 h; two tubes either way */
+    tube_set(&face->tube[0], (char)('0' + hour / 10));
+    tube_set(&face->tube[1], (char)('0' + hour % 10));
     tube_set(&face->tube[2], (char)('0' + now->tm_min / 10));
     tube_set(&face->tube[3], (char)('0' + now->tm_min % 10));
 
@@ -226,8 +228,9 @@ static void refresh(void *ctx, const struct tm *now)
     memcpy(face->last, hhmm, sizeof(face->last));
 
     char buf[40];
-    snprintf(buf, sizeof(buf), "%s %d %s", aos_day_name(now->tm_wday),
-             now->tm_mday, aos_month_name(now->tm_mon));
+    snprintf(buf, sizeof(buf), "%s %d %s%s%s", aos_day_name(now->tm_wday),
+             now->tm_mday, aos_month_name(now->tm_mon),
+             aos_ui_ampm(now->tm_hour)[0] ? "  ·  " : "", aos_ui_ampm(now->tm_hour));
     lv_label_set_text(face->date, buf);
 
     aos_battery_t batt;

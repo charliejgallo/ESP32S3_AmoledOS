@@ -243,7 +243,7 @@ static void refresh_rows(void)
     aos_hal_time_now(&local);
 
     char buf[48];
-    snprintf(buf, sizeof(buf), "%02d:%02d", local.tm_hour, local.tm_min);
+    aos_ui_time_hm(buf, sizeof(buf), local.tm_hour, local.tm_min);   /* 12/24 h */
     lv_label_set_text(s_wc.lbl_local_time, buf);
 
     snprintf(buf, sizeof(buf), "%s %d %s", aos_day_name(local.tm_wday),
@@ -265,7 +265,9 @@ static void refresh_rows(void)
         lv_obj_remove_flag(s_wc.row[i], LV_OBJ_FLAG_HIDDEN);
         lv_label_set_text(s_wc.row_name[i], _(CITIES[s_wc.sel[i]].name));
 
-        snprintf(buf, sizeof(buf), "%02d:%02d", zone[i].tm_hour, zone[i].tm_min);
+        char hm[8];
+        aos_ui_time_hm(hm, sizeof(hm), zone[i].tm_hour, zone[i].tm_min);   /* 12/24 h */
+        snprintf(buf, sizeof(buf), "%s %s", hm, aos_ui_ampm(zone[i].tm_hour));
         lv_label_set_text(s_wc.row_time[i], buf);
 
         char gmt[16];

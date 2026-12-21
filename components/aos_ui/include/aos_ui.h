@@ -6,6 +6,7 @@
 #include "lvgl.h"
 #include "aos_app.h"
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,6 +54,14 @@ void aos_ui_home(void);                 /* straight to the watchface */
 void aos_ui_show_launcher(void);
 
 const char *aos_ui_current_app(void);   /* NULL if in the launcher */
+
+/* The time as the 12/24-hour setting wants it (aos_hal_clock_12h, v0.25.0):
+ * aos_ui_hour() is the hour to show (1-12 or 0-23); aos_ui_time_hm() writes
+ * "21:05" or "9:05"; aos_ui_ampm() is "a. m."/"p. m." in the watch's
+ * language, or "" on the 24-hour clock. */
+int         aos_ui_hour(int hour24);
+void        aos_ui_time_hm(char *out, size_t len, int hour24, int minute);
+const char *aos_ui_ampm(int hour24);
 
 /* --------------------------------------------------------------------------
  * Touch controller gesture, for apps that keep the gestures.

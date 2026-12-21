@@ -135,6 +135,12 @@ void              aos_hal_imu_steps_reset(void);
 void aos_hal_time_now(struct tm *out);
 bool aos_hal_time_set(const struct tm *t);          /* writes system + RTC     */
 bool aos_hal_time_is_valid(void);                   /* false = never been set  */
+/* The 12-hour clock (Settings > Time, v0.25.0): "9:05 p. m." where the
+ * system writes the time. A preference only; the clock itself is 24 h.
+ * Modules that show the time can follow it; aos_ui_time_hm() and
+ * aos_ui_ampm() (aos_ui.h) write it. */
+bool aos_hal_clock_12h(void);
+void aos_hal_clock_set_12h(bool on);
 void aos_hal_timezone_set(const char *tz);          /* POSIX TZ format         */
 const char *aos_hal_timezone_get(void);
 

@@ -2209,7 +2209,7 @@ static void values_refresh(void)
 
     struct tm now;
     aos_hal_time_now(&now);
-    snprintf(buf, sizeof(buf), "%02d:%02d", now.tm_hour, now.tm_min);
+    aos_ui_time_hm(buf, sizeof(buf), now.tm_hour, now.tm_min);   /* 12/24 h */
     set_value(SUB_TIME, buf);
 
     for (int i = 0; i < s_lang_count; i++) {
@@ -2884,6 +2884,14 @@ static void build_menu(lv_obj_t *p)
     portal_qr(p, "/menu", _("Se arman desde el portal: escanea el QR con el telefono"));
 }
 
+/* Settings > Time > 12-hour clock (v0.25.0): the faces and the status bar
+ * follow it at their next minute. */
+static void clock12_cb(lv_event_t *event)
+{
+    aos_hal_clock_set_12h(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+    values_refresh();
+}
+
 static void build_time(lv_obj_t *p)
 {
     s_set.time_label = aos_label(p, "", aos_font_huge, AOS_C_TEXT);
@@ -2891,6 +2899,9 @@ static void build_time(lv_obj_t *p)
     lv_obj_t *c = card(p);
     nav_row(c, NULL, AOS_C_CARD, _("Sincronizar ahora"), NULL, sync_cb, NULL);
     nav_row(c, NULL, AOS_C_CARD, _("Ajustar a mano"), NULL, clock_cb, NULL);
+    lv_obj_t *c2 = card(p);
+    switch_row2(c2, _("Formato de 12 horas"), _("9:05 p. m. en vez de 21:05"),
+                aos_hal_clock_12h(), clock12_cb);
     note(p, aos_hal_time_is_valid()
                 ? _("La hora llega sola por wifi y por el telefono.")
                 : _("La hora todavia no se ajusto: conecta el wifi o el telefono, o ajustala a mano."));
@@ -3959,9 +3970,15 @@ static void refresh(lv_timer_t *timer)
     if (s_set.time_label) {
         struct tm now;
         aos_hal_time_now(&now);
-        lv_label_set_text_fmt(s_set.time_label, "%02d:%02d", now.tm_hour, now.tm_min);
-        char d[32];
+        char hm[8];
+        aos_ui_time_hm(hm, sizeof(hm), now.tm_hour, now.tm_min);   /* 12/24 h */
+        lv_label_set_text(s_set.time_label, hm);
+        char d[40];
         strftime(d, sizeof(d), "%d/%m/%Y", &now);
+        if (aos_ui_ampm(now.tm_hour)[0]) {
+            size_t n = strlen(d);
+            snprintf(d + n, sizeof(d) - n, "  ·  %s", aos_ui_ampm(now.tm_hour));
+        }
         lv_label_set_text(s_set.date_label, d);
     }
 

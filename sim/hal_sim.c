@@ -278,6 +278,23 @@ bool aos_hal_time_set(const struct tm *t)
     return false;       /* in the simulator the system clock rules */
 }
 
+/* The 12-hour clock: a preference, read once and kept (it is asked on
+ * every minute of every face). */
+static int s_clock12 = -1;
+bool aos_hal_clock_12h(void)
+{
+    if (s_clock12 < 0) {
+        int32_t v = 0;
+        s_clock12 = aos_hal_pref_get_i32("clock12", &v) && v ? 1 : 0;
+    }
+    return s_clock12 == 1;
+}
+void aos_hal_clock_set_12h(bool on)
+{
+    s_clock12 = on ? 1 : 0;
+    aos_hal_pref_set_i32("clock12", on ? 1 : 0);
+}
+
 bool aos_hal_time_is_valid(void)
 {
     return true;

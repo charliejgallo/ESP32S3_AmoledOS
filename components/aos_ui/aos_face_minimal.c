@@ -4,6 +4,7 @@
  * It is the kindest one to always-on: nearly the whole screen stays pure
  * black, which on AMOLED is a pixel switched off.
  */
+#include "aos_ui.h"   /* the 12/24-hour helpers */
 #include "aos_watchface.h"
 #include "aos_theme.h"
 #include "aos_i18n.h"
@@ -72,7 +73,7 @@ static void refresh(void *ctx, const struct tm *now)
         return;
     }
 
-    char buf[32];
+    char buf[48];      /* the date and, on the 12-hour clock, "  ·  p. m." */
     char hhmm[8];
     snprintf(hhmm, sizeof(hhmm), "%02d:%02d", now->tm_hour, now->tm_min);
     if (strcmp(face->last, hhmm) == 0) {
@@ -80,7 +81,7 @@ static void refresh(void *ctx, const struct tm *now)
     }
     memcpy(face->last, hhmm, sizeof(face->last));
 
-    snprintf(buf, sizeof(buf), "%02d", now->tm_hour);
+    snprintf(buf, sizeof(buf), aos_hal_clock_12h() ? "%d" : "%02d", aos_ui_hour(now->tm_hour));
     lv_label_set_text(face->hour, buf);
     lv_obj_align(face->hour, LV_ALIGN_CENTER, 0, -76);
 
@@ -92,8 +93,9 @@ static void refresh(void *ctx, const struct tm *now)
         return;
     }
 
-    snprintf(buf, sizeof(buf), "%s %d %s",
-             aos_day_name(now->tm_wday), now->tm_mday, aos_month_name(now->tm_mon));
+    snprintf(buf, sizeof(buf), "%s %d %s%s%s",
+             aos_day_name(now->tm_wday), now->tm_mday, aos_month_name(now->tm_mon),
+             aos_ui_ampm(now->tm_hour)[0] ? "  ·  " : "", aos_ui_ampm(now->tm_hour));
     lv_label_set_text(face->date, buf);
 
     aos_battery_t batt;

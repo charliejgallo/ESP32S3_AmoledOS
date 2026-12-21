@@ -2,6 +2,7 @@
  * AmoledOS - Digital face: large time, date, battery and steps.
  * In dimmed mode it keeps only the time, in grey.
  */
+#include "aos_ui.h"   /* the 12/24-hour helpers */
 #include "aos_watchface.h"
 #include "aos_theme.h"
 #include "aos_i18n.h"
@@ -105,15 +106,16 @@ static void refresh(void *ctx, const struct tm *now)
         return;
     }
 
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%s %d %s",
-             aos_day_name(now->tm_wday), now->tm_mday, aos_month_name(now->tm_mon));
+    char buf[48];      /* the date and, on the 12-hour clock, "  ·  p. m." */
+    snprintf(buf, sizeof(buf), "%s %d %s%s%s",
+             aos_day_name(now->tm_wday), now->tm_mday, aos_month_name(now->tm_mon),
+             aos_ui_ampm(now->tm_hour)[0] ? "  ·  " : "", aos_ui_ampm(now->tm_hour));
     lv_label_set_text(face->date, buf);
 
     /* A buffer of its own at the exact size: copying one of 32 into one of 8
      * makes gcc complain about truncation, and rightly so */
     char hhmm[8];
-    snprintf(hhmm, sizeof(hhmm), "%02d:%02d", now->tm_hour, now->tm_min);
+    aos_ui_time_hm(hhmm, sizeof(hhmm), now->tm_hour, now->tm_min);   /* 12/24 h */
     if (strcmp(face->last_time, hhmm) != 0) {
         memcpy(face->last_time, hhmm, sizeof(face->last_time));
         lv_label_set_text(face->time, hhmm);

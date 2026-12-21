@@ -18,6 +18,7 @@
  *
  * It is two solid 280x75 fills over 200 ms, once a minute.
  */
+#include "aos_ui.h"   /* the 12/24-hour helpers */
 #include "aos_a11y.h"
 #include "aos_watchface.h"
 #include "aos_theme.h"
@@ -194,7 +195,7 @@ static void refresh(void *ctx, const struct tm *now)
     char buf[16];
     /* A box of 16 even though three fit: for GCC a %d takes up to 11
      * characters and -Werror=format-truncation stops the firmware's build. */
-    snprintf(buf, sizeof(buf), "%02d", now->tm_hour);
+    snprintf(buf, sizeof(buf), "%02d", aos_ui_hour(now->tm_hour));   /* 12/24 h */
     card_set(&face->hour, buf, !face->aod);
 
     snprintf(buf, sizeof(buf), "%02d", now->tm_min);
@@ -204,9 +205,10 @@ static void refresh(void *ctx, const struct tm *now)
         return;
     }
 
-    char line[32];
-    snprintf(line, sizeof(line), "%s %d %s", aos_day_name(now->tm_wday),
-             now->tm_mday, aos_month_name(now->tm_mon));
+    char line[48];
+    snprintf(line, sizeof(line), "%s %d %s%s%s", aos_day_name(now->tm_wday),
+             now->tm_mday, aos_month_name(now->tm_mon),
+             aos_ui_ampm(now->tm_hour)[0] ? "  ·  " : "", aos_ui_ampm(now->tm_hour));
     lv_label_set_text(face->date, line);
 
     aos_battery_t batt;

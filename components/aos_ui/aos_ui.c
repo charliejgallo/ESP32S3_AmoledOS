@@ -75,6 +75,33 @@ static volatile int  s_launcher_requested = -1;
 
 static lv_obj_t *s_watchface;
 
+/* The 12-hour clock's helpers (aos_ui.h). */
+int aos_ui_hour(int hour24)
+{
+    if (!aos_hal_clock_12h()) {
+        return hour24;
+    }
+    int h = hour24 % 12;
+    return h == 0 ? 12 : h;
+}
+
+void aos_ui_time_hm(char *out, size_t len, int hour24, int minute)
+{
+    if (aos_hal_clock_12h()) {
+        snprintf(out, len, "%d:%02d", aos_ui_hour(hour24), minute);
+    } else {
+        snprintf(out, len, "%02d:%02d", hour24, minute);
+    }
+}
+
+const char *aos_ui_ampm(int hour24)
+{
+    if (!aos_hal_clock_12h()) {
+        return "";
+    }
+    return hour24 < 12 ? _("a. m.") : _("p. m.");
+}
+
 /* -------------------------------------------------------------------------- */
 /* Animations                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -174,7 +201,7 @@ void aos_ui_statusbar_refresh(void)
     struct tm now;
     aos_hal_time_now(&now);
     char buf[16];
-    snprintf(buf, sizeof(buf), "%02d:%02d", now.tm_hour, now.tm_min);
+    aos_ui_time_hm(buf, sizeof(buf), now.tm_hour, now.tm_min);   /* 12/24 h */
     lv_label_set_text(s_sb_time, buf);
 
     aos_battery_t batt;

@@ -25,6 +25,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   notifications aloud** as they arrive, never in do-not-disturb.
   Card apps and watchfaces keep the grey they were built with
   (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
+- **The 12-hour clock**: Settings → Time → *12-hour clock* writes "9:05"
+  with "p. m." where the firmware shows the time (the status bar, the
+  built-in faces, Settings, notifications, alarms, world clock) and says it
+  with the part of the day. Modules can follow it with
+  `aos_hal_clock_12h()`, `aos_ui_time_hm()` and `aos_ui_ampm()`.
 - **Speech ahead of the first word**: `aos_hal_say_prepare()` loads the
   voice before anything is said, for what speaks on a tap.
 - **Hablada**, a watchface: the time very large, said out loud on a tap in

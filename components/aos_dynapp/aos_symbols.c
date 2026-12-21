@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 2994 simbolos.
+ * Total: 2999 simbolos.
  */
 
 #include <stddef.h>
@@ -206,6 +206,8 @@ extern int aos_hal_bt_pair_confirm;
 extern int aos_hal_bt_peer;
 extern int aos_hal_bt_phone_battery;
 extern int aos_hal_bt_state;
+extern int aos_hal_clock_12h;
+extern int aos_hal_clock_set_12h;
 extern int aos_hal_device_name;
 extern int aos_hal_device_name_applied;
 extern int aos_hal_device_name_set;
@@ -622,6 +624,7 @@ extern int aos_theme_init;
 extern int aos_touch_points;
 extern int aos_tr;
 extern int aos_trc;
+extern int aos_ui_ampm;
 extern int aos_ui_app_at;
 extern int aos_ui_app_count;
 extern int aos_ui_app_find;
@@ -633,6 +636,7 @@ extern int aos_ui_face_hide_if_covered;
 extern int aos_ui_face_show;
 extern int aos_ui_face_unobstructed;
 extern int aos_ui_home;
+extern int aos_ui_hour;
 extern int aos_ui_init;
 extern int aos_ui_inject_drag;
 extern int aos_ui_inject_tap;
@@ -657,6 +661,7 @@ extern int aos_ui_statusbar_refresh;
 extern int aos_ui_statusbar_set_visible;
 extern int aos_ui_take_gesture;
 extern int aos_ui_tick;
+extern int aos_ui_time_hm;
 extern int aos_ui_toast;
 extern int aos_ui_touch_calibration_get;
 extern int aos_ui_touch_calibration_reset;
@@ -3203,6 +3208,8 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_bt_peer),
     ESP_ELFSYM_EXPORT(aos_hal_bt_phone_battery),
     ESP_ELFSYM_EXPORT(aos_hal_bt_state),
+    ESP_ELFSYM_EXPORT(aos_hal_clock_12h),
+    ESP_ELFSYM_EXPORT(aos_hal_clock_set_12h),
     ESP_ELFSYM_EXPORT(aos_hal_device_name),
     ESP_ELFSYM_EXPORT(aos_hal_device_name_applied),
     ESP_ELFSYM_EXPORT(aos_hal_device_name_set),
@@ -3619,6 +3626,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_touch_points),
     ESP_ELFSYM_EXPORT(aos_tr),
     ESP_ELFSYM_EXPORT(aos_trc),
+    ESP_ELFSYM_EXPORT(aos_ui_ampm),
     ESP_ELFSYM_EXPORT(aos_ui_app_at),
     ESP_ELFSYM_EXPORT(aos_ui_app_count),
     ESP_ELFSYM_EXPORT(aos_ui_app_find),
@@ -3630,6 +3638,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_ui_face_show),
     ESP_ELFSYM_EXPORT(aos_ui_face_unobstructed),
     ESP_ELFSYM_EXPORT(aos_ui_home),
+    ESP_ELFSYM_EXPORT(aos_ui_hour),
     ESP_ELFSYM_EXPORT(aos_ui_init),
     ESP_ELFSYM_EXPORT(aos_ui_inject_drag),
     ESP_ELFSYM_EXPORT(aos_ui_inject_tap),
@@ -3654,6 +3663,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_ui_statusbar_set_visible),
     ESP_ELFSYM_EXPORT(aos_ui_take_gesture),
     ESP_ELFSYM_EXPORT(aos_ui_tick),
+    ESP_ELFSYM_EXPORT(aos_ui_time_hm),
     ESP_ELFSYM_EXPORT(aos_ui_toast),
     ESP_ELFSYM_EXPORT(aos_ui_touch_calibration_get),
     ESP_ELFSYM_EXPORT(aos_ui_touch_calibration_reset),

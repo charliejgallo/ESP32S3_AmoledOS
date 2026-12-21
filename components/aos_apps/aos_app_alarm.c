@@ -157,8 +157,10 @@ void aos_alarm_service_tick(void)
             s_last_fired_minute = minute_of_day;
             s_ringing_left = 20;
             char buf[48];
-            snprintf(buf, sizeof(buf), LV_SYMBOL_BELL "  %s  %02d:%02d",
-                     _("Alarma"), minute_of_day / 60, minute_of_day % 60);
+            char hm[8];
+            aos_ui_time_hm(hm, sizeof(hm), minute_of_day / 60, minute_of_day % 60);
+            snprintf(buf, sizeof(buf), LV_SYMBOL_BELL "  %s  %s %s",
+                     _("Alarma"), hm, aos_ui_ampm(minute_of_day / 60));
             aos_ui_toast(buf, 8000);
             aos_hal_display_on(true);
             aos_hal_activity();
@@ -305,9 +307,10 @@ static void rebuild_list(void)
         lv_obj_set_style_radius(row, 18, 0);
         lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
 
-        char buf[24];
-        snprintf(buf, sizeof(buf), "%02d:%02d",
-                 s_alarms[i].minute_of_day / 60, s_alarms[i].minute_of_day % 60);
+        char buf[24], hm[8];
+        aos_ui_time_hm(hm, sizeof(hm), s_alarms[i].minute_of_day / 60,
+                       s_alarms[i].minute_of_day % 60);    /* 12/24 h */
+        snprintf(buf, sizeof(buf), "%s %s", hm, aos_ui_ampm(s_alarms[i].minute_of_day / 60));
         lv_obj_t *label = aos_label(row, buf, aos_font_title, AOS_C_TEXT);
         lv_obj_align(label, LV_ALIGN_LEFT_MID, 18, -9);
         lv_obj_add_flag(label, LV_OBJ_FLAG_CLICKABLE);

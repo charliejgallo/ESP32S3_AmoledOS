@@ -14,6 +14,10 @@
 #include "aos_lang_embedded.h"
 
 static const char blob_en__sistema_lang[] =
+    "Formato de 12 horas\t12-hour clock\n"
+    "9:05 p. m. en vez de 21:05\t9:05 PM instead of 21:05\n"
+    "a. m.\tAM\n"
+    "p. m.\tPM\n"
     "VOZ\tVOICE\n"
     "Decir la hora\tSay the time\n"
     "dos clics en el botón de encendido la dicen en voz alta\ttwo clicks of the power button say it out loud\n"
@@ -3499,6 +3503,10 @@ static const aos_lang_file_t files_en[] = {
 };
 
 static const char blob_de__sistema_lang[] =
+    "Formato de 12 horas\t12-Stunden-Format\n"
+    "9:05 p. m. en vez de 21:05\t9:05 PM statt 21:05\n"
+    "a. m.\tAM\n"
+    "p. m.\tPM\n"
     "VOZ\tSTIMME\n"
     "Decir la hora\tUhrzeit ansagen\n"
     "dos clics en el botón de encendido la dicen en voz alta\tzwei Klicks auf die Ein-Taste sagen sie laut an\n"
