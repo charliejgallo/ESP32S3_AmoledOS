@@ -169,6 +169,8 @@ FACE_EXTRAS = {
     "face.futbol": [("face-futbol-variantes.png", "A goal at the top, the night pitch with the keepers, GOAL! and TOR! in English and German with other shirts, and dimmed")],
     "face.partidas": [("face-partidas-giro.png", "10:59 turning into 11:00: the clock, then the cities' minutes and their statuses through the drum"),
                       ("face-partidas-variantes.png", "White letters, green letters at a train station, in German in July (summer time), and dimmed")],
+    "face.tocadiscos": [("face-tocadiscos-variantes.png", "Red translucent on aluminium, a picture disc on matte black, and dimmed"),
+                        ("face-tocadiscos-musica.png", "With the watch's music: the song on the label and the arm on it, paused, and a scratch")],
 }
 
 # JPEG pictures: no wider than this on the page

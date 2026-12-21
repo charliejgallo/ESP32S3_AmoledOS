@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Tocadiscos</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Tocadiscos face (docs/FACES.md). It writes one thing,
+     face_tocadiscos.cfg in dir=faces, key=value lines:
+       vinilo=negro|rojo|picture      the record
+       plato=madera|aluminio|negro    the plinth
+       brazo=cancion|minutos          with music the arm follows the song,
+                                      or always marks the minutes
+       sonido=1|0                     the scratch's sound
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a sketch of the face, at half its
+     size, with the same colours, turning as it does. -->
+<style>
+  .td-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .td-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .td-previa { width: 184px; height: 224px; border-radius: 26px; background: #000; display: block;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; }
+  .td-pie { color: var(--dim); font-size: 12px; text-align: center; margin-top: 10px; max-width: 184px; }
+  .td-ajustes { width: 100%; }
+  .td-ajustes label.td-titulo { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 6px; }
+  .td-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .td-op { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+           border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+           text-align: left; font: inherit; }
+  .td-op.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .td-muestra { width: 26px; height: 26px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px #4a4a52; }
+  .td-cuadro { width: 26px; height: 26px; border-radius: 6px; flex: none; box-shadow: 0 0 0 1px #4a4a52; }
+  .td-ajustes select { width: 100%; box-sizing: border-box; }
+  .td-check { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .td-nota { color: var(--dim); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Tocadiscos</h1></div>
+  <p class="sub" data-t="bajada">Un tocadiscos visto desde arriba. El vinilo gira despacio, la hora y la
+  fecha están en la etiqueta y el brazo marca los minutos: va del borde del disco hacia el centro a lo
+  largo de la hora y vuelve al empezar la siguiente. Si suena la música del reloj, la etiqueta muestra la
+  canción, el brazo la sigue y un toque en la etiqueta la pausa. Arrastrá el dedo sobre el disco para
+  hacer scratch.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="td-arriba">
+      <div>
+        <canvas id="previa" class="td-previa" width="368" height="448"></canvas>
+        <p class="td-pie" data-t="pie">Así se ve, a la mitad de su tamaño.</p>
+      </div>
+      <div class="td-ajustes">
+        <label class="td-titulo" data-t="l_vinilo">El vinilo</label>
+        <div class="td-opciones" id="vinilos"></div>
+
+        <label class="td-titulo" data-t="l_plato">El tocadiscos</label>
+        <div class="td-opciones" id="platos"></div>
+
+        <label class="td-titulo" for="brazo" data-t="l_brazo">Con música, el brazo</label>
+        <select id="brazo">
+          <option value="cancion" data-t="o_cancion">sigue la canción</option>
+          <option value="minutos" data-t="o_minutos">sigue marcando los minutos</option>
+        </select>
+
+        <label class="td-check"><input type="checkbox" id="sonido">
+          <span data-t="l_sonido">Sonido del scratch</span></label>
+
+        <p class="td-nota" data-t="nota">El disco gira a 10 vueltas por minuto con música y se detiene en pausa;
+        sin música gira a 4 durante 20 s después de encenderse la pantalla o de un toque, y después se para:
+        un tocadiscos sin música no gira. El reloj lo dibuja 8 veces por segundo, y solo lo que cambia.
+        El scratch suena por el parlante cuando no hay ninguna canción sonando ni en pausa: lo que tiene el surco bajo la púa, a
+        la velocidad de tu dedo, también hacia atrás. Con el aluminio la pantalla enciende muchos más
+        píxeles y gasta más batería. Atenuado, quedan los bordes del disco, el brazo y la hora en gris.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Turntable",
+    bajada: "A turntable seen from above. The record turns slowly, the time and the date are on the label and the tonearm marks the minutes: it travels from the edge of the record towards the middle across the hour and goes back when the next one begins. If the watch's music is playing, the label shows the song, the arm follows it and a tap on the label pauses it. Drag a finger on the record to scratch.",
+    pie: "How it looks, at half its size.",
+    l_vinilo: "The record", v_negro: "Black", v_rojo: "Red translucent", v_picture: "Picture disc",
+    l_plato: "The turntable", p_madera: "Walnut", p_aluminio: "Aluminium", p_negro: "Matte black",
+    l_brazo: "With music, the arm", o_cancion: "follows the song", o_minutos: "keeps marking the minutes",
+    l_sonido: "Scratch sound",
+    nota: "The record turns at 10 revolutions a minute with music and stops while paused; without music it turns at 4 for 20 s after the screen lights or a touch, then stops: a turntable with no music does not turn. The watch draws it 8 times a second, and only what changes. The scratch sounds through the speaker when no song is playing or paused: what the groove holds under the stylus, at your finger's speed, backwards too. With aluminium the screen lights many more pixels and uses more battery. Dimmed, the record's edges, the arm and the time stay, in grey.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Plattenspieler",
+    bajada: "Ein Plattenspieler von oben. Die Schallplatte dreht sich langsam, Uhrzeit und Datum stehen auf dem Etikett, und der Tonarm zeigt die Minuten: Er wandert im Lauf der Stunde vom Rand der Platte zur Mitte und kehrt zurück, wenn die nächste beginnt. Läuft die Musik der Uhr, zeigt das Etikett das Lied, der Arm folgt ihm, und ein Tippen auf das Etikett pausiert es. Zieh einen Finger über die Platte zum Scratchen.",
+    pie: "So sieht es aus, in halber Größe.",
+    l_vinilo: "Die Schallplatte", v_negro: "Schwarz", v_rojo: "Rot durchscheinend", v_picture: "Picture Disc",
+    l_plato: "Der Plattenspieler", p_madera: "Nussbaum", p_aluminio: "Aluminium", p_negro: "Mattschwarz",
+    l_brazo: "Mit Musik", o_cancion: "folgt der Arm dem Lied", o_minutos: "zeigt der Arm weiter die Minuten",
+    l_sonido: "Scratch-Klang",
+    nota: "Die Platte dreht sich mit Musik mit 10 Umdrehungen pro Minute und steht in der Pause still; ohne Musik dreht sie sich 20 s lang mit 4, nachdem der Bildschirm angeht oder du tippst, und hält dann an: Ein Plattenspieler ohne Musik dreht sich nicht. Die Uhr zeichnet sie 8-mal pro Sekunde, und nur was sich ändert. Der Scratch klingt aus dem Lautsprecher, wenn kein Lied läuft oder pausiert ist: was die Rille unter der Nadel hat, in der Geschwindigkeit deines Fingers, auch rückwärts. Mit Aluminium leuchten viel mehr Pixel und der Akku hält kürzer. Gedimmt bleiben die Ränder der Platte, der Arm und die Uhrzeit in Grau.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  v_negro: "Negro", v_rojo: "Rojo translúcido", v_picture: "Picture disc",
+  p_madera: "Madera", p_aluminio: "Aluminio", p_negro: "Negro mate"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_tocadiscos.cfg";       /* beside the face, in the flash */
+
+/* the same colours as face_tocadiscos.c */
+const VINILOS = {
+  negro:   { disco: "#16161a", brillo: "#c9ced8", papel: "#e6d9bc", tinta: "#231d18", acento: "#b3261e" },
+  rojo:    { disco: "#7a0b18", brillo: "#ffb4bc", papel: "#f1efea", tinta: "#1c1c1c", acento: "#9a1222" },
+  picture: { disco: null,      brillo: "#ffffff", papel: "#17133a", tinta: "#f4eeff", acento: "#ff5fb0" }
+};
+const PLATOS = {
+  madera:   ["#3a2112", "#7a4c2c"],
+  aluminio: ["#7e8188", "#c4c7cc"],
+  negro:    ["#111113", "#1d1d20"]
+};
+let cfg = { vinilo: "negro", plato: "madera", brazo: "cancion", sonido: 1 };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "vinilo=" + cfg.vinilo + "\nplato=" + cfg.plato + "\nbrazo=" + cfg.brazo +
+         "\nsonido=" + cfg.sonido + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (leido.vinilo in VINILOS) cfg.vinilo = leido.vinilo;
+  if (leido.plato in PLATOS) cfg.plato = leido.plato;
+  if (["cancion", "minutos"].includes(leido.brazo)) cfg.brazo = leido.brazo;
+  if (leido.sonido === "0" || leido.sonido === "1") cfg.sonido = parseInt(leido.sonido, 10);
+  $("brazo").value = cfg.brazo;
+  $("sonido").checked = !!cfg.sonido;
+  marcar();
+}
+
+function opcion(contenedor, clave, id, muestra) {
+  const b = document.createElement("button");
+  b.className = "td-op";
+  b.dataset.clave = clave;
+  b.dataset.id = id;
+  const n = document.createElement("span");
+  n.dataset.t = (clave === "vinilo" ? "v_" : "p_") + id;
+  b.append(muestra, n);
+  b.onclick = () => { cfg[clave] = id; marcar(); };
+  $(contenedor).appendChild(b);
+}
+
+for (const id of Object.keys(VINILOS)) {
+  const m = document.createElement("span");
+  m.className = "td-muestra";
+  const v = VINILOS[id];
+  m.style.background = v.disco
+    ? "radial-gradient(circle, " + v.papel + " 0 30%, " + v.disco + " 32%, " + v.disco + " 100%)"
+    : "radial-gradient(circle, " + v.papel + " 0 30%, transparent 32%), linear-gradient(#8e2a7a, #ff7a4a 55%, #2a0a4a 56%)";
+  opcion("vinilos", "vinilo", id, m);
+}
+for (const id of Object.keys(PLATOS)) {
+  const m = document.createElement("span");
+  m.className = "td-cuadro";
+  m.style.background = "linear-gradient(160deg, " + PLATOS[id][1] + ", " + PLATOS[id][0] + ")";
+  opcion("platos", "plato", id, m);
+}
+
+function marcar() {
+  for (const b of document.querySelectorAll(".td-op")) {
+    b.classList.toggle("sel", cfg[b.dataset.clave] === b.dataset.id);
+  }
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='v_'],[data-t^='p_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("brazo").onchange = () => { cfg.brazo = $("brazo").value; };
+$("sonido").onchange = () => { cfg.sonido = $("sonido").checked ? 1 : 0; };
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The face's geometry (face_tocadiscos.c), at full size; the canvas is
+ * shown at half. */
+const CX = 168, CY = 236, R_S = 58, R_L = 76, R_REC = 152, R_P = 160;
+const PX = 338, PY = 62, ARM_L = 230;
+const lienzo = $("previa"), ctx = lienzo.getContext("2d");
+let giro = 0, ultimo = performance.now();
+
+function thetaPara(r) {
+  const dx = CX - PX, dy = CY - PY, d = Math.hypot(dx, dy);
+  const c = (ARM_L * ARM_L + d * d - r * r) / (2 * ARM_L * d);
+  return Math.atan2(dy, dx) - Math.acos(Math.max(-1, Math.min(1, c)));
+}
+
+function plinto() {
+  const [a, b] = PLATOS[cfg.plato];
+  const g = ctx.createLinearGradient(0, 0, 368, 448);
+  g.addColorStop(0, b); g.addColorStop(1, a);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 368, 448);
+  if (cfg.plato === "madera") {
+    ctx.globalAlpha = 0.18;
+    for (let y = 0; y < 448; y += 3) {
+      ctx.strokeStyle = (y / 3) % 2 ? a : b;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= 368; x += 23) ctx.lineTo(x, y + 6 * Math.sin(x * 0.013 + y * 0.03));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const t = cfg.plato === "aluminio" ? "#2b2d31" : cfg.plato === "madera" ? "#e8d2a8" : "#b8b8be";
+  ctx.fillStyle = t;
+  ctx.font = "600 20px Montserrat, system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("AMOLEDOS", 73, 28);
+  ctx.font = "9px Montserrat, system-ui, sans-serif";
+  ctx.fillText("DIRECT DRIVE · QUARTZ", 74, 50);
+  /* the platter's shadow and rim with its dots */
+  ctx.fillStyle = "rgba(0,0,0,0.5)";
+  ctx.beginPath(); ctx.arc(CX + 5, CY + 7, R_P + 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#b9bcc2";
+  ctx.beginPath(); ctx.arc(CX, CY, R_P, 0, 2 * Math.PI); ctx.fill();
+  /* the arm's base, rest and the buttons */
+  ctx.fillStyle = "#a9adb3";
+  ctx.beginPath(); ctx.arc(PX, PY, 29, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#2a2b2e";
+  ctx.beginPath(); ctx.arc(PX, PY, 14, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#26272b";
+  ctx.fillRect(20, 409, 68, 28);
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(349, 329, 4, 100);
+  ctx.fillStyle = "#2c2d31";
+  ctx.fillRect(339, 373, 22, 16);
+}
+
+function disco() {
+  const v = VINILOS[cfg.vinilo];
+  ctx.save();
+  ctx.translate(CX, CY);
+  /* the strobe dots stand still, as on the face */
+  ctx.fillStyle = "#2a2c30";
+  for (let i = 0; i < 128; i++) {
+    const a = i * 2 * Math.PI / 128;
+    ctx.fillRect(Math.cos(a) * 156 - 1.5, Math.sin(a) * 156 - 1.5, 3, 3);
+  }
+  ctx.rotate(giro);
+  ctx.beginPath(); ctx.arc(0, 0, R_REC, 0, 2 * Math.PI); ctx.clip();
+  if (v.disco) {
+    ctx.fillStyle = v.disco;
+    ctx.fillRect(-R_REC, -R_REC, 2 * R_REC, 2 * R_REC);
+  } else {
+    const s = ctx.createLinearGradient(0, -R_REC, 0, 18);
+    s.addColorStop(0, "#1a0b3a"); s.addColorStop(0.6, "#8e2a7a"); s.addColorStop(1, "#ff7a4a");
+    ctx.fillStyle = s;
+    ctx.fillRect(-R_REC, -R_REC, 2 * R_REC, R_REC + 18);
+    const sol = ctx.createLinearGradient(0, -122, 0, 18);
+    sol.addColorStop(0, "#ffe45a"); sol.addColorStop(1, "#ff3c82");
+    ctx.fillStyle = sol;
+    ctx.beginPath(); ctx.arc(0, -4, 118, Math.PI, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#1a0830";
+    ctx.fillRect(-R_REC, 18, 2 * R_REC, R_REC);
+    ctx.strokeStyle = "#ff4fd8"; ctx.lineWidth = 1.5;
+    for (let y = 24; y < R_REC; y *= 1.35) { ctx.beginPath(); ctx.moveTo(-R_REC, y); ctx.lineTo(R_REC, y); ctx.stroke(); }
+    for (let x = -10; x <= 10; x++) { ctx.beginPath(); ctx.moveTo(x * 4, 18); ctx.lineTo(x * 60, R_REC); ctx.stroke(); }
+  }
+  /* grooves, and the track gaps */
+  if (v.disco) {
+    ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 0.6;
+    for (let r = 88; r < 146; r += 2) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 1.5;
+    for (const r of [99.5, 112, 121.5, 133]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI); ctx.stroke(); }
+  }
+  /* the label's ring, printed: it turns */
+  ctx.fillStyle = v.papel;
+  ctx.beginPath(); ctx.arc(0, 0, R_L, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = v.acento;
+  ctx.font = "600 9px Montserrat, system-ui, sans-serif";
+  const texto = "AMOLEDOS RECORDS  ·  33 1/3 RPM  ·  STEREO  ·";
+  let a = -Math.PI / 2 - 1.0;
+  for (const ch of texto) {
+    const w = ctx.measureText(ch).width;
+    ctx.save(); ctx.rotate(a + Math.PI / 2); ctx.fillText(ch, 0, -66); ctx.restore();
+    a += w / 66;
+  }
+  ctx.restore();
+  /* the sheen: fixed, the light's */
+  ctx.save();
+  ctx.translate(CX, CY);
+  ctx.beginPath(); ctx.arc(0, 0, R_REC, 0, 2 * Math.PI); ctx.arc(0, 0, R_L, 0, 2 * Math.PI, true); ctx.clip();
+  ctx.rotate(1.25 * Math.PI);
+  const brillo = ctx.createRadialGradient(0, 0, R_L, 0, 0, R_REC);
+  brillo.addColorStop(0, v.brillo + "00"); brillo.addColorStop(0.5, v.brillo + "88"); brillo.addColorStop(1, v.brillo + "22");
+  ctx.fillStyle = brillo;
+  for (const s of [0, Math.PI]) {
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R_REC, s - 0.1, s + 0.1); ctx.fill();
+  }
+  ctx.restore();
+  /* the label's middle stays: the time and the date */
+  ctx.fillStyle = v.papel;
+  ctx.beginPath(); ctx.arc(CX, CY, R_S, 0, 2 * Math.PI); ctx.fill();
+  const h = new Date();
+  ctx.fillStyle = v.tinta;
+  ctx.font = "600 34px Montserrat, system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(String(h.getHours()).padStart(2, "0") + ":" + String(h.getMinutes()).padStart(2, "0"), CX, CY - 25);
+  ctx.fillStyle = v.acento;
+  ctx.font = "600 13px Montserrat, system-ui, sans-serif";
+  const fecha = h.toLocaleDateString(aos.idioma(), { weekday: "short", day: "numeric", month: "short" });
+  ctx.fillText(fecha.replace(/[.,]/g, "").toUpperCase(), CX, CY + 24);
+  ctx.fillStyle = "#c8ccd2";
+  ctx.beginPath(); ctx.arc(CX, CY, 4.5, 0, 2 * Math.PI); ctx.fill();
+}
+
+function brazo() {
+  const h = new Date();
+  const f = (h.getMinutes() * 60 + h.getSeconds()) / 3600;
+  const th = thetaPara(144 - (144 - 88.5) * f);
+  const ux = Math.cos(th), uy = Math.sin(th);
+  const sx = PX + ARM_L * ux, sy = PY + ARM_L * uy;
+  for (const [dx, dy, col] of [[7, 10, "rgba(0,0,0,0.45)"], [0, 0, null]]) {
+    ctx.lineCap = "round";
+    ctx.strokeStyle = col || "#4e5157"; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.moveTo(PX - 16 * ux + dx, PY - 16 * uy + dy); ctx.lineTo(PX - 46 * ux + dx, PY - 46 * uy + dy); ctx.stroke();
+    ctx.strokeStyle = col || "#c3c7ce"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(PX + dx, PY + dy); ctx.lineTo(sx - 30 * ux + dx, sy - 30 * uy + dy); ctx.stroke();
+    ctx.strokeStyle = col || "#2a2b30"; ctx.lineWidth = 15;
+    ctx.beginPath(); ctx.moveTo(sx - 30 * ux + dx, sy - 30 * uy + dy); ctx.lineTo(sx + 10 * ux + dx, sy + 10 * uy + dy); ctx.stroke();
+  }
+  ctx.fillStyle = "#3a3c42";
+  ctx.beginPath(); ctx.arc(PX, PY, 11, 0, 2 * Math.PI); ctx.fill();
+}
+
+function cuadro(ahora) {
+  giro = (giro + (ahora - ultimo) / 1000 * 2 * Math.PI * 4 / 60) % (2 * Math.PI);
+  ultimo = ahora;
+  plinto();
+  disco();
+  brazo();
+  requestAnimationFrame(cuadro);
+}
+
+aos.init(TR).then(async () => {
+  nombres();
+  marcar();
+  await leerCfg();
+  requestAnimationFrame(cuadro);
+});
+</script>
+</body>
+</html>

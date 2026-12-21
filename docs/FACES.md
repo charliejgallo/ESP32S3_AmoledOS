@@ -73,6 +73,7 @@ in `faces/face_hello`.
 | **Talking** (`face.hablada`) | the time very large, the hours above the minutes, with the day and the date, and said out loud at a tap | The first accessibility face. Each pair of digits about 140 px tall, white and cyan on black (Rubik Medium, in the `.so`). **A tap anywhere** says the time in the watch's language, as a person says it, with each language's rules: "Son las diez y cuarto", "Es la una y cinco", "It's a quarter past ten", "Es ist halb elf", "Il est midi et demi", "È l'una"; with 12 hours, the part of the day too ("de la tarde", "in the evening"); a second tap cuts it short. The voice (`aos_hal_say_lang()`, v0.25.0) is loaded ahead while the face is lit, so the tap is answered at once. **Without a voice** for the language (Portuguese has none, or the card has no `/tts`) it gives the time in tones as a minute repeater does, low for the hours, high for every five minutes, and a small line says the voice comes from the Store. The time by itself on every hour (not in do not disturb), the date after the time, 12 or 24 hours and four colour sets (normal, all yellow, all white, black on white) on its page, `/face_hablada`. Still: labels changed once a minute, no frames. Dimmed, the hours and the minutes in grey ([its README](../faces/face_hablada/README.md)). |
 | **Football** (`face.futbol`) | a pitch seen from above, the time on the stadium's scoreboard: the hours the home side's goals, the minutes the visitors' ("10 - 25" at 10:25), the two shirts and the date | **A tap kicks the ball** away from the finger, harder the nearer; **tilting the watch rolls it**, against the grass, off the boards and the posts; level is however the watch is held when the screen lights, so it works on the wrist and in the hand. In a goal "¡GOL!" blinks on the scoreboard in the watch's language, the crowd roars on the speaker and, with a voice on the card (v0.25.0), the watch shouts it; then the ball goes back to the centre spot. The two shirts (two colours and a pattern each), the pitch by day or at night under floodlights, a keeper walking in each goal, the sound and the commentator on its page, `/face_futbol`. The pitch is drawn once into a buffer; a frame sends only the ball's, a keeper's or the scoreboard's rows, and with everything still nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_futbol/README.md)). |
 | **Departures** (`face.partidas`) | the departures board of an airport or a station, in split-flap letters | The time in four big flaps and, under it, four to six departures to other cities: the local time there (worked out from its POSIX TZ string with World's code, summer time included, without touching the watch's zone), the city, a made-up flight or train number and its status (on time, boarding, delayed: each city leaves on the hour there, every one, two or three hours), sorted by time. When something changes its letters turn flap by flap through their drum, two frames a flap, a line left to right, with a short click on the speaker. Yellow, white or green letters, airport or train station, the click and the cities on its page, `/face_partidas`. Still it draws nothing; turning, only the flaps that turn. Dimmed, the time alone in grey ([its README](../faces/face_partidas/README.md)). |
+| **Turntable** (`face.tocadiscos`) | a record turning on a turntable seen from above, the time and the date on its label | **The tonearm is the minute hand**: the stylus runs from the record's edge to the run-out across the hour and glides back at the next. The record turns at 10 rpm while the watch's music plays (the label then shows the song's title, the arm follows its position and the 33's lamp is lit) and stops while it is paused; without music it turns at 4 rpm for 20 s after the screen lights or a touch, then coasts to a stop. **A tap on the label** pauses, plays on or plays the last song heard. **Drag a finger on the record** to scratch it: it stops under the finger and turns with it either way, and with the player stopped the speaker plays what the groove holds at the finger's speed, backwards too. Black, red translucent or picture-disc vinyl, a walnut, aluminium or matte black plinth, the arm on the song or the minutes and the sound on its page, `/face_tocadiscos`. Nothing is rotated as an image: every pixel of the platter knows its radius and angle, and turning is a lookup in a polar texture. Dimmed, two faint rings, the arm as a line and the time ([its README](../faces/face_tocadiscos/README.md)). |
 
 ### Home's list
 
@@ -373,6 +374,31 @@ cities' time comes from `faces/face_mundo/main/mundo_tz.h`, which it
 includes. The board is a canvas in PSRAM; the empty flaps and each glyph
 are drawn once, a turning flap is its empty flap and two halves, and only
 the rows of the flaps that turn are shown.
+### Turntable's file, and how it turns
+
+<img src="img/face-tocadiscos-musica.png" width="760" alt="Turntable with music: the title on the label and the arm on the song, paused, and a scratch">
+
+Turntable's settings are `face_tocadiscos.cfg` beside the face, `key=value`
+lines written by its page: `vinilo` (`negro`, `rojo`, `picture`), `plato`
+(`madera`, `aluminio`, `negro`), `brazo` (`cancion`, `minutos`: with music the
+arm follows the song or keeps to the minutes) and `sonido` (`1` or `0`, the
+scratch's); the face reads it when it is made, when the screen lights and
+every 10 s while it is lit. The music is `aos_hal_player_status()`, read five
+times a second. The record is never rotated as an image: a table made when
+the face is mounted gives every pixel of the platter its radius, its angle,
+the light's sheen there and its coverage, and the record is a polar texture
+of 204 half-pixel rows by 512 angles, so a turn is one lookup a pixel; the
+middle of the label (the time) does not turn and is a small picture of its
+own, the tonearm and its shadow a layer drawn again only when the arm moves.
+Most of the platter looks the same at any turn, so only the pixels that do
+change (the label's printed ring, the etching, the grooves in the sheen's
+narrow core: about 18 000 of 80 000, all of the picture disc) are drawn
+again, 8 times a second (the picture disc 4), and only their windows are
+pushed; the strobe dots stand still, as under a strobe lamp. Without music
+the record turns 20 s after the screen lights or a touch and then coasts to
+a stop, and nothing is drawn; about 1.6 MB in PSRAM. The scratch's sound
+opens the streaming speaker at 16 kHz only when the player is stopped (no
+song playing or paused), and lets it go 1.5 s after the finger lifts.
 
 ## Choosing one
 
