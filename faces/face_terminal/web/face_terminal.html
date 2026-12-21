@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Terminal</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Terminal face (docs/FACES.md). It writes one thing,
+     face_terminal.cfg in dir=faces, key=value lines:
+       color=verde|ambar|blanco|azul   the phosphor
+       barrido=1|0                     scan lines
+       brillo=1|0                      the glow around the letters
+       h12=0|1                         the time in 12 hours, with AM/PM
+       comandos=battery,steps,...      the commands typed, in that order
+                                       (date, battery, steps, uptime,
+                                       weather, notif)
+       nombre=                         the prompt's user, or a whole
+                                       user@host; empty for the watch's name
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a sketch of the face in the
+     browser's own monospaced font, not the watch's drawing. -->
+<style>
+  [hidden] { display: none !important; }
+  .ft-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .ft-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .ft-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .ft-ajustes { width: 100%; }
+  .ft-ajustes label.t { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .ft-ajustes input[type=text] { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; }
+  .ft-colores { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .ft-color { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+              border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+              text-align: left; font: inherit; }
+  .ft-color.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .ft-muestra { width: 26px; height: 26px; border-radius: 6px; flex: none; background: #000;
+                font: bold 15px ui-monospace, Menlo, monospace; display: grid; place-items: center; }
+  .ft-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+  .ft-check input { accent-color: var(--accent); }
+  .ft-check code { font-family: ui-monospace, Menlo, monospace; min-width: 64px; }
+  .ft-check small { color: var(--dim); }
+  .ft-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Terminal</h1></div>
+  <p class="sub" data-t="bajada">Una consola que escribe la hora y los datos del reloj como comandos: arriba, la
+  salida de date con la hora grande; abajo, cada pocos segundos se tipea un comando, letra por letra, y
+  aparece su salida.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="ft-arriba">
+      <canvas id="previa" class="ft-previa" width="368" height="448"></canvas>
+      <div class="ft-ajustes">
+        <label class="t" data-t="l_color">El color del fósforo</label>
+        <div class="ft-colores" id="colores"></div>
+
+        <label class="t" data-t="l_efecto">El efecto de pantalla vieja</label>
+        <div class="ft-check"><input type="checkbox" id="barrido"><span data-t="g_barrido">Líneas de barrido</span></div>
+        <div class="ft-check"><input type="checkbox" id="brillo"><span data-t="g_brillo">Brillo alrededor de las letras</span></div>
+
+        <label class="t" data-t="l_comandos">Los comandos que se tipean, en este orden</label>
+        <div id="comandos"></div>
+        <p class="ft-nota" id="notaNinguno" data-t="nota_ninguno" hidden>Sin comandos, la consola queda en el
+        prompt con el cursor parpadeando. La hora de arriba está siempre.</p>
+
+        <label class="t" for="nombre" data-t="l_nombre">El nombre del prompt</label>
+        <input type="text" id="nombre" maxlength="31" autocomplete="off" spellcheck="false">
+        <p class="ft-nota" data-t="nota_nombre">Vacío, es el nombre del reloj. Con una @ se cambia el prompt
+        entero (por ejemplo ana@casa). Solo letras sin acento, números, - _ . y @.</p>
+
+        <label class="t" for="h12" data-t="l_hora">La hora</label>
+        <select id="h12">
+          <option value="0" data-t="o_24">24 horas</option>
+          <option value="1" data-t="o_12">12 horas, con AM/PM</option>
+        </select>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Terminal",
+    bajada: "A console that writes the time and the watch's state as commands: at the top, the output of date with the time large; below, every few seconds a command is typed, letter by letter, and its output appears.",
+    l_color: "The phosphor's colour",
+    c_verde: "Green", c_ambar: "Amber", c_blanco: "White", c_azul: "Blue",
+    l_efecto: "The old-screen effect",
+    g_barrido: "Scan lines", g_brillo: "Glow around the letters",
+    l_comandos: "The commands typed, in this order",
+    d_date: "the date and the time to the second", d_battery: "a bar, charging or not, volts, temperature",
+    d_steps: "today's steps against the goal", d_uptime: "how long the watch has been on",
+    d_weather: "the weather of Weather's place", d_notif: "how many notifications, by app",
+    nota_ninguno: "With no commands the console stays at the prompt with the cursor blinking. The time at the top is always there.",
+    l_nombre: "The prompt's name",
+    nota_nombre: "Empty, it is the watch's name. With an @ the whole prompt changes (ana@home, say). Only unaccented letters, digits, - _ . and @.",
+    l_hora: "The time", o_24: "24 hours", o_12: "12 hours, with AM/PM",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    p_dias: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
+    p_meses: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+    p_bat: "discharging", p_pasos: "steps", p_cielo: "Partly cloudy", p_max: "max", p_min: "min",
+    p_viento: "wind", p_hum: "humidity", p_avisos: "notifications", p_dia: "days"
+  },
+  de: {
+    titulo: "Terminal",
+    bajada: "Eine Konsole, die die Uhrzeit und den Zustand der Uhr als Befehle schreibt: oben die Ausgabe von date mit großer Uhrzeit; darunter wird alle paar Sekunden ein Befehl Buchstabe für Buchstabe getippt, und seine Ausgabe erscheint.",
+    l_color: "Die Farbe des Phosphors",
+    c_verde: "Grün", c_ambar: "Bernstein", c_blanco: "Weiß", c_azul: "Blau",
+    l_efecto: "Der Effekt alter Bildschirme",
+    g_barrido: "Rasterzeilen", g_brillo: "Leuchten um die Buchstaben",
+    l_comandos: "Die getippten Befehle, in dieser Reihenfolge",
+    d_date: "Datum und Uhrzeit auf die Sekunde", d_battery: "ein Balken, lädt oder nicht, Volt, Temperatur",
+    d_steps: "die Schritte von heute gegen das Ziel", d_uptime: "wie lange die Uhr schon läuft",
+    d_weather: "das Wetter des Orts aus Wetter", d_notif: "wie viele Mitteilungen, nach App",
+    nota_ninguno: "Ohne Befehle bleibt die Konsole beim Prompt mit blinkendem Cursor. Die Uhrzeit oben ist immer da.",
+    l_nombre: "Der Name im Prompt",
+    nota_nombre: "Leer ist es der Name der Uhr. Mit einem @ ändert sich der ganze Prompt (etwa ana@zuhause). Nur Buchstaben ohne Akzent, Ziffern, - _ . und @.",
+    l_hora: "Die Uhrzeit", o_24: "24 Stunden", o_12: "12 Stunden, mit AM/PM",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    p_dias: ["so", "mo", "di", "mi", "do", "fr", "sa"],
+    p_meses: ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"],
+    p_bat: "entlädt", p_pasos: "Schritte", p_cielo: "Leicht bewölkt", p_max: "max", p_min: "min",
+    p_viento: "Wind", p_hum: "Feuchte", p_avisos: "Mitteilungen", p_dia: "Tage"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  c_verde: "Verde", c_ambar: "Ámbar", c_blanco: "Blanco", c_azul: "Azul",
+  d_date: "la fecha y la hora al segundo", d_battery: "una barra, si carga, los voltios, la temperatura",
+  d_steps: "los pasos de hoy contra la meta", d_uptime: "cuánto hace que el reloj está encendido",
+  d_weather: "el tiempo del lugar de Clima", d_notif: "cuántos avisos, por app",
+  p_dias: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+  p_meses: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+  p_bat: "descargando", p_pasos: "pasos", p_cielo: "Algo nublado", p_max: "máx", p_min: "mín",
+  p_viento: "viento", p_hum: "humedad", p_avisos: "avisos", p_dia: "días"
+};
+const $ = aos.$;
+const tx = (clave) => {
+  if (aos.idioma() === "es") return ES[clave] !== undefined ? ES[clave] : clave;
+  const l = TR[aos.idioma()];
+  return l && l[clave] !== undefined ? l[clave] : (ES[clave] !== undefined ? ES[clave] : aos.t(clave));
+};
+
+const ARCHIVO = "face_terminal.cfg";     /* beside the face, in the flash */
+/* the same colours as face_terminal.c's PALS: bright, text, dim */
+const COLORES = {
+  verde:  ["#c4ffd2", "#3cff6e", "#1c8c3c"],
+  ambar:  ["#ffdc90", "#ffb21e", "#9c6a08"],
+  blanco: ["#ffffff", "#d6d6d6", "#7c7c7c"],
+  azul:   ["#d2ecff", "#52baff", "#2a6898"]
+};
+const COMANDOS = ["date", "battery", "steps", "uptime", "weather", "notif"];
+const POR_DEFECTO = ["battery", "steps", "date", "uptime", "weather", "notif"];
+let cfg = { color: "verde", barrido: true, brillo: true, h12: false, comandos: POR_DEFECTO.slice(), nombre: "" };
+let nombreReloj = "charlie";
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "color=" + cfg.color + "\nbarrido=" + (cfg.barrido ? 1 : 0) + "\nbrillo=" + (cfg.brillo ? 1 : 0) +
+         "\nh12=" + (cfg.h12 ? 1 : 0) + "\ncomandos=" + cfg.comandos.join(",") + "\nnombre=" + cfg.nombre + "\n";
+}
+
+function limpiarNombre(s) {
+  return s.replace(/[^A-Za-z0-9\-_.@]/g, "").slice(0, 31);
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (COLORES[leido.color]) cfg.color = leido.color;
+  if (leido.barrido !== undefined) cfg.barrido = leido.barrido !== "0";
+  if (leido.brillo !== undefined) cfg.brillo = leido.brillo !== "0";
+  cfg.h12 = leido.h12 === "1";
+  if (leido.comandos !== undefined) {
+    cfg.comandos = leido.comandos.split(",").filter((c, i, a) => COMANDOS.includes(c) && a.indexOf(c) === i);
+  }
+  cfg.nombre = limpiarNombre(leido.nombre || "");
+  try {
+    const r = await fetch("/api/ajustes");
+    if (r.ok) {
+      const j = await r.json();
+      if (j.nombre) nombreReloj = j.nombre;
+    }
+  } catch (e) {}
+  $("barrido").checked = cfg.barrido;
+  $("brillo").checked = cfg.brillo;
+  $("h12").value = cfg.h12 ? "1" : "0";
+  $("nombre").value = cfg.nombre;
+  $("nombre").placeholder = nombreReloj;
+  armarComandos();
+  pintar();
+}
+
+/* The commands: the ones on in their order, then the ones off; arrows move
+ * one up or down. */
+function armarComandos() {
+  const caja = $("comandos");
+  caja.textContent = "";
+  const orden = cfg.comandos.concat(COMANDOS.filter((c) => !cfg.comandos.includes(c)));
+  orden.forEach((c, i) => {
+    const fila = document.createElement("div");
+    fila.className = "ft-check";
+    const ck = document.createElement("input");
+    ck.type = "checkbox";
+    ck.checked = cfg.comandos.includes(c);
+    ck.onchange = () => {
+      if (ck.checked) {
+        /* back in where it stands in the list */
+        const antes = orden.slice(0, i).filter((x) => cfg.comandos.includes(x));
+        const pos = antes.length ? cfg.comandos.indexOf(antes[antes.length - 1]) + 1 : 0;
+        cfg.comandos.splice(pos, 0, c);
+      } else {
+        cfg.comandos = cfg.comandos.filter((x) => x !== c);
+      }
+      armarComandos();
+      reiniciar();
+    };
+    const nombre = document.createElement("code");
+    nombre.textContent = c;
+    const desc = document.createElement("small");
+    desc.textContent = tx("d_" + c);
+    fila.append(ck, nombre, desc);
+    const k = cfg.comandos.indexOf(c);
+    if (k >= 0) {
+      for (const [flecha, paso] of [["↑", -1], ["↓", 1]]) {
+        const b = document.createElement("button");
+        b.textContent = flecha;
+        b.className = "chico";
+        b.style.marginLeft = paso < 0 ? "auto" : "0";
+        b.style.padding = "2px 8px";
+        b.disabled = k + paso < 0 || k + paso >= cfg.comandos.length;
+        b.onclick = () => {
+          const a = cfg.comandos;
+          [a[k], a[k + paso]] = [a[k + paso], a[k]];
+          armarComandos();
+          reiniciar();
+        };
+        fila.append(b);
+      }
+    }
+    caja.appendChild(fila);
+  });
+  $("notaNinguno").hidden = cfg.comandos.length > 0;
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll(".ft-color")) {
+    b.classList.toggle("sel", b.dataset.id === cfg.color);
+  }
+  reiniciar();
+}
+
+for (const id of Object.keys(COLORES)) {
+  const b = document.createElement("button");
+  b.className = "ft-color";
+  b.dataset.id = id;
+  const m = document.createElement("span");
+  m.className = "ft-muestra";
+  m.textContent = ">_";
+  m.style.color = COLORES[id][1];
+  const n = document.createElement("span");
+  n.dataset.t = "c_" + id;
+  b.append(m, n);
+  b.onclick = () => { cfg.color = id; pintar(); };
+  $("colores").appendChild(b);
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='c_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("barrido").onchange = () => { cfg.barrido = $("barrido").checked; dibujar(); };
+$("brillo").onchange = () => { cfg.brillo = $("brillo").checked; dibujar(); };
+$("h12").onchange = () => { cfg.h12 = $("h12").value === "1"; dibujar(); };
+$("nombre").oninput = () => {
+  const limpio = limpiarNombre($("nombre").value);
+  if (limpio !== $("nombre").value) $("nombre").value = limpio;
+  cfg.nombre = limpio;
+  reiniciar();
+};
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* The face's layout (face_terminal.c), in screen pixels. A row is a list
+ * of [mark, text]: 1 dim, 2 text, 3 bright. */
+const MX = 16, CW = 12, COLS = 28, PITCH = 26, HEAD_Y = 22, TIME_Y = 58, DATE_Y = 140, RULE_Y = 166,
+      CON_Y = 194, ROWS = 9;
+const ctx = $("previa").getContext("2d");
+const MONO = "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace";
+let filas = [], tipeo = null, temporizador = null, cursorVisible = true;
+
+function quien() {
+  const n = cfg.nombre || nombreReloj;
+  return n.includes("@") ? n : n + "@amoledos";
+}
+function prompt() { return [[3, quien()], [1, ":~$ "], [2, ""]]; }
+function dos(n) { return String(n).padStart(2, "0"); }
+function barra(pct) {
+  const llenas = Math.round(pct * 20 / 100);
+  return [[1, "["], [3, "#".repeat(llenas)], [1, "-".repeat(20 - llenas) + "]"], [3, " " + String(pct).padStart(3) + "%"]];
+}
+function salida(c) {
+  const d = new Date();
+  const dm = tx("p_dias")[d.getDay()] + " " + String(d.getDate()).padStart(2) + " " + tx("p_meses")[d.getMonth()];
+  switch (c) {
+    case "date": return [[[2, dm + " " + d.getFullYear() + " "], [3, dos(d.getHours()) + ":" + dos(d.getMinutes()) + ":" + dos(d.getSeconds())]]];
+    case "battery": return [barra(72), [[2, tx("p_bat")], [1, "  3.91 V  31°C"]]];
+    case "steps": return [[[3, "6214 "], [2, tx("p_pasos")], [1, "  / 8000"]], barra(78)];
+    case "uptime": return [[[3, dos(d.getHours()) + ":" + dos(d.getMinutes()) + ":" + dos(d.getSeconds())], [2, " up 2 " + tx("p_dia") + ", 3:41"]]];
+    case "weather": return [[[3, "12.4°C  "], [2, tx("p_cielo")]], [[1, tx("p_max") + " "], [2, "16°"], [1, "  " + tx("p_min") + " "], [2, "9°"]],
+                            [[1, tx("p_viento") + " "], [2, "12 km/h"], [1, "  " + tx("p_hum") + " "], [2, "80%"]]];
+    case "notif": return [[[3, "3 "], [2, tx("p_avisos")]], [[3, "   2 "], [2, "WhatsApp"]], [[3, "   1 "], [2, "Gmail"]]];
+  }
+  return [];
+}
+function nueva(fila) {
+  filas.push(fila);
+  while (filas.length > ROWS) filas.shift();
+}
+
+/* the console goes on by itself, as on the watch but quicker */
+function reiniciar() {
+  clearTimeout(temporizador);
+  filas = [];
+  tipeo = null;
+  const lista = cfg.comandos;
+  if (lista.length) {
+    const ult = lista[lista.length - 1];
+    nueva(prompt().slice(0, 2).concat([[2, ult]]));
+    for (const f of salida(ult)) nueva(f);
+  }
+  nueva(prompt());
+  let i = 0;
+  const siguiente = () => {
+    if (!lista.length) { dibujar(); return; }
+    const c = lista[i++ % lista.length];
+    tipeo = { c, n: 0 };
+    const letra = () => {
+      tipeo.n++;
+      filas[filas.length - 1] = prompt().slice(0, 2).concat([[2, c.slice(0, tipeo.n)]]);
+      dibujar();
+      if (tipeo.n < c.length) { temporizador = setTimeout(letra, 70 + Math.random() * 90); return; }
+      temporizador = setTimeout(() => {
+        for (const f of salida(c)) nueva(f);
+        nueva(prompt());
+        tipeo = null;
+        dibujar();
+        temporizador = setTimeout(siguiente, 2600);
+      }, 320);
+    };
+    temporizador = setTimeout(letra, 200);
+  };
+  dibujar();
+  temporizador = setTimeout(siguiente, 1200);
+}
+
+function texto(s, x, y, color, font, extendido) {
+  ctx.font = font;
+  ctx.fillStyle = color;
+  if (cfg.brillo) {
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = extendido ? 14 : 6;
+    ctx.globalAlpha = 0.55;
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  }
+  ctx.fillText(s, x, y);
+}
+function fila(f, y) {
+  const P = COLORES[cfg.color];
+  let col = 0;
+  for (const [m, s] of f) {
+    if (s.trim()) texto(s, MX + col * CW, y, P[3 - m], "20px " + MONO);
+    col += [...s].length;
+  }
+  return col;
+}
+
+function dibujar() {
+  const P = COLORES[cfg.color], d = new Date();
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 368, 448);
+  fila(prompt().slice(0, 2).concat([[2, "date"]]), HEAD_Y);
+  let h = d.getHours(), ampm = "";
+  if (cfg.h12) { ampm = h < 12 ? "AM" : "PM"; h = h % 12 || 12; }
+  const hora = (cfg.h12 ? String(h).padStart(2) : dos(h)) + ":" + dos(d.getMinutes());
+  texto(hora, MX - 4, TIME_Y - 6, P[1], "bold 96px " + MONO, true);
+  if (ampm) texto(ampm, MX - 4 + 5 * 58 + 8, TIME_Y + 46, P[1], "20px " + MONO);
+  const dm = tx("p_dias")[d.getDay()] + " " + String(d.getDate()).padStart(2) + " " + tx("p_meses")[d.getMonth()];
+  fila([[2, dm + " " + d.getFullYear()]], DATE_Y);
+  ctx.fillStyle = P[2];
+  ctx.fillRect(MX, RULE_Y + 13, COLS * CW, 2);
+  filas.forEach((f, i) => {
+    const col = fila(f, CON_Y + i * PITCH);
+    if (i === filas.length - 1 && (tipeo || cursorVisible)) {
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = P[1];
+      ctx.fillRect(MX + Math.min(col, COLS - 1) * CW, CON_Y + i * PITCH + 2, CW - 1, PITCH - 5);
+      ctx.globalAlpha = 1;
+    }
+  });
+  if (cfg.barrido) {
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    for (let y = 2; y < 448; y += 3) ctx.fillRect(0, y, 368, 1);
+  }
+}
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  setInterval(() => { cursorVisible = !cursorVisible; if (!tipeo) dibujar(); }, 530);
+});
+</script>
+</body>
+</html>

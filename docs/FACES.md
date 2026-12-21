@@ -68,6 +68,7 @@ in `faces/face_hello`.
 | **Christmas** (`face.navidad`) | a Christmas tree with twinkling lights on a snowy night, the time above it and a small countdown to Christmas and then to New Year | The snow falls, swaying, and **piles up** on the ground, the branches and the presents: a grid at the scene's resolution, worked like Sand's. **Tilt the watch** and the snow slides to the low side; **shake it** and it flies up and falls again. Under the date, "4 days to Christmas", on the night of the 24th the hours and minutes to midnight, "Merry Christmas!" on the 25th, then the same to New Year. From 1 December to 6 January the tree, the rest of the year a winter night with a cabin and pines. The lights (coloured, warm, cold, red and gold), how much snow, the scene and the countdown on its page, `/face_navidad`; 10 frames a second, the lights 4, and only the rows that changed drawn again. Dimmed, the tree still and dark with its lights off and the time in grey ([its README](../faces/face_navidad/README.md)). |
 | **Blocks** (`face.bloques`) | the time built of pieces of four squares | When the minute turns, the digits that change come apart, their blocks pushed softly out and falling away (to the low side when the watch is tilted a lot), and the new digit's pieces fall in from above one after another, turning and sliding into line, and lock into place with a short glow; the change ripples from the minute's units. Every digit has four ways of being built, worked out offline so each piece can drop straight into its place; **a tap** builds the whole time again another way. Between changes nothing moves and nothing is drawn. Neon, pastel, monochrome or retro, the speed and a small row of seconds on its page, `/face_bloques`; up to 25 frames a second for the three to five seconds of a change. Dimmed, the blocks still at under half their colour ([its README](../faces/face_bloques/README.md)). |
 | **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners (an arc, an icon, the figure, a word in the arc's gap) and two wide places between them at the top and the bottom. The weather is Open-Meteo's for the Clima app's place, asked every half hour at most, lit and with the WiFi on, the last one kept in the NVS; the next alarm is the Alarms app's; the Moon is worked out on the watch (the Moon face's code). The calendar's events are not there: nothing lends them to a module. What goes in each place, one colour per kind or one for all, five backgrounds and a ring of sixty ticks that fill with the seconds on its page, `/face_info`. Nearly still: no frames, the figures read every 3 s, and only a place whose text, arc or icon changed is drawn. Dimmed, the time and the two middle places in grey ([its README](../faces/face_info/README.md)). |
+| **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
 
 ### Home's list
 
@@ -293,6 +294,23 @@ it is lit. The one preference is the last weather, `info_wx` (with the
 place it is for). Everything is LVGL objects: arcs, labels, sixty short
 lines, and a small ARGB canvas per icon that is drawn again only when its
 icon, colour or level changes.
+### Terminal's file, and what it reads
+
+<img src="img/face-terminal-colores.png" width="760" alt="Terminal: green, amber, white and blue phosphor">
+
+Terminal's settings are `face_terminal.cfg` beside the face, `key=value`
+lines written by its page: `color` (`verde`, `ambar`, `blanco`, `azul`),
+`barrido` and `brillo` (`1` or `0`: the scan lines and the glow), `h12`,
+`comandos` (the commands typed, in order: `date`, `battery`, `steps`,
+`uptime`, `weather`, `notif`) and `nombre` (the prompt's user, or a whole
+`user@host`; empty for the watch's name); the face reads it when it is made,
+when the screen lights and every 10 s while it is lit. Each command reads
+its data when it runs, never by polling. The weather is the Clima app's
+place asked of Open-Meteo, lit only and at most every 30 minutes, and the
+last answer is kept in the preference `term_wx`. It has no buffer of its
+own: one LVGL object drawn by hand, and only the row a letter was typed in,
+the cursor's cell or the time's box is redrawn. The font, JetBrains Mono
+(SIL OFL 1.1), rides in the `.so`.
 
 ## Choosing one
 
