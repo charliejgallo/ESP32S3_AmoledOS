@@ -70,6 +70,7 @@ in `faces/face_hello`.
 | **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners (an arc, an icon, the figure, a word in the arc's gap) and two wide places between them at the top and the bottom. The weather is Open-Meteo's for the Clima app's place, asked every half hour at most, lit and with the WiFi on, the last one kept in the NVS; the next alarm is the Alarms app's; the Moon is worked out on the watch (the Moon face's code). The calendar's events are not there: nothing lends them to a module. What goes in each place, one colour per kind or one for all, five backgrounds and a ring of sixty ticks that fill with the seconds on its page, `/face_info`. Nearly still: no frames, the figures read every 3 s, and only a place whose text, arc or icon changed is drawn. Dimmed, the time and the two middle places in grey ([its README](../faces/face_info/README.md)). |
 | **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
 | **Generative art** (`face.generativo`) | the time over figures that draw themselves and change as it goes | Five styles: **spirograph**, hypotrochoids and epitrochoids traced by a pen, the next starting over the old one as it fades; **Lissajous**, two sines whose frequencies come from the time (1, 2 or 3 across as the hours go round, that plus one plus the quarter of the hour down), turning slowly, its trail as long as the figure; **fractal**, a slow dive into the Mandelbrot set, each view computed a few rows a frame from the middle out; **tree**, a fractal tree that grows a level at a time and blossoms; **flow**, threads left by particles on a field of smooth noise. Or all five taking turns. Every 30 s to 10 min (and on **a tap**) the drawing dissolves and a new one starts, with other parameters and, if it changes by itself, another palette. The style, seven palettes or "changing by itself", the speed and how often it renews on its page, `/face_generativo`. Dimmed, the last drawing very faint and still, the time in grey ([its README](../faces/face_generativo/README.md)). |
+| **Talking** (`face.hablada`) | the time very large, the hours above the minutes, with the day and the date, and said out loud at a tap | The first accessibility face. Each pair of digits about 140 px tall, white and cyan on black (Rubik Medium, in the `.so`). **A tap anywhere** says the time in the watch's language, as a person says it, with each language's rules: "Son las diez y cuarto", "Es la una y cinco", "It's a quarter past ten", "Es ist halb elf", "Il est midi et demi", "È l'una"; with 12 hours, the part of the day too ("de la tarde", "in the evening"); a second tap cuts it short. The voice (`aos_hal_say_lang()`, v0.25.0) is loaded ahead while the face is lit, so the tap is answered at once. **Without a voice** for the language (Portuguese has none, or the card has no `/tts`) it gives the time in tones as a minute repeater does, low for the hours, high for every five minutes, and a small line says the voice comes from the Store. The time by itself on every hour (not in do not disturb), the date after the time, 12 or 24 hours and four colour sets (normal, all yellow, all white, black on white) on its page, `/face_hablada`. Still: labels changed once a minute, no frames. Dimmed, the hours and the minutes in grey ([its README](../faces/face_hablada/README.md)). |
 
 ### Home's list
 
@@ -327,6 +328,20 @@ normal, a new drawing every minute. The style it is on when they take turns is
 the preference `gen_turno` (NVS). The canvas is an ink level and a tone per
 half-resolution cell, in PSRAM; strokes fade a band of rows a frame and only
 the rows that changed are shown, so a still drawing costs nothing.
+
+### Talking's file
+
+<img src="img/face-hablada-variantes.png" width="760" alt="Talking: speaking with the speaker shown, 12 hours with PM, all yellow, inverted, Portuguese with the tones' notice, dimmed">
+
+Talking's settings are `face_hablada.cfg` beside the face, `key=value` lines
+written by its page: `h24` (`1`, or `0` for 12 hours with AM and PM and the
+part of the day said), `hora` (`1`: the time said by itself on every hour,
+not while do not disturb is on), `fecha` (`1`: the date said after the time)
+and `color` (`normal`, `amarillo`, `blanco`, `invertido`); the face reads it
+when it is made, when the screen lights and every 10 s while it is lit. It
+keeps nothing in the NVS. The phrases are rules in `hablada_phrase.h`, not
+catalogue strings, tested for every minute of the day in the five languages
+by `faces/face_hablada/test/phrase_check.c`.
 
 ## Choosing one
 
