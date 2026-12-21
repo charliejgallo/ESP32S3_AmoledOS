@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Hablada</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera Hablada (docs/FACES.md). Escribe una sola cosa,
+     face_hablada.cfg en dir=faces, lineas clave=valor:
+       h24=1|0                                24 horas, o 12 con AM y PM (y entonces
+                                              dice tambien "de la tarde", "in the evening")
+       hora=0|1                               dice la hora sola en cada hora en punto
+                                              (no con el no molestar)
+       fecha=0|1                              dice tambien la fecha despues de la hora
+       color=normal|amarillo|blanco|invertido los colores
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. Los colores son los mismos que PALS en face_hablada.c. -->
+<style>
+  [hidden] { display: none !important; }
+  .ha-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .ha-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .ha-previa { width: 184px; height: 224px; border-radius: 26px; background: #000; overflow: hidden;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; position: relative;
+               font-family: "Rubik", system-ui, sans-serif; font-weight: 500; text-align: center; }
+  .ha-dig { position: absolute; left: 0; right: 0; font-size: 92px; line-height: 70px; letter-spacing: -2px; }
+  .ha-ampm { position: absolute; font-size: 15px; top: 14px; right: 18px; }
+  .ha-dia { position: absolute; left: 0; right: 0; top: 162px; font-size: 16px; line-height: 18px; }
+  .ha-ajustes { width: 100%; }
+  .ha-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .ha-ajustes select { width: 100%; box-sizing: border-box; }
+  .ha-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .ha-check input { accent-color: var(--accent); }
+  .ha-paletas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ha-paleta { min-width: 64px; height: 30px; border-radius: 8px; border: 1px solid #3a3a3a; padding: 0 10px;
+               cursor: pointer; font-size: 12px; font-weight: 600; outline: 2px solid transparent; outline-offset: 2px; }
+  .ha-paleta.sel { outline-color: var(--accent); }
+  .ha-nota { color: var(--dim); font-size: 13px; line-height: 1.45; margin-top: 14px; }
+  .ha-nota b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Hablada</h1></div>
+  <p class="sub" data-t="bajada">La hora muy grande y, con un toque en cualquier parte, el reloj la dice en voz alta
+  en su idioma: «Son las diez y cuarto». Pensada para quien ve poco.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="ha-arriba">
+      <div>
+        <div class="ha-previa" id="previa">
+          <div class="ha-dig" id="pH" style="top:6px"></div>
+          <div class="ha-ampm" id="pA"></div>
+          <div class="ha-dig" id="pM" style="top:88px"></div>
+          <div class="ha-dia" id="pD"></div>
+        </div>
+        <div class="ha-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="ha-ajustes">
+        <label data-t="l_color">Los colores</label>
+        <div class="ha-paletas" id="paletas"></div>
+
+        <label for="h24" data-t="l_hora">La hora</label>
+        <select id="h24">
+          <option value="1" data-t="o_24">24 horas</option>
+          <option value="0" data-t="o_12">12 horas, con AM y PM (dice también «de la tarde»)</option>
+        </select>
+
+        <div class="ha-check"><input type="checkbox" id="hora"><span data-t="c_hora">Decir la hora sola en cada hora en punto (no con el no molestar)</span></div>
+        <div class="ha-check"><input type="checkbox" id="fecha"><span data-t="c_fecha">Decir también la fecha</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+        <p class="ha-nota" data-t="nota">En el reloj, <b>un toque</b> en cualquier parte dice la hora; otro toque
+        mientras habla la corta. La voz es la del idioma del reloj (español, inglés, alemán, francés o italiano) y se
+        baja de la <b>Tienda</b> del portal; sin ella, o en portugués, el reloj da la hora con tonos, como un
+        reloj de repetición: graves por las horas y agudos por cada cinco minutos.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Talking",
+    bajada: "The time very large and, with a tap anywhere, the watch says it out loud in its language: “It's a quarter past ten”. Made for those who see little.",
+    ver_aod: "Show it dimmed",
+    l_color: "The colours", l_hora: "The time", o_24: "24 hours",
+    o_12: "12 hours, with AM and PM (it also says “in the evening”)",
+    c_hora: "Say the time by itself on every hour (not in do not disturb)",
+    c_fecha: "Say the date too",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    nota: "On the watch, <b>a tap</b> anywhere says the time; another tap while it speaks cuts it short. The voice is the one of the watch's language (Spanish, English, German, French or Italian) and comes from the portal's <b>Store</b>; without it, or in Portuguese, the watch gives the time in tones, as a minute repeater does: low ones for the hours and high ones for every five minutes.",
+    p_normal: "Normal", p_amarillo: "Yellow", p_blanco: "All white", p_invertido: "Inverted"
+  },
+  de: {
+    titulo: "Sprechend",
+    bajada: "Die Uhrzeit ganz groß, und ein Tippen irgendwo, und die Uhr sagt sie laut in ihrer Sprache: „Es ist Viertel nach zehn“. Für alle, die wenig sehen.",
+    ver_aod: "Gedimmt ansehen",
+    l_color: "Die Farben", l_hora: "Die Uhrzeit", o_24: "24 Stunden",
+    o_12: "12 Stunden, mit AM und PM (sie sagt auch „abends“)",
+    c_hora: "Zu jeder vollen Stunde die Uhrzeit von selbst sagen (nicht bei „Nicht stören“)",
+    c_fecha: "Auch das Datum sagen",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    nota: "Auf der Uhr sagt <b>ein Tippen</b> irgendwo die Uhrzeit; ein weiteres Tippen, während sie spricht, bricht ab. Die Stimme ist die der Sprache der Uhr (Spanisch, Englisch, Deutsch, Französisch oder Italienisch) und kommt aus dem <b>Store</b> des Portals; ohne sie, oder auf Portugiesisch, gibt die Uhr die Zeit mit Tönen an, wie eine Minutenrepetition: tiefe für die Stunden und hohe für alle fünf Minuten.",
+    p_normal: "Normal", p_amarillo: "Gelb", p_blanco: "Ganz weiß", p_invertido: "Invertiert"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_normal: "Normal", p_amarillo: "Amarillo", p_blanco: "Todo blanco", p_invertido: "Invertido"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+const ARCHIVO = "face_hablada.cfg";    /* beside the face, in the flash */
+/* the same palettes as PALS in face_hablada.c */
+const PALETAS = {
+  normal:    { bg: "#000", h: "#fff", m: "#64d2ff", d: "#e0e0e0" },
+  amarillo:  { bg: "#000", h: "#ffe600", m: "#ffe600", d: "#ffe600" },
+  blanco:    { bg: "#000", h: "#fff", m: "#fff", d: "#fff" },
+  invertido: { bg: "#fff", h: "#000", m: "#000", d: "#000" }
+};
+const CLAVES = ["h24", "hora", "fecha", "color"];
+let cfg = { h24: "1", hora: "0", fecha: "0", color: "normal" };
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!PALETAS[cfg.color]) cfg.color = "normal";
+  $("h24").value = cfg.h24 === "0" ? "0" : "1";
+  $("hora").checked = cfg.hora === "1";
+  $("fecha").checked = cfg.fecha === "1";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  cfg.h24 = $("h24").value;
+  cfg.hora = $("hora").checked ? "1" : "0";
+  cfg.fecha = $("fecha").checked ? "1" : "0";
+  dibujar();
+}
+
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".ha-paleta")) b.classList.toggle("sel", b.dataset.id === cfg.color);
+  dibujar();
+}
+
+function dibujar() {
+  const p = PALETAS[cfg.color], aod = $("verAod").checked, d = new Date();
+  const h24 = cfg.h24 !== "0", hh = d.getHours();
+  const gris = "#9a9a9a";
+  $("previa").style.background = aod ? "#000" : p.bg;
+  $("pH").textContent = h24 ? String(hh).padStart(2, "0") : String(hh % 12 || 12);
+  $("pM").textContent = String(d.getMinutes()).padStart(2, "0");
+  $("pA").textContent = h24 ? "" : (hh < 12 ? "AM" : "PM");
+  $("pH").style.color = $("pA").style.color = aod ? gris : p.h;
+  $("pM").style.color = aod ? gris : p.m;
+  const lang = aos.idioma();
+  const dia = d.toLocaleDateString(lang, { weekday: "long" });
+  const fecha = d.toLocaleDateString(lang, { day: "numeric", month: "long" });
+  $("pD").innerHTML = aod ? "" : dia.charAt(0).toUpperCase() + dia.slice(1) + "<br>" + fecha;
+  $("pD").style.color = p.d;
+}
+
+for (const id of Object.keys(PALETAS)) {
+  const b = document.createElement("button");
+  b.className = "ha-paleta";
+  b.dataset.id = id;
+  const p = PALETAS[id];
+  b.style.background = p.bg;
+  b.style.color = p.h;
+  b.onclick = () => { cfg.color = id; pintarAjustes(); };
+  $("paletas").appendChild(b);
+}
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+for (const k of ["h24", "hora", "fecha"]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+$("verAod").onchange = () => dibujar();
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".ha-paleta")) b.textContent = tx("p_" + b.dataset.id);
+  await leerCfg();
+  setInterval(dibujar, 5000);
+});
+</script>
+</body>
+</html>

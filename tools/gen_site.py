@@ -160,6 +160,7 @@ FACE_EXTRAS = {
     "face.bloques": [("face-bloques-armado.png", "09:59 turning into 10:00: the old digits come apart, the new pieces fall, turn and lock"),
                      ("face-bloques-paletas.png", "Neon, pastel with the seconds, monochrome, retro, and dimmed")],
     "face.info": [("face-info-variantes.png", "Live data, the Moon and the seconds in cyan on graphite, a storm in orange on night blue, and dimmed")],
+    "face.hablada": [("face-hablada-variantes.png", "Speaking, 12 hours with PM, all yellow, black on white, Portuguese in tones, and dimmed")],
     "face.terminal": [("face-terminal-colores.png", "The four phosphors: green, amber, white and blue"),
                       ("face-terminal-variantes.png", "Without the old-screen effect, in 12 hours with another prompt, and dimmed")],
     "face.generativo": [("face-generativo-estilos.png", "The five styles: spirograph, Lissajous, fractal, tree and flow"),
