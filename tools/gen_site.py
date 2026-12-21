@@ -165,6 +165,7 @@ FACE_EXTRAS = {
     "face.generativo": [("face-generativo-estilos.png", "The five styles: spirograph, Lissajous, fractal, tree and flow"),
                         ("face-generativo-paletas.png", "The flow in the seven palettes: rainbow, neon, aurora, fire, ocean, pastel and gold"),
                         ("face-generativo-variantes.png", "Dissolving after a tap, deep in the Mandelbrot set, a gold tree, and dimmed")],
+    "face.futbol": [("face-futbol-variantes.png", "A goal at the top, the night pitch with the keepers, GOAL! and TOR! in English and German with other shirts, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page

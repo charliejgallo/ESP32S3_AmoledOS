@@ -70,6 +70,7 @@ in `faces/face_hello`.
 | **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners (an arc, an icon, the figure, a word in the arc's gap) and two wide places between them at the top and the bottom. The weather is Open-Meteo's for the Clima app's place, asked every half hour at most, lit and with the WiFi on, the last one kept in the NVS; the next alarm is the Alarms app's; the Moon is worked out on the watch (the Moon face's code). The calendar's events are not there: nothing lends them to a module. What goes in each place, one colour per kind or one for all, five backgrounds and a ring of sixty ticks that fill with the seconds on its page, `/face_info`. Nearly still: no frames, the figures read every 3 s, and only a place whose text, arc or icon changed is drawn. Dimmed, the time and the two middle places in grey ([its README](../faces/face_info/README.md)). |
 | **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
 | **Generative art** (`face.generativo`) | the time over figures that draw themselves and change as it goes | Five styles: **spirograph**, hypotrochoids and epitrochoids traced by a pen, the next starting over the old one as it fades; **Lissajous**, two sines whose frequencies come from the time (1, 2 or 3 across as the hours go round, that plus one plus the quarter of the hour down), turning slowly, its trail as long as the figure; **fractal**, a slow dive into the Mandelbrot set, each view computed a few rows a frame from the middle out; **tree**, a fractal tree that grows a level at a time and blossoms; **flow**, threads left by particles on a field of smooth noise. Or all five taking turns. Every 30 s to 10 min (and on **a tap**) the drawing dissolves and a new one starts, with other parameters and, if it changes by itself, another palette. The style, seven palettes or "changing by itself", the speed and how often it renews on its page, `/face_generativo`. Dimmed, the last drawing very faint and still, the time in grey ([its README](../faces/face_generativo/README.md)). |
+| **Football** (`face.futbol`) | a pitch seen from above, the time on the stadium's scoreboard: the hours the home side's goals, the minutes the visitors' ("10 - 25" at 10:25), the two shirts and the date | **A tap kicks the ball** away from the finger, harder the nearer; **tilting the watch rolls it**, against the grass, off the boards and the posts; level is however the watch is held when the screen lights, so it works on the wrist and in the hand. In a goal "¡GOL!" blinks on the scoreboard in the watch's language, the crowd roars on the speaker and, with a voice on the card (v0.25.0), the watch shouts it; then the ball goes back to the centre spot. The two shirts (two colours and a pattern each), the pitch by day or at night under floodlights, a keeper walking in each goal, the sound and the commentator on its page, `/face_futbol`. The pitch is drawn once into a buffer; a frame sends only the ball's, a keeper's or the scoreboard's rows, and with everything still nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_futbol/README.md)). |
 
 ### Home's list
 
@@ -327,6 +328,22 @@ normal, a new drawing every minute. The style it is on when they take turns is
 the preference `gen_turno` (NVS). The canvas is an ink level and a tone per
 half-resolution cell, in PSRAM; strokes fade a band of rows a frame and only
 the rows that changed are shown, so a still drawing costs nothing.
+
+### Football's file
+
+<img src="img/face-futbol-variantes.png" width="760" alt="Football: a goal, the night pitch with the keepers, other shirts, and dimmed">
+
+Football's settings are `face_futbol.cfg` beside the face, `key=value` lines
+written by its page: `local`, `local2`, `visita`, `visita2` (`#rrggbb`, each
+shirt's two colours), `local_d` and `visita_d` (`liso`, `rayas`, `franja`,
+`banda`, `mitades`), `cancha` (`dia`, `noche`), and `arquero`, `sonido` and
+`relator` (`0` or `1`); the face reads it when it is made, when the screen
+lights and every 10 s while it is lit. Without it, sky blue and white stripes
+against red, by day, no keepers, sound and commentator on. Where the ball was
+left is the preference `futbol_pos` (NVS), written when the face goes or the
+screen dims. The pitch, the stands and the scoreboard are a full-resolution
+buffer in PSRAM drawn once; the ball, the keepers and the nets are drawn over
+a copy of the rectangles that changed.
 
 ## Choosing one
 
