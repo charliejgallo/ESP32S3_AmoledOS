@@ -159,6 +159,7 @@ FACE_EXTRAS = {
                      ("face-navidad-luces.png", "The four lights: coloured, warm white, cold blue, red and gold")],
     "face.bloques": [("face-bloques-armado.png", "09:59 turning into 10:00: the old digits come apart, the new pieces fall, turn and lock"),
                      ("face-bloques-paletas.png", "Neon, pastel with the seconds, monochrome, retro, and dimmed")],
+    "face.info": [("face-info-variantes.png", "Live data, the Moon and the seconds in cyan on graphite, a storm in orange on night blue, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page

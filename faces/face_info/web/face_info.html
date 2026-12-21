@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Infográfica</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Infographic face (docs/FACES.md). It writes one thing,
+     face_info.cfg in dir=faces, key=value lines:
+       s1..s6=clima|bateria|pasos|alarma|iphone|avisos|luna|segundos|nada
+                                 what each place shows: 1 top left, 2 top
+                                 middle, 3 top right, 4..6 the same at the
+                                 bottom
+       color=multi|cian|verde|naranja|rosa|violeta|blanco
+                                 one colour for each kind, or one for all
+       fondo=negro|grafito|azul|verde|burdeos
+       anillo=segundos|nada      sixty ticks round the edge that fill with
+                                 the seconds
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a sketch in the face's colours with
+     made-up figures, not the watch's own drawing. -->
+<style>
+  [hidden] { display: none !important; }
+  .fi-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 600px) { .fi-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fi-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fi-ajustes { width: 100%; }
+  .fi-ajustes > label, .fi-titulo { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .fi-ajustes select { width: 100%; box-sizing: border-box; }
+  .fi-lugares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fi-lugares .fi-medio { grid-column: 1 / 4; text-align: center; color: var(--dim); font-size: 12px;
+                          padding: 6px 0; border: 1px dashed #2c2c31; border-radius: 10px; }
+  .fi-lugar small { display: block; color: var(--dim); font-size: 11px; margin-bottom: 3px; }
+  .fi-colores { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fi-color { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px;
+              border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer; font: inherit; }
+  .fi-color.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fi-muestra { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+  .fi-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Infográfica</h1></div>
+  <p class="sub" data-t="bajada">Mucho dato junto alrededor de la hora, para mirar todo de un vistazo: el
+  clima, las baterías del reloj y del iPhone, los pasos, la próxima alarma, los avisos, la luna o los
+  segundos.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fi-arriba">
+      <canvas id="previa" class="fi-previa" width="368" height="448"></canvas>
+      <div class="fi-ajustes">
+        <span class="fi-titulo" data-t="l_lugares">Qué va en cada lugar</span>
+        <div class="fi-lugares" id="lugares"></div>
+
+        <span class="fi-titulo" data-t="l_color">Los colores</span>
+        <div class="fi-colores" id="colores"></div>
+
+        <label for="fondo" data-t="l_fondo">El fondo</label>
+        <select id="fondo">
+          <option value="negro" data-t="o_negro">Negro (gasta menos)</option>
+          <option value="grafito" data-t="o_grafito">Grafito</option>
+          <option value="azul" data-t="o_azul">Azul noche</option>
+          <option value="verde" data-t="o_verde">Verde bosque</option>
+          <option value="burdeos" data-t="o_burdeos">Burdeos</option>
+        </select>
+
+        <label for="anillo" data-t="l_anillo">El borde</label>
+        <select id="anillo">
+          <option value="segundos" data-t="o_segundos">Sesenta marcas que se llenan con los segundos</option>
+          <option value="nada" data-t="o_nada_borde">Nada</option>
+        </select>
+
+        <p class="fi-nota" data-t="nota">Atenuada muestra la hora y los dos lugares del centro. El clima es el
+        del lugar elegido en la app Clima, pedido cada media hora con el WiFi prendido; los eventos del
+        calendario no están.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Infographic",
+    bajada: "Much at a glance round the time: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds.",
+    l_lugares: "What goes in each place", l_color: "The colours", l_fondo: "The background", l_anillo: "The edge",
+    o_negro: "Black (uses least)", o_grafito: "Graphite", o_azul: "Night blue", o_verde: "Forest green", o_burdeos: "Burgundy",
+    o_segundos: "Sixty ticks that fill with the seconds", o_nada_borde: "Nothing",
+    nota: "Dimmed it shows the time and the two middle places. The weather is for the place chosen in the Clima app, asked every half hour with the WiFi on; the calendar's events are not there.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights", fallo: "failed: ",
+    p1: "Top left", p2: "Top middle", p3: "Top right", p4: "Bottom left", p5: "Bottom middle", p6: "Bottom right",
+    medio: "the date and the time",
+    k_clima: "Weather", k_bateria: "Watch battery", k_pasos: "Steps", k_alarma: "Next alarm",
+    k_iphone: "iPhone battery", k_avisos: "Notifications", k_luna: "Moon phase", k_segundos: "Seconds", k_nada: "Nothing",
+    c_multi: "One per kind", c_cian: "Cyan", c_verde: "Green", c_naranja: "Orange", c_rosa: "Pink", c_violeta: "Violet", c_blanco: "White",
+    x_reloj: "WATCH", x_luna: "MOON", x_seg: "SEC", x_avisos: "ALERTS", x_sky: "Partly cloudy", x_en: "in 8 h 21 min",
+    x_dias: "SUN,MON,TUE,WED,THU,FRI,SAT", x_meses: "JAN,FEB,MAR,APR,MAY,JUN,JUL,AUG,SEP,OCT,NOV,DEC",
+    x_creciente: "Waxing gibbous", x_de: "of 8000 steps", x_seg_largo: "seconds"
+  },
+  de: {
+    titulo: "Infografik",
+    bajada: "Viel auf einen Blick rund um die Uhrzeit: das Wetter, die Akkus von Uhr und iPhone, die Schritte, der nächste Wecker, die Mitteilungen, der Mond oder die Sekunden.",
+    l_lugares: "Was an jedem Platz steht", l_color: "Die Farben", l_fondo: "Der Hintergrund", l_anillo: "Der Rand",
+    o_negro: "Schwarz (braucht am wenigsten)", o_grafito: "Graphit", o_azul: "Nachtblau", o_verde: "Waldgrün", o_burdeos: "Bordeaux",
+    o_segundos: "Sechzig Striche, die sich mit den Sekunden füllen", o_nada_borde: "Nichts",
+    nota: "Gedimmt zeigt sie die Uhrzeit und die beiden mittleren Plätze. Das Wetter gilt für den in der App Clima gewählten Ort und wird bei eingeschaltetem WLAN jede halbe Stunde abgefragt; Kalendertermine sind nicht dabei.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht", fallo: "fehlgeschlagen: ",
+    p1: "Oben links", p2: "Oben Mitte", p3: "Oben rechts", p4: "Unten links", p5: "Unten Mitte", p6: "Unten rechts",
+    medio: "Datum und Uhrzeit",
+    k_clima: "Wetter", k_bateria: "Akku der Uhr", k_pasos: "Schritte", k_alarma: "Nächster Wecker",
+    k_iphone: "Akku des iPhones", k_avisos: "Mitteilungen", k_luna: "Mondphase", k_segundos: "Sekunden", k_nada: "Nichts",
+    c_multi: "Eine pro Art", c_cian: "Cyan", c_verde: "Grün", c_naranja: "Orange", c_rosa: "Rosa", c_violeta: "Violett", c_blanco: "Weiß",
+    x_reloj: "UHR", x_luna: "MOND", x_seg: "SEK", x_avisos: "MELD.", x_sky: "Leicht bewölkt", x_en: "in 8 h 21 min",
+    x_dias: "SO,MO,DI,MI,DO,FR,SA", x_meses: "JAN,FEB,MÄR,APR,MAI,JUN,JUL,AUG,SEP,OKT,NOV,DEZ",
+    x_creciente: "Zunehmend", x_de: "von 8000 Schritten", x_seg_largo: "Sekunden"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla", fallo: "falló: ",
+  p1: "Arriba a la izquierda", p2: "Arriba al centro", p3: "Arriba a la derecha",
+  p4: "Abajo a la izquierda", p5: "Abajo al centro", p6: "Abajo a la derecha",
+  medio: "la fecha y la hora",
+  k_clima: "Clima", k_bateria: "Batería del reloj", k_pasos: "Pasos", k_alarma: "Próxima alarma",
+  k_iphone: "Batería del iPhone", k_avisos: "Avisos", k_luna: "Fase de la luna", k_segundos: "Segundos", k_nada: "Nada",
+  c_multi: "Uno por dato", c_cian: "Cian", c_verde: "Verde", c_naranja: "Naranja", c_rosa: "Rosa", c_violeta: "Violeta", c_blanco: "Blanco",
+  x_reloj: "RELOJ", x_luna: "LUNA", x_seg: "SEG", x_avisos: "AVISOS", x_sky: "Algo nublado", x_en: "en 8 h 21 min",
+  x_dias: "DOM,LUN,MAR,MIÉ,JUE,VIE,SÁB", x_meses: "ENE,FEB,MAR,ABR,MAY,JUN,JUL,AGO,SEP,OCT,NOV,DIC",
+  x_creciente: "Gibosa creciente", x_de: "de 8000 pasos", x_seg_largo: "segundos"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_info.cfg";       /* beside the face, in the flash */
+const KINDS = ["clima", "bateria", "pasos", "alarma", "iphone", "avisos", "luna", "segundos", "nada"];
+const DEFECTO = ["bateria", "clima", "pasos", "iphone", "alarma", "avisos"];
+/* the same colours as face_info.c's KIND_COL, ACCENTS and BACKS */
+const KIND_COL = { clima: "#64d2ff", bateria: "#30d158", pasos: "#ff9f0a", alarma: "#bf5af2",
+                   iphone: "#409cff", avisos: "#ff453a", luna: "#e8e2c8", segundos: "#ffd60a", nada: "#8e8e93" };
+const COLORES = { multi: null, cian: "#5ac8fa", verde: "#32d74b", naranja: "#ff9f0a", rosa: "#ff375f",
+                  violeta: "#bf5af2", blanco: "#e5e5ea" };
+const FONDOS = { negro: "#000000", grafito: "#121417", azul: "#06101f", verde: "#06130e", burdeos: "#17070c" };
+
+let cfg = { s: DEFECTO.slice(), color: "multi", fondo: "negro", anillo: "segundos" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  let t = "";
+  cfg.s.forEach((k, i) => { t += "s" + (i + 1) + "=" + k + "\n"; });
+  return t + "color=" + cfg.color + "\nfondo=" + cfg.fondo + "\nanillo=" + cfg.anillo + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (let i = 0; i < 6; i++) {
+    const v = leido["s" + (i + 1)];
+    if (KINDS.includes(v)) cfg.s[i] = v;
+  }
+  if (leido.color in COLORES) cfg.color = leido.color;
+  if (leido.fondo in FONDOS) cfg.fondo = leido.fondo;
+  cfg.anillo = leido.anillo === "nada" ? "nada" : "segundos";
+  pintar();
+}
+
+/* the six selects, laid out as the places are on the watch */
+function armarLugares() {
+  const caja = $("lugares");
+  caja.innerHTML = "";
+  for (let i = 0; i < 6; i++) {
+    if (i === 3) {
+      const m = document.createElement("div");
+      m.className = "fi-medio";
+      m.textContent = tx("medio");
+      caja.appendChild(m);
+    }
+    const d = document.createElement("div");
+    d.className = "fi-lugar";
+    const t = document.createElement("small");
+    t.textContent = tx("p" + (i + 1));
+    const s = document.createElement("select");
+    s.id = "s" + (i + 1);
+    for (const k of KINDS) {
+      const o = document.createElement("option");
+      o.value = k;
+      o.textContent = tx("k_" + k);
+      s.appendChild(o);
+    }
+    s.onchange = () => { cfg.s[i] = s.value; dibujar(); };
+    d.append(t, s);
+    caja.appendChild(d);
+  }
+}
+
+function armarColores() {
+  const caja = $("colores");
+  caja.innerHTML = "";
+  for (const id of Object.keys(COLORES)) {
+    const b = document.createElement("button");
+    b.className = "fi-color";
+    b.dataset.id = id;
+    const m = document.createElement("span");
+    m.className = "fi-muestra";
+    m.style.background = COLORES[id] ||
+      "conic-gradient(#30d158 0 25%, #ff9f0a 0 50%, #ff453a 0 75%, #64d2ff 0)";
+    const n = document.createElement("span");
+    n.textContent = tx("c_" + id);
+    b.append(m, n);
+    b.onclick = () => { cfg.color = id; pintar(); };
+    caja.appendChild(b);
+  }
+}
+
+function pintar() {
+  for (let i = 0; i < 6; i++) $("s" + (i + 1)).value = cfg.s[i];
+  for (const b of document.querySelectorAll(".fi-color")) b.classList.toggle("sel", b.dataset.id === cfg.color);
+  $("fondo").value = cfg.fondo;
+  $("anillo").value = cfg.anillo;
+  dibujar();
+}
+
+$("fondo").onchange = () => { cfg.fondo = $("fondo").value; dibujar(); };
+$("anillo").onchange = () => { cfg.anillo = $("anillo").value; dibujar(); };
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+const W = 368, H = 448;
+const ctx = $("previa").getContext("2d");
+const FUENTE = "Montserrat, system-ui, sans-serif";
+
+function mezcla(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const c = [16, 8, 0].map(s => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+function texto(t, x, y, px, col, peso, esp) {
+  ctx.font = (peso || 500) + " " + px + "px " + FUENTE;
+  ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = (esp || 0) + "px";
+  ctx.fillText(t, x, y);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+}
+
+/* made-up figures, as the face's INFO_DEMO */
+function muestra(k, esquina) {
+  const segs = new Date().getSeconds();
+  const T = {
+    clima:    { v: "23°", c: esquina ? "14/27" : tx("x_sky"), c2: esquina ? "" : "14° / 27°", a: 0.66 },
+    bateria:  { v: "76%", c: esquina ? tx("x_reloj") : tx("x_reloj"), a: 0.76 },
+    pasos:    { v: "6214", c: esquina ? "77%" : tx("x_de"), a: 0.77 },
+    alarma:   { v: "07:30", c: esquina ? tx("x_en").replace(/ \d+ min$/, "") : tx("x_en"), a: 0.65 },
+    iphone:   { v: "58%", c: esquina ? "IPHONE" : "iPhone", a: 0.58 },
+    avisos:   { v: "3", c: esquina ? tx("x_avisos") : "WhatsApp", a: 0.3 },
+    luna:     { v: "86%", c: esquina ? tx("x_luna") : tx("x_creciente"), a: 0.86 },
+    segundos: { v: String(segs).padStart(2, "0"), c: esquina ? tx("x_seg") : tx("x_seg_largo"), a: segs / 60 }
+  };
+  return T[k];
+}
+
+function dibujar() {
+  const fondo = FONDOS[cfg.fondo], acento = COLORES[cfg.color];
+  ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, H);
+  /* the edge's ticks */
+  if (cfg.anillo === "segundos") {
+    const s = new Date().getSeconds();
+    for (let i = 0; i < 60; i++) {
+      const [x, y, nx, ny] = borde(i / 60), len = i % 5 ? 5 : 9;
+      ctx.strokeStyle = i <= s ? (acento || "#ffd60a") : mezcla(fondo, "#5a5d66", i % 5 ? 0.55 : 1);
+      ctx.lineWidth = i % 5 ? 2 : 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - nx * len, y - ny * len); ctx.stroke();
+    }
+  }
+  /* the places */
+  const disco = mezcla(fondo, "#2a2c33", 0.45);
+  cfg.s.forEach((k, i) => {
+    if (k === "nada") return;
+    const col = i % 3, fila = Math.floor(i / 3);
+    const cx = col === 0 ? 62 : col === 1 ? 184 : 306, cy = fila === 0 ? 70 : 378;
+    const esquina = col !== 1, m = muestra(k, esquina), c = acento || KIND_COL[k];
+    if (esquina) {
+      ctx.fillStyle = disco; ctx.beginPath(); ctx.arc(cx, cy, 45, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 6; ctx.lineCap = "round";
+      const a0 = 0.75 * Math.PI, span = 1.5 * Math.PI;
+      ctx.strokeStyle = mezcla(disco, c, 0.22);
+      ctx.beginPath(); ctx.arc(cx, cy, 43, a0, a0 + span); ctx.stroke();
+      ctx.strokeStyle = c;
+      ctx.beginPath(); ctx.arc(cx, cy, 43, a0, a0 + span * m.a); ctx.stroke();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy - 22, 7, 0, Math.PI * 2); ctx.fill();
+      texto(m.v, cx, cy + 4, m.v.length > 4 ? 20 : 28, "#f2f2f7");
+      texto(m.c, cx, cy + 35, 15, "#8e8e93", 500, 1);
+    } else {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy - 37, 10, 0, Math.PI * 2); ctx.fill();
+      texto(m.v, cx, cy - 4, 28, "#f2f2f7");
+      texto(m.c, cx, cy + 22, 16, "#8e8e93");
+      if (m.c2) texto(m.c2, cx, cy + 41, 16, "#8e8e93");
+    }
+  });
+  /* the date and the time */
+  const ahora = new Date();
+  const dias = tx("x_dias").split(","), meses = tx("x_meses").split(",");
+  texto(dias[ahora.getDay()] + " " + ahora.getDate() + " " + meses[ahora.getMonth()], 184, 151, 20,
+        acento || "#a9adb5", 500, 2);
+  texto(String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0"),
+        184, 230, 112, "#ffffff", 500);
+}
+
+/* the point at u (0..1 from the top middle, clockwise) of the rounded
+ * rectangle 5 px inside the edge, and the normal out of it (ring_at()) */
+function borde(u) {
+  const x0 = 5, y0 = 5, x1 = W - 5, y1 = H - 5, r = 52;
+  const sw = (x1 - x0) - 2 * r, sh = (y1 - y0) - 2 * r, q = Math.PI * r / 2;
+  const seg = [sw / 2, q, sh, q, sw, q, sh, q, sw / 2];
+  let d = u * (2 * sw + 2 * sh + 4 * q), i = 0;
+  while (i < 8 && d > seg[i]) d -= seg[i++];
+  let a;
+  switch (i) {
+    case 0: return [W / 2 + d, y0, 0, -1];
+    case 2: return [x1, y0 + r + d, 1, 0];
+    case 4: return [x1 - r - d, y1, 0, 1];
+    case 6: return [x0, y1 - r - d, -1, 0];
+    case 8: return [x0 + r + d, y0, 0, -1];
+    case 1: a = -Math.PI / 2 + d / r; return [x1 - r + r * Math.cos(a), y0 + r + r * Math.sin(a), Math.cos(a), Math.sin(a)];
+    case 3: a = d / r; return [x1 - r + r * Math.cos(a), y1 - r + r * Math.sin(a), Math.cos(a), Math.sin(a)];
+    case 5: a = Math.PI / 2 + d / r; return [x0 + r + r * Math.cos(a), y1 - r + r * Math.sin(a), Math.cos(a), Math.sin(a)];
+    default: a = Math.PI + d / r; return [x0 + r + r * Math.cos(a), y0 + r + r * Math.sin(a), Math.cos(a), Math.sin(a)];
+  }
+}
+
+aos.init(TR).then(async () => {
+  armarLugares();
+  armarColores();
+  await leerCfg();
+  setInterval(dibujar, 1000);
+});
+</script>
+</body>
+</html>

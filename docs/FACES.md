@@ -67,6 +67,7 @@ in `faces/face_hello`.
 | **Retro LCD** (`face.lcd`) | a liquid-crystal digital watch of the eighties, of its own design: the time in big seven-segment digits, the day and the date, alarm, chime, Bluetooth and battery indicators | A grey-green glass in a printed resin case (AMOLED-OS, WATER RESIST and its buttons' names; no third party's brand), the segments that are off faintly there as on a real LCD, the lit ones casting a small shadow. Four zones are its buttons: **a tap** anywhere is LIGHT, the glass lit an even blue-green for three seconds; **MODE** (bottom left) goes to the date and a stopwatch with hundredths, which keeps running in the other modes, under an app and across a restart; **START/STOP** (bottom right) runs it; **ADJUST** (top right) sets it to zero, and in the time mode turns on the hourly chime (one short beep on the hour, 7 to 22 h). Four glasses (classic, negative, amber, blue), 12 or 24 hours, the seconds and the case on its page, `/face_lcd`. It draws only what changed, the seconds' two digits a second. Dimmed, the hour and the minutes in grey segments on black ([its README](../faces/face_lcd/README.md)). |
 | **Christmas** (`face.navidad`) | a Christmas tree with twinkling lights on a snowy night, the time above it and a small countdown to Christmas and then to New Year | The snow falls, swaying, and **piles up** on the ground, the branches and the presents: a grid at the scene's resolution, worked like Sand's. **Tilt the watch** and the snow slides to the low side; **shake it** and it flies up and falls again. Under the date, "4 days to Christmas", on the night of the 24th the hours and minutes to midnight, "Merry Christmas!" on the 25th, then the same to New Year. From 1 December to 6 January the tree, the rest of the year a winter night with a cabin and pines. The lights (coloured, warm, cold, red and gold), how much snow, the scene and the countdown on its page, `/face_navidad`; 10 frames a second, the lights 4, and only the rows that changed drawn again. Dimmed, the tree still and dark with its lights off and the time in grey ([its README](../faces/face_navidad/README.md)). |
 | **Blocks** (`face.bloques`) | the time built of pieces of four squares | When the minute turns, the digits that change come apart, their blocks pushed softly out and falling away (to the low side when the watch is tilted a lot), and the new digit's pieces fall in from above one after another, turning and sliding into line, and lock into place with a short glow; the change ripples from the minute's units. Every digit has four ways of being built, worked out offline so each piece can drop straight into its place; **a tap** builds the whole time again another way. Between changes nothing moves and nothing is drawn. Neon, pastel, monochrome or retro, the speed and a small row of seconds on its page, `/face_bloques`; up to 25 frames a second for the three to five seconds of a change. Dimmed, the blocks still at under half their colour ([its README](../faces/face_bloques/README.md)). |
+| **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners (an arc, an icon, the figure, a word in the arc's gap) and two wide places between them at the top and the bottom. The weather is Open-Meteo's for the Clima app's place, asked every half hour at most, lit and with the WiFi on, the last one kept in the NVS; the next alarm is the Alarms app's; the Moon is worked out on the watch (the Moon face's code). The calendar's events are not there: nothing lends them to a module. What goes in each place, one colour per kind or one for all, five backgrounds and a ring of sixty ticks that fill with the seconds on its page, `/face_info`. Nearly still: no frames, the figures read every 3 s, and only a place whose text, arc or icon changed is drawn. Dimmed, the time and the two middle places in grey ([its README](../faces/face_info/README.md)). |
 
 ### Home's list
 
@@ -277,6 +278,21 @@ row of block digits under the date, changing once a second); the face reads
 it when it is made, when the screen lights and every 10 s while it is lit.
 It keeps nothing else. The pieces of every digit come from a table worked
 out offline (`faces/face_bloques/tools/gen_tilings.py`).
+### Infographic's file
+
+<img src="img/face-info-variantes.png" width="760" alt="Infographic: live data, the Moon and the seconds in cyan on graphite, a storm in orange on night blue, dimmed">
+
+Infographic's settings are `face_info.cfg` beside the face, `key=value`
+lines written by its page: `s1` to `s6` (top left, top middle, top right,
+then the bottom row: `clima`, `bateria`, `pasos`, `alarma`, `iphone`,
+`avisos`, `luna`, `segundos`, `nada`), `color` (`multi`, one per kind, or
+`cian`, `verde`, `naranja`, `rosa`, `violeta`, `blanco`), `fondo` (`negro`,
+`grafito`, `azul`, `verde`, `burdeos`) and `anillo` (`segundos`, `nada`); the
+face reads it when it is made, when the screen lights and every 10 s while
+it is lit. The one preference is the last weather, `info_wx` (with the
+place it is for). Everything is LVGL objects: arcs, labels, sixty short
+lines, and a small ARGB canvas per icon that is drawn again only when its
+icon, colour or level changes.
 
 ## Choosing one
 
