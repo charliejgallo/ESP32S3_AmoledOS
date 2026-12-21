@@ -379,3 +379,10 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px;
   .wifi-steps h4::before { width: 24px; height: 24px; font-size: 13px; }
   .wifi-steps p { font-size: 14.5px; }
 }
+.wifi-share {
+  max-width: 860px; margin: 14px 0 0; padding: 12px 16px; border-radius: 12px;
+  border: 1px solid #1d3a5c; border-left: 4px solid var(--accent); background: rgba(10, 132, 255, .08);
+  color: var(--muted); font-size: 15px;
+}
+.wifi-share strong { color: var(--text); }
+.new-sec .sub { margin: 26px 0 12px; }
