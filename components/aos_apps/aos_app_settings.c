@@ -2590,6 +2590,20 @@ static void a11y_quarters_cb(lv_event_t *event)
     }
 }
 
+static void a11y_saytime_cb(lv_event_t *event)
+{
+    bool on = lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED);
+    aos_a11y_set_say_time(on);
+    if (on) {
+        aos_a11y_say_time();            /* what it will say */
+    }
+}
+
+static void a11y_notif_cb(lv_event_t *event)
+{
+    aos_a11y_set_read_notif(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+}
+
 static void build_a11y(lv_obj_t *p)
 {
     lv_obj_t *c = card(p);
@@ -2613,6 +2627,18 @@ static void build_a11y(lv_obj_t *p)
                                   chime == AOS_CHIME_QUARTERS, a11y_quarters_cb));
     if (chime == AOS_CHIME_OFF) {
         lv_obj_add_flag(s_a11y_quarters, LV_OBJ_FLAG_HIDDEN);
+    }
+
+    caption(p, _("VOZ"));
+    lv_obj_t *c3 = card(p);
+    switch_row2(c3, _("Decir la hora"),
+                _("dos clics en el botón de encendido la dicen en voz alta"),
+                aos_a11y_say_time_on(), a11y_saytime_cb);
+    switch_row2(c3, _("Leer las notificaciones"),
+                _("cada aviso que llega, en voz alta, salvo en No molestar"),
+                aos_a11y_read_notif(), a11y_notif_cb);
+    if (!aos_hal_say_has(NULL)) {
+        note(p, _("No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen."));
     }
 }
 

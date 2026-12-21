@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 2988 simbolos.
+ * Total: 2994 simbolos.
  */
 
 #include <stddef.h>
@@ -36,10 +36,16 @@ extern int abs;
 extern int acosf;
 extern int aos_a11y_chime;
 extern int aos_a11y_contrast;
+extern int aos_a11y_notif_arrived;
+extern int aos_a11y_read_notif;
 extern int aos_a11y_reduce_motion;
+extern int aos_a11y_say_time;
+extern int aos_a11y_say_time_on;
 extern int aos_a11y_set_chime;
 extern int aos_a11y_set_contrast;
+extern int aos_a11y_set_read_notif;
 extern int aos_a11y_set_reduce_motion;
+extern int aos_a11y_set_say_time;
 extern int aos_a11y_tick;
 extern int aos_aac_close;
 extern int aos_aac_decode;
@@ -3027,10 +3033,16 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(acosf),
     ESP_ELFSYM_EXPORT(aos_a11y_chime),
     ESP_ELFSYM_EXPORT(aos_a11y_contrast),
+    ESP_ELFSYM_EXPORT(aos_a11y_notif_arrived),
+    ESP_ELFSYM_EXPORT(aos_a11y_read_notif),
     ESP_ELFSYM_EXPORT(aos_a11y_reduce_motion),
+    ESP_ELFSYM_EXPORT(aos_a11y_say_time),
+    ESP_ELFSYM_EXPORT(aos_a11y_say_time_on),
     ESP_ELFSYM_EXPORT(aos_a11y_set_chime),
     ESP_ELFSYM_EXPORT(aos_a11y_set_contrast),
+    ESP_ELFSYM_EXPORT(aos_a11y_set_read_notif),
     ESP_ELFSYM_EXPORT(aos_a11y_set_reduce_motion),
+    ESP_ELFSYM_EXPORT(aos_a11y_set_say_time),
     ESP_ELFSYM_EXPORT(aos_a11y_tick),
     ESP_ELFSYM_EXPORT(aos_aac_close),
     ESP_ELFSYM_EXPORT(aos_aac_decode),

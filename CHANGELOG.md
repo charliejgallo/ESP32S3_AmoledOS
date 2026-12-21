@@ -20,6 +20,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
   much lighter), **reduce motion** (the menu, folders, control centre and
   face flip without animation) and the **hourly chime** (a ding-dong on the
   hour, a short tone on the quarters if asked, never in do-not-disturb).
+  Two more with the voice: **say the time** (two clicks of the power
+  button say it as a person says it, or in tones with no voice) and **read
+  notifications aloud** as they arrive, never in do-not-disturb.
   Card apps and watchfaces keep the grey they were built with
   (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
 - **Speech ahead of the first word**: `aos_hal_say_prepare()` loads the

@@ -14,6 +14,12 @@
 #include "aos_lang_embedded.h"
 
 static const char blob_en__sistema_lang[] =
+    "VOZ\tVOICE\n"
+    "Decir la hora\tSay the time\n"
+    "dos clics en el botón de encendido la dicen en voz alta\ttwo clicks of the power button say it out loud\n"
+    "Leer las notificaciones\tRead notifications aloud\n"
+    "cada aviso que llega, en voz alta, salvo en No molestar\teach one that arrives, out loud, except in Do not disturb\n"
+    "No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen.\tNo voice for this language on the card: the time goes in tones and notifications are not read.\n"
     "Accesibilidad\tAccessibility\n"
     "Alto contraste\tHigh contrast\n"
     "los textos grises del sistema, mucho más claros\tthe system's grey text, much lighter\n"
@@ -3493,6 +3499,12 @@ static const aos_lang_file_t files_en[] = {
 };
 
 static const char blob_de__sistema_lang[] =
+    "VOZ\tSTIMME\n"
+    "Decir la hora\tUhrzeit ansagen\n"
+    "dos clics en el botón de encendido la dicen en voz alta\tzwei Klicks auf die Ein-Taste sagen sie laut an\n"
+    "Leer las notificaciones\tMitteilungen vorlesen\n"
+    "cada aviso que llega, en voz alta, salvo en No molestar\tjede eingehende, laut, außer bei Nicht stören\n"
+    "No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen.\tKeine Stimme für diese Sprache auf der Karte: Die Uhrzeit kommt als Töne, Mitteilungen werden nicht vorgelesen.\n"
     "Accesibilidad\tBedienungshilfen\n"
     "Alto contraste\tHoher Kontrast\n"
     "los textos grises del sistema, mucho más claros\tdie grauen Texte des Systems, viel heller\n"

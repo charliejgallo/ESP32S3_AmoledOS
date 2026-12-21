@@ -604,7 +604,10 @@ void aos_hal_mdns_remove_netif(void *esp_netif) { (void)esp_netif; }
  * card usually brings. */
 bool aos_hal_say_has(const char *lang)
 {
-    return lang && (!strncmp(lang, "es", 2) || !strncmp(lang, "en", 2) || !strncmp(lang, "de", 2));
+    if (!lang || !lang[0]) {
+        return true;                    /* the system's language: es/en/de here */
+    }
+    return !strncmp(lang, "es", 2) || !strncmp(lang, "en", 2) || !strncmp(lang, "de", 2);
 }
 bool aos_hal_say_lang(const char *text, const char *lang)
 {

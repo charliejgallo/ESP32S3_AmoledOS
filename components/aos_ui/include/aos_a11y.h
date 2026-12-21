@@ -10,7 +10,11 @@
  *   - reduce motion: the system's four animations (the launcher, its folders,
  *     the control centre, the face flip) jump to their end;
  *   - the hourly chime: a ding-dong on the hour, and a short tone on the
- *     quarters if asked, by the tone generator, never in do-not-disturb.
+ *     quarters if asked, by the tone generator, never in do-not-disturb;
+ *   - say the time: a double click of the power button says it out loud,
+ *     as a person says it (aos_time_phrase.h, the Hablada face's rules), or
+ *     in tones with no voice for the watch's language;
+ *   - read notifications: one that arrives is read out, app, title and text.
  */
 #pragma once
 #include <stdbool.h>
@@ -32,6 +36,18 @@ bool        aos_a11y_reduce_motion(void);
 void        aos_a11y_set_reduce_motion(bool on);
 aos_chime_t aos_a11y_chime(void);
 void        aos_a11y_set_chime(aos_chime_t mode);
+
+bool        aos_a11y_say_time_on(void);
+void        aos_a11y_set_say_time(bool on);
+bool        aos_a11y_read_notif(void);
+void        aos_a11y_set_read_notif(bool on);
+
+/* Says the time now (the double click calls it): the voice in the watch's
+ * language, or tones like a minute repeater without one. */
+void aos_a11y_say_time(void);
+
+/* A notification that alerted (aos_ui.c): read out if the setting asks. */
+void aos_a11y_notif_arrived(const char *app, const char *title, const char *message);
 
 /* An animation's length as the setting wants it: 'ms', or next to nothing
  * with reduced motion. */

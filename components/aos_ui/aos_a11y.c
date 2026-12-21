@@ -9,15 +9,19 @@
 #include "aos_a11y.h"
 #include "aos_hal.h"
 #include "aos_theme.h"
+#include "aos_i18n.h"
+#include "aos_time_phrase.h"
 
 #include <time.h>
 
 #define KEY_CONTRAST "a11y_hc"
 #define KEY_MOTION   "a11y_rm"
 #define KEY_CHIME    "a11y_chime"
+#define KEY_SAYTIME  "a11y_say"
+#define KEY_NOTIF    "a11y_notif"
 
 static bool        s_loaded;
-static bool        s_contrast, s_motion;
+static bool        s_contrast, s_motion, s_say_time, s_read_notif;
 static aos_chime_t s_chime;
 static int         s_last_slot = -1;    /* the minute last chimed, so it rings once */
 
@@ -30,6 +34,10 @@ static void load(void)
     s_contrast = aos_hal_pref_get_i32(KEY_CONTRAST, &v) && v;
     v = 0;
     s_motion = aos_hal_pref_get_i32(KEY_MOTION, &v) && v;
+    v = 0;
+    s_say_time = aos_hal_pref_get_i32(KEY_SAYTIME, &v) && v;
+    v = 0;
+    s_read_notif = aos_hal_pref_get_i32(KEY_NOTIF, &v) && v;
     v = 0;
     aos_hal_pref_get_i32(KEY_CHIME, &v);
     s_chime = v == AOS_CHIME_QUARTERS ? AOS_CHIME_QUARTERS : v == AOS_CHIME_HOURS ? AOS_CHIME_HOURS
@@ -60,6 +68,106 @@ void aos_a11y_set_chime(aos_chime_t mode)
     load();
     s_chime = mode;
     aos_hal_pref_set_i32(KEY_CHIME, (int32_t)mode);
+}
+
+bool aos_a11y_say_time_on(void) { load(); return s_say_time; }
+bool aos_a11y_read_notif(void)  { load(); return s_read_notif; }
+
+void aos_a11y_set_say_time(bool on)
+{
+    load();
+    s_say_time = on;
+    aos_hal_pref_set_i32(KEY_SAYTIME, on ? 1 : 0);
+}
+
+void aos_a11y_set_read_notif(bool on)
+{
+    load();
+    s_read_notif = on;
+    aos_hal_pref_set_i32(KEY_NOTIF, on ? 1 : 0);
+}
+
+/* The repeater's notes go out one at a time from an LVGL timer: the tone
+ * queue holds 16 and "twelve forty-four" is 26 tones, and the silences
+ * between them are the timer's waits. */
+#define REP_MAX 32
+static struct { uint16_t hz, ms, gap; } s_rep[REP_MAX];
+static int       s_rep_n, s_rep_i;
+static lv_timer_t *s_rep_timer;
+
+static void rep_add(uint16_t hz, uint16_t ms, uint16_t gap)
+{
+    if (s_rep_n < REP_MAX) {
+        s_rep[s_rep_n].hz = hz;
+        s_rep[s_rep_n].ms = ms;
+        s_rep[s_rep_n].gap = gap;
+        s_rep_n++;
+    }
+}
+
+static void rep_cb(lv_timer_t *t)
+{
+    if (s_rep_i >= s_rep_n) {
+        lv_timer_delete(t);
+        s_rep_timer = NULL;
+        return;
+    }
+    aos_hal_beep(s_rep[s_rep_i].hz, s_rep[s_rep_i].ms);
+    lv_timer_set_period(t, s_rep[s_rep_i].ms + s_rep[s_rep_i].gap);
+    s_rep_i++;
+}
+
+static void repeater_start(int hour, int min)
+{
+    if (s_rep_timer) {
+        return;                         /* one at a time */
+    }
+    s_rep_n = s_rep_i = 0;
+    int h = hour % 12 == 0 ? 12 : hour % 12;
+    for (int i = 0; i < h; i++) {
+        rep_add(523, 160, i + 1 < h ? 110 : 500);
+    }
+    for (int i = 0; i < min / 15; i++) {
+        rep_add(1047, 120, i + 1 < min / 15 ? 100 : 400);
+    }
+    for (int i = 0; i < min % 15; i++) {
+        rep_add(1568, 60, 90);
+    }
+    s_rep_timer = lv_timer_create(rep_cb, 1, NULL);
+}
+
+void aos_a11y_say_time(void)
+{
+    if (!aos_hal_time_is_valid()) {
+        aos_hal_beep(440, 300);         /* one low tone: no time to say */
+        return;
+    }
+    time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    const char *code = aos_i18n_current();
+    int lang = hp_lang(code ? code : "es");
+    char phrase[160];
+    if (lang >= 0 && lang < HP_NVOICE && aos_hal_say_has(hp_code(lang)) &&
+        hp_time(lang, tm.tm_hour, tm.tm_min, false, phrase, sizeof phrase) &&
+        aos_hal_say_lang(phrase, hp_code(lang))) {
+        return;
+    }
+    /* No voice for it: a minute repeater, low tones for the hours (1-12),
+     * then higher ones for the quarters past, then short ones for the
+     * minutes past the quarter. */
+    repeater_start(tm.tm_hour, tm.tm_min);
+}
+
+void aos_a11y_notif_arrived(const char *app, const char *title, const char *message)
+{
+    if (!aos_a11y_read_notif() || aos_hal_notif_dnd_active()) {
+        return;
+    }
+    char text[360];
+    snprintf(text, sizeof text, "%s. %s. %.240s", app ? app : "", title ? title : "",
+             message ? message : "");
+    aos_hal_say(text);                  /* false with no voice: then it stays silent */
 }
 
 uint32_t aos_motion_ms(uint32_t ms)

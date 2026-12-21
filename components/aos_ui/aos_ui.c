@@ -1647,6 +1647,7 @@ static void notif_tick(void)
         if (n.sound) {
             aos_hal_beep(1760, 70);
         }
+        aos_a11y_notif_arrived(n.app, n.title, n.message);  /* Settings > Accessibility */
     }
 
     /* The phone may accept the action and then be unable to carry it out

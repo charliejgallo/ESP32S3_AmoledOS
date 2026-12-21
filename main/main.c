@@ -115,6 +115,21 @@ static void button_cb(aos_button_t button, aos_button_action_t action)
             } else {
                 aos_hal_activity();
             }
+            /* Settings > Accessibility > Say the time: two clicks within
+             * 450 ms say it out loud. Each click still switches the screen,
+             * so the two leave it as it was, and no gesture is taken from
+             * anyone. */
+            static int64_t s_pwr_last_click;
+            int64_t now = (int64_t)aos_hal_uptime_ms();
+            if (now - s_pwr_last_click < 450 && aos_a11y_say_time_on()) {
+                s_pwr_last_click = 0;
+                if (aos_hal_lock(200)) {
+                    aos_a11y_say_time();
+                    aos_hal_unlock();
+                }
+            } else {
+                s_pwr_last_click = now;
+            }
         } else if (action == AOS_BUTTON_LONG) {
             aos_hal_activity();
             if (aos_hal_lock(500)) {
