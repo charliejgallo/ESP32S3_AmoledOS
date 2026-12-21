@@ -165,6 +165,8 @@ FACE_EXTRAS = {
     "face.generativo": [("face-generativo-estilos.png", "The five styles: spirograph, Lissajous, fractal, tree and flow"),
                         ("face-generativo-paletas.png", "The flow in the seven palettes: rainbow, neon, aurora, fire, ocean, pastel and gold"),
                         ("face-generativo-variantes.png", "Dissolving after a tap, deep in the Mandelbrot set, a gold tree, and dimmed")],
+    "face.partidas": [("face-partidas-giro.png", "10:59 turning into 11:00: the clock, then the cities' minutes and their statuses through the drum"),
+                      ("face-partidas-variantes.png", "White letters, green letters at a train station, in German in July (summer time), and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
