@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - LCD retro</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- La pagina de la esfera LCD retro (docs/FACES.md). Escribe una sola cosa,
+     face_lcd.cfg en dir=faces, lineas clave=valor:
+       color=clasico|negativo|ambar|azul   el cristal y sus segmentos
+       h24=1|0                             24 horas, o 12 con AM y PM
+       segundos=1|0                        los segundos chicos al lado de la hora
+       bisel=1|0                           la caja impresa alrededor, o el cristal en toda la pantalla
+     La esfera lo lee al encenderse la pantalla y cada 10 s mientras esta
+     encendida. El modo, la senal horaria y el cronometro los guarda el reloj
+     (NVS): se cambian en la esfera. La vista previa dibuja la misma
+     geometria que face_lcd.c. -->
+<style>
+  [hidden] { display: none !important; }
+  .lc-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .lc-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .lc-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .lc-ajustes { width: 100%; }
+  .lc-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .lc-ajustes select { width: 100%; box-sizing: border-box; }
+  .lc-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .lc-check input { accent-color: var(--accent); }
+  .lc-paletas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lc-paleta { min-width: 64px; height: 30px; border-radius: 8px; border: 1px solid #3a3a3a; padding: 0 10px;
+               cursor: pointer; font-size: 12px; font-weight: 600; outline: 2px solid transparent; outline-offset: 2px; }
+  .lc-paleta.sel { outline-color: var(--accent); }
+  .lc-nota { color: var(--dim); font-size: 13px; line-height: 1.45; margin-top: 14px; }
+  .lc-nota b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">LCD retro</h1></div>
+  <p class="sub" data-t="bajada">Un reloj digital de cristal líquido de los ochenta: dígitos de siete segmentos,
+  los segmentos apagados apenas visibles, la luz verdosa al tocar y su cronómetro.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="lc-arriba">
+      <div>
+        <canvas id="previa" class="lc-previa" width="368" height="448"></canvas>
+        <div class="lc-check"><input type="checkbox" id="verLuz"><span data-t="ver_luz">Ver con la luz</span></div>
+        <div class="lc-check"><input type="checkbox" id="verAod"><span data-t="ver_aod">Ver atenuada</span></div>
+      </div>
+      <div class="lc-ajustes">
+        <label data-t="l_color">El cristal</label>
+        <div class="lc-paletas" id="paletas"></div>
+
+        <label for="h24" data-t="l_hora">La hora</label>
+        <select id="h24">
+          <option value="1" data-t="o_24">24 horas</option>
+          <option value="0" data-t="o_12">12 horas, con AM y PM</option>
+        </select>
+
+        <div class="lc-check"><input type="checkbox" id="segundos"><span data-t="c_segundos">Los segundos, chicos al lado de la hora</span></div>
+        <div class="lc-check"><input type="checkbox" id="bisel"><span data-t="c_bisel">La caja impresa alrededor (sin ella, el cristal ocupa toda la pantalla)</span></div>
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+        <p class="lc-nota" data-t="nota">En el reloj, cuatro zonas hacen de botones: <b>MODE</b> (abajo a la izquierda)
+        pasa de la hora a la fecha y al cronómetro; <b>START/STOP</b> (abajo a la derecha) lo pone en marcha y lo para;
+        <b>ADJUST</b> (arriba a la derecha) lo vuelve a cero, y en el modo hora prende o apaga la señal horaria;
+        cualquier otro toque es <b>LIGHT</b>, la luz por tres segundos.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Retro LCD",
+    bajada: "A liquid-crystal digital watch of the eighties: seven-segment digits, the segments that are off faintly visible, the greenish light at a touch and its stopwatch.",
+    ver_luz: "Show it with the light on", ver_aod: "Show it dimmed",
+    l_color: "The glass", l_hora: "The time", o_24: "24 hours", o_12: "12 hours, with AM and PM",
+    c_segundos: "The seconds, small beside the time",
+    c_bisel: "The printed case around it (without it, the glass fills the screen)",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    nota: "On the watch, four zones are the buttons: <b>MODE</b> (bottom left) goes from the time to the date and the stopwatch; <b>START/STOP</b> (bottom right) runs and stops it; <b>ADJUST</b> (top right) sets it back to zero, and in the time mode turns the hourly chime on or off; any other tap is <b>LIGHT</b>, the light for three seconds.",
+    p_clasico: "Classic", p_negativo: "Negative", p_ambar: "Amber", p_azul: "Blue"
+  },
+  de: {
+    titulo: "Retro-LCD",
+    bajada: "Eine Digitaluhr mit Flüssigkristall aus den Achtzigern: Siebensegment-Ziffern, die ausgeschalteten Segmente schwach sichtbar, das grünliche Licht auf Berührung und ihre Stoppuhr.",
+    ver_luz: "Mit Licht ansehen", ver_aod: "Gedimmt ansehen",
+    l_color: "Das Glas", l_hora: "Die Uhrzeit", o_24: "24 Stunden", o_12: "12 Stunden, mit AM und PM",
+    c_segundos: "Die Sekunden, klein neben der Uhrzeit",
+    c_bisel: "Das bedruckte Gehäuse drumherum (ohne es füllt das Glas den Bildschirm)",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    nota: "Auf der Uhr sind vier Zonen die Knöpfe: <b>MODE</b> (unten links) wechselt von der Uhrzeit zum Datum und zur Stoppuhr; <b>START/STOP</b> (unten rechts) startet und stoppt sie; <b>ADJUST</b> (oben rechts) setzt sie auf null und schaltet im Uhrzeit-Modus das Stundensignal ein oder aus; jedes andere Tippen ist <b>LIGHT</b>, das Licht für drei Sekunden.",
+    p_clasico: "Klassisch", p_negativo: "Negativ", p_ambar: "Bernstein", p_azul: "Blau"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_clasico: "Clásico", p_negativo: "Negativo", p_ambar: "Ámbar", p_azul: "Azul"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+const ARCHIVO = "face_lcd.cfg";    /* beside the face, in the flash */
+/* the same palettes as PALS in face_lcd.c */
+const PALETAS = {
+  clasico:  { top: "#bac4a9", bot: "#9ea98d", ink: "#151b12", gh: 20, sh: 50,
+              ltop: "#8cf0dc", lbot: "#58cdba", link: "#0b2522", lgh: 22, lsh: 44 },
+  negativo: { top: "#101312", bot: "#070908", ink: "#d6e6da", gh: 17, sh: 0,
+              ltop: "#0b1714", lbot: "#060d0b", link: "#86ffe6", lgh: 22, lsh: 0 },
+  ambar:    { top: "#edb862", bot: "#d3963a", ink: "#2a1706", gh: 22, sh: 54,
+              ltop: "#ffe3a6", lbot: "#ffc864", link: "#2a1706", lgh: 22, lsh: 46 },
+  azul:     { top: "#9dc0e6", bot: "#6f98c9", ink: "#0a1631", gh: 22, sh: 54,
+              ltop: "#cdf2ff", lbot: "#96d6f4", link: "#08142c", lgh: 22, lsh: 44 }
+};
+const CLAVES = ["color", "h24", "segundos", "bisel"];
+let cfg = { color: "clasico", h24: "1", segundos: "1", bisel: "1" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return CLAVES.map(k => k + "=" + (cfg[k] || "")).join("\n") + "\n";
+}
+
+async function leerCfg() {
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) cfg[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (!PALETAS[cfg.color]) cfg.color = "clasico";
+  $("h24").value = cfg.h24 === "0" ? "0" : "1";
+  $("segundos").checked = cfg.segundos !== "0";
+  $("bisel").checked = cfg.bisel !== "0";
+  pintarAjustes();
+}
+
+function tomarAjustes() {
+  cfg.h24 = $("h24").value;
+  cfg.segundos = $("segundos").checked ? "1" : "0";
+  cfg.bisel = $("bisel").checked ? "1" : "0";
+  pintarAjustes();
+  armar();
+}
+
+function pintarAjustes() {
+  for (const b of document.querySelectorAll(".lc-paleta")) {
+    b.classList.toggle("sel", b.dataset.color === cfg.color);
+  }
+}
+
+for (const [id, p] of Object.entries(PALETAS)) {
+  const b = document.createElement("button");
+  b.className = "lc-paleta";
+  b.dataset.color = id;
+  b.dataset.id = "p_" + id;
+  b.style.background = "linear-gradient(" + p.top + "," + p.bot + ")";
+  b.style.color = p.ink;
+  b.onclick = () => { cfg.color = id; pintarAjustes(); armar(); };
+  $("paletas").appendChild(b);
+}
+
+$("guardar").onclick = async () => {
+  tomarAjustes();
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+for (const k of ["h24", "segundos", "bisel"]) {
+  $(k).oninput = tomarAjustes;
+  $(k).onchange = tomarAjustes;
+}
+$("verLuz").onchange = () => dibujar();
+$("verAod").onchange = () => dibujar();
+
+/* ------------------------------------------------------------- preview -- */
+/* The same layout as face_lcd.c: a design space of 332 x 230 placed in the
+ * window, or spread over the screen without the bezel. */
+
+const W = 368, H = 448, SLANT = 0.085;
+const DIG7 = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
+const A14 = [0x00F7, 0x128F, 0x0039, 0x120F, 0x0079, 0x0071, 0x00BD, 0x00F6, 0x1209,
+  0x001E, 0x2470, 0x0038, 0x0536, 0x2136, 0x003F, 0x00F3, 0x203F, 0x20F3,
+  0x00ED, 0x1201, 0x003E, 0x0C30, 0x2836, 0x2D00, 0x1500, 0x0C09];
+const DIAS = { es: ["DO", "LU", "MA", "MI", "JU", "VI", "SA"], en: ["SU", "MO", "TU", "WE", "TH", "FR", "SA"],
+               de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"] };
+const ctx = $("previa").getContext("2d");
+let segs = [], lay = null;
+
+function armar() {
+  segs = [];
+  const bisel = cfg.bisel !== "0";
+  lay = bisel ? { x0: 18, y0: 94, x1: 350, y1: 324, sc: 1, ox: 18, oy: 94, shift: [0, 0, 0] }
+              : { x0: 0, y0: 0, x1: W, y1: H, sc: 1.08, ox: (W - 332 * 1.08) / 2, oy: 96, shift: [-40, -22, 0] };
+  const pt = (row, x, y, base, slant) => [lay.ox + lay.sc * (x + (slant ? (base - y) * SLANT : 0)),
+                                          lay.oy + lay.sc * (y + lay.shift[row])];
+  const poly = (e, bit, row, x0, y0, base, slant, xs, ys) =>
+    segs.push({ e, bit, p: xs.map((x, i) => pt(row, x0 + x, y0 + ys[i], base, slant)) });
+  const bar = (e, bit, row, x0, y0, base, slant, ax, ay, bx, by, r) => {
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const k = Math.min(r, len / 2);
+    poly(e, bit, row, x0, y0, base, slant,
+      [ax, ax + ux * k + nx * r, bx - ux * k + nx * r, bx, bx - ux * k - nx * r, ax + ux * k - nx * r],
+      [ay, ay + uy * k + ny * r, by - uy * k + ny * r, by, by - uy * k - ny * r, ay + uy * k - ny * r]);
+  };
+  const box = (e, bit, row, base, slant, ax, ay, bx, by) => poly(e, bit, row, 0, 0, base, slant, [ax, bx, bx, ax], [ay, ay, by, by]);
+  const cell = (e, row, x0, y0, w, h, t, s, catorce) => {
+    const m = h / 2, ht = t / 2, b = y0 + h;
+    poly(e, 0, row, x0, y0, b, true, [s, w - s, w - t - s, t + s], [0, 0, t, t]);
+    poly(e, 1, row, x0, y0, b, true, [w, w, w - ht, w - t, w - t], [s, m - s, m - s, m - ht - s, t + s]);
+    poly(e, 2, row, x0, y0, b, true, [w, w, w - t, w - t, w - ht], [m + s, h - s, h - t - s, m + ht + s, m + s]);
+    poly(e, 3, row, x0, y0, b, true, [t + s, w - t - s, w - s, s], [h - t, h - t, h, h]);
+    poly(e, 4, row, x0, y0, b, true, [0, ht, t, t, 0], [m + s, m + s, m + ht + s, h - t - s, h - s]);
+    poly(e, 5, row, x0, y0, b, true, [0, t, t, ht, 0], [s, t + s, m - ht - s, m - s, m - s]);
+    if (!catorce) { bar(e, 6, row, x0, y0, b, true, ht + s, m, w - ht - s, m, ht); return; }
+    const c = w / 2, r = ht * 0.85, i0 = t + s * 1.5;
+    bar(e, 6, row, x0, y0, b, true, ht + s, m, c - s, m, ht);
+    bar(e, 7, row, x0, y0, b, true, c + s, m, w - ht - s, m, ht);
+    bar(e, 8, row, x0, y0, b, true, i0, i0, c - r - s, m - ht - s, r);
+    bar(e, 9, row, x0, y0, b, true, c, t + s, c, m - ht - s, r);
+    bar(e, 10, row, x0, y0, b, true, w - i0, i0, c + r + s, m - ht - s, r);
+    bar(e, 11, row, x0, y0, b, true, i0, h - i0, c - r - s, m + ht + s, r);
+    bar(e, 12, row, x0, y0, b, true, c, m + ht + s, c, h - t - s, r);
+    bar(e, 13, row, x0, y0, b, true, w - i0, h - i0, c + r + s, m + ht + s, r);
+  };
+  const sep = (e, row, cx, y0, h, dot, dw, dt) => {
+    const b = y0 + h, d = dot / 2;
+    box(e, 0, row, b, true, cx - d, y0 + h * 0.3 - d, cx + d, y0 + h * 0.3 + d);
+    box(e, 1, row, b, true, cx - d, y0 + h * 0.7 - d, cx + d, y0 + h * 0.7 + d);
+    bar(e, 2, row, 0, 0, b, true, cx - dw / 2, y0 + h / 2, cx + dw / 2, y0 + h / 2, dt / 2);
+    box(e, 3, row, b, true, cx - d, b - dot, cx + d, b);
+  };
+  cell("H1", 2, 12, 90, 50, 124, 10.5, 1.25); cell("H2", 2, 69, 90, 50, 124, 10.5, 1.25);
+  sep("COL", 2, 130, 90, 124, 8.5, 15, 8);
+  cell("M1", 2, 141, 90, 50, 124, 10.5, 1.25); cell("M2", 2, 198, 90, 50, 124, 10.5, 1.25);
+  cell("S1", 2, 260, 152, 26, 62, 6, 1); cell("S2", 2, 291, 152, 26, 62, 6, 1);
+  cell("A1", 1, 12, 40, 23, 36, 4.2, 0.9, true); cell("A2", 1, 41, 40, 23, 36, 4.2, 0.9, true);
+  cell("D1", 1, 206, 40, 20, 36, 4.4, 0.9); cell("D2", 1, 232, 40, 20, 36, 4.4, 0.9);
+  sep("DSEP", 1, 261, 40, 36, 4.2, 10, 4);
+  cell("D3", 1, 270, 40, 20, 36, 4.4, 0.9); cell("D4", 1, 296, 40, 20, 36, 4.4, 0.9);
+  /* the indicators, simplified: the alarm, the bell, Bluetooth, the battery */
+  for (let i = 0; i < 8; i++) {
+    const a0 = i * Math.PI / 4 + Math.PI / 8, a1 = a0 + Math.PI / 4;
+    bar("ALM", 0, 0, 0, 0, 0, false, 25 + 7.2 * Math.cos(a0), 21 + 7.2 * Math.sin(a0), 25 + 7.2 * Math.cos(a1), 21 + 7.2 * Math.sin(a1), 1.25);
+  }
+  bar("ALM", 0, 0, 0, 0, 0, false, 25, 21.6, 25, 16.4, 1); bar("ALM", 0, 0, 0, 0, 0, false, 24.4, 21, 28.6, 21, 1);
+  poly("CHM", 0, 0, 0, 0, 0, false, [46.5, 48.5, 50.5, 53, 55.5, 57.5, 59.5], [26, 16.5, 13, 11.6, 13, 16.5, 26]);
+  bar("CHM", 0, 0, 0, 0, 0, false, 44, 27.4, 62, 27.4, 1.4);
+  box("CHM", 0, 0, 0, false, 51.2, 29.2, 54.8, 31.6);
+  bar("BT", 0, 0, 0, 0, 0, false, 276, 10, 276, 31, 1.15);
+  bar("BT", 0, 0, 0, 0, 0, false, 276, 10, 281.6, 15.2, 1.1); bar("BT", 0, 0, 0, 0, 0, false, 281.6, 15.2, 270.4, 25.4, 1.1);
+  bar("BT", 0, 0, 0, 0, 0, false, 276, 31, 281.6, 25.8, 1.1); bar("BT", 0, 0, 0, 0, 0, false, 281.6, 25.8, 270.4, 15.6, 1.1);
+  box("BAT", 0, 0, 0, false, 289, 13, 316, 15); box("BAT", 0, 0, 0, false, 289, 27, 316, 29);
+  box("BAT", 0, 0, 0, false, 289, 15.6, 291, 26.4); box("BAT", 0, 0, 0, false, 314, 15.6, 316, 26.4);
+  box("BAT", 0, 0, 0, false, 316.8, 17.5, 319.6, 24.5);
+  const bw = (316 - 289 - 4 - 6.4) / 3;
+  for (let i = 0; i < 3; i++) { const x = 289 + 2 + 1.6 + i * (bw + 1.6); box("BAT", 1 + i, 0, 0, false, x, 16.6, x + bw, 25.4); }
+  dibujar();
+}
+
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function rgba(c, a) { const [r, g, b] = hex(c); return "rgba(" + r + "," + g + "," + b + "," + a + ")"; }
+
+function rr(x0, y0, x1, y1, r) {
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(x0, y0, x1 - x0, y1 - y0, r) : ctx.rect(x0, y0, x1 - x0, y1 - y0);
+}
+
+function texto(s, x, y, px, color, alinear, espacio, inclinado) {
+  ctx.save();
+  ctx.font = "500 " + px + "px Montserrat, Helvetica, Arial, sans-serif";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = espacio + "px";
+  ctx.fillStyle = color;
+  ctx.textAlign = alinear;
+  ctx.textBaseline = "top";
+  ctx.translate(x, y);
+  if (inclinado) ctx.transform(1, 0, -0.22, 1, 0, 0);
+  ctx.fillText(s, 0, 0);
+  ctx.restore();
+}
+
+function estado() {
+  const d = new Date(), st = {}, h24 = cfg.h24 !== "0";
+  const two = (a, b, n, blanco) => { st[a] = blanco && n < 10 ? 0 : DIG7[Math.floor(n / 10) % 10]; st[b] = DIG7[n % 10]; };
+  const hh = d.getHours(), hd = h24 ? hh : (hh % 12 || 12);
+  const lang = aos.idioma(), mesPrimero = lang === "en";
+  two("H1", "H2", hd, !h24); st.COL = 3; two("M1", "M2", d.getMinutes(), false);
+  if (cfg.segundos !== "0") two("S1", "S2", d.getSeconds(), false);
+  const dia = (DIAS[lang] || DIAS.es)[d.getDay()];
+  st.A1 = A14[dia.charCodeAt(0) - 65]; st.A2 = A14[dia.charCodeAt(1) - 65];
+  two("D1", "D2", mesPrimero ? d.getMonth() + 1 : d.getDate(), true);
+  two("D3", "D4", mesPrimero ? d.getDate() : d.getMonth() + 1, false);
+  st.DSEP = lang === "de" ? 8 : 4;
+  st.BAT = 1 | 6; st.CHM = 0; st.ALM = 0; st.BT = 1;
+  st.AM = !h24 && hh < 12; st.PM = !h24 && hh >= 12;
+  return st;
+}
+
+function trazar(s, dx, dy) {
+  ctx.beginPath();
+  s.p.forEach(([x, y], i) => i ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function dibujar() {
+  if (!lay) return;
+  const p = PALETAS[cfg.color], luz = $("verLuz").checked, aod = $("verAod").checked;
+  const st = estado(), lit = (s) => (st[s.e] >> s.bit) & 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  if (aod) {
+    ctx.fillStyle = "#7c7c7c";
+    for (const s of segs) if (["H1", "H2", "COL", "M1", "M2"].includes(s.e) && lit(s)) trazar(s, 0, 0);
+    return;
+  }
+  const bisel = cfg.bisel !== "0";
+  if (bisel) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#1e1f22"); g.addColorStop(1, "#101113");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#34363a"; rr(12, 88, 356, 330, 15); ctx.fill();
+    ctx.fillStyle = "#050506"; rr(14, 90, 354, 328, 13); ctx.fill();
+    texto("AMOLED-OS", 189, 24, 27, "#ededed", "center", 3, true);
+    texto("DIGITAL LCD-80", 184, 60, 10.5, "#e8672c", "center", 1.4, false);
+    texto("LIGHT", 26, 70, 12.5, "#a9a9ab", "left", 1.6, false);
+    texto("ADJUST", W - 26, 70, 12.5, "#a9a9ab", "right", 1.6, false);
+    texto("MODE", 26, 334, 12.5, "#a9a9ab", "left", 1.6, false);
+    texto("START/STOP", W - 26, 334, 12.5, "#a9a9ab", "right", 1.6, false);
+    texto("WATER RESIST", 184, 362, 13.8, "#e4e4e4", "center", 3.4, false);
+    ctx.fillStyle = "#e8672c"; ctx.fillRect(160, 388, 48, 2.4);
+  }
+  const g = ctx.createLinearGradient(0, lay.y0, 0, lay.y1);
+  g.addColorStop(0, luz ? p.ltop : p.top); g.addColorStop(1, luz ? p.lbot : p.bot);
+  ctx.fillStyle = g;
+  rr(lay.x0, lay.y0, lay.x1, lay.y1, bisel ? 9 : 0); ctx.fill();
+  const ink = luz ? p.link : p.ink, gh = (luz ? p.lgh : p.gh) / 255, sh = (luz ? p.lsh : p.sh) / 255;
+  ctx.fillStyle = rgba(ink, gh);
+  for (const s of segs) trazar(s, 0, 0);
+  const am = (t, y, a) => texto(t, lay.ox + lay.sc * 270, lay.oy + lay.sc * y, 11.5 * lay.sc, rgba(ink, a), "left", 1, false);
+  am("AM", 99, st.AM ? 1 : gh); am("PM", 121, st.PM ? 1 : gh);
+  if (!bisel) {
+    const a = rgba(ink, 0.47);
+    texto("LIGHT", 30, 30, 12.5, a, "left", 1.6, false); texto("ADJUST", W - 30, 30, 12.5, a, "right", 1.6, false);
+    texto("MODE", 30, 372, 12.5, a, "left", 1.6, false); texto("START/STOP", W - 30, 372, 12.5, a, "right", 1.6, false);
+  }
+  if (sh) {
+    ctx.fillStyle = rgba(ink, sh);
+    for (const s of segs) if (lit(s)) trazar(s, 2 * lay.sc, 2.6 * lay.sc);
+  }
+  ctx.fillStyle = ink;
+  for (const s of segs) if (lit(s)) trazar(s, 0, 0);
+}
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll(".lc-paleta")) b.textContent = tx(b.dataset.id);
+  await leerCfg();
+  armar();
+  setInterval(dibujar, 1000);
+});
+</script>
+</body>
+</html>
