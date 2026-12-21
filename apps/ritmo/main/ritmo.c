@@ -49,11 +49,17 @@
 #define TICK_MS       5
 #define FRAME_MS      33                /* 30 frames a second at most */
 #define LEAD_MS       150               /* the speaker's ring is kept this far ahead */
-#define OUT_LAT_MS    30                /* the ring's tail to the air (Metronomo's figure) */
+/* The ring's tail to the air: the I2S DMA buffers and the codec, which the
+ * HAL does not report (there is no aos_hal_spk_latency_ms, and the firmware
+ * session chose not to add one: it is a constant of the board). 30 ms is the
+ * Metronomo's figure; whatever the board really has, the calibration takes
+ * off, either way (taps up to 250 ms early or late count). Once Charlie has
+ * calibrated on the watch, the default can move toward what it measured. */
+#define OUT_LAT_MS    30
 #define VIS_LEAD_MS   20                /* a frame reaches the panel this much after it is drawn */
 #define PREROLL_MS    2000              /* silence before the music: the first notes come in */
 #define REWIND_MS     2000              /* resuming goes back this much */
-#define PCM_CHUNK     256
+#define PCM_CHUNK     320               /* written 20 ms at a time: queued() stays fine-grained */
 #define MAX_NOTES_ALL 1100
 #define CAL_BPM       100
 #define CAL_TAPS      16
@@ -1143,6 +1149,8 @@ static void cal_cb(lv_event_t *e)
     case 2:
     case 3:
         a->cal_result += id == 2 ? -5 : 5;
+        if (a->cal_result < -250) a->cal_result = -250;
+        if (a->cal_result > 250) a->cal_result = 250;
         cal_set_result(a);
         break;
     }
