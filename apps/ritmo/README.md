@@ -19,6 +19,7 @@ cp apps/ritmo/build/ritmo.so /Volumes/<sd>/apps/
 <img src="../../docs/img/app-ritmo-cancion.png" width="220">
 </p>
 <p>
+<img src="../../docs/img/app-ritmo-largas.png" width="220">
 <img src="../../docs/img/app-ritmo-final.png" width="220">
 <img src="../../docs/img/app-ritmo-calibrar.png" width="220">
 </p>
@@ -138,7 +139,7 @@ at the horizon over 1.9 / 1.5 / 1.2 s (easy / normal / hard). Beat lines
 slide down with the music, brighter on the bar.
 
 Measured in the simulator (it logs this every five seconds while playing):
-30 fps, the frame drawn in 15-40 µs on the Mac. On the board expect the
+30 fps over all fifteen runs, the frame drawn in 15-50 µs on the Mac. On the board expect the
 blit's 16.5 ms plus some milliseconds of drawing; the log line says
 `render` and `push` in microseconds (the CPU's cycle counter), the lag and
 the free memory.
@@ -179,6 +180,7 @@ cc -O2 -DRT_HARNESS -I../main rt_harness.c ../main/rt_song.c ../main/rt_songs.c 
 | Variable | Does |
 | --- | --- |
 | `RITMO_AUTO=1` | plays by itself, up to 30 ms off; in the calibration it taps 45 ms late (the result should say +45) |
+| `RITMO_AUTO=2` | plays like a person: up to 120 ms off and a miss now and then |
 | `RITMO_START=<song>,<diff>` | straight into a song: 0-4, and 0 easy, 1 normal, 2 hard |
 | `RITMO_START=all` | with `RITMO_AUTO`, every song in every difficulty, one after another |
 | `RITMO_START=cal` | straight into the calibration |

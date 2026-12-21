@@ -150,13 +150,13 @@ typedef struct {
     lv_obj_t  *c_count, *c_hint, *c_result, *c_prev, *c_ticks[CAL_TAPS], *c_buttons, *c_fine;
 
     /* development */
-    bool       autoplay;
+    bool       autoplay, autoplay_human;
     int        autostart_song, autostart_diff;
     bool       autostart_cal;
     bool       chain;                   /* RITMO_START=all: every song and difficulty */
     uint32_t   chain_at;
     int32_t    freeze_at;
-    uint32_t   rnd;
+    uint32_t   rnd, rnd_seed;
 
     /* measurement */
     uint32_t   m_t0, m_frames, m_render_us, m_blit_us, m_render_max;
@@ -445,7 +445,20 @@ static void autoplay(app_t *a, int32_t ts)
     int cnt = a->song.nnotes[a->diff];
     for (int i = a->first; i < cnt && n[i].t <= ts; i++) {
         if (a->nstate[i] == NS_WAIT) {
-            int32_t jit = (int32_t)(rnd(a) % 61) - 30;
+            /* RITMO_AUTO=2 plays like a person: up to 120 ms off, and misses one in fifteen */
+            bool human = a->autoplay_human;
+            uint32_t h = ((uint32_t)i * 2654435761u) ^ a->rnd_seed;
+            h ^= h >> 15;
+            h *= 2246822519u;
+            h ^= h >> 13;
+            if (human && h % 15 == 0) {
+                a->nstate[i] = NS_MISS;
+                a->count[J_MISS]++;
+                miss(a, n[i].lane, n[i].t);
+                continue;
+            }
+            /* each note its own error, not a new one every tick */
+            int32_t jit = human ? (int32_t)((h >> 4) % 241) - 120 : (int32_t)((h >> 4) % 61) - 30;
             if (ts >= n[i].t + jit) {
                 press(a, n[i].lane, n[i].t + jit);
                 a->down[n[i].lane] = true;
@@ -845,6 +858,7 @@ static void play_start(app_t *a)
     show(a, NULL, ST_PLAY);
     a->next_frame = now_ms();
     a->m_t0 = 0;
+    a->m_frames = a->m_render_us = a->m_blit_us = a->m_render_max = 0;
     audio_start(a, -PREROLL_MS);
     aos_hal_log("ritmo", "playing %s, %s, cal %d ms", a->song.def->name, DIFF_NAME[a->diff], (int)a->cal);
 }
@@ -1304,6 +1318,7 @@ static void dev_switches(app_t *a)
      * (for pictures). RITMO_CAL=<ms>: a calibration, not saved. */
     const char *v = getenv("RITMO_AUTO");
     a->autoplay = v && v[0] && v[0] != '0';
+    a->autoplay_human = v && v[0] == '2';
     a->autostart_song = -1;
     v = getenv("RITMO_START");
     if (v && v[0]) {
@@ -1332,6 +1347,7 @@ static void *app_create(aos_app_t *self, lv_obj_t *root)
     a->self = self;
     a->root = root;
     a->rnd = 0x2545F491u ^ now_ms();
+    a->rnd_seed = a->rnd;
     uint32_t hi = 0, hp = 0;
     aos_hal_heap_info(&hi, &hp);
     aos_hal_log("ritmo", "opening | internal %u B, psram %u B", (unsigned)hi, (unsigned)hp);
