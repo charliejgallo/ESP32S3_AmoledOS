@@ -69,6 +69,7 @@ in `faces/face_hello`.
 | **Blocks** (`face.bloques`) | the time built of pieces of four squares | When the minute turns, the digits that change come apart, their blocks pushed softly out and falling away (to the low side when the watch is tilted a lot), and the new digit's pieces fall in from above one after another, turning and sliding into line, and lock into place with a short glow; the change ripples from the minute's units. Every digit has four ways of being built, worked out offline so each piece can drop straight into its place; **a tap** builds the whole time again another way. Between changes nothing moves and nothing is drawn. Neon, pastel, monochrome or retro, the speed and a small row of seconds on its page, `/face_bloques`; up to 25 frames a second for the three to five seconds of a change. Dimmed, the blocks still at under half their colour ([its README](../faces/face_bloques/README.md)). |
 | **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners (an arc, an icon, the figure, a word in the arc's gap) and two wide places between them at the top and the bottom. The weather is Open-Meteo's for the Clima app's place, asked every half hour at most, lit and with the WiFi on, the last one kept in the NVS; the next alarm is the Alarms app's; the Moon is worked out on the watch (the Moon face's code). The calendar's events are not there: nothing lends them to a module. What goes in each place, one colour per kind or one for all, five backgrounds and a ring of sixty ticks that fill with the seconds on its page, `/face_info`. Nearly still: no frames, the figures read every 3 s, and only a place whose text, arc or icon changed is drawn. Dimmed, the time and the two middle places in grey ([its README](../faces/face_info/README.md)). |
 | **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
+| **Generative art** (`face.generativo`) | the time over figures that draw themselves and change as it goes | Five styles: **spirograph**, hypotrochoids and epitrochoids traced by a pen, the next starting over the old one as it fades; **Lissajous**, two sines whose frequencies come from the time (1, 2 or 3 across as the hours go round, that plus one plus the quarter of the hour down), turning slowly, its trail as long as the figure; **fractal**, a slow dive into the Mandelbrot set, each view computed a few rows a frame from the middle out; **tree**, a fractal tree that grows a level at a time and blossoms; **flow**, threads left by particles on a field of smooth noise. Or all five taking turns. Every 30 s to 10 min (and on **a tap**) the drawing dissolves and a new one starts, with other parameters and, if it changes by itself, another palette. The style, seven palettes or "changing by itself", the speed and how often it renews on its page, `/face_generativo`. Dimmed, the last drawing very faint and still, the time in grey ([its README](../faces/face_generativo/README.md)). |
 
 ### Home's list
 
@@ -311,6 +312,21 @@ last answer is kept in the preference `term_wx`. It has no buffer of its
 own: one LVGL object drawn by hand, and only the row a letter was typed in,
 the cursor's cell or the time's box is redrawn. The font, JetBrains Mono
 (SIL OFL 1.1), rides in the `.so`.
+### Generative art's file
+
+<img src="img/face-generativo-estilos.png" width="760" alt="Generative art: spirograph, Lissajous, fractal, tree and flow">
+
+Generative art's settings are `face_generativo.cfg` beside the face,
+`key=value` lines written by its page: `estilo` (`alternar`, `espirografo`,
+`lissajous`, `fractal`, `arbol`, `flujo`), `paleta` (`auto`, `arcoiris`,
+`neon`, `aurora`, `fuego`, `oceano`, `pastel`, `oro`), `velocidad` (`lenta`,
+`normal`, `rapida`) and `renovar` (seconds a drawing lasts: `30` to `600`);
+the face reads it when it is made, when the screen lights and every 10 s while
+it is lit. Without it the styles take turns, the palette changes by itself,
+normal, a new drawing every minute. The style it is on when they take turns is
+the preference `gen_turno` (NVS). The canvas is an ink level and a tone per
+half-resolution cell, in PSRAM; strokes fade a band of rows a frame and only
+the rows that changed are shown, so a still drawing costs nothing.
 
 ## Choosing one
 

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Arte generativo</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Generative art face (docs/FACES.md). It writes one thing,
+     face_generativo.cfg in dir=faces, key=value lines:
+       estilo=alternar|espirografo|lissajous|fractal|arbol|flujo
+       paleta=auto|arcoiris|neon|aurora|fuego|oceano|pastel|oro
+       velocidad=lenta|normal|rapida
+       renovar=<seconds>           how long a drawing lasts before the next
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview draws the same styles as
+     face_generativo.c, with the same palettes and the same ink, at the
+     scene's resolution. -->
+<style>
+  [hidden] { display: none !important; }
+  .ga-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .ga-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .ga-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .ga-ajustes { width: 100%; }
+  .ga-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .ga-ajustes select { width: 100%; box-sizing: border-box; }
+  .ga-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .ga-op { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px;
+           border: 1px solid var(--line); background: var(--card2); color: var(--text); cursor: pointer;
+           text-align: left; font: inherit; font-size: 14px; }
+  .ga-op.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .ga-muestra { width: 34px; height: 14px; border-radius: 7px; flex: none; }
+  .ga-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Arte generativo</h1></div>
+  <p class="sub" data-t="bajada">Figuras que se dibujan solas alrededor de la hora y cambian con el tiempo:
+  espirógrafos, curvas de Lissajous que salen de la hora, un viaje lento hacia adentro del conjunto de
+  Mandelbrot, un árbol que crece y florece, o hilos de color que siguen un viento invisible. Tocar la
+  esfera empieza otro dibujo.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="ga-arriba">
+      <canvas id="previa" class="ga-previa" width="184" height="224"></canvas>
+      <div class="ga-ajustes">
+        <label data-t="l_estilo">El estilo</label>
+        <div class="ga-opciones" id="estilos"></div>
+        <p class="ga-nota" id="notaEstilo"></p>
+
+        <label data-t="l_paleta">Los colores</label>
+        <div class="ga-opciones" id="paletas"></div>
+
+        <label for="velocidad" data-t="l_velocidad">La velocidad</label>
+        <select id="velocidad">
+          <option value="lenta" data-t="o_lenta">Lenta</option>
+          <option value="normal" data-t="o_normal">Normal</option>
+          <option value="rapida" data-t="o_rapida">Rápida</option>
+        </select>
+
+        <label for="renovar" data-t="l_renovar">Un dibujo nuevo cada</label>
+        <select id="renovar">
+          <option value="30" data-t="o_30">30 segundos</option>
+          <option value="60" data-t="o_60">1 minuto</option>
+          <option value="120" data-t="o_120">2 minutos</option>
+          <option value="300" data-t="o_300">5 minutos</option>
+          <option value="600" data-t="o_600">10 minutos</option>
+        </select>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Generative art",
+    bajada: "Figures that draw themselves round the time and change as it goes: spirographs, Lissajous curves that come from the time, a slow dive into the Mandelbrot set, a tree that grows and blossoms, or threads of colour that follow an invisible wind. A tap on the face starts another drawing.",
+    l_estilo: "The style", l_paleta: "The colours", l_velocidad: "The speed", l_renovar: "A new drawing every",
+    o_lenta: "Slow", o_normal: "Normal", o_rapida: "Fast",
+    o_30: "30 seconds", o_60: "1 minute", o_120: "2 minutes", o_300: "5 minutes", o_600: "10 minutes",
+    e_alternar: "Taking turns", e_espirografo: "Spirograph", e_lissajous: "Lissajous", e_fractal: "Fractal",
+    e_arbol: "Tree", e_flujo: "Flow",
+    n_alternar: "One style after another, a drawing each.",
+    n_espirografo: "Gears drawing hypotrochoids: when one closes the next starts over it with other gears.",
+    n_lissajous: "Two sines: 1, 2 or 3 across as the hours go round, and down that plus one plus the quarter of the hour. The figure turns slowly.",
+    n_fractal: "A slow dive into the Mandelbrot set, each view drawn a few rows at a time from the middle out.",
+    n_arbol: "A tree that grows a level at a time and blossoms at the end.",
+    n_flujo: "Particles on a field of smooth noise leave threads of colour; the field changes slowly.",
+    p_auto: "Changing by itself", p_arcoiris: "Rainbow", p_neon: "Neon", p_aurora: "Aurora", p_fuego: "Fire",
+    p_oceano: "Ocean", p_pastel: "Pastel", p_oro: "Gold",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Generative Kunst",
+    bajada: "Figuren, die sich rund um die Uhrzeit von selbst zeichnen und mit der Zeit wechseln: Spirographen, Lissajous-Kurven aus der Uhrzeit, eine langsame Reise in die Mandelbrot-Menge, ein Baum, der wächst und blüht, oder Farbfäden, die einem unsichtbaren Wind folgen. Ein Tippen auf das Zifferblatt beginnt eine neue Zeichnung.",
+    l_estilo: "Der Stil", l_paleta: "Die Farben", l_velocidad: "Die Geschwindigkeit", l_renovar: "Eine neue Zeichnung alle",
+    o_lenta: "Langsam", o_normal: "Normal", o_rapida: "Schnell",
+    o_30: "30 Sekunden", o_60: "1 Minute", o_120: "2 Minuten", o_300: "5 Minuten", o_600: "10 Minuten",
+    e_alternar: "Abwechselnd", e_espirografo: "Spirograph", e_lissajous: "Lissajous", e_fractal: "Fraktal",
+    e_arbol: "Baum", e_flujo: "Strömung",
+    n_alternar: "Ein Stil nach dem anderen, je eine Zeichnung.",
+    n_espirografo: "Zahnräder zeichnen Hypotrochoiden: wenn sich eine schließt, beginnt darüber die nächste mit anderen Zahnrädern.",
+    n_lissajous: "Zwei Sinuswellen: waagrecht 1, 2 oder 3 im Lauf der Stunden, senkrecht das plus eins plus die Viertelstunde. Die Figur dreht sich langsam.",
+    n_fractal: "Eine langsame Reise in die Mandelbrot-Menge, jede Ansicht ein paar Zeilen auf einmal, von der Mitte nach außen.",
+    n_arbol: "Ein Baum, der Ebene um Ebene wächst und am Ende blüht.",
+    n_flujo: "Teilchen auf einem Feld aus weichem Rauschen hinterlassen Farbfäden; das Feld ändert sich langsam.",
+    p_auto: "Wechselt von selbst", p_arcoiris: "Regenbogen", p_neon: "Neon", p_aurora: "Polarlicht", p_fuego: "Feuer",
+    p_oceano: "Ozean", p_pastel: "Pastell", p_oro: "Gold",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  e_alternar: "Alternando", e_espirografo: "Espirógrafo", e_lissajous: "Lissajous", e_fractal: "Fractal",
+  e_arbol: "Árbol", e_flujo: "Flujo",
+  n_alternar: "Un estilo después del otro, un dibujo cada uno.",
+  n_espirografo: "Engranajes que dibujan hipotrocoides: cuando una se cierra, la siguiente empieza encima con otros engranajes.",
+  n_lissajous: "Dos senos: a lo ancho 1, 2 o 3 según la hora, y a lo alto eso más uno más el cuarto de hora. La figura gira despacio.",
+  n_fractal: "Un viaje lento hacia adentro del conjunto de Mandelbrot, cada vista dibujada de a unas filas, del medio hacia afuera.",
+  n_arbol: "Un árbol que crece de a un nivel y florece al final.",
+  n_flujo: "Partículas sobre un campo de ruido suave dejan hilos de color; el campo cambia despacio.",
+  p_auto: "Cambiar sola", p_arcoiris: "Arcoíris", p_neon: "Neón", p_aurora: "Aurora", p_fuego: "Fuego",
+  p_oceano: "Océano", p_pastel: "Pastel", p_oro: "Oro",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_generativo.cfg";      /* beside the face, in the flash */
+const ESTILOS = ["alternar", "espirografo", "lissajous", "fractal", "arbol", "flujo"];
+/* face_generativo.c's PAL[], in the same order */
+const PALETAS = {
+  arcoiris: ["#ff3040", "#ffc020", "#30e070", "#2090ff", "#b040ff"],
+  neon:     ["#ff2ad0", "#9a40ff", "#2a6aff", "#00e0ff", "#40ffb0"],
+  aurora:   ["#20ff90", "#10c8c0", "#2070e0", "#8040e0", "#e050c0"],
+  fuego:    ["#b01008", "#f04010", "#ff9020", "#ffd040", "#fff0b0"],
+  oceano:   ["#0830a0", "#1070d0", "#10b0d0", "#40e0d0", "#c0f8ff"],
+  pastel:   ["#ffa0b8", "#ffd0a0", "#c8f0a0", "#a0d8ff", "#d0b0ff"],
+  oro:      ["#803000", "#c06a10", "#e8a030", "#ffd070", "#fff4d0"]
+};
+const NOMBRES_PAL = Object.keys(PALETAS);
+let cfg = { estilo: "alternar", paleta: "auto", velocidad: "normal", renovar: "60" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "estilo=" + cfg.estilo + "\npaleta=" + cfg.paleta + "\nvelocidad=" + cfg.velocidad +
+         "\nrenovar=" + cfg.renovar + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  if (ESTILOS.includes(leido.estilo)) cfg.estilo = leido.estilo;
+  if (leido.paleta === "auto" || PALETAS[leido.paleta]) cfg.paleta = leido.paleta;
+  cfg.velocidad = ["lenta", "rapida"].includes(leido.velocidad) ? leido.velocidad : "normal";
+  const r = parseInt(leido.renovar, 10);
+  if ([30, 60, 120, 300, 600].includes(r)) cfg.renovar = String(r);
+  $("velocidad").value = cfg.velocidad;
+  $("renovar").value = cfg.renovar;
+  pintar();
+  previa.nuevo();
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll("#estilos .ga-op")) b.classList.toggle("sel", b.dataset.id === cfg.estilo);
+  for (const b of document.querySelectorAll("#paletas .ga-op")) b.classList.toggle("sel", b.dataset.id === cfg.paleta);
+  $("notaEstilo").textContent = tx("n_" + cfg.estilo);
+}
+
+function boton(id, clave, muestra, alElegir) {
+  const b = document.createElement("button");
+  b.className = "ga-op";
+  b.dataset.id = id;
+  if (muestra) {
+    const m = document.createElement("span");
+    m.className = "ga-muestra";
+    m.style.background = muestra;
+    b.appendChild(m);
+  }
+  const n = document.createElement("span");
+  n.dataset.k = clave;
+  b.appendChild(n);
+  b.onclick = alElegir;
+  return b;
+}
+
+for (const e of ESTILOS) {
+  $("estilos").appendChild(boton(e, "e_" + e, null, () => { cfg.estilo = e; pintar(); previa.nuevo(); }));
+}
+$("paletas").appendChild(boton("auto", "p_auto",
+  "linear-gradient(90deg, #ff3040, #ffc020, #30e070, #2090ff, #ff2ad0)",
+  () => { cfg.paleta = "auto"; pintar(); previa.nuevo(); }));
+for (const p of NOMBRES_PAL) {
+  $("paletas").appendChild(boton(p, "p_" + p, "linear-gradient(90deg, " + PALETAS[p].join(", ") + ")",
+    () => { cfg.paleta = p; pintar(); previa.colores(); }));
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-k]")) el.textContent = tx(el.dataset.k);
+  pintar();
+}
+
+$("velocidad").onchange = () => { cfg.velocidad = $("velocidad").value; };
+$("renovar").onchange = () => { cfg.renovar = $("renovar").value; };
+
+$("guardar").onclick = async () => {
+  cfg.velocidad = $("velocidad").value;
+  cfg.renovar = $("renovar").value;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+/* face_generativo.c at the scene's 184x224: ink and tone per cell, the same
+ * colour table, the same five styles (the fade is done every frame here). */
+const previa = (() => {
+  const SW = 184, SH = 224, N = SW * SH;
+  const ctx = $("previa").getContext("2d");
+  const img = ctx.createImageData(SW, SH);
+  const lvl = new Float32Array(N), tono = new Uint8Array(N);
+  const lut = new Uint8ClampedArray(256 * 64 * 3);
+  const LIFE = { espirografo: 70, lissajous: 5, fractal: 0, arbol: 0, flujo: 28 };
+  const TURNO = ["espirografo", "flujo", "lissajous", "arbol", "fractal"];
+  let estilo = "espirografo", pal = "arcoiris", vida = 0, edad = 0, turno = 0, st = {};
+  const rnd = (a, b) => a + (b - a) * Math.random();
+  const vel = () => ({ lenta: 0.5, normal: 1, rapida: 2 })[cfg.velocidad] || 1;
+  const hex = (h) => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+
+  function colores() {
+    pal = cfg.paleta === "auto" ? pal : cfg.paleta;
+    const stops = PALETAS[pal].map(hex);
+    for (let h = 0; h < 256; h++) {
+      const u = h < 128 ? h / 128 : (256 - h) / 128;
+      let p = u * 4, s = Math.min(3, Math.floor(p)), t = p - s;
+      t = t * t * (3 - 2 * t);
+      const c = [0, 1, 2].map((i) => stops[s][i] * (1 - t) + stops[s + 1][i] * t);
+      for (let l = 0; l < 64; l++) {
+        const v = l / 63;
+        let k = v < 0.78 ? v / 0.78 : 1;
+        k = l ? k * (0.6 + 0.4 * k) : 0;
+        const w = v > 0.78 ? (v - 0.78) / 0.22 * 0.75 : 0;
+        for (let i = 0; i < 3; i++) lut[(h * 64 + l) * 3 + i] = (c[i] + (255 - c[i]) * w) * k;
+      }
+    }
+  }
+
+  function add(x, y, a, t) {
+    if (a <= 0 || x < 0 || y < 0 || x >= SW || y >= SH) return;
+    const i = y * SW + x;
+    if (a * 2 >= lvl[i]) tono[i] = t;
+    lvl[i] = Math.min(255, lvl[i] + a);
+  }
+  function tinta(x, y, a, t) {
+    x -= 0.5; y -= 0.5;
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    add(ix, iy, a * (1 - fx) * (1 - fy), t); add(ix + 1, iy, a * fx * (1 - fy), t);
+    add(ix, iy + 1, a * (1 - fx) * fy, t); add(ix + 1, iy + 1, a * fx * fy, t);
+  }
+  function linea(x0, y0, x1, y1, amt, t) {
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(len / 0.6) + 1, a = Math.max(1, amt * len / n);
+    for (let i = 1; i <= n; i++) tinta(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, a, t);
+  }
+  function mancha(cx, cy, r, amt, t) {
+    for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++)
+      for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+        const d = r - Math.hypot(x + 0.5 - cx, y + 0.5 - cy) + 0.5;
+        if (d > 0) add(x, y, d >= 1 ? amt : amt * d, t);
+      }
+  }
+  function trazo(x0, y0, x1, y1, w, amt, t) {
+    if (w <= 1.3) return linea(x0, y0, x1, y1, amt, t);
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(len / (w * 0.35)) + 1;
+    for (let i = 1; i <= n; i++) mancha(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w / 2, amt / 3, t);
+  }
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+
+  const ESTILO = {
+    espirografo: {
+      empezar() {
+        let R, r, vueltas;
+        do { R = 5 + Math.floor(Math.random() * 10); r = 2 + Math.floor(Math.random() * (R - 2)); vueltas = r / gcd(R, r); }
+        while (r >= R || vueltas < 3 || vueltas > 11);
+        const epi = Math.random() < 0.3, d = r * rnd(0.45, 1.25);
+        st = { R, r, d, epi, esc: 86 / ((epi ? R + r : R - r) + d), rot: rnd(0, 6.283), t: 0, fin: 6.283 * vueltas,
+               pausa: 0, h0: Math.floor(Math.random() * 256) };
+        [st.x, st.y] = this.en(0);
+      },
+      en(t) {
+        const { R, r, d } = st;
+        let px, py;
+        if (st.epi) { const k = (R + r) / r; px = (R + r) * Math.cos(t) - d * Math.cos(k * t); py = (R + r) * Math.sin(t) - d * Math.sin(k * t); }
+        else { const k = (R - r) / r; px = (R - r) * Math.cos(t) + d * Math.cos(k * t); py = (R - r) * Math.sin(t) - d * Math.sin(k * t); }
+        const c = Math.cos(st.rot), s = Math.sin(st.rot);
+        return [SW / 2 + (px * c - py * s) * st.esc, SH / 2 + (px * s + py * c) * st.esc];
+      },
+      paso(dt) {
+        if (st.t >= st.fin) { st.pausa += dt; if (st.pausa > 1.5) this.empezar(); return; }
+        let falta = 110 * vel() * dt;
+        while (falta > 0 && st.t < st.fin) {
+          const [ax, ay] = this.en(st.t + 0.02);
+          const v = Math.hypot(ax - st.x, ay - st.y) / 0.02;
+          st.t = Math.min(st.t + (v > 1e-3 ? 0.8 / v : 0.02), st.fin);
+          const [x, y] = this.en(st.t);
+          linea(st.x, st.y, x, y, 255, (st.h0 + Math.floor(200 * st.t / st.fin)) & 255);
+          st.x = x; st.y = y; falta -= 0.8;
+        }
+      }
+    },
+    lissajous: {
+      objetivo() {
+        const d = new Date(); let h = d.getHours() % 12 || 12;
+        const a = (h - 1) % 3 + 1;
+        return [a, a + 1 + Math.floor(d.getMinutes() / 15)];
+      },
+      empezar() {
+        const [a, b] = this.objetivo();
+        st = { a, b, px: rnd(0, 6.283), py: 0, fi: rnd(0, 6.283), h0: Math.floor(Math.random() * 256), x: null, y: null };
+      },
+      paso(dt) {
+        const k = vel(), T = (st.a + st.b) / gcd(st.a, st.b) / k;
+        vida = 1.6 * T;
+        st.fi += 0.12 * k * dt;
+        let falta = 6.283 / T * dt;
+        const h = 0.7 / (84 * st.a + 104 * st.b);
+        while (falta > 0) {
+          const s = Math.min(h, falta); falta -= s;
+          st.px += st.a * s; st.py += st.b * s;
+          const x = SW / 2 + 84 * Math.sin(st.px + st.fi), y = SH / 2 + 104 * Math.sin(st.py);
+          if (st.x !== null) linea(st.x, st.y, x, y, 230, (st.h0 + Math.floor(st.py * 6)) & 255);
+          st.x = x; st.y = y;
+        }
+      }
+    },
+    fractal: {
+      PUNTOS: [[-0.743643887, 0.131825904], [-0.7453, 0.1127], [-1.25066, 0.02012], [-0.1607, 1.0377],
+               [0.001643722, -0.822467633], [0.360240443, -0.641313061], [-1.768778833, -0.001738996],
+               [-0.101096, 0.956286], [0.432539, 0.226118], [-0.235125, 0.827215]],
+      empezar() {
+        const p = this.PUNTOS[Math.floor(Math.random() * this.PUNTOS.length)];
+        st = { cx: p[0], cy: p[1], w: 3.2, fila: 0, h0: Math.floor(Math.random() * 256), nmin: 0, nmin2: 0 };
+        this.vista();
+      },
+      vista() {
+        st.fila = 0;
+        st.nmin = st.nmin2 < 1e5 ? st.nmin2 : 0; st.nmin2 = 1e5;
+        st.max = Math.min(320, Math.floor(48 + 28 * Math.log2(3.2 / st.w)));
+      },
+      paso() {
+        let presupuesto = 80000;
+        do {
+          const n0 = st.fila, y = (n0 & 1) ? SH / 2 - 1 - (n0 >> 1) : SH / 2 + (n0 >> 1);
+          const paso = st.w / SW, ci = st.cy + (y - SH / 2 + 0.5) * paso;
+          for (let x = 0; x < SW; x++) {
+            const cr = st.cx + (x - SW / 2 + 0.5) * paso;
+            let zr = 0, zi = 0, zr2 = 0, zi2 = 0, n = 0;
+            while (n < st.max && zr2 + zi2 < 4) { zi = 2 * zr * zi + ci; zr = zr2 - zi2 + cr; zr2 = zr * zr; zi2 = zi * zi; n++; }
+            presupuesto -= n + 1;
+            const i = y * SW + x;
+            if (n >= st.max) { lvl[i] = 0; continue; }
+            st.nmin2 = Math.min(st.nmin2, n);
+            lvl[i] = Math.min(236, 30 + Math.max(0, n - st.nmin) * 9);
+            tono[i] = (st.h0 + n * 4) & 255;
+          }
+          if (++st.fila >= SH) {
+            st.w *= Math.pow(0.8, vel());
+            if (st.w < 4e-4) this.empezar(); else this.vista();
+            break;
+          }
+        } while (presupuesto > 0);
+      }
+    },
+    arbol: {
+      empezar() {
+        st = { len: rnd(40, 50), ratio: rnd(0.68, 0.78), abre: rnd(0.32, 0.62), prof: 8 + (Math.random() < 0.5 ? 1 : 0),
+               w0: rnd(5, 7), h0: Math.floor(Math.random() * 256), nivel: 0, p: 0, listo: false };
+        st.ramas = [{ x: SW / 2 + rnd(-8, 8), y: SH - 4, a: -Math.PI / 2 + rnd(-0.08, 0.08), l: st.len }];
+      },
+      tono(n) { return (st.h0 + Math.floor(n * 110 / st.prof)) & 255; },
+      paso(dt) {
+        if (st.listo) return;
+        const p1 = Math.min(1, st.p + dt * vel() / 1.3);
+        const w = Math.max(1, st.w0 * Math.pow(0.66, st.nivel)), amt = 120 + 100 / (1 + st.nivel);
+        for (const b of st.ramas) {
+          const c = Math.cos(b.a) * b.l, s = Math.sin(b.a) * b.l;
+          trazo(b.x + c * st.p, b.y + s * st.p, b.x + c * p1, b.y + s * p1, w, amt, this.tono(st.nivel));
+        }
+        st.p = p1;
+        if (p1 < 1) return;
+        const ultimo = st.nivel + 1 >= st.prof, nuevas = [];
+        for (const b of st.ramas) {
+          const ex = b.x + Math.cos(b.a) * b.l, ey = b.y + Math.sin(b.a) * b.l;
+          if (ultimo) { mancha(ex, ey, rnd(1.2, 2.2), 210, (this.tono(st.prof) + 40) & 255); continue; }
+          const hijos = st.nivel < 3 && Math.random() < 0.25 ? 3 : 2;
+          for (let j = 0; j < hijos && nuevas.length < 512; j++) {
+            const a = b.a + st.abre * (hijos === 2 ? (j ? 1 : -1) : j - 1) + rnd(-0.15, 0.15);
+            nuevas.push({ x: ex, y: ey, a, l: b.l * st.ratio * rnd(0.85, 1.1) });
+          }
+        }
+        if (ultimo) { st.listo = true; return; }
+        st.ramas = nuevas; st.nivel++; st.p = 0;
+      }
+    },
+    flujo: {
+      reticula() { return Array.from({ length: 7 * 8 }, () => Math.random()); },
+      ruido(v, x, y) {
+        let gx = Math.min(5.999, Math.max(0, x * 6 / SW)), gy = Math.min(6.999, Math.max(0, y * 7 / SH));
+        const ix = Math.floor(gx), iy = Math.floor(gy);
+        let tx = gx - ix, ty = gy - iy;
+        tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+        const r0 = iy * 7 + ix, r1 = r0 + 7;
+        const a = v[r0] + (v[r0 + 1] - v[r0]) * tx, b = v[r1] + (v[r1 + 1] - v[r1]) * tx;
+        return a + (b - a) * ty;
+      },
+      nace(p) { p.x = rnd(0, SW); p.y = rnd(0, SH); p.vida = rnd(2.5, 7); },
+      empezar() {
+        st = { a: this.reticula(), b: this.reticula(), mezcla: 0, giro: rnd(0, 6.283), h0: Math.floor(Math.random() * 256), p: [] };
+        for (let i = 0; i < 40; i++) { const p = {}; this.nace(p); p.vida *= Math.random(); st.p.push(p); }
+      },
+      paso(dt) {
+        const k = vel();
+        st.mezcla += dt * k / 12;
+        if (st.mezcla >= 1) { st.a = st.b; st.b = this.reticula(); st.mezcla -= 1; }
+        st.giro += dt * k * 0.03;
+        const v = 26 * k * dt;
+        for (const p of st.p) {
+          p.vida -= dt;
+          if (p.vida <= 0 || p.x < -2 || p.y < -2 || p.x > SW + 2 || p.y > SH + 2) { this.nace(p); continue; }
+          const n = this.ruido(st.a, p.x, p.y), m = this.ruido(st.b, p.x, p.y);
+          const a = (n + (m - n) * st.mezcla) * 4 * Math.PI + st.giro;
+          const nx = p.x + Math.cos(a) * v, ny = p.y + Math.sin(a) * v;
+          linea(p.x, p.y, nx, ny, 120, (st.h0 + Math.floor(a * 20)) & 255);
+          p.x = nx; p.y = ny;
+        }
+      }
+    }
+  };
+
+  function nuevo(siguiente) {
+    if (cfg.estilo === "alternar") {
+      if (siguiente) turno = (turno + 1) % TURNO.length;
+      estilo = TURNO[turno];
+    } else {
+      estilo = cfg.estilo;
+    }
+    if (cfg.paleta === "auto") {
+      const otras = NOMBRES_PAL.filter((p) => p !== pal);
+      pal = otras[Math.floor(Math.random() * otras.length)];
+    }
+    colores();
+    lvl.fill(0);
+    vida = LIFE[estilo];
+    edad = 0;
+    ESTILO[estilo].empezar();
+    /* a few seconds already drawn, as the face does */
+    const antes = { espirografo: 10, lissajous: 3, fractal: 0, arbol: 4, flujo: 8 }[estilo];
+    for (let t = 0; t < antes; t += 0.05) ESTILO[estilo].paso(0.05), desvanecer(0.05);
+  }
+
+  function desvanecer(dt) {
+    if (!vida) return;
+    const d = 255 * dt / vida;
+    for (let i = 0; i < N; i++) if (lvl[i]) lvl[i] = Math.max(0, lvl[i] - d);
+  }
+
+  function dibujar() {
+    const d = img.data;
+    for (let i = 0; i < N; i++) {
+      const q = (tono[i] * 64 + (lvl[i] >> 2)) * 3, o = i * 4;
+      if (!lvl[i]) { d[o] = d[o + 1] = d[o + 2] = 0; } else { d[o] = lut[q]; d[o + 1] = lut[q + 1]; d[o + 2] = lut[q + 2]; }
+      d[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    /* the time over it, as on the watch: white with a dark halo */
+    const ahora = new Date();
+    const hhmm = String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
+    ctx.font = "600 44px Montserrat, system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 6;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(hhmm, SW / 2, SH / 2 - 8);
+    ctx.shadowBlur = 0;
+  }
+
+  let antes = 0, disolver = 0;
+  function cuadro(t) {
+    const dt = antes ? Math.min(0.1, (t - antes) / 1000) : 0;
+    antes = t;
+    if (disolver > 0) {
+      disolver -= dt;
+      const d = 255 * dt / 1.6;
+      for (let i = 0; i < N; i++) if (lvl[i]) lvl[i] = Math.max(0, lvl[i] - d);
+      if (disolver <= 0) nuevo(true);
+    } else {
+      edad += dt;
+      ESTILO[estilo].paso(dt);
+      desvanecer(dt);
+      if (edad >= +cfg.renovar) disolver = 2;
+    }
+    dibujar();
+    requestAnimationFrame(cuadro);
+  }
+  $("previa").onclick = () => { if (disolver <= 0) disolver = 2; };
+  return { colores, nuevo: () => nuevo(false), empezar: () => requestAnimationFrame(cuadro) };
+})();
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  previa.empezar();
+});
+</script>
+</body>
+</html>

@@ -162,6 +162,9 @@ FACE_EXTRAS = {
     "face.info": [("face-info-variantes.png", "Live data, the Moon and the seconds in cyan on graphite, a storm in orange on night blue, and dimmed")],
     "face.terminal": [("face-terminal-colores.png", "The four phosphors: green, amber, white and blue"),
                       ("face-terminal-variantes.png", "Without the old-screen effect, in 12 hours with another prompt, and dimmed")],
+    "face.generativo": [("face-generativo-estilos.png", "The five styles: spirograph, Lissajous, fractal, tree and flow"),
+                        ("face-generativo-paletas.png", "The flow in the seven palettes: rainbow, neon, aurora, fire, ocean, pastel and gold"),
+                        ("face-generativo-variantes.png", "Dissolving after a tap, deep in the Mandelbrot set, a gold tree, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
