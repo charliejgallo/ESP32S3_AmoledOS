@@ -18,7 +18,17 @@ extern "C" {
 #define AOS_C_CARD      lv_color_hex(0x1C1C1E)
 #define AOS_C_CARD2     lv_color_hex(0x2C2C2E)
 #define AOS_C_TEXT      lv_color_hex(0xFFFFFF)
+/* The secondary grey. The firmware's own screens ask aos_theme_dim(), which
+ * Settings > Accessibility > High contrast makes much lighter (aos_a11y.c);
+ * a card app or watchface keeps the constant it was built with, so a module
+ * built against this header never needs a newer firmware for it
+ * (AOS_MODULE_BUILD, apps/common.cmake). */
+#ifdef AOS_MODULE_BUILD
 #define AOS_C_DIM       lv_color_hex(0x8E8E93)
+#else
+lv_color_t aos_theme_dim(void);
+#define AOS_C_DIM       aos_theme_dim()
+#endif
 #define AOS_C_ACCENT    lv_color_hex(0x0A84FF)
 #define AOS_C_GREEN     lv_color_hex(0x30D158)
 #define AOS_C_RED       lv_color_hex(0xFF453A)

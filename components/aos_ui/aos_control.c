@@ -14,6 +14,7 @@
  * Everything fits on one screen on purpose: a panel that scrolled would fight
  * the swipe up that closes it.
  */
+#include "aos_a11y.h"
 #include "aos_control.h"
 #include "aos_quick.h"
 #include "aos_ui.h"
@@ -256,7 +257,7 @@ static void slide(lv_obj_t *obj, int32_t from, int32_t to, lv_anim_completed_cb_
     lv_anim_init(&a);
     lv_anim_set_var(&a, obj);
     lv_anim_set_values(&a, from, to);
-    lv_anim_set_duration(&a, ANIM_MS);
+    lv_anim_set_duration(&a, aos_motion_ms(ANIM_MS));  /* Settings > Accessibility */
     lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
     lv_anim_set_exec_cb(&a, anim_y_cb);
     lv_anim_set_completed_cb(&a, done);

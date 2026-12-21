@@ -74,7 +74,10 @@ SIZES = [14, 16, 20, 28, 36, 48]
 # over twice this range. Montserrat covers that block completely, so enabling
 # it is this one string plus a rebuild, but it is not the free lunch the glyph
 # count suggests: those 128 glyphs are as wide as the letters they decorate.
-TEXT_RANGE = "0x20-0x7F,0xA0-0xFF,0x2022,0x20AC"
+#   0x152-0x153 the OE ligature (Œ œ): French ("cœur", "œuvre"), not in
+#               Latin-1. Added for v0.25.0's French, with:
+#   0x2026      the ellipsis "…", which the fr/it/pt catalogues use (2026-12-21).
+TEXT_RANGE = "0x20-0x7F,0xA0-0xFF,0x152-0x153,0x2022,0x2026,0x20AC"
 
 # The FontAwesome codepoints behind every LV_SYMBOL_* macro, copied verbatim
 # from LVGL's own scripts/built_in_font/built_in_font_gen.py - if that part of

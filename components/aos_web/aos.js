@@ -658,6 +658,25 @@
     return new Promise(function () {});
   }
 
+  /* Los idiomas que viajan solo en la tarjeta (v0.25.0: fr, it, pt) no estan
+     adentro de las paginas: el reloj sirve /lang/<xx>/web/<pagina>.json, y
+     _portal.json trae lo de este archivo (NAV). La pagina se llama como su
+     HTML: "/" es inicio, "/clima" es clima. Lo que falte queda en espanol. */
+  function cargarDeTarjeta(c) {
+    var pag = location.pathname.replace(/^\//, "").replace(/\.html$/, "") || "inicio";
+    function json(n) {
+      return fetch("/lang/" + c + "/web/" + n + ".json")
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    }
+    return Promise.all([json("_portal"), json(pag)]).then(function (dos) {
+      NAV[c] = dos[0];
+      dic = dos[1];
+      document.documentElement.lang = c;
+      aplicar();
+    });
+  }
+
   /* Arranque. Se le pasa el diccionario de la pagina: { en: {...}, de: {...} }.
      Devuelve una promesa para poder encadenar la carga de datos despues, que
      es lo que quieren todas: aos.init(TR).then(cargar). */
@@ -667,6 +686,9 @@
       .then(function (d) {
         codigo = d.actual || "es";
         try { sessionStorage.setItem("aos_idioma", codigo); } catch (e) {}
+        if (!(paginaTR && paginaTR[codigo]) && !NAV[codigo] && /^[a-z]{2}$/.test(codigo)) {
+          return cargarDeTarjeta(codigo);
+        }
         if (paginaTR && paginaTR[codigo]) {
           dic = paginaTR[codigo];
           document.documentElement.lang = codigo;

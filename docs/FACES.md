@@ -70,6 +70,10 @@ in `faces/face_hello`.
 | **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners (an arc, an icon, the figure, a word in the arc's gap) and two wide places between them at the top and the bottom. The weather is Open-Meteo's for the Clima app's place, asked every half hour at most, lit and with the WiFi on, the last one kept in the NVS; the next alarm is the Alarms app's; the Moon is worked out on the watch (the Moon face's code). The calendar's events are not there: nothing lends them to a module. What goes in each place, one colour per kind or one for all, five backgrounds and a ring of sixty ticks that fill with the seconds on its page, `/face_info`. Nearly still: no frames, the figures read every 3 s, and only a place whose text, arc or icon changed is drawn. Dimmed, the time and the two middle places in grey ([its README](../faces/face_info/README.md)). |
 | **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
 | **Generative art** (`face.generativo`) | the time over figures that draw themselves and change as it goes | Five styles: **spirograph**, hypotrochoids and epitrochoids traced by a pen, the next starting over the old one as it fades; **Lissajous**, two sines whose frequencies come from the time (1, 2 or 3 across as the hours go round, that plus one plus the quarter of the hour down), turning slowly, its trail as long as the figure; **fractal**, a slow dive into the Mandelbrot set, each view computed a few rows a frame from the middle out; **tree**, a fractal tree that grows a level at a time and blossoms; **flow**, threads left by particles on a field of smooth noise. Or all five taking turns. Every 30 s to 10 min (and on **a tap**) the drawing dissolves and a new one starts, with other parameters and, if it changes by itself, another palette. The style, seven palettes or "changing by itself", the speed and how often it renews on its page, `/face_generativo`. Dimmed, the last drawing very faint and still, the time in grey ([its README](../faces/face_generativo/README.md)). |
+| **Talking** (`face.hablada`) | the time very large, the hours above the minutes, with the day and the date, and said out loud at a tap | The first accessibility face. Each pair of digits about 140 px tall, white and cyan on black (Rubik Medium, in the `.so`). **A tap anywhere** says the time in the watch's language, as a person says it, with each language's rules: "Son las diez y cuarto", "Es la una y cinco", "It's a quarter past ten", "Es ist halb elf", "Il est midi et demi", "È l'una"; with 12 hours, the part of the day too ("de la tarde", "in the evening"); a second tap cuts it short. The voice (`aos_hal_say_lang()`, v0.25.0) is loaded ahead while the face is lit, so the tap is answered at once. **Without a voice** for the language (Portuguese has none, or the card has no `/tts`) it gives the time in tones as a minute repeater does, low for the hours, high for every five minutes, and a small line says the voice comes from the Store. The time by itself on every hour (not in do not disturb), the date after the time, 12 or 24 hours and four colour sets (normal, all yellow, all white, black on white) on its page, `/face_hablada`. Still: labels changed once a minute, no frames. Dimmed, the hours and the minutes in grey ([its README](../faces/face_hablada/README.md)). |
+| **Football** (`face.futbol`) | a pitch seen from above, the time on the stadium's scoreboard: the hours the home side's goals, the minutes the visitors' ("10 - 25" at 10:25), the two shirts and the date | **A tap kicks the ball** away from the finger, harder the nearer; **tilting the watch rolls it**, against the grass, off the boards and the posts; level is however the watch is held when the screen lights, so it works on the wrist and in the hand. In a goal "¡GOL!" blinks on the scoreboard in the watch's language, the crowd roars on the speaker and, with a voice on the card (v0.25.0), the watch shouts it; then the ball goes back to the centre spot. The two shirts (two colours and a pattern each), the pitch by day or at night under floodlights, a keeper walking in each goal, the sound and the commentator on its page, `/face_futbol`. The pitch is drawn once into a buffer; a frame sends only the ball's, a keeper's or the scoreboard's rows, and with everything still nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_futbol/README.md)). |
+| **Departures** (`face.partidas`) | the departures board of an airport or a station, in split-flap letters | The time in four big flaps and, under it, four to six departures to other cities: the local time there (worked out from its POSIX TZ string with World's code, summer time included, without touching the watch's zone), the city, a made-up flight or train number and its status (on time, boarding, delayed: each city leaves on the hour there, every one, two or three hours), sorted by time. When something changes its letters turn flap by flap through their drum, two frames a flap, a line left to right, with a short click on the speaker. Yellow, white or green letters, airport or train station, the click and the cities on its page, `/face_partidas`. Still it draws nothing; turning, only the flaps that turn. Dimmed, the time alone in grey ([its README](../faces/face_partidas/README.md)). |
+| **Turntable** (`face.tocadiscos`) | a record turning on a turntable seen from above, the time and the date on its label | **The tonearm is the minute hand**: the stylus runs from the record's edge to the run-out across the hour and glides back at the next. The record turns at 10 rpm while the watch's music plays (the label then shows the song's title, the arm follows its position and the 33's lamp is lit) and stops while it is paused; without music it turns at 4 rpm for 20 s after the screen lights or a touch, then coasts to a stop. **A tap on the label** pauses, plays on or plays the last song heard. **Drag a finger on the record** to scratch it: it stops under the finger and turns with it either way, and with the player stopped the speaker plays what the groove holds at the finger's speed, backwards too. Black, red translucent or picture-disc vinyl, a walnut, aluminium or matte black plinth, the arm on the song or the minutes and the sound on its page, `/face_tocadiscos`. Nothing is rotated as an image: every pixel of the platter knows its radius and angle, and turning is a lookup in a polar texture. Dimmed, two faint rings, the arm as a line and the time ([its README](../faces/face_tocadiscos/README.md)). |
 
 ### Home's list
 
@@ -327,6 +331,74 @@ normal, a new drawing every minute. The style it is on when they take turns is
 the preference `gen_turno` (NVS). The canvas is an ink level and a tone per
 half-resolution cell, in PSRAM; strokes fade a band of rows a frame and only
 the rows that changed are shown, so a still drawing costs nothing.
+
+### Talking's file
+
+<img src="img/face-hablada-variantes.png" width="760" alt="Talking: speaking with the speaker shown, 12 hours with PM, all yellow, inverted, Portuguese with the tones' notice, dimmed">
+
+Talking's settings are `face_hablada.cfg` beside the face, `key=value` lines
+written by its page: `h24` (`1`, or `0` for 12 hours with AM and PM and the
+part of the day said), `hora` (`1`: the time said by itself on every hour,
+not while do not disturb is on), `fecha` (`1`: the date said after the time)
+and `color` (`normal`, `amarillo`, `blanco`, `invertido`); the face reads it
+when it is made, when the screen lights and every 10 s while it is lit. It
+keeps nothing in the NVS. The phrases are rules in `hablada_phrase.h`, not
+catalogue strings, tested for every minute of the day in the five languages
+by `faces/face_hablada/test/phrase_check.c`.
+### Football's file
+
+<img src="img/face-futbol-variantes.png" width="760" alt="Football: a goal, the night pitch with the keepers, other shirts, and dimmed">
+
+Football's settings are `face_futbol.cfg` beside the face, `key=value` lines
+written by its page: `local`, `local2`, `visita`, `visita2` (`#rrggbb`, each
+shirt's two colours), `local_d` and `visita_d` (`liso`, `rayas`, `franja`,
+`banda`, `mitades`), `cancha` (`dia`, `noche`), and `arquero`, `sonido` and
+`relator` (`0` or `1`); the face reads it when it is made, when the screen
+lights and every 10 s while it is lit. Without it, sky blue and white stripes
+against red, by day, no keepers, sound and commentator on. Where the ball was
+left is the preference `futbol_pos` (NVS), written when the face goes or the
+screen dims. The pitch, the stands and the scoreboard are a full-resolution
+buffer in PSRAM drawn once; the ball, the keepers and the nets are drawn over
+a copy of the rectangles that changed.
+### Departures' file
+
+<img src="img/face-partidas-variantes.png" width="760" alt="Departures: white letters, green letters at a station, in German in July, and dimmed">
+
+Departures' settings are `face_partidas.cfg` beside the face, `key=value`
+lines written by its page: `estilo` (`amarillo`, `blanco`, `verde`), `modo`
+(`aeropuerto`, `tren`), `sonido` (`1`, `0`) and `c1` to `c6`, the
+destinations as `Name|POSIX TZ` (four to six; with fewer than four, its six
+defaults fill it up); the face reads it when it is made, when the screen
+lights and every 10 s while it is lit. It keeps nothing in the NVS. The
+cities' time comes from `faces/face_mundo/main/mundo_tz.h`, which it
+includes. The board is a canvas in PSRAM; the empty flaps and each glyph
+are drawn once, a turning flap is its empty flap and two halves, and only
+the rows of the flaps that turn are shown.
+### Turntable's file, and how it turns
+
+<img src="img/face-tocadiscos-musica.png" width="760" alt="Turntable with music: the title on the label and the arm on the song, paused, and a scratch">
+
+Turntable's settings are `face_tocadiscos.cfg` beside the face, `key=value`
+lines written by its page: `vinilo` (`negro`, `rojo`, `picture`), `plato`
+(`madera`, `aluminio`, `negro`), `brazo` (`cancion`, `minutos`: with music the
+arm follows the song or keeps to the minutes) and `sonido` (`1` or `0`, the
+scratch's); the face reads it when it is made, when the screen lights and
+every 10 s while it is lit. The music is `aos_hal_player_status()`, read five
+times a second. The record is never rotated as an image: a table made when
+the face is mounted gives every pixel of the platter its radius, its angle,
+the light's sheen there and its coverage, and the record is a polar texture
+of 204 half-pixel rows by 512 angles, so a turn is one lookup a pixel; the
+middle of the label (the time) does not turn and is a small picture of its
+own, the tonearm and its shadow a layer drawn again only when the arm moves.
+Most of the platter looks the same at any turn, so only the pixels that do
+change (the label's printed ring, the etching, the grooves in the sheen's
+narrow core: about 18 000 of 80 000, all of the picture disc) are drawn
+again, 8 times a second (the picture disc 4), and only their windows are
+pushed; the strobe dots stand still, as under a strobe lamp. Without music
+the record turns 20 s after the screen lights or a touch and then coasts to
+a stop, and nothing is drawn; about 1.6 MB in PSRAM. The scratch's sound
+opens the streaming speaker at 16 kHz only when the player is stopped (no
+song playing or paused), and lets it go 1.5 s after the finger lifts.
 
 ## Choosing one
 

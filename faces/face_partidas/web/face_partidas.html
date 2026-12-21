@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Partidas</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Departures face (docs/FACES.md). It writes one thing,
+     face_partidas.cfg in dir=faces, key=value lines:
+       estilo=amarillo|blanco|verde     the letters: yellow, white or green on black
+       modo=aeropuerto|tren             an airport (flights, "boarding") or a station
+       sonido=1|0                       the flaps' click on the speaker
+       c1=Name|POSIX TZ                 the first destination
+       ... up to c6                     four to six of them
+     A city's time is worked out on the watch from its POSIX TZ string with
+     World's code (faces/face_mundo/main/mundo_tz.h); the system's time zone
+     is never touched. The list is World's (its strings are the IANA
+     database's own, checked by faces/face_mundo/test/tz_check.py). The
+     preview runs the same rules as face_partidas.c: the time there, the
+     made-up code and the status from the name, the rows sorted by time.
+     The face reads the file when it is made, when the screen lights and
+     every 10 s while it is lit. -->
+<style>
+  [hidden] { display: none !important; }
+  .pt-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .pt-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .pt-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .pt-ajustes { width: 100%; }
+  .pt-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .pt-ajustes select, .pt-ajustes input[type=text] { width: 100%; box-sizing: border-box; }
+  .pt-estilos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pt-estilo { min-width: 84px; height: 32px; border-radius: 8px; border: 1px solid #3a3a3a; padding: 0 12px;
+               background: #111; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700;
+               letter-spacing: 1px; outline: 2px solid transparent; outline-offset: 2px; }
+  .pt-estilo.sel { outline-color: var(--accent); }
+  .pt-check { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--text); font-size: 14px; }
+  .pt-check input { accent-color: var(--accent); }
+  .pt-nota { color: var(--dim); font-size: 13px; line-height: 1.45; margin-top: 10px; }
+  .pt-destinos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .pt-destino { border: 1px solid #2c2c31; border-radius: 10px; padding: 10px 12px; background: #111114; }
+  .pt-destino h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .pt-destino h3 button { padding: 2px 10px; font-size: 12px; }
+  .pt-otra label { display: block; color: var(--dim); font-size: 12px; margin: 8px 0 3px; }
+  .pt-ahora { font-size: 13px; margin-top: 8px; color: var(--dim); }
+  .pt-ahora b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
+  .pt-mal { color: #ff453a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Partidas</h1></div>
+  <p class="sub" data-t="bajada">La pantalla de partidas de un aeropuerto o de una estación, con letras de
+  persiana que giran: la hora arriba y, debajo, salidas a otras ciudades con la hora de allá. Cuando un dato
+  cambia, sus tablillas giran una por una hasta el nuevo.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="pt-arriba">
+      <canvas id="previa" class="pt-previa" width="368" height="448"></canvas>
+      <div class="pt-ajustes">
+        <label data-t="l_estilo">Las letras</label>
+        <div class="pt-estilos" id="estilos"></div>
+
+        <label for="modo" data-t="l_modo">El tablero</label>
+        <select id="modo">
+          <option value="aeropuerto" data-t="o_aeropuerto">Aeropuerto: vuelos</option>
+          <option value="tren" data-t="o_tren">Estación de tren: trenes</option>
+        </select>
+
+        <div class="pt-check"><input type="checkbox" id="sonido"><span data-t="c_sonido">El clac de las
+        tablillas por el parlante</span></div>
+
+        <p class="pt-nota" data-t="nota_estado">Cada destino sale a la hora en punto de allá, cada una, dos o
+        tres horas según la ciudad: «A horario» hasta 20 minutos antes, después «Embarcando» y, en los últimos
+        cinco, «Demorado». Las filas van ordenadas por su hora, como en un tablero de verdad.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="l_destinos">Los destinos</h2>
+    <div class="pt-destinos" id="destinos"></div>
+    <div class="fila" style="margin-top:12px">
+      <button id="agregar" class="sec" data-t="agregar">Agregar un destino</button>
+    </div>
+    <p class="pt-nota" data-t="nota_tz">De cuatro a seis. El reloj tiene una sola zona horaria, la del
+    sistema, y esta esfera no la cambia: la hora de cada ciudad la calcula ella con su regla, que dice su
+    diferencia con Greenwich y cuándo empieza y termina su horario de verano. Para una ciudad que no está en
+    la lista, elegí «Otra» y escribí su regla en formato POSIX TZ (por ejemplo CET-1CEST,M3.5.0,M10.5.0/3
+    para Madrid; es la última línea del archivo de su zona en /usr/share/zoneinfo).</p>
+
+    <div class="fila" style="margin-top:14px">
+      <button id="guardar" data-t="guardar">Guardar</button>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Departures",
+    bajada: "The departures board of an airport or a station, in split-flap letters that turn: the time at the top and, under it, departures to other cities with the time there. When something changes, its flaps turn one by one until the new one.",
+    l_estilo: "The letters", e_amarillo: "YELLOW", e_blanco: "WHITE", e_verde: "GREEN",
+    l_modo: "The board", o_aeropuerto: "Airport: flights", o_tren: "Train station: trains",
+    c_sonido: "The flaps' click on the speaker",
+    nota_estado: "Each destination leaves on the hour there, every one, two or three hours depending on the city: “On time” until 20 minutes before, then “Boarding” and, in the last five, “Delayed”. The rows are sorted by their time, like on a real board.",
+    l_destinos: "The destinations", agregar: "Add a destination", quitar: "Remove",
+    destino: "Destination", otra: "Other...", o_nombre: "Name on the watch", o_tz: "Rule (POSIX TZ)",
+    ahora: "Now there", verano: "summer time", tz_mal: "This rule is not valid", nombre_mal: "It needs a name",
+    nota_tz: "Four to six. The watch has one time zone, the system's, and this face does not change it: it works out each city's time itself from its rule, which says its difference from Greenwich and when its summer time starts and ends. For a city not on the list, choose “Other” and write its rule in POSIX TZ form (for example CET-1CEST,M3.5.0,M10.5.0/3 for Madrid; it is the last line of its zone's file in /usr/share/zoneinfo).",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ",
+    t_partidas: "DEPARTURES", t_salidas: "DEPARTURES",
+    s0: "ON TIME", s1: "BOARDING", s2: "DELAYED", s1t: "AT PLATFORM",
+    meses: "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
+  },
+  de: {
+    titulo: "Abflug",
+    bajada: "Die Abflugtafel eines Flughafens oder eines Bahnhofs, mit Fallblattbuchstaben, die sich drehen: oben die Uhrzeit, darunter Abfahrten in andere Städte mit der Uhrzeit dort. Ändert sich etwas, drehen sich seine Blätter eins nach dem anderen bis zum neuen.",
+    l_estilo: "Die Buchstaben", e_amarillo: "GELB", e_blanco: "WEISS", e_verde: "GRÜN",
+    l_modo: "Die Tafel", o_aeropuerto: "Flughafen: Flüge", o_tren: "Bahnhof: Züge",
+    c_sonido: "Das Klacken der Blätter über den Lautsprecher",
+    nota_estado: "Jedes Ziel fährt dort zur vollen Stunde ab, je nach Stadt jede, jede zweite oder jede dritte Stunde: „Planmäßig“ bis 20 Minuten vorher, dann „Einstieg“ und in den letzten fünf „Verspätet“. Die Zeilen sind nach ihrer Uhrzeit sortiert, wie auf einer echten Tafel.",
+    l_destinos: "Die Ziele", agregar: "Ziel hinzufügen", quitar: "Entfernen",
+    destino: "Ziel", otra: "Andere...", o_nombre: "Name auf der Uhr", o_tz: "Regel (POSIX TZ)",
+    ahora: "Jetzt dort", verano: "Sommerzeit", tz_mal: "Diese Regel ist ungültig", nombre_mal: "Es fehlt ein Name",
+    nota_tz: "Vier bis sechs. Die Uhr hat eine einzige Zeitzone, die des Systems, und dieses Zifferblatt ändert sie nicht: die Uhrzeit jeder Stadt rechnet es selbst aus ihrer Regel aus, die ihren Abstand zu Greenwich sagt und wann ihre Sommerzeit beginnt und endet. Für eine Stadt, die nicht in der Liste steht, wähle „Andere“ und schreib ihre Regel im POSIX-TZ-Format (zum Beispiel CET-1CEST,M3.5.0,M10.5.0/3 für Madrid; es ist die letzte Zeile der Datei ihrer Zone in /usr/share/zoneinfo).",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ",
+    t_partidas: "ABFLUG", t_salidas: "ABFAHRT",
+    s0: "PLANMÄSSIG", s1: "EINSTIEG", s2: "VERSPÄTET", s1t: "AM GLEIS",
+    meses: "JAN FEB MÄR APR MAI JUN JUL AUG SEP OKT NOV DEZ"
+  }
+};
+const ES = {
+  e_amarillo: "AMARILLO", e_blanco: "BLANCO", e_verde: "VERDE", quitar: "Quitar",
+  destino: "Destino", otra: "Otra...", o_nombre: "Nombre en el reloj", o_tz: "Regla (POSIX TZ)",
+  ahora: "Ahora allí", verano: "horario de verano", tz_mal: "Esta regla no es válida", nombre_mal: "Le falta un nombre",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla", fallo: "falló: ",
+  t_partidas: "PARTIDAS", t_salidas: "SALIDAS",
+  s0: "A HORARIO", s1: "EMBARCANDO", s2: "DEMORADO", s1t: "EN ANDÉN",
+  meses: "ENE FEB MAR ABR MAY JUN JUL AGO SEP OCT NOV DIC"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_partidas.cfg";     /* beside the face, in the flash */
+const MIN = 4, MAX = 6;
+
+/* face_partidas.c's STYLES: ink, boarding, delayed, the flaps' top and bottom */
+const ESTILOS = {
+  amarillo: { tinta: "#ffc62e", emb: "#46e07a", dem: "#ff5b47", arriba: "#252527", abajo: "#18181a" },
+  blanco:   { tinta: "#f2f2f0", emb: "#46e07a", dem: "#ff5b47", arriba: "#252527", abajo: "#18181a" },
+  verde:    { tinta: "#4dff7c", emb: "#ffd23f", dem: "#ff5b47", arriba: "#1c221e", abajo: "#121613" }
+};
+
+/* World's list: name (or [es, en, de]) and its POSIX TZ */
+const CIUDADES = [
+  ["Buenos Aires", "<-03>3"],
+  ["Córdoba", "<-03>3"],
+  ["Montevideo", "<-03>3"],
+  ["Santiago de Chile", "<-04>4<-03>,M9.1.6/24,M4.1.6/24"],
+  ["Asunción", "<-03>3"],
+  ["São Paulo", "<-03>3"],
+  [["Río de Janeiro","Rio de Janeiro","Rio de Janeiro"], "<-03>3"],
+  ["La Paz", "<-04>4"],
+  ["Lima", "<-05>5"],
+  ["Bogotá", "<-05>5"],
+  ["Caracas", "<-04>4"],
+  [["Ciudad de México","Mexico City","Mexiko-Stadt"], "CST6"],
+  [["La Habana","Havana","Havanna"], "CST5CDT,M3.2.0/0,M11.1.0/1"],
+  [["Nueva York","New York","New York"], "EST5EDT,M3.2.0,M11.1.0"],
+  ["Toronto", "EST5EDT,M3.2.0,M11.1.0"],
+  ["Chicago", "CST6CDT,M3.2.0,M11.1.0"],
+  ["Denver", "MST7MDT,M3.2.0,M11.1.0"],
+  [["Los Ángeles","Los Angeles","Los Angeles"], "PST8PDT,M3.2.0,M11.1.0"],
+  ["San Francisco", "PST8PDT,M3.2.0,M11.1.0"],
+  ["Vancouver", "MST7"],
+  ["Anchorage", "AKST9AKDT,M3.2.0,M11.1.0"],
+  ["Honolulu", "HST10"],
+  [["Reikiavik","Reykjavik","Reykjavík"], "GMT0"],
+  [["Lisboa","Lisbon","Lissabon"], "WET0WEST,M3.5.0/1,M10.5.0"],
+  [["Londres","London","London"], "GMT0BST,M3.5.0/1,M10.5.0"],
+  [["Dublín","Dublin","Dublin"], "GMT0IST,M3.5.0/1,M10.5.0"],
+  ["Madrid", "CET-1CEST,M3.5.0,M10.5.0/3"],
+  ["Barcelona", "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["París","Paris","Paris"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Ámsterdam","Amsterdam","Amsterdam"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Berlín","Berlin","Berlin"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Múnich","Munich","München"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Zúrich","Zurich","Zürich"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Viena","Vienna","Wien"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Roma","Rome","Rom"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Estocolmo","Stockholm","Stockholm"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Varsovia","Warsaw","Warschau"], "CET-1CEST,M3.5.0,M10.5.0/3"],
+  [["Atenas","Athens","Athen"], "EET-2EEST,M3.5.0/3,M10.5.0/4"],
+  ["Helsinki", "EET-2EEST,M3.5.0/3,M10.5.0/4"],
+  [["Kiev","Kyiv","Kyjiw"], "EET-2EEST,M3.5.0/3,M10.5.0/4"],
+  [["Estambul","Istanbul","Istanbul"], "<+03>-3"],
+  [["Moscú","Moscow","Moskau"], "MSK-3"],
+  [["El Cairo","Cairo","Kairo"], "EET-2EEST,M4.5.5/0,M10.5.4/24"],
+  ["Lagos", "WAT-1"],
+  ["Nairobi", "EAT-3"],
+  [["Johannesburgo","Johannesburg","Johannesburg"], "SAST-2"],
+  [["Jerusalén","Jerusalem","Jerusalem"], "IST-2IDT,M3.4.4/26,M10.5.0"],
+  [["Dubái","Dubai","Dubai"], "<+04>-4"],
+  [["Teherán","Tehran","Teheran"], "<+0330>-3:30"],
+  [["Karachi","Karachi","Karatschi"], "PKT-5"],
+  ["Delhi", "IST-5:30"],
+  [["Bombay","Mumbai","Mumbai"], "IST-5:30"],
+  [["Katmandú","Kathmandu","Kathmandu"], "<+0545>-5:45"],
+  [["Daca","Dhaka","Dhaka"], "<+06>-6"],
+  ["Bangkok", "<+07>-7"],
+  [["Singapur","Singapore","Singapur"], "<+08>-8"],
+  [["Yakarta","Jakarta","Jakarta"], "WIB-7"],
+  [["Hong Kong","Hong Kong","Hongkong"], "HKT-8"],
+  [["Pekín","Beijing","Peking"], "CST-8"],
+  [["Shanghái","Shanghai","Shanghai"], "CST-8"],
+  [["Taipéi","Taipei","Taipeh"], "CST-8"],
+  ["Manila", "PST-8"],
+  [["Seúl","Seoul","Seoul"], "KST-9"],
+  [["Tokio","Tokyo","Tokio"], "JST-9"],
+  ["Perth", "AWST-8"],
+  [["Adelaida","Adelaide","Adelaide"], "ACST-9:30ACDT,M10.1.0,M4.1.0/3"],
+  ["Brisbane", "AEST-10"],
+  [["Sídney","Sydney","Sydney"], "AEST-10AEDT,M10.1.0,M4.1.0/3"],
+  ["Melbourne", "AEST-10AEDT,M10.1.0,M4.1.0/3"],
+  ["Auckland", "NZST-12NZDT,M9.5.0,M4.1.0/3"],
+];
+const DEFECTO = ["Madrid", "Londres", "Nueva York", "Tokio", "Sídney", "Dubái"];
+
+let cfg = { estilo: "amarillo", modo: "aeropuerto", sonido: true, c: [] };
+
+/* ---------------------------------------------------------- POSIX TZ -- */
+
+/* mundo_tz.h in JavaScript (as World's page has it): { std, dst, verano, ini, fin } or null */
+function tzParse(s) {
+  let p = 0;
+  const nombre = () => {
+    if (s[p] === "<") { const q = s.indexOf(">", p); if (q < 0) return false; p = q + 1; return true; }
+    const a = p;
+    while (p < s.length && /[A-Za-z]/.test(s[p])) p++;
+    return p - a >= 3;
+  };
+  const num = () => { const m = /^\d+/.exec(s.slice(p)); if (!m) return null; p += m[0].length; return +m[0]; };
+  const hms = () => {
+    let sg = 1;
+    if (s[p] === "+" || s[p] === "-") { sg = s[p] === "-" ? -1 : 1; p++; }
+    const h = num(); if (h === null) return null;
+    let m = 0, x = 0;
+    if (s[p] === ":") { p++; m = num(); if (m === null) return null;
+      if (s[p] === ":") { p++; x = num(); if (x === null) return null; } }
+    return sg * (h * 3600 + m * 60 + x);
+  };
+  const regla = () => {
+    const r = { secs: 7200 };
+    if (s[p] === "M") {
+      p++; r.k = "M"; r.m = num(); if (s[p++] !== ".") return null; r.w = num(); if (s[p++] !== ".") return null;
+      r.d = num();
+      if (r.m === null || r.w === null || r.d === null || r.m < 1 || r.m > 12 || r.w < 1 || r.w > 5 || r.d > 6) return null;
+    } else if (s[p] === "J") {
+      p++; r.k = "J"; r.d = num(); if (r.d === null || r.d < 1 || r.d > 365) return null;
+    } else {
+      r.k = "n"; r.d = num(); if (r.d === null || r.d > 365) return null;
+    }
+    if (s[p] === "/") { p++; r.secs = hms(); if (r.secs === null) return null; }
+    return r;
+  };
+  if (!s || !nombre()) return null;
+  let off = hms(); if (off === null) return null;
+  const z = { std: -off, dst: -off + 3600, verano: false };
+  if (p === s.length) return z;
+  if (!nombre()) return null;
+  z.verano = true;
+  if (p < s.length && s[p] !== ",") { off = hms(); if (off === null) return null; z.dst = -off; }
+  if (s[p] === ",") {
+    p++; z.ini = regla(); if (!z.ini || s[p++] !== ",") return null; z.fin = regla(); if (!z.fin) return null;
+  } else {
+    z.ini = { k: "M", m: 3, w: 2, d: 0, secs: 7200 }; z.fin = { k: "M", m: 11, w: 1, d: 0, secs: 7200 };
+  }
+  return p === s.length ? z : null;
+}
+
+function tzCuando(y, r) {
+  const bis = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  let dia;
+  if (r.k === "J") dia = Date.UTC(y, 0, r.d + (bis && r.d >= 60 ? 1 : 0));
+  else if (r.k === "n") dia = Date.UTC(y, 0, 1 + r.d);
+  else {
+    const pri = new Date(Date.UTC(y, r.m - 1, 1)), largo = new Date(Date.UTC(y, r.m, 0)).getUTCDate();
+    let md = 1 + (r.d - pri.getUTCDay() + 7) % 7 + (r.w - 1) * 7;
+    while (md > largo) md -= 7;
+    dia = Date.UTC(y, r.m - 1, md);
+  }
+  return dia / 1000 + r.secs;
+}
+
+function tzOffset(z, t) {
+  if (!z.verano) return [z.std, false];
+  const y = new Date((t + z.std) * 1000).getUTCFullYear();
+  const a = tzCuando(y, z.ini) - z.std, b = tzCuando(y, z.fin) - z.dst;
+  const dst = a < b ? (t >= a && t < b) : !(t >= b && t < a);
+  return [dst ? z.dst : z.std, dst];
+}
+
+/* ------------------------------------------------- what the board says -- */
+
+const nombreDe = (c) => Array.isArray(c[0]) ? c[0][{ es: 0, en: 1, de: 2 }[aos.idioma()] ?? 1] : c[0];
+const nombres = (c) => Array.isArray(c[0]) ? c[0] : [c[0]];
+
+/* face_partidas.c's name_hash: FNV-1a over the name's UTF-8 */
+function hash(s) {
+  let h = 2166136261;
+  for (const b of new TextEncoder().encode(s)) h = Math.imul(h ^ b, 16777619) >>> 0;
+  return h;
+}
+
+/* board_text: capitals, accents off except Ñ Ä Ö Ü, what the drums lack as a space */
+const DRUM = " ABCDEFGHIJKLMNÑOPQRSTUVWXYZÄÖÜ0123456789.-:/'&()";
+function tablero(s, n) {
+  let o = "";
+  for (let ch of (s || "").toUpperCase().replace(/ß/g, "SS")) {
+    if (!DRUM.includes(ch)) ch = ch.normalize("NFD")[0];
+    if (!DRUM.includes(ch)) ch = " ";
+    o += ch;
+  }
+  return o.slice(0, n).padEnd(n, " ");
+}
+
+/* The departures as the watch shows them at UTC second t */
+function salidas(t) {
+  const filas = [];
+  for (const c of cfg.c) {
+    const z = tzParse(c.tz);
+    if (!z || !c.nombre) continue;
+    const d = new Date((t + tzOffset(z, t)[0]) * 1000), hh = d.getUTCHours(), mm = d.getUTCMinutes();
+    const h = hash(c.nombre), cada = 1 + ((h >>> 4) % 3);
+    let falta = 60 - mm;
+    while ((hh + Math.floor((falta + mm) / 60) + (h >>> 12)) % cada) falta += 60;
+    const estado = falta > 20 ? 0 : falta > 5 ? 1 : 2;
+    const cod = cfg.modo === "tren" ? "IC " + (100 + (h >>> 8) % 900) : "AO " + (100 + h % 900);
+    filas.push({ k: hh * 60 + mm, hh, mm, nombre: c.nombre, cod, estado });
+  }
+  return filas.sort((a, b) => a.k - b.k);
+}
+
+/* ------------------------------------------------------------ preview -- */
+
+function previa() {
+  const cv = $("previa"), g = cv.getContext("2d"), e = ESTILOS[cfg.estilo];
+  const now = new Date(), t = Math.floor(now.getTime() / 1000);
+  g.fillStyle = "#000"; g.fillRect(0, 0, 368, 448);
+  const flap = (x, y, w, h, r, ch, tinta, fuente) => {
+    const mid = Math.floor(h / 2);
+    g.fillStyle = e.arriba; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+    g.fillStyle = e.abajo; g.fillRect(x, y + mid, w, h - mid - r); g.beginPath();
+    g.roundRect(x, y + h - 2 * r, w, 2 * r, r); g.fill();
+    g.fillStyle = tinta; g.font = fuente; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(ch, x + w / 2, y + h / 2 + 1);
+    g.fillStyle = "#000"; g.fillRect(x, y + mid, w, h > 40 ? 2 : 1);
+  };
+  /* the header */
+  g.fillStyle = e.tinta; g.font = "500 20px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+  g.fillText((cfg.modo === "tren" ? "▣ " : "✈ ") + tx(cfg.modo === "tren" ? "t_salidas" : "t_partidas"), 12, 20);
+  g.fillStyle = "#8a8a8e"; g.font = "15px system-ui, sans-serif"; g.textAlign = "right";
+  g.fillText(now.getDate() + " " + tx("meses").split(" ")[now.getMonth()], 356, 20);
+  /* the clock: the browser's own time, as the watch shows its own */
+  const hm = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+  const xs = [21, 99, 207, 285];
+  for (let i = 0; i < 4; i++) flap(xs[i], 38, 72, 96, 6, hm[i], e.tinta, "500 70px system-ui, sans-serif");
+  g.fillStyle = e.tinta;
+  g.beginPath(); g.roundRect(184.5 - 4.5, 86 - 21, 9, 9, 2); g.roundRect(184.5 - 4.5, 86 + 12, 9, 9, 2); g.fill();
+  /* the departures */
+  const filas = salidas(t), n = filas.length;
+  const sep = n > 1 ? Math.min(14, Math.floor((298 - n * 44) / (n - 1))) : 0;
+  let y = 146 + Math.floor((298 - (n * 44 + (n - 1) * sep)) / 2);
+  const est = [tx("s0"), tx(cfg.modo === "tren" ? "s1t" : "s1"), tx("s2")];
+  for (const f of filas) {
+    const a = (String(f.hh).padStart(2, "0") + ":" + String(f.mm).padStart(2, "0") + " " + tablero(f.nombre, 19));
+    const b = tablero(f.cod, 8) + tablero(est[f.estado], 17);
+    const col = [e.tinta, e.emb, e.dem][f.estado];
+    for (let i = 0; i < 25; i++) {
+      flap(9 + i * 14, y, 13, 21, 2, a[i], e.tinta, "600 15px system-ui, sans-serif");
+      flap(9 + i * 14, y + 23, 13, 21, 2, b[i], i >= 8 ? col : e.tinta, "600 15px system-ui, sans-serif");
+    }
+    y += 44 + sep;
+  }
+}
+
+/* ------------------------------------------------------------ cities -- */
+
+/* "Name|TZ" -> { nombre, tz, i } (i: its place on the list, or -1) */
+function ciudadDe(v) {
+  const k = (v || "").indexOf("|");
+  if (k <= 0) return null;
+  const c = { nombre: v.slice(0, k), tz: v.slice(k + 1), i: -1 };
+  if (!tzParse(c.tz)) return null;
+  c.i = CIUDADES.findIndex((q) => q[1] === c.tz && nombres(q).includes(c.nombre));
+  return c;
+}
+
+const deLista = (i) => ({ nombre: nombreDe(CIUDADES[i]), tz: CIUDADES[i][1], i });
+
+function limpio(s) {
+  /* the watch's fonts are Latin-1; the file's separators are | and the line */
+  s = s.replace(/[|\r\n]/g, " ").replace(/[^\x20-\x7e\xa0-\xff]/g, "").trim();
+  while (new TextEncoder().encode(s).length > 31) s = s.slice(0, -1);
+  return s;
+}
+
+const valida = (c) => !!(c.nombre && tzParse(c.tz));
+
+function armarDestinos() {
+  const caja = $("destinos");
+  caja.innerHTML = "";
+  const orden = CIUDADES.map((q, i) => i).sort((a, b) => nombreDe(CIUDADES[a]).localeCompare(nombreDe(CIUDADES[b])));
+  cfg.c.forEach((c, k) => {
+    const d = document.createElement("div");
+    d.className = "pt-destino pt-ajustes";
+    d.innerHTML =
+      "<h3><span>" + tx("destino") + " " + (k + 1) + "</span>" +
+      (cfg.c.length > MIN ? '<button class="sec" id="quitar' + k + '">' + tx("quitar") + "</button>" : "") + "</h3>" +
+      '<select id="sel' + k + '"></select>' +
+      '<div class="pt-otra" id="otra' + k + '" hidden>' +
+      "<label>" + tx("o_nombre") + '<input type="text" id="nom' + k + '" maxlength="31"></label>' +
+      "<label>" + tx("o_tz") + '<input type="text" id="tz' + k + '" spellcheck="false"></label>' +
+      "</div>" +
+      '<div class="pt-ahora" id="ahora' + k + '"></div>';
+    caja.appendChild(d);
+    const sel = $("sel" + k);
+    for (const i of orden) {
+      const o = document.createElement("option");
+      o.value = i;
+      o.textContent = nombreDe(CIUDADES[i]);
+      sel.appendChild(o);
+    }
+    const o = document.createElement("option");
+    o.value = "otra";
+    o.textContent = tx("otra");
+    sel.appendChild(o);
+    sel.value = c.i >= 0 ? String(c.i) : "otra";
+    $("otra" + k).hidden = c.i >= 0;
+    $("nom" + k).value = c.nombre;
+    $("tz" + k).value = c.tz;
+    sel.onchange = () => {
+      cfg.c[k] = sel.value === "otra" ? { nombre: c.nombre, tz: c.tz, i: -1 } : deLista(+sel.value);
+      armarDestinos();
+    };
+    for (const id of ["nom", "tz"]) {
+      $(id + k).oninput = () => {
+        cfg.c[k].nombre = limpio($("nom" + k).value);
+        cfg.c[k].tz = $("tz" + k).value.trim();
+        ahora(k);
+        previa();
+      };
+    }
+    if ($("quitar" + k)) $("quitar" + k).onclick = () => { cfg.c.splice(k, 1); armarDestinos(); };
+    ahora(k);
+  });
+  $("agregar").hidden = cfg.c.length >= MAX;
+  previa();
+}
+
+function ahora(k) {
+  const c = cfg.c[k], el = $("ahora" + k), z = tzParse(c.tz);
+  if (!c.nombre) { el.innerHTML = '<span class="pt-mal">' + tx("nombre_mal") + "</span>"; return; }
+  if (!z) { el.innerHTML = '<span class="pt-mal">' + tx("tz_mal") + "</span>"; return; }
+  const t = Math.floor(Date.now() / 1000), [off, dst] = tzOffset(z, t);
+  const d = new Date((t + off) * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+  const a = Math.abs(off), utc = "UTC" + (off < 0 ? "−" : "+") + Math.floor(a / 3600) +
+            (a % 3600 ? ":" + String(a / 60 % 60).padStart(2, "0") : "");
+  el.innerHTML = tx("ahora") + ": <b>" + hh + "</b> (" + utc + (dst ? ", " + tx("verano") : "") + ")";
+}
+
+$("agregar").onclick = () => {
+  const usadas = new Set(cfg.c.map((c) => c.i));
+  let i = CIUDADES.findIndex((q, j) => !usadas.has(j));
+  cfg.c.push(deLista(i < 0 ? 0 : i));
+  armarDestinos();
+};
+
+/* ------------------------------------------------------------ styles -- */
+
+function pintarEstilos() {
+  for (const b of document.querySelectorAll(".pt-estilo")) b.classList.toggle("sel", b.dataset.id === cfg.estilo);
+  previa();
+}
+
+for (const [k, e] of Object.entries(ESTILOS)) {
+  const b = document.createElement("button");
+  b.className = "pt-estilo";
+  b.dataset.id = k;
+  b.style.color = e.tinta;
+  b.dataset.t = "e_" + k;
+  b.onclick = () => { cfg.estilo = k; pintarEstilos(); };
+  $("estilos").appendChild(b);
+}
+$("modo").onchange = () => { cfg.modo = $("modo").value; previa(); };
+$("sonido").onchange = () => { cfg.sonido = $("sonido").checked; };
+
+/* ---------------------------------------------------------- settings -- */
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  cfg.estilo = ESTILOS[leido.estilo] ? leido.estilo : "amarillo";
+  cfg.modo = leido.modo === "tren" ? "tren" : "aeropuerto";
+  cfg.sonido = leido.sonido !== "0";
+  cfg.c = [];
+  for (let k = 1; k <= MAX; k++) {
+    const c = ciudadDe(leido["c" + k]);
+    if (c) cfg.c.push(c);
+  }
+  /* as the watch does: without a file the six defaults, with too few the defaults fill it */
+  const quiero = Object.keys(leido).length ? MIN : MAX;
+  for (const nom of DEFECTO) {
+    if (cfg.c.length >= quiero) break;
+    const i = CIUDADES.findIndex((q) => nombres(q).includes(nom));
+    if (!cfg.c.some((c) => c.i === i)) cfg.c.push(deLista(i));
+  }
+  $("modo").value = cfg.modo;
+  $("sonido").checked = cfg.sonido;
+  pintarEstilos();
+  armarDestinos();
+}
+
+function cfgTexto() {
+  let s = "estilo=" + cfg.estilo + "\nmodo=" + cfg.modo + "\nsonido=" + (cfg.sonido ? 1 : 0) + "\n";
+  cfg.c.forEach((c, k) => { s += "c" + (k + 1) + "=" + limpio(c.nombre) + "|" + c.tz + "\n"; });
+  return s;
+}
+
+$("guardar").onclick = async () => {
+  for (let k = 0; k < cfg.c.length; k++) {
+    if (!valida(cfg.c[k])) {
+      aos.brindis(tx("destino") + " " + (k + 1) + ": " + tx(cfg.c[k].nombre ? "tz_mal" : "nombre_mal"));
+      return;
+    }
+  }
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+aos.init(TR).then(async () => {
+  for (const b of document.querySelectorAll("[data-t^='e_']")) b.textContent = tx(b.dataset.t);
+  await leerCfg();
+  setInterval(() => { cfg.c.forEach((c, k) => ahora(k)); previa(); }, 15000);
+});
+</script>
+</body>
+</html>

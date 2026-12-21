@@ -20,6 +20,7 @@
 #include "aos_watchface.h"
 #include "aos_i18n.h"
 #include "aos_wifi_qr.h"
+#include "aos_a11y.h"
 #include "aos_wifi_share.h"
 #include "aos_pair_ui.h"
 #include "aos_access.h"      /* the portal's trusted networks and sessions */
@@ -1774,6 +1775,7 @@ typedef enum {
     SUB_DISPLAY, SUB_SOUND, SUB_NOTIF, SUB_MENU, SUB_TIME, SUB_LANG,
     SUB_ENERGY, SUB_TOUCH, SUB_UPDATE, SUB_ABOUT,
     SUB_DIAG,                   /* reached from About, not from the first page */
+    SUB_A11Y,                   /* v0.25.0; last, so AOS_SIM_SUB's numbers stay */
     SUB_COUNT
 } sub_t;
 
@@ -1805,6 +1807,7 @@ static const char *sub_title(int kind)
     case SUB_UPDATE:  return _("Actualizar");
     case SUB_ABOUT:   return _("Acerca del reloj");
     case SUB_DIAG:    return _("Diagnóstico");
+    case SUB_A11Y:    return _("Accesibilidad");
     default:          return "";
     }
 }
@@ -2292,6 +2295,7 @@ static void build_main(lv_obj_t *root)
         { SUB_LANG,    AOS_SG_TRANSLATE,             0x5E5CE6 },
         { SUB_ENERGY,  AOS_SG_BATTERY_HEART_VARIANT, 0x30D158 },
         { SUB_TOUCH,   AOS_SG_GESTURE_TAP,           0x40C8E0 },
+        { SUB_A11Y,    AOS_SG_HUMAN,                 0x0A84FF },
         { SUB_UPDATE,  AOS_SG_UPDATE,                0x30B0C7 },
         { SUB_ABOUT,   AOS_SG_INFORMATION_OUTLINE,   0x636366 },
     };
@@ -2544,6 +2548,72 @@ static void raise_wake_cb(lv_event_t *event)
 static void music_mix_cb(lv_event_t *event)
 {
     aos_hal_player_set_mix(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+}
+
+/* ---- Accessibility (aos_a11y.h), v0.25.0 ------------------------------ */
+
+static lv_obj_t *s_a11y_quarters;       /* its row, shown only with the chime on */
+
+static void a11y_contrast_cb(lv_event_t *event)
+{
+    aos_a11y_set_contrast(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+}
+
+static void a11y_motion_cb(lv_event_t *event)
+{
+    aos_a11y_set_reduce_motion(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+}
+
+static void a11y_chime_cb(lv_event_t *event)
+{
+    bool on = lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED);
+    aos_a11y_set_chime(on ? AOS_CHIME_HOURS : AOS_CHIME_OFF);
+    if (s_a11y_quarters) {
+        if (on) {
+            lv_obj_remove_flag(s_a11y_quarters, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(s_a11y_quarters, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+    if (on) {
+        aos_hal_beep(1319, 260);        /* what it will sound like */
+        aos_hal_beep(1047, 420);
+    }
+}
+
+static void a11y_quarters_cb(lv_event_t *event)
+{
+    bool on = lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED);
+    aos_a11y_set_chime(on ? AOS_CHIME_QUARTERS : AOS_CHIME_HOURS);
+    if (on) {
+        aos_hal_beep(1319, 120);
+    }
+}
+
+static void build_a11y(lv_obj_t *p)
+{
+    lv_obj_t *c = card(p);
+    switch_row2(c, _("Alto contraste"),
+                _("los textos grises del sistema, mucho más claros"),
+                aos_a11y_contrast(), a11y_contrast_cb);
+    switch_row2(c, _("Reducir movimiento"),
+                _("el menú, las carpetas y el centro de control aparecen sin animación"),
+                aos_a11y_reduce_motion(), a11y_motion_cb);
+    note(p, _("El contraste se ve al volver a abrir cada pantalla."));
+
+    caption(p, _("CAMPANADA"));
+    lv_obj_t *c2 = card(p);
+    aos_chime_t chime = aos_a11y_chime();
+    switch_row2(c2, _("Cada hora"),
+                _("un ding-dong en punto, salvo en No molestar"),
+                chime != AOS_CHIME_OFF, a11y_chime_cb);
+    /* switch_row2() gives the switch; its row is what hides */
+    s_a11y_quarters = lv_obj_get_parent(switch_row2(c2, _("También cada cuarto"),
+                                  _("un tono corto a y cuarto, y media y menos cuarto"),
+                                  chime == AOS_CHIME_QUARTERS, a11y_quarters_cb));
+    if (chime == AOS_CHIME_OFF) {
+        lv_obj_add_flag(s_a11y_quarters, LV_OBJ_FLAG_HIDDEN);
+    }
 }
 
 static void build_sound(lv_obj_t *p)
@@ -3803,6 +3873,7 @@ static void open_sub(int kind, bool animate)
     case SUB_LANG:    build_lang(p);    break;
     case SUB_ENERGY:  build_energy(p);  break;
     case SUB_TOUCH:   build_touch(p);   break;
+    case SUB_A11Y:    build_a11y(p);    break;
     case SUB_UPDATE:  build_update(p);  break;
     case SUB_ABOUT:   build_about(p);   break;
     case SUB_DIAG:    build_diag(p);    break;

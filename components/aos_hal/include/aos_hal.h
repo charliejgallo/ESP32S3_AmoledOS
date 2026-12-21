@@ -623,6 +623,11 @@ bool aos_hal_say_lang(const char *text, const char *lang);
 void aos_hal_say_stop(void);
 bool aos_hal_say_busy(void);
 bool aos_hal_say_has(const char *lang);
+/* Loads the voice ahead of the first word, which otherwise waits 2-3.5 s for
+ * the card: for something that speaks on a tap (the talking watchface).
+ * Calling it again while in view keeps the voice; 30 s after the last call
+ * or word it goes. False with no voice for that language. (v0.25.0) */
+bool aos_hal_say_prepare(const char *lang);
 
 /* --------------------------------------------------------------------------
  * Raw microphone

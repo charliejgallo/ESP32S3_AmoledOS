@@ -11,6 +11,25 @@ Newest first. Versions are git tags; what is above the latest tag is on
   in 60–63 % of its length; the first word loads the voice (2–3.5 s), about
   2 MB of PSRAM while it talks and none after 30 s of quiet. `/api/say` in
   the portal. The firmware grows 162 KB.
+- **Ready for French, Italian and Portuguese.** The fonts gain Œ œ and "…";
+  the portal pages read their texts for languages that travel only on the
+  card from `<card>/lang/<xx>/web/<page>.json` (es/en/de stay inside each
+  page). Tried with the French pack on the watch: Settings and the apps in
+  French, "Couver un œuf" drawn whole.
+- **Settings → Accessibility**: **high contrast** (the system's grey text
+  much lighter), **reduce motion** (the menu, folders, control centre and
+  face flip without animation) and the **hourly chime** (a ding-dong on the
+  hour, a short tone on the quarters if asked, never in do-not-disturb).
+  Card apps and watchfaces keep the grey they were built with
+  (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
+- **Speech ahead of the first word**: `aos_hal_say_prepare()` loads the
+  voice before anything is said, for what speaks on a tap.
+- **Hablada**, a watchface: the time very large, said out loud on a tap in
+  the watch's language, or in tones with no voice.
+- **Three more watchfaces:** Fútbol (kick and tilt the ball, a goal on the
+  scoreboard that keeps the time), Partidas (a split-flap departures board
+  with other cities' time) and Tocadiscos (a turning record, the tonearm as
+  the minute hand).
 
 ## v0.24.0 — 2026-12-21
 

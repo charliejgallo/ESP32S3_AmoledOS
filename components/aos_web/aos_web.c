@@ -2984,12 +2984,65 @@ static bool app_page_name_ok(const char *s, size_t len)
     return true;
 }
 
+/* The portal pages' texts in the languages that travel only on the card
+ * (v0.25.0: French, Italian, Portuguese): <card>/lang/<xx>/web/<page>.json,
+ * served at /lang/<xx>/web/<page>.json. es/en/de stay inside each page; the
+ * rest aos.js asks for here when the watch is in another language. Two
+ * lowercase letters and a page name, one level: nothing else of the card is
+ * reachable through it. */
+static bool lang_json_path(const char *uri, char *out, size_t out_len)
+{
+    size_t len = strcspn(uri, "?#");
+    if (len < 18 || strncmp(uri, "/lang/", 6) != 0 ||
+        !(uri[6] >= 'a' && uri[6] <= 'z' && uri[7] >= 'a' && uri[7] <= 'z') ||
+        strncmp(uri + 8, "/web/", 5) != 0 || strncmp(uri + len - 5, ".json", 5) != 0) {
+        return false;
+    }
+    const char *name = uri + 13;
+    size_t name_len = len - 13 - 5;
+    if (!(name_len > 0 && name[0] == '_' && app_page_name_ok(name + 1, name_len - 1)) &&
+        !app_page_name_ok(name, name_len)) {
+        return false;
+    }
+    const char *sd = aos_hal_path_sd_root();
+    if (!sd) {
+        return false;
+    }
+    snprintf(out, out_len, "%s/lang/%.2s/web/%.*s.json", sd, uri + 6, (int)name_len, name);
+    return true;
+}
+
 static esp_err_t not_found_handler(httpd_req_t *req, httpd_err_code_t err)
 {
     if (!aos_web_access_ok(req)) {
         return ESP_OK;          /* refused, and answered */
     }
     const char *uri = req->uri;
+    char lang_path[96];
+    if (req->method == HTTP_GET && lang_json_path(uri, lang_path, sizeof(lang_path))) {
+        FILE *f = fopen(lang_path, "rb");
+        if (!f) {
+            return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no existe");
+        }
+        char *b = malloc(UPLOAD_CHUNK);
+        if (!b) {
+            fclose(f);
+            return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "sin memoria");
+        }
+        httpd_resp_set_type(req, "application/json; charset=utf-8");
+        httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+        size_t got;
+        esp_err_t r = ESP_OK;
+        while ((got = fread(b, 1, UPLOAD_CHUNK, f)) > 0) {
+            if (httpd_resp_send_chunk(req, b, got) != ESP_OK) {
+                r = ESP_FAIL;
+                break;
+            }
+        }
+        free(b);
+        fclose(f);
+        return r == ESP_OK ? httpd_resp_send_chunk(req, NULL, 0) : r;
+    }
     size_t len = strcspn(uri + 1, "?#");
     if (req->method != HTTP_GET || uri[0] != '/' || !app_page_name_ok(uri + 1, len)) {
         return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no existe");
@@ -4083,24 +4136,28 @@ esp_err_t aos_radio_set_handler(httpd_req_t *req);
 
 /* GET/POST /api/say (v0.25.0, aos_tts.c): speech. GET says whether it is
  * talking and which voices are on the card; POST text=...&lang=es says it
- * (lang optional: the watch's language), stop=1 cuts it.
+ * (lang optional: the watch's language), stop=1 cuts it, prepare=1 loads
+ * the voice ahead (aos_hal_say_prepare).
  *
  *   curl -d "text=Son las diez y cuarto&lang=es" http://charlie.local/api/say
  */
 static esp_err_t say_handler(httpd_req_t *req)
 {
     if (req->method == HTTP_POST) {
-        char body[512] = "", text[448] = "", lang[8] = "", stop[4] = "";
+        char body[512] = "", text[448] = "", lang[8] = "", stop[4] = "", prep[4] = "";
         if (!leer_cuerpo(req, body, sizeof(body))) {
             return ESP_FAIL;
         }
         httpd_query_key_value(body, "text", text, sizeof(text));
         httpd_query_key_value(body, "lang", lang, sizeof(lang));
         httpd_query_key_value(body, "stop", stop, sizeof(stop));
+        httpd_query_key_value(body, "prepare", prep, sizeof(prep));
         url_decode(text);
         url_decode(lang);
         if (stop[0] == '1') {
             aos_hal_say_stop();
+        } else if (prep[0] == '1') {
+            aos_hal_say_prepare(lang[0] ? lang : NULL);
         } else if (!text[0] || !aos_hal_say_lang(text, lang[0] ? lang : NULL)) {
             httpd_resp_set_status(req, "409 Conflict");
             httpd_resp_set_type(req, "application/json");

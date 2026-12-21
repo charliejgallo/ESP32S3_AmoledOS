@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 2978 simbolos.
+ * Total: 2988 simbolos.
  */
 
 #include <stddef.h>
@@ -34,6 +34,13 @@ extern int _ctype_;
 extern int abort;
 extern int abs;
 extern int acosf;
+extern int aos_a11y_chime;
+extern int aos_a11y_contrast;
+extern int aos_a11y_reduce_motion;
+extern int aos_a11y_set_chime;
+extern int aos_a11y_set_contrast;
+extern int aos_a11y_set_reduce_motion;
+extern int aos_a11y_tick;
 extern int aos_aac_close;
 extern int aos_aac_decode;
 extern int aos_aac_open;
@@ -408,6 +415,7 @@ extern int aos_hal_say;
 extern int aos_hal_say_busy;
 extern int aos_hal_say_has;
 extern int aos_hal_say_lang;
+extern int aos_hal_say_prepare;
 extern int aos_hal_say_stop;
 extern int aos_hal_scan_start;
 extern int aos_hal_scan_status;
@@ -550,6 +558,7 @@ extern int aos_montserrat_20;
 extern int aos_montserrat_28;
 extern int aos_montserrat_36;
 extern int aos_montserrat_48;
+extern int aos_motion_ms;
 extern int aos_notif_action_failed;
 extern int aos_notif_push;
 extern int aos_notif_push_removed;
@@ -602,6 +611,7 @@ extern int aos_steps_flush;
 extern int aos_steps_tick;
 extern int aos_text_font_has;
 extern int aos_text_safe;
+extern int aos_theme_dim;
 extern int aos_theme_init;
 extern int aos_touch_points;
 extern int aos_tr;
@@ -3015,6 +3025,13 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(abort),
     ESP_ELFSYM_EXPORT(abs),
     ESP_ELFSYM_EXPORT(acosf),
+    ESP_ELFSYM_EXPORT(aos_a11y_chime),
+    ESP_ELFSYM_EXPORT(aos_a11y_contrast),
+    ESP_ELFSYM_EXPORT(aos_a11y_reduce_motion),
+    ESP_ELFSYM_EXPORT(aos_a11y_set_chime),
+    ESP_ELFSYM_EXPORT(aos_a11y_set_contrast),
+    ESP_ELFSYM_EXPORT(aos_a11y_set_reduce_motion),
+    ESP_ELFSYM_EXPORT(aos_a11y_tick),
     ESP_ELFSYM_EXPORT(aos_aac_close),
     ESP_ELFSYM_EXPORT(aos_aac_decode),
     ESP_ELFSYM_EXPORT(aos_aac_open),
@@ -3389,6 +3406,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_say_busy),
     ESP_ELFSYM_EXPORT(aos_hal_say_has),
     ESP_ELFSYM_EXPORT(aos_hal_say_lang),
+    ESP_ELFSYM_EXPORT(aos_hal_say_prepare),
     ESP_ELFSYM_EXPORT(aos_hal_say_stop),
     ESP_ELFSYM_EXPORT(aos_hal_scan_start),
     ESP_ELFSYM_EXPORT(aos_hal_scan_status),
@@ -3531,6 +3549,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_montserrat_28),
     ESP_ELFSYM_EXPORT(aos_montserrat_36),
     ESP_ELFSYM_EXPORT(aos_montserrat_48),
+    ESP_ELFSYM_EXPORT(aos_motion_ms),
     ESP_ELFSYM_EXPORT(aos_notif_action_failed),
     ESP_ELFSYM_EXPORT(aos_notif_push),
     ESP_ELFSYM_EXPORT(aos_notif_push_removed),
@@ -3583,6 +3602,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_steps_tick),
     ESP_ELFSYM_EXPORT(aos_text_font_has),
     ESP_ELFSYM_EXPORT(aos_text_safe),
+    ESP_ELFSYM_EXPORT(aos_theme_dim),
     ESP_ELFSYM_EXPORT(aos_theme_init),
     ESP_ELFSYM_EXPORT(aos_touch_points),
     ESP_ELFSYM_EXPORT(aos_tr),

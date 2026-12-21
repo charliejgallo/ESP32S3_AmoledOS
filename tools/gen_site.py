@@ -160,11 +160,17 @@ FACE_EXTRAS = {
     "face.bloques": [("face-bloques-armado.png", "09:59 turning into 10:00: the old digits come apart, the new pieces fall, turn and lock"),
                      ("face-bloques-paletas.png", "Neon, pastel with the seconds, monochrome, retro, and dimmed")],
     "face.info": [("face-info-variantes.png", "Live data, the Moon and the seconds in cyan on graphite, a storm in orange on night blue, and dimmed")],
+    "face.hablada": [("face-hablada-variantes.png", "Speaking, 12 hours with PM, all yellow, black on white, Portuguese in tones, and dimmed")],
     "face.terminal": [("face-terminal-colores.png", "The four phosphors: green, amber, white and blue"),
                       ("face-terminal-variantes.png", "Without the old-screen effect, in 12 hours with another prompt, and dimmed")],
     "face.generativo": [("face-generativo-estilos.png", "The five styles: spirograph, Lissajous, fractal, tree and flow"),
                         ("face-generativo-paletas.png", "The flow in the seven palettes: rainbow, neon, aurora, fire, ocean, pastel and gold"),
                         ("face-generativo-variantes.png", "Dissolving after a tap, deep in the Mandelbrot set, a gold tree, and dimmed")],
+    "face.futbol": [("face-futbol-variantes.png", "A goal at the top, the night pitch with the keepers, GOAL! and TOR! in English and German with other shirts, and dimmed")],
+    "face.partidas": [("face-partidas-giro.png", "10:59 turning into 11:00: the clock, then the cities' minutes and their statuses through the drum"),
+                      ("face-partidas-variantes.png", "White letters, green letters at a train station, in German in July (summer time), and dimmed")],
+    "face.tocadiscos": [("face-tocadiscos-variantes.png", "Red translucent on aluminium, a picture disc on matte black, and dimmed"),
+                        ("face-tocadiscos-musica.png", "With the watch's music: the song on the label and the arm on it, paused, and a scratch")],
 }
 
 # JPEG pictures: no wider than this on the page

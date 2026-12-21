@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Forty-six watchfaces — thirty-nine of
+368x448 AMOLED you can hold in your hand. Fifty watchfaces — forty-three of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, seventy-three more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are thirty-nine, most of them moved by the accelerometer.
+without a card. There are forty-three, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -269,6 +269,26 @@ Terminal 0 % of the time, Arte generativo 2–5 %.
 |---|---|---|
 | <img src="docs/img/face-info.png" width="110"> | <img src="docs/img/face-terminal.png" width="110"> | <img src="docs/img/face-generativo.png" width="110"> |
 | [infográfica](faces/face_info/README.md) | [terminal](faces/face_terminal/README.md) | [arte generativo](faces/face_generativo/README.md) |
+
+**v0.25.0: the watch speaks.** **Hablada**, the first accessibility face:
+the time very large, and a tap says it out loud in the watch's language, as
+a person says it ("Son las diez y cuarto", "It's a quarter past ten", "Es
+ist halb elf"); without a voice on the card, in tones like a minute
+repeater. The voice is loaded as soon as the face is in view, so the tap
+answers at once. Measured on the board: 0 % of the time. **Fútbol**, a pitch
+seen from above with its goals and a ball: a tap kicks it, tilting the watch
+rolls it, and a goal says so in the watch's language on the scoreboard,
+which keeps the time as the score (10 – 25). **Partidas**, an airport's
+departures board in split-flap letters, with flights to other cities at
+their own time. **Tocadiscos**, a record turning with the tonearm as the
+minute hand, the song the watch plays on its label. Measured on the board:
+Fútbol and Partidas 0 % at rest, Tocadiscos 18–19 % while it turns and 0 %
+once it stops.
+
+| | | | |
+|---|---|---|---|
+| <img src="docs/img/face-hablada.png" width="110"> | <img src="docs/img/face-futbol.png" width="110"> | <img src="docs/img/face-partidas.png" width="110"> | <img src="docs/img/face-tocadiscos.png" width="110"> |
+| [hablada](faces/face_hablada/README.md) | [fútbol](faces/face_futbol/README.md) | [partidas](faces/face_partidas/README.md) | [tocadiscos](faces/face_tocadiscos/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.

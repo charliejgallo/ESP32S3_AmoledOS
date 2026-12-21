@@ -14,6 +14,17 @@
 #include "aos_lang_embedded.h"
 
 static const char blob_en__sistema_lang[] =
+    "Accesibilidad\tAccessibility\n"
+    "Alto contraste\tHigh contrast\n"
+    "los textos grises del sistema, mucho más claros\tthe system's grey text, much lighter\n"
+    "Reducir movimiento\tReduce motion\n"
+    "el menú, las carpetas y el centro de control aparecen sin animación\tthe menu, folders and control centre appear without animation\n"
+    "El contraste se ve al volver a abrir cada pantalla.\tThe contrast shows when each screen is opened again.\n"
+    "CAMPANADA\tCHIME\n"
+    "Cada hora\tEvery hour\n"
+    "un ding-dong en punto, salvo en No molestar\ta ding-dong on the hour, except in Do not disturb\n"
+    "También cada cuarto\tEvery quarter too\n"
+    "un tono corto a y cuarto, y media y menos cuarto\ta short tone at quarter past, half past and quarter to\n"
     "Esferas (memoria interna)\tWatchfaces (internal memory)\n"
     "%.1f de %.1f MB  ·  %d esferas instaladas\t%.1f of %.1f MB  ·  %d watchfaces installed\n"
     "Compartir esta red\tShare this network\n"
@@ -3482,6 +3493,17 @@ static const aos_lang_file_t files_en[] = {
 };
 
 static const char blob_de__sistema_lang[] =
+    "Accesibilidad\tBedienungshilfen\n"
+    "Alto contraste\tHoher Kontrast\n"
+    "los textos grises del sistema, mucho más claros\tdie grauen Texte des Systems, viel heller\n"
+    "Reducir movimiento\tBewegung reduzieren\n"
+    "el menú, las carpetas y el centro de control aparecen sin animación\tMenü, Ordner und Kontrollzentrum erscheinen ohne Animation\n"
+    "El contraste se ve al volver a abrir cada pantalla.\tDer Kontrast gilt, sobald jeder Bildschirm neu geöffnet wird.\n"
+    "CAMPANADA\tGLOCKENSCHLAG\n"
+    "Cada hora\tJede Stunde\n"
+    "un ding-dong en punto, salvo en No molestar\tein Ding-Dong zur vollen Stunde, außer bei Nicht stören\n"
+    "También cada cuarto\tAuch jede Viertelstunde\n"
+    "un tono corto a y cuarto, y media y menos cuarto\tein kurzer Ton um Viertel nach, halb und Viertel vor\n"
     "Esferas (memoria interna)\tZifferblätter (interner Speicher)\n"
     "%.1f de %.1f MB  ·  %d esferas instaladas\t%.1f von %.1f MB  ·  %d Zifferblätter installiert\n"
     "Compartir esta red\tDieses Netz teilen\n"

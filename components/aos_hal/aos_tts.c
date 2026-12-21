@@ -64,6 +64,7 @@ static char *s_text;                /* what is waiting, NUL-terminated */
 static int s_len;
 static char s_want[8];              /* the language of what is waiting: "es-ES" */
 static volatile bool s_stop, s_speaking;
+static bool s_prep;                 /* load s_want's voice with nothing to say */
 
 /* the voice loaded */
 static char s_have[8];
@@ -296,6 +297,7 @@ static void tts_task(void *arg)
     bool spk_mine = false;
     for (;;) {
         char *t = NULL, code[8] = "";
+        bool prep = false;
         xSemaphoreTake(s_lock, portMAX_DELAY);
         if (s_len) {
             t = s_text;
@@ -304,8 +306,17 @@ static void tts_task(void *arg)
             snprintf(code, sizeof code, "%s", s_want);
             s_stop = false;
             s_speaking = true;
+        } else if (s_prep) {
+            snprintf(code, sizeof code, "%s", s_want);
+            prep = true;
         }
+        s_prep = false;
         xSemaphoreGive(s_lock);
+        if (prep) {                                     /* aos_hal_say_prepare() */
+            voice_load(code);
+            last = esp_timer_get_time();
+            continue;
+        }
         if (t) {
             int len = clean_text(t);
             if (voice_load(code)) speak(t, len, &spk_mine);
@@ -365,6 +376,32 @@ bool aos_hal_say_lang(const char *text, const char *lang)
         }
     }
     if (ok && !s_task &&
+        xTaskCreatePinnedToCoreWithCaps(tts_task, "tts", 12288, NULL, 3, &s_task, tskNO_AFFINITY,
+                                        MALLOC_CAP_SPIRAM) != pdPASS) {
+        s_task = NULL;
+        ok = false;
+    }
+    TaskHandle_t t = s_task;
+    xSemaphoreGive(s_lock);
+    if (ok && t) xTaskNotifyGive(t);
+    return ok;
+}
+
+/* The voice into memory ahead of the first word (2-3.5 s from the card):
+ * for a face that speaks on a tap. Again while it is in view keeps it
+ * there; IDLE_MS after the last call, or the last word, it goes. */
+bool aos_hal_say_prepare(const char *lang)
+{
+    char code[8];
+    if (!lang_code(lang, code, sizeof code) || !aos_hal_say_has(code)) return false;
+    if (!s_lock) s_lock = xSemaphoreCreateMutex();
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    bool ok = true;
+    if (!s_len) {
+        snprintf(s_want, sizeof s_want, "%s", code);
+        s_prep = true;
+    }
+    if (!s_task &&
         xTaskCreatePinnedToCoreWithCaps(tts_task, "tts", 12288, NULL, 3, &s_task, tskNO_AFFINITY,
                                         MALLOC_CAP_SPIRAM) != pdPASS) {
         s_task = NULL;
