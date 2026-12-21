@@ -249,13 +249,13 @@ def shot_name(url):
 
 def new_items(store_items, prev_path):
     """What this release's catalogue has that the previous release's did not:
-    the watchfaces first, then the apps, each in the catalogue's order."""
+    the apps first, then the watchfaces, each in the catalogue's order."""
     if not prev_path:
         return []
     with open(prev_path, encoding="utf-8") as f:
         before = {i["id"] for i in json.load(f)["items"]}
     new = [i for i in store_items if i["id"] not in before]
-    return [i for i in new if i["kind"] == "face"] + [i for i in new if i["kind"] == "app"]
+    return [i for i in new if i["kind"] == "app"] + [i for i in new if i["kind"] == "face"]
 
 
 def new_html(items, release, title):
@@ -272,16 +272,25 @@ def new_html(items, release, title):
     out = [f'<section id="new" class="new-sec">',
            f'  <h2>New in {esc(release)}</h2>',
            f'  <p class="intro">{lead} <a href="{REPO}/releases/tag/{esc(release)}">The release notes</a>.</p>',
-           '  <ul class="faces new-list">']
-    for i in items:
-        name, about = en(i["name"]), en(i.get("about"))
-        shot = shot_name(i["shots"][0]) if i.get("shots") else ""
-        kind = "watchface" if i["kind"] == "face" else "app"
-        out.append(f'    <li><button type="button" class="face" data-id="{esc(i["id"])}">'
-                   f'<span class="watch"><img loading="lazy" src="shots/{esc(shot)}" width="368" height="448" '
-                   f'alt="The {esc(name)} {kind}"></span>'
-                   f'<b>{esc(name)}</b><span>{esc(about)}</span></button></li>')
-    out.append("  </ul>")
+           ]
+    groups = [("Apps", [x for x in items if x["kind"] == "app"]),
+              ("Watchfaces", [x for x in items if x["kind"] == "face"])]
+    both = all(g for _, g in groups)
+    for label, group in groups:
+        if not group:
+            continue
+        if both:
+            out.append(f'  <h3 class="sub">{label} · {len(group)}</h3>')
+        out.append('  <ul class="faces new-list">')
+        for i in group:
+            name, about = en(i["name"]), en(i.get("about"))
+            shot = shot_name(i["shots"][0]) if i.get("shots") else ""
+            kind = "watchface" if i["kind"] == "face" else "app"
+            out.append(f'    <li><button type="button" class="face" data-id="{esc(i["id"])}">'
+                       f'<span class="watch"><img loading="lazy" src="shots/{esc(shot)}" width="368" height="448" '
+                       f'alt="The {esc(name)} {kind}"></span>'
+                       f'<b>{esc(name)}</b><span>{esc(about)}</span></button></li>')
+        out.append("  </ul>")
     out.append("</section>")
     return "\n".join(out)
 
