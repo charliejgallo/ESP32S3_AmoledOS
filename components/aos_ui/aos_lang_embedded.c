@@ -14,6 +14,8 @@
 #include "aos_lang_embedded.h"
 
 static const char blob_en__sistema_lang[] =
+    "Esferas (memoria interna)\tWatchfaces (internal memory)\n"
+    "%.1f de %.1f MB  ·  %d esferas instaladas\t%.1f of %.1f MB  ·  %d watchfaces installed\n"
     "Compartir esta red\tShare this network\n"
     "Escaneá el QR con la cámara para conectarte\tScan the QR code with your camera to join\n"
     "No hay una red guardada\tNo network saved\n"
@@ -3480,6 +3482,8 @@ static const aos_lang_file_t files_en[] = {
 };
 
 static const char blob_de__sistema_lang[] =
+    "Esferas (memoria interna)\tZifferblätter (interner Speicher)\n"
+    "%.1f de %.1f MB  ·  %d esferas instaladas\t%.1f von %.1f MB  ·  %d Zifferblätter installiert\n"
     "Compartir esta red\tDieses Netz teilen\n"
     "Escaneá el QR con la cámara para conectarte\tScanne den QR-Code mit der Kamera, um dich zu verbinden\n"
     "No hay una red guardada\tKein Netz gespeichert\n"

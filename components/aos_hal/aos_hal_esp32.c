@@ -16,6 +16,7 @@
 
 #include "bsp/esp-bsp.h"
 #include "esp_vfs_fat.h"
+#include "esp_spiffs.h"
 
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -1239,6 +1240,20 @@ bool aos_hal_sd_usage(uint64_t *total_bytes, uint64_t *free_bytes)
         return false;
     }
     return esp_vfs_fat_info(BSP_SD_MOUNT_POINT, total_bytes, free_bytes) == ESP_OK;
+}
+
+bool aos_hal_flash_fs_usage(uint32_t *total_bytes, uint32_t *used_bytes)
+{
+    /* By the label the BSP mounted it with (see flash_has_room() in
+     * aos_dynapp.c: asked with NULL, SPIFFS finds nothing). A walk of
+     * SPIFFS's own counters: no file is opened. */
+    size_t total = 0, used = 0;
+    if (esp_spiffs_info(CONFIG_BSP_SPIFFS_PARTITION_LABEL, &total, &used) != ESP_OK) {
+        return false;
+    }
+    if (total_bytes) *total_bytes = (uint32_t)total;
+    if (used_bytes)  *used_bytes  = (uint32_t)used;
+    return true;
 }
 
 const char *aos_hal_path_sd_root(void)

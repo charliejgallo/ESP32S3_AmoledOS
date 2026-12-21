@@ -534,7 +534,7 @@ static esp_err_t status_handler(httpd_req_t *req)
     if (n > 1 && json[n - 1] == '}') {
         json[--n] = '\0';
     }
-    char extra[760];
+    char extra[840];
     char ssid[68] = "", peer[68] = "";
     if (aos_hal_net_state() == AOS_NET_CONNECTED) {
         json_escape(ssid, sizeof(ssid), aos_hal_net_ssid());
@@ -551,6 +551,9 @@ static esp_err_t status_handler(httpd_req_t *req)
     if (aos_hal_sd_present()) {
         aos_hal_sd_usage(&sd_total, &sd_free);
     }
+    /* the flash partition with the installed watchfaces (v0.24.0) */
+    uint32_t flash_total = 0, flash_used = 0;
+    aos_hal_flash_fs_usage(&flash_total, &flash_used);
     const char *app = aos_ui_current_app();
     char tz[48];
     json_escape(tz, sizeof(tz), aos_hal_timezone_get());
@@ -570,6 +573,7 @@ static esp_err_t status_handler(httpd_req_t *req)
              ",\"ssid\":\"%s\",\"rssi\":%d,\"ip\":\"%s\",\"wifi_on\":%s,"
              "\"ap\":%s,\"ap_ip\":\"%s\",\"bt\":\"%s\",\"bt_peer\":\"%s\","
              "\"phone_batt\":%d,\"exec\":%u,\"sd_total\":%llu,\"sd_free\":%llu,"
+             "\"flash_total\":%u,\"flash_used\":%u,"
              "\"steps\":%u,\"steps_goal\":%u,\"name\":\"%s\","
              "\"app\":\"%s\",\"time_ok\":%s,\"tz\":\"%s\",\"now\":%lld,"
              "\"touch_cal\":%s,\"cal_ax\":%.4f,\"cal_bx\":%.2f,"
@@ -585,6 +589,7 @@ static esp_err_t status_handler(httpd_req_t *req)
              peer, phone,
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_EXEC),
              (unsigned long long)sd_total, (unsigned long long)sd_free,
+             (unsigned)flash_total, (unsigned)flash_used,
              (unsigned)steps.today, (unsigned)steps.goal, aos_hal_device_name(),
              app ? app : "",
              aos_hal_time_is_valid() ? "true" : "false", tz,

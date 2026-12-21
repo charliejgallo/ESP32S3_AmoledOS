@@ -128,7 +128,7 @@ const TX = {
     abi: "Esta tienda es para otra versión del firmware (apps ABI %s, el reloj %s): actualizá el reloj primero, en Ajustes → Actualizar.",
     sin_tarjeta: "El reloj no tiene tarjeta: la tienda guarda ahí las apps.",
     fuente: "Fuente de prueba: %s",
-    fallo: "No se pudo: %s", hecho: "%s quedó instalada.", sin_red: "El reloj no contesta",
+    fallo: "No se pudo: %s", sin_lugar: "No hay lugar en la memoria del reloj para más esferas: quitá alguna que no uses (cada una tiene Quitar en su ficha). %s", hecho: "%s quedó instalada.", sin_red: "El reloj no contesta",
     archivos: "Archivos", tamano: "%s", nada: "Nada con ese filtro.", esfera: "Esfera",
     no_publicado: "La última versión publicada todavía no trae tienda (llega con v0.18.0)."
   },
@@ -146,7 +146,7 @@ const TX = {
     abi: "This store is for another firmware (apps ABI %s, the watch's %s): update the watch first, in Settings → Update.",
     sin_tarjeta: "The watch has no card: the store keeps the apps there.",
     fuente: "Test source: %s",
-    fallo: "It failed: %s", hecho: "%s is installed.", sin_red: "The watch does not answer",
+    fallo: "It failed: %s", sin_lugar: "There is no room left in the watch's memory for more watchfaces: remove one you do not use (each has Remove on its page). %s", hecho: "%s is installed.", sin_red: "The watch does not answer",
     archivos: "Files", tamano: "%s", nada: "Nothing with that filter.", esfera: "Watchface",
     no_publicado: "The latest published version has no store yet (it comes with v0.18.0)."
   },
@@ -164,7 +164,7 @@ const TX = {
     abi: "Dieser Store ist für eine andere Firmware (Apps-ABI %s, die Uhr %s): zuerst die Uhr aktualisieren, unter Einstellungen → Aktualisieren.",
     sin_tarjeta: "Die Uhr hat keine Karte: der Store legt die Apps dort ab.",
     fuente: "Testquelle: %s",
-    fallo: "Fehlgeschlagen: %s", hecho: "%s ist installiert.", sin_red: "Die Uhr antwortet nicht",
+    fallo: "Fehlgeschlagen: %s", sin_lugar: "Im Speicher der Uhr ist kein Platz für weitere Zifferblätter: entferne eines, das du nicht nutzt (jedes hat Entfernen auf seiner Seite). %s", hecho: "%s ist installiert.", sin_red: "Die Uhr antwortet nicht",
     archivos: "Dateien", tamano: "%s", nada: "Nichts mit diesem Filter.", esfera: "Zifferblatt",
     no_publicado: "Die neueste Version hat noch keinen Store (er kommt mit v0.18.0)."
   }
@@ -297,7 +297,11 @@ function pintarAvisos() {
           null, null, pct);
   }
   if (st.busy && st.job === "verify") aviso("", esc(tx("verificando")), null, null, 100 * st.index / Math.max(1, st.count));
-  if (!st.busy && !st.last_ok && st.last) aviso("rojo", esc(tx("fallo", st.last)));
+  if (!st.busy && !st.last_ok && st.last) {
+    /* aos_store.c's own words for a face that does not fit in the flash */
+    const m = st.last.match(/no room in the flash for watchfaces \((.*)\)/);
+    aviso("rojo", esc(m ? tx("sin_lugar", m[1]) : tx("fallo", st.last)));
+  }
   if (st.restart) aviso("verde", esc(tx("reiniciar_txt")), tx("reiniciar"), reiniciar);
   if (cat && !st.busy) {
     const upd = cat.items.filter(i => estadoDe(i) === "update");

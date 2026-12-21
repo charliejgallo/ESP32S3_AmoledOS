@@ -32,12 +32,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <dirent.h>
 #ifdef AOS_SIM
 #include <stdlib.h>          /* getenv and atoi, only for the audit hooks */
 #endif
 #ifndef AOS_SIM
 #include "esp_heap_caps.h"
 #include "aos_dynapp.h"
+#else
+#define AOS_FACES_DIR "/spiffs/faces"   /* not there in the simulator: 0 counted */
 #endif
 
 /* What the Battery and Diagnostics pages refresh. Kept apart so closing
@@ -3207,6 +3210,42 @@ static void build_about(lv_obj_t *p)
         snprintf(buf, sizeof(buf), _("%.1f de %.1f GB  ·  %d apps"),
                  (double)(total - libre) / 1e9, (double)total / 1e9, aos_ui_app_count());
         aos_label(c2, buf, aos_font_small, AOS_C_DIM);
+    }
+
+    /* The flash's own partition, where the installed watchfaces live: it
+     * fills up apart from the card, and a face that does not fit is not
+     * installed (aos_dynapp.c keeps a reserve). Same look as the card's. */
+    uint32_t f_total = 0, f_used = 0;
+    if (aos_hal_flash_fs_usage(&f_total, &f_used) && f_total) {
+        lv_obj_t *c4 = card(p);
+        lv_obj_set_style_pad_all(c4, 14, 0);
+        lv_obj_set_style_pad_row(c4, 6, 0);
+        aos_label(c4, _("Esferas (memoria interna)"), aos_font_small, AOS_C_TEXT);
+        lv_obj_t *bar = lv_bar_create(c4);
+        lv_obj_set_size(bar, lv_pct(100), 8);
+        lv_bar_set_range(bar, 0, 1000);
+        lv_bar_set_value(bar, (int32_t)((uint64_t)f_used * 1000 / f_total), LV_ANIM_OFF);
+        lv_obj_set_style_bg_color(bar, lv_color_hex(0x3A3A3C), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(bar, f_used > f_total / 10 * 8 ? AOS_C_ORANGE : AOS_C_ACCENT,
+                                  LV_PART_INDICATOR);
+        int modules = 0;
+        DIR *d = opendir(AOS_FACES_DIR);
+        if (d) {
+            struct dirent *e;
+            while ((e = readdir(d)) != NULL) {
+                size_t n = strlen(e->d_name);
+                if (strncmp(e->d_name, "face_", 5) == 0 && n > 3 && strcmp(e->d_name + n - 3, ".so") == 0) {
+                    modules++;
+                }
+            }
+            closedir(d);
+        }
+        snprintf(buf, sizeof(buf), _("%.1f de %.1f MB  ·  %d esferas instaladas"),
+                 (double)f_used / 1e6, (double)f_total / 1e6, modules);
+        /* German runs past the card: it wraps */
+        lv_obj_t *line = aos_label(c4, buf, aos_font_small, AOS_C_DIM);
+        lv_obj_set_width(line, lv_pct(100));
+        lv_label_set_long_mode(line, LV_LABEL_LONG_MODE_WRAP);
     }
 
     lv_obj_t *c3 = card(p);

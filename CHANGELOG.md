@@ -9,6 +9,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   saved network's name and a QR a phone's camera joins it with. The firmware
   draws it, so the password never reaches an app; card apps can open it with
   `aos_ui_wifi_share_open()`. Tried with a phone on the watch.
+- **The watchfaces' flash, in sight.** Settings → About shows how full the
+  internal partition with the installed watchfaces is (on Charlie's watch,
+  1.6 of 4.8 MB for 36 faces), the portal's Home too, and the Store says so
+  plainly when a face would not fit, instead of failing halfway:
+  `aos_hal_flash_fs_usage()`.
 - **Three apps:** Reloj de ajedrez (a chess clock for two across a table,
   with increment, delay and an hourglass), Hábitos (habits, weight or mood,
   with its portal page) and QR (your Wi-Fi, contact and links as codes to

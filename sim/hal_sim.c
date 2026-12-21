@@ -603,6 +603,14 @@ bool aos_hal_sd_release(void) { return false; }   /* nothing to lend in the simu
 bool aos_hal_sd_reclaim(void) { return true; }
 void aos_hal_sd_mark_mounted(bool mounted) { (void)mounted; }
 
+/* The board's 5 MB SPIFFS partition holds about 4.8 MB; a made-up use. */
+bool aos_hal_flash_fs_usage(uint32_t *total_bytes, uint32_t *used_bytes)
+{
+    if (total_bytes) *total_bytes = 4816896u;
+    if (used_bytes)  *used_bytes  = 1650000u;
+    return true;
+}
+
 bool aos_hal_sd_usage(uint64_t *total_bytes, uint64_t *free_bytes)
 {
     if (total_bytes) *total_bytes = 32ULL * 1024 * 1024 * 1024;

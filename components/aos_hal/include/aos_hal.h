@@ -530,6 +530,12 @@ const char *aos_hal_path_menu(void);
 bool aos_hal_sd_present(void);
 bool aos_hal_sd_usage(uint64_t *total_bytes, uint64_t *free_bytes);
 
+/* The internal flash's file system, the SPIFFS partition where the installed
+ * watchfaces live (with their pages and the portal's own files): what it holds
+ * in all and what is used. Settings > About and /api/status show it, and the
+ * Store checks it before writing a face. (v0.24.0) */
+bool aos_hal_flash_fs_usage(uint32_t *total_bytes, uint32_t *used_bytes);
+
 /* -------------------------------------------------------------------------- */
 /* Persistent settings (NVS on the board, a file in the simulator)             */
 /* -------------------------------------------------------------------------- */

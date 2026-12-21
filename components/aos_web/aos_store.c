@@ -549,12 +549,65 @@ static void job_refresh(void)
     finish(true, "catalogue: %u B in %u ms", (unsigned)st.st_size, (unsigned)(aos_hal_uptime_ms() - t0));
 }
 
+/* What writing this item's faces would add to the flash, against what the
+ * partition still has (v0.24.0). SPIFFS slows down and then fails near full
+ * (it needs free blocks to collect), so a margin stays; and a face that did
+ * not fit used to fail halfway through, with a file cut short. Pieces
+ * already there by their receipt cost nothing, and a replaced file frees
+ * its old size. */
+#define STORE_FLASH_MARGIN (256 * 1024)
+
+static bool flash_room_for_item(uint32_t *need_kb, uint32_t *free_kb)
+{
+    uint32_t need = 0, freed = 0;
+    for (int i = 0; i < s_count; i++) {
+        piece_t *p = &s_pieces[i];
+        char path[96];
+        where_t where;
+        if (!dest_path(p->dest, path, sizeof path, &where) || where != W_FLASH) {
+            continue;
+        }
+        struct stat st;
+        bool there = stat(path, &st) == 0;
+        lock();
+        receipt_t *r = receipt_find(p->dest);
+        bool same = r && strcmp(r->sha, p->sha) == 0 && r->size == p->size;
+        unlock();
+        if (same && there && (uint32_t)st.st_size == p->size) {
+            continue;
+        }
+        need += p->size;
+        if (there) {
+            freed += (uint32_t)st.st_size;
+        }
+    }
+    if (!need) {
+        return true;
+    }
+    uint32_t total = 0, used = 0;
+    if (!aos_hal_flash_fs_usage(&total, &used)) {
+        return true;    /* cannot tell: let SPIFFS say it */
+    }
+    uint32_t avail = total > used + STORE_FLASH_MARGIN ? total - used - STORE_FLASH_MARGIN : 0;
+    avail += freed;
+    *need_kb = (need + 1023) / 1024;
+    *free_kb = avail / 1024;
+    return need <= avail;
+}
+
 static void job_install(void)
 {
     aos_fetch_clock();
     uint64_t t0 = aos_hal_uptime_ms();
     uint32_t bytes = 0;
     int fetched = 0;
+    uint32_t need_kb = 0, free_kb = 0;
+    if (!flash_room_for_item(&need_kb, &free_kb)) {
+        /* "no room in the flash" is what tienda.html looks for */
+        finish(false, "%s: no room in the flash for watchfaces (%u KB needed, %u KB free)",
+               s_item, (unsigned)need_kb, (unsigned)free_kb);
+        return;
+    }
     for (int i = 0; i < s_count; i++) {
         if (s_cancel) {
             finish(false, "%s: cancelled", s_item);

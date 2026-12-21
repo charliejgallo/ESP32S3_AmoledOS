@@ -98,6 +98,10 @@
         <dt>microSD</dt><dd id="mem-sd">-</dd>
       </dl>
       <div class="medidor"><i id="sd-barra"></i></div>
+      <dl class="datos">
+        <dt data-t="l_esferas">Esferas (flash)</dt><dd id="mem-flash">-</dd>
+      </dl>
+      <div class="medidor"><i id="flash-barra"></i></div>
     </div>
 
     <div class="tarjeta">
@@ -144,7 +148,7 @@ const TR = {
     h_bateria: "Battery", l_estado: "State", l_tension: "Voltage", l_temp: "Temperature",
     l_consumo: "Drain", l_ciclos: "Cycles",
     h_red: "Network", l_ip: "Address", l_senal: "Signal", l_ap: "Access point", l_telefono: "Phone",
-    h_memoria: "Memory", l_interna: "Internal RAM", l_ejec: "Executable",
+    h_memoria: "Memory", l_interna: "Internal RAM", l_ejec: "Executable", l_esferas: "Watchfaces (flash)",
     h_sistema: "System", l_version: "Version", l_placa: "Board", l_ranura: "Slot",
     l_encendido: "Up for", l_arranque: "Last boot", l_cpu: "CPU", l_pantalla: "Screen",
     l_app: "Open app", l_esfera: "Watchface", l_hora: "Watch time",
@@ -175,7 +179,7 @@ const TR = {
     h_bateria: "Akku", l_estado: "Zustand", l_tension: "Spannung", l_temp: "Temperatur",
     l_consumo: "Verbrauch", l_ciclos: "Zyklen",
     h_red: "Netz", l_ip: "Adresse", l_senal: "Signal", l_ap: "Zugangspunkt", l_telefono: "Telefon",
-    h_memoria: "Speicher", l_interna: "Interner RAM", l_ejec: "Ausfuehrbar",
+    h_memoria: "Speicher", l_interna: "Interner RAM", l_ejec: "Ausfuehrbar", l_esferas: "Zifferblaetter (Flash)",
     h_sistema: "System", l_version: "Version", l_placa: "Platine", l_ranura: "Slot",
     l_encendido: "Laeuft seit", l_arranque: "Letzter Start", l_cpu: "CPU", l_pantalla: "Bildschirm",
     l_app: "Offene App", l_esfera: "Zifferblatt", l_hora: "Uhrzeit",
@@ -276,6 +280,17 @@ function pintar(s) {
   } else {
     txt("mem-sd", s.sd ? "?" : t("sin_tarjeta"));
     $("sd-barra").style.width = "0";
+  }
+
+  /* The flash partition with the installed watchfaces: the Store does
+     not write a face there when it would not fit. */
+  if (s.flash_total) {
+    txt("mem-flash", aos.humano(s.flash_total - s.flash_used) + " " + t("libre") + " " + t("de") + " " + aos.humano(s.flash_total));
+    const usado = s.flash_used / s.flash_total * 100;
+    $("flash-barra").style.width = usado.toFixed(1) + "%";
+    $("flash-barra").className = usado > 90 ? "mal" : usado > 80 ? "ojo" : "";
+  } else {
+    txt("mem-flash", "?");
   }
 
   /* Sistema */

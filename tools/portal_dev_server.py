@@ -708,6 +708,7 @@ class Handler(BaseHTTPRequestHandler):
                 "battery": 76, "heap": 41 * 1024, "psram": 7860 * 1024,
                 "exec": 121 * 1024,
                 "sd": True, "sd_total": 31914983424, "sd_free": 29817110528,
+                "flash_total": 4816896, "flash_used": 1650000,
                 "board": "v2 (CO5300 + CST816)", "slot": "ota_1", "trial": False,
                 "vbat": 3.987, "vbus": 5.16, "charging": True, "usb": True,
                 "charge_state": "cc", "charge_ma": 150, "charge_target_mv": 4100,
