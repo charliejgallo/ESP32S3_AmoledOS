@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Fútbol</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Football face (docs/FACES.md). It writes one thing,
+     face_futbol.cfg in dir=faces, key=value lines:
+       local=#rrggbb  local2=#rrggbb  local_d=liso|rayas|franja|banda|mitades
+       visita=#rrggbb visita2=#rrggbb visita_d=...      the two shirts
+       cancha=dia|noche          by day, or at night under floodlights
+       arquero=0|1               a keeper in each goal
+       sonido=0|1                kicks, posts and the crowd
+       relator=0|1               the commentator's shout (a voice on the card)
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview draws the pitch, the scoreboard and
+     the shirts as face_futbol.c does, at half size. -->
+<style>
+  [hidden] { display: none !important; }
+  .ff-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .ff-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .ff-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .ff-ajustes { width: 100%; }
+  .ff-ajustes label.t { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .ff-ajustes select { width: 100%; box-sizing: border-box; }
+  .ff-equipo { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: center; }
+  .ff-equipo input[type=color] { width: 40px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .ff-camisetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; margin-top: 6px; }
+  .ff-cam { padding: 4px; border-radius: 10px; border: 1px solid #2c2c31; background: #141418; cursor: pointer; }
+  .ff-cam canvas { width: 36px; height: 36px; display: block; margin: auto; }
+  .ff-check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .ff-check input { accent-color: var(--accent); margin-top: 3px; }
+  .ff-nota { color: var(--dim); font-size: 13px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Fútbol</h1></div>
+  <p class="sub" data-t="bajada">La cancha vista de arriba, con la hora en el tablero del estadio: las horas son
+  los goles del local y los minutos los del visitante. Un toque patea la pelota lejos del dedo (cuanto más cerca,
+  más fuerte), inclinar el reloj la hace rodar, y si entra en un arco el tablero grita el gol.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="ff-arriba">
+      <canvas id="previa" class="ff-previa" width="368" height="448"></canvas>
+      <div class="ff-ajustes">
+        <label class="t" data-t="l_local">El local (ataca hacia arriba)</label>
+        <div class="ff-equipo">
+          <input type="color" id="local"><input type="color" id="local2">
+          <select id="local_d"></select>
+        </div>
+        <div class="ff-camisetas" id="cam_local"></div>
+
+        <label class="t" data-t="l_visita">El visitante</label>
+        <div class="ff-equipo">
+          <input type="color" id="visita"><input type="color" id="visita2">
+          <select id="visita_d"></select>
+        </div>
+        <div class="ff-camisetas" id="cam_visita"></div>
+
+        <label class="t" for="cancha" data-t="l_cancha">La cancha</label>
+        <select id="cancha">
+          <option value="dia" data-t="o_dia">De día</option>
+          <option value="noche" data-t="o_noche">De noche, con las luces del estadio</option>
+        </select>
+
+        <div class="ff-check"><input type="checkbox" id="arquero"><span data-t="g_arquero">Arqueros: uno en cada
+        arco, que va de palo a palo mientras la pelota está en juego</span></div>
+        <div class="ff-check"><input type="checkbox" id="sonido"><span data-t="g_sonido">Sonido: la patada, el
+        palo y la hinchada en el gol</span></div>
+        <div class="ff-check"><input type="checkbox" id="relator"><span data-t="g_relator">Relator: el reloj grita
+        el gol con su voz</span></div>
+        <p class="ff-nota" data-t="nota_relator">El relator necesita una voz en la tarjeta (/tts, desde v0.25.0);
+        sin ella no dice nada.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Football",
+    bajada: "The pitch seen from above, with the time on the stadium's scoreboard: the hours are the home side's goals and the minutes the visitors'. A tap kicks the ball away from the finger (the nearer, the harder), tilting the watch rolls it, and when it goes into a goal the scoreboard shouts it.",
+    l_local: "The home side (attacks upwards)", l_visita: "The visitors", l_cancha: "The pitch",
+    o_dia: "By day", o_noche: "At night, under the floodlights",
+    d_liso: "Plain", d_rayas: "Stripes", d_franja: "A band across", d_banda: "A sash", d_mitades: "Halves",
+    g_arquero: "Keepers: one in each goal, walking from post to post while the ball is in play",
+    g_sonido: "Sound: the kick, the post and the crowd at a goal",
+    g_relator: "Commentator: the watch shouts the goal with its voice",
+    nota_relator: "The commentator needs a voice on the card (/tts, from v0.25.0); without one it says nothing.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Fußball",
+    bajada: "Das Spielfeld von oben, die Uhrzeit auf der Anzeigetafel des Stadions: die Stunden sind die Tore der Heimmannschaft, die Minuten die der Gäste. Ein Tippen schießt den Ball vom Finger weg (je näher, desto fester), Neigen der Uhr lässt ihn rollen, und geht er ins Tor, ruft es die Anzeigetafel.",
+    l_local: "Die Heimmannschaft (spielt nach oben)", l_visita: "Die Gäste", l_cancha: "Das Spielfeld",
+    o_dia: "Bei Tag", o_noche: "Bei Nacht, unter Flutlicht",
+    d_liso: "Einfarbig", d_rayas: "Streifen", d_franja: "Querstreifen", d_banda: "Schärpe", d_mitades: "Hälften",
+    g_arquero: "Torhüter: einer in jedem Tor, der von Pfosten zu Pfosten geht, solange der Ball im Spiel ist",
+    g_sonido: "Ton: der Schuss, der Pfosten und die Fans beim Tor",
+    g_relator: "Kommentator: die Uhr ruft das Tor mit ihrer Stimme",
+    nota_relator: "Der Kommentator braucht eine Stimme auf der Karte (/tts, ab v0.25.0); ohne sie sagt er nichts.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  d_liso: "Lisa", d_rayas: "A rayas", d_franja: "Con franja", d_banda: "Con banda", d_mitades: "A mitades",
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: "
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_futbol.cfg";    /* beside the face, in the flash */
+const DIBUJOS = ["liso", "rayas", "franja", "banda", "mitades"];
+/* shirts to pick from: two colours and a pattern, no club's name */
+const CAMISETAS = [
+  ["#6cace4", "#ffffff", "rayas"],  ["#d62828", "#ffffff", "liso"],   ["#0b3d91", "#f2c200", "franja"],
+  ["#ffffff", "#d62828", "banda"],  ["#111111", "#ffffff", "rayas"],  ["#1e8c3a", "#ffffff", "mitades"],
+  ["#f2d21b", "#1450a0", "liso"],   ["#8a1538", "#1c3f94", "rayas"],  ["#ff7a1a", "#111111", "liso"],
+  ["#ffffff", "#111111", "liso"],   ["#d62828", "#111111", "rayas"],  ["#1c3f94", "#ffffff", "mitades"]
+];
+let cfg = {
+  local: "#6cace4", local2: "#ffffff", local_d: "rayas",
+  visita: "#d62828", visita2: "#ffffff", visita_d: "liso",
+  cancha: "dia", arquero: false, sonido: true, relator: true
+};
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return ["local", "local2", "local_d", "visita", "visita2", "visita_d", "cancha"]
+           .map((k) => k + "=" + cfg[k]).join("\n") +
+         "\narquero=" + (cfg.arquero ? 1 : 0) + "\nsonido=" + (cfg.sonido ? 1 : 0) +
+         "\nrelator=" + (cfg.relator ? 1 : 0) + "\n";
+}
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["local", "local2", "visita", "visita2"]) {
+    const v = (leido[k] || "").toLowerCase();
+    if (HEX.test(v)) cfg[k] = v;
+  }
+  for (const k of ["local_d", "visita_d"]) if (DIBUJOS.includes(leido[k])) cfg[k] = leido[k];
+  if (leido.cancha === "noche" || leido.cancha === "dia") cfg.cancha = leido.cancha;
+  for (const k of ["arquero", "sonido", "relator"]) if (k in leido) cfg[k] = leido[k] === "1";
+  pintar();
+}
+
+function pintar() {
+  for (const k of ["local", "local2", "local_d", "visita", "visita2", "visita_d", "cancha"]) $(k).value = cfg[k];
+  for (const k of ["arquero", "sonido", "relator"]) $(k).checked = cfg[k];
+  previa();
+}
+
+/* ------------------------------------------------------------ drawing -- */
+
+/* the shirt of face_futbol.c (shirt_in, shirt_second), u and v in -0.5..0.5 */
+function camisetaDentro(u, v) {
+  const au = Math.abs(u);
+  if (v < -0.46 || v > 0.46) return false;
+  if (u * u + (v + 0.5) * (v + 0.5) < 0.13 * 0.13) return false;
+  if (au < 0.30 && v > -0.42) return true;
+  if (v < -0.42 + (au - 0.30) * 0.5) return false;
+  return au < 0.50 && v < -0.10 + (au - 0.30) * 0.6;
+}
+function camisetaSegundo(d, u, v) {
+  const au = Math.abs(u);
+  switch (d) {
+    case "rayas": return (Math.floor((u + 0.5) / 0.12) & 1) === 1;
+    case "franja": return v > -0.08 && v < 0.12 && au < 0.30;
+    case "banda": return Math.abs(u + v * 0.95) < 0.11;
+    case "mitades": return u > 0;
+    default: return au >= 0.43 && v < -0.24 + (au - 0.30) * 0.6;
+  }
+}
+function camiseta(ctx, x0, y0, size, c1, c2, d) {
+  const img = ctx.getImageData(x0, y0, size, size), p = img.data;
+  const a = rgb(c1), b = rgb(c2);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let n = 0, s = 0;
+      for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 3; sx++) {
+        const u = (x + (sx + 0.5) / 3) / size - 0.5, v = (y + (sy + 0.5) / 3) / size - 0.5;
+        if (camisetaDentro(u, v)) { n++; if (camisetaSegundo(d, u, v)) s++; }
+      }
+      if (!n) continue;
+      const k = s / n, al = n / 9, i = (y * size + x) * 4;
+      /* over what is there, transparent or not */
+      const fondo = p[i + 3] / 255, sale = al + fondo * (1 - al);
+      for (let c = 0; c < 3; c++) {
+        p[i + c] = ((a[c] * (1 - k) + b[c] * k) * al + p[i + c] * fondo * (1 - al)) / sale;
+      }
+      p[i + 3] = sale * 255;
+    }
+  }
+  ctx.putImageData(img, x0, y0);
+}
+function rgb(h) {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+/* the face lit, at its 368x448, with the ball resting near the bottom box */
+function previa() {
+  const W = 368, H = 448, GT = 124, GB = 424, MID = 274, CX = 184;
+  const ctx = $("previa").getContext("2d");
+  const noche = cfg.cancha === "noche";
+  /* the stands */
+  ctx.fillStyle = noche ? "#18191d" : "#3a3d45";
+  ctx.fillRect(0, 0, W, 100);
+  let s = 0x5eed5;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; };
+  const gente = [cfg.local, cfg.local2, cfg.visita, cfg.visita2];
+  for (let y = 3; y < 92; y += 6) for (let x = 2; x < W - 2; x += 4) {
+    const r = rnd();
+    if ((r & 7) < 2) continue;
+    let k = (r >>> 3) & 7;
+    const c = k < 4 ? gente[(x < W / 2 ? 0 : 2) + (k & 1)] : ["#e8e4da", "#2a2a30", "#c89a78", "#8a6248"][k - 4];
+    ctx.globalAlpha = (noche ? 0.42 : 1) * (0.62 + 0.38 * ((r >>> 8) & 255) / 255);
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = cfg.local; ctx.fillRect(0, 94, W / 2, 6);
+  ctx.fillStyle = cfg.visita; ctx.fillRect(W / 2, 94, W / 2, 6);
+  /* the grass */
+  for (let i = -2; i < 16; i++) {
+    const y0 = GT + i * (GB - GT) / 14;
+    ctx.fillStyle = (i & 1) ? "#428a34" : "#4e9c3e";
+    ctx.fillRect(0, Math.max(100, y0), W, (GB - GT) / 14 + 1);
+  }
+  if (noche) {
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(0, 100, W, H - 100);
+    for (const [x, y] of [[-40, 40], [W + 40, 40], [-40, H + 30], [W + 40, H + 30]]) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 330);
+      g.addColorStop(0, "rgba(255,255,240,0.32)");
+      g.addColorStop(1, "rgba(255,255,240,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 100, W, H - 100);
+    }
+  }
+  /* the lines */
+  ctx.strokeStyle = "rgba(246,248,240,0.86)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, GT, 296, GB - GT);
+  ctx.beginPath(); ctx.moveTo(36, MID); ctx.lineTo(332, MID); ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX, MID, 38, 0, 6.283); ctx.stroke();
+  for (const [gy, d] of [[GT, 1], [GB, -1]]) {
+    ctx.strokeRect(CX - 110, Math.min(gy, gy + d * 60), 220, 60);
+    ctx.strokeRect(CX - 62, Math.min(gy, gy + d * 20), 124, 20);
+    ctx.beginPath();
+    const a = Math.acos(18 / 32);
+    if (d > 0) ctx.arc(CX, gy + 42, 32, a, Math.PI - a); else ctx.arc(CX, gy - 42, 32, Math.PI + a, -a);
+    ctx.stroke();
+    /* the net */
+    const y0 = d > 0 ? gy - 22 : gy;
+    ctx.fillStyle = "rgba(232,232,236,0.3)";
+    for (let x = 136; x < 232; x += 5) ctx.fillRect(x, y0, 1, 22);
+    for (let y = y0; y < y0 + 22; y += 5) ctx.fillRect(136, y, 96, 1);
+    ctx.fillStyle = "#f6f6f6";
+    ctx.fillRect(136, gy - 1, 96, 3);
+  }
+  /* the keepers */
+  if (cfg.arquero) {
+    for (const [ky, c, x] of [[GT + 12, "#f2d21b", 160], [GB - 12, "#ff7a1a", 205]]) {
+      ctx.fillStyle = c;
+      ctx.fillRect(x - 13, ky - 2, 26, 5);
+      ctx.beginPath(); ctx.ellipse(x, ky, 9.5, 6, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "#eef0ec";
+      ctx.beginPath(); ctx.arc(x - 14, ky, 3.4, 0, 6.283); ctx.arc(x + 14, ky, 3.4, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "#342216";
+      ctx.beginPath(); ctx.arc(x, ky, 4.4, 0, 6.283); ctx.fill();
+    }
+  }
+  /* the ball and its shadow */
+  const bx = 214, by = 318;
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath(); ctx.arc(bx + 5, by + 6, 10, 0, 6.283); ctx.fill();
+  const g = ctx.createRadialGradient(bx - 4, by - 5, 1, bx, by, 11);
+  g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#9a9a9a");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(bx, by, 10, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#222";
+  ctx.beginPath(); ctx.arc(bx + 1, by - 1, 3.2, 0, 6.283); ctx.arc(bx - 6, by + 4, 2.4, 0, 6.283); ctx.fill();
+  /* the scoreboard */
+  ctx.fillStyle = "#0c0c0f"; ctx.strokeStyle = "#4e505a"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(51, 9, 266, 82, 12); ctx.fill(); ctx.stroke();
+  camiseta(ctx, 60, 26, 36, cfg.local, cfg.local2, cfg.local_d);
+  camiseta(ctx, 272, 26, 36, cfg.visita, cfg.visita2, cfg.visita_d);
+  const ahora = new Date();
+  ctx.fillStyle = "#ffc440";
+  ctx.font = "bold 46px sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right"; ctx.fillText(String(ahora.getHours()), CX - 14, 44);
+  ctx.textAlign = "left"; ctx.fillText(String(ahora.getMinutes()).padStart(2, "0"), CX + 14, 44);
+  ctx.fillRect(CX - 7, 40, 14, 5);
+}
+
+/* ------------------------------------------------------------- inputs -- */
+
+function opciones() {
+  for (const k of ["local_d", "visita_d"]) {
+    const sel = $(k);
+    sel.innerHTML = "";
+    for (const d of DIBUJOS) {
+      const o = document.createElement("option");
+      o.value = d;
+      o.textContent = tx("d_" + d);
+      sel.appendChild(o);
+    }
+  }
+  for (const lado of ["local", "visita"]) {
+    const caja = $("cam_" + lado);
+    caja.innerHTML = "";
+    for (const [c1, c2, d] of CAMISETAS) {
+      const b = document.createElement("button");
+      b.className = "ff-cam";
+      b.title = tx("d_" + d);
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 36;
+      b.appendChild(cv);
+      camiseta(cv.getContext("2d"), 0, 0, 36, c1, c2, d);
+      b.onclick = () => { cfg[lado] = c1; cfg[lado + "2"] = c2; cfg[lado + "_d"] = d; pintar(); };
+      caja.appendChild(b);
+    }
+  }
+}
+
+for (const k of ["local", "local2", "visita", "visita2"]) $(k).oninput = () => { cfg[k] = $(k).value; previa(); };
+for (const k of ["local_d", "visita_d", "cancha"]) $(k).onchange = () => { cfg[k] = $(k).value; previa(); };
+for (const k of ["arquero", "sonido", "relator"]) $(k).onchange = () => { cfg[k] = $(k).checked; previa(); };
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+aos.init(TR).then(async () => {
+  opciones();
+  await leerCfg();
+});
+</script>
+</body>
+</html>

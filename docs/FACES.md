@@ -71,6 +71,7 @@ in `faces/face_hello`.
 | **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
 | **Generative art** (`face.generativo`) | the time over figures that draw themselves and change as it goes | Five styles: **spirograph**, hypotrochoids and epitrochoids traced by a pen, the next starting over the old one as it fades; **Lissajous**, two sines whose frequencies come from the time (1, 2 or 3 across as the hours go round, that plus one plus the quarter of the hour down), turning slowly, its trail as long as the figure; **fractal**, a slow dive into the Mandelbrot set, each view computed a few rows a frame from the middle out; **tree**, a fractal tree that grows a level at a time and blossoms; **flow**, threads left by particles on a field of smooth noise. Or all five taking turns. Every 30 s to 10 min (and on **a tap**) the drawing dissolves and a new one starts, with other parameters and, if it changes by itself, another palette. The style, seven palettes or "changing by itself", the speed and how often it renews on its page, `/face_generativo`. Dimmed, the last drawing very faint and still, the time in grey ([its README](../faces/face_generativo/README.md)). |
 | **Talking** (`face.hablada`) | the time very large, the hours above the minutes, with the day and the date, and said out loud at a tap | The first accessibility face. Each pair of digits about 140 px tall, white and cyan on black (Rubik Medium, in the `.so`). **A tap anywhere** says the time in the watch's language, as a person says it, with each language's rules: "Son las diez y cuarto", "Es la una y cinco", "It's a quarter past ten", "Es ist halb elf", "Il est midi et demi", "È l'una"; with 12 hours, the part of the day too ("de la tarde", "in the evening"); a second tap cuts it short. The voice (`aos_hal_say_lang()`, v0.25.0) is loaded ahead while the face is lit, so the tap is answered at once. **Without a voice** for the language (Portuguese has none, or the card has no `/tts`) it gives the time in tones as a minute repeater does, low for the hours, high for every five minutes, and a small line says the voice comes from the Store. The time by itself on every hour (not in do not disturb), the date after the time, 12 or 24 hours and four colour sets (normal, all yellow, all white, black on white) on its page, `/face_hablada`. Still: labels changed once a minute, no frames. Dimmed, the hours and the minutes in grey ([its README](../faces/face_hablada/README.md)). |
+| **Football** (`face.futbol`) | a pitch seen from above, the time on the stadium's scoreboard: the hours the home side's goals, the minutes the visitors' ("10 - 25" at 10:25), the two shirts and the date | **A tap kicks the ball** away from the finger, harder the nearer; **tilting the watch rolls it**, against the grass, off the boards and the posts; level is however the watch is held when the screen lights, so it works on the wrist and in the hand. In a goal "¡GOL!" blinks on the scoreboard in the watch's language, the crowd roars on the speaker and, with a voice on the card (v0.25.0), the watch shouts it; then the ball goes back to the centre spot. The two shirts (two colours and a pattern each), the pitch by day or at night under floodlights, a keeper walking in each goal, the sound and the commentator on its page, `/face_futbol`. The pitch is drawn once into a buffer; a frame sends only the ball's, a keeper's or the scoreboard's rows, and with everything still nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_futbol/README.md)). |
 
 ### Home's list
 
@@ -342,6 +343,21 @@ when it is made, when the screen lights and every 10 s while it is lit. It
 keeps nothing in the NVS. The phrases are rules in `hablada_phrase.h`, not
 catalogue strings, tested for every minute of the day in the five languages
 by `faces/face_hablada/test/phrase_check.c`.
+### Football's file
+
+<img src="img/face-futbol-variantes.png" width="760" alt="Football: a goal, the night pitch with the keepers, other shirts, and dimmed">
+
+Football's settings are `face_futbol.cfg` beside the face, `key=value` lines
+written by its page: `local`, `local2`, `visita`, `visita2` (`#rrggbb`, each
+shirt's two colours), `local_d` and `visita_d` (`liso`, `rayas`, `franja`,
+`banda`, `mitades`), `cancha` (`dia`, `noche`), and `arquero`, `sonido` and
+`relator` (`0` or `1`); the face reads it when it is made, when the screen
+lights and every 10 s while it is lit. Without it, sky blue and white stripes
+against red, by day, no keepers, sound and commentator on. Where the ball was
+left is the preference `futbol_pos` (NVS), written when the face goes or the
+screen dims. The pitch, the stands and the scoreboard are a full-resolution
+buffer in PSRAM drawn once; the ball, the keepers and the nets are drawn over
+a copy of the rectangles that changed.
 
 ## Choosing one
 
