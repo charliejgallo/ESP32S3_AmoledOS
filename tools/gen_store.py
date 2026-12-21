@@ -110,6 +110,8 @@ def main():
     src = json.load(open(os.path.join(REPO, "store", "catalog.json"), encoding="utf-8"))
     apps_dump, faces_dump = sim_dump()
     tr = {"en": names("en"), "de": names("de")}
+    sysdoc = json.load(open(os.path.join(REPO, "store", "system.json"), encoding="utf-8"))
+    card_only = {e["code"] for e in sysdoc["items"] if e["kind"] == "lang"}
 
     if os.path.exists(a.out):
         shutil.rmtree(a.out)
@@ -121,12 +123,21 @@ def main():
         return {"dest": dest, "url": base + asset, "size": os.path.getsize(local), "sha256": sha256(local)}
 
     def langs(item_id):
-        out = []
+        """The item's catalogues: those of every watch (en, de), which go in
+        its "files", and those of the languages installed from the Store, by
+        code, which go in its "langs": the page adds a language's to "files"
+        only on a watch that has the language. A page older than v0.25.0
+        ignores the key, or it would offer an update of everything."""
+        out, extra = [], {}
         for code in sorted(os.listdir(a.lang)):
             p = os.path.join(a.lang, code, item_id + ".lang")
             if re.match(r"^[a-z]{2}$", code) and os.path.exists(p):
-                out.append(piece(p, "lang/%s/%s.lang" % (code, item_id), "lang-%s-%s.lang" % (code, item_id)))
-        return out
+                f = piece(p, "lang/%s/%s.lang" % (code, item_id), "lang-%s-%s.lang" % (code, item_id))
+                if code in card_only:
+                    extra[code] = f
+                else:
+                    out.append(f)
+        return out, extra
 
     def shots(prefix):
         found = sorted(glob.glob(os.path.join(REPO, "docs", "img", prefix + "*.png")))
@@ -152,14 +163,15 @@ def main():
             n = os.path.basename(pak)
             if re.match(r"^[a-z0-9_]+\.pak(\.\d+)?$", n):
                 files.append(piece(pak, "apps/" + n, n))
-        files += langs(e["id"])
+        own, extra = langs(e["id"])
+        files += own
         items.append({
             "kind": "app", "id": e["id"], "file": e["file"], "cat": e["cat"],
             "name": name3(d["name"]), "about": e["about"],
             "icon": base64.b64encode(bytes.fromhex(d["icon"])).decode(),
             "colors": [d["color_a"], d["color_b"]],
             "shots": shots(e["shots"]),
-            "size": sum(f["size"] for f in files), "files": files,
+            "size": sum(f["size"] for f in files), "files": files, "langs": extra,
         })
     for e in src["faces"]:
         so = os.path.join(a.apps, "faces", e["file"] + ".so")
@@ -171,19 +183,23 @@ def main():
         html = os.path.join(a.apps, "faces", e["file"] + ".html")
         if os.path.exists(html):
             files.append(piece(html, "faces/%s.html" % e["file"], e["file"] + ".html"))
-        files += langs(e["id"])
+        own, extra = langs(e["id"])
+        files += own
         items.append({
             "kind": "face", "id": e["id"], "file": e["file"], "cat": "esferas",
             "name": name3(d["name"]), "about": e["about"],
             "shots": shots(e["shots"])[:1],
-            "size": sum(f["size"] for f in files), "files": files,
+            "size": sum(f["size"] for f in files), "files": files, "langs": extra,
         })
 
     # The parts of the system (store/system.json, v0.25.0): the languages that
     # travel only on the card (their system catalogue, meta.txt and portal
-    # texts; each app's own .lang comes with the app) and the voices.
-    sysdoc = json.load(open(os.path.join(REPO, "store", "system.json"), encoding="utf-8"))
-    cats = list(src["cats"])
+    # texts; each app's own .lang comes with the app) and the voices. They go
+    # under a key of their own, "system", and not among "items": the page of
+    # v0.24.0 and before asks the watch about every piece of "items" and, if
+    # the watch does not know one of the places (tts/, web/), throws the whole
+    # answer away and shows everything as not installed.
+    system = []
     for e in sysdoc["items"]:
         files = []
         if e["kind"] == "lang":
@@ -207,15 +223,12 @@ def main():
                 missing.append("%s (its voice files)" % e["file"])
                 continue
             files = [piece(os.path.join(a.voices, f["asset"]), f["dest"], f["asset"]) for f in e["files"]]
-        items.append({
+        system.append({
             "kind": "system", "id": e["file"], "file": e["file"], "cat": sysdoc["cat"]["id"],
             "name": e["name"], "about": e["about"], "colors": e["colors"],
             "sys": e["kind"], "code": e["code"],
             "size": sum(f["size"] for f in files), "files": files,
         })
-    if any(i["kind"] == "system" for i in items):
-        cats.append(sysdoc["cat"])
-
     # what the card has that the catalogue does not describe
     listed = {e["file"] for e in src["apps"]} | {e["file"] for e in src["faces"]}
     loose = sorted({os.path.basename(p)[:-3] for p in glob.glob(os.path.join(a.apps, "*.so"))} - listed)
@@ -226,16 +239,18 @@ def main():
         "date": datetime.date.today().isoformat(),
         "abi": abi_version(),
         "repo": a.repo,
-        "cats": cats,
+        "cats": src["cats"],
         "items": items,
     }
+    if system:
+        cat["system"] = {"cat": sysdoc["cat"], "items": system}
     with open(os.path.join(a.out, "amoledos-store.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
-    total = sum(i["size"] for i in items)
+    pieces = [f for i in items + system for f in i["files"]] + [f for i in items for f in i["langs"].values()]
+    total = sum(f["size"] for f in pieces)
     print("%s: %d apps, %d watchfaces, %d parts of the system, %d files, %.1f MB; catalogue %d KB" % (
         a.out, sum(i["kind"] == "app" for i in items), sum(i["kind"] == "face" for i in items),
-        sum(i["kind"] == "system" for i in items),
-        sum(len(i["files"]) for i in items), total / 1e6,
+        len(system), len(pieces), total / 1e6,
         os.path.getsize(os.path.join(a.out, "amoledos-store.json")) // 1024))
     if missing:
         print("left out: " + ", ".join(missing))

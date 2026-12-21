@@ -1374,6 +1374,7 @@ typedef struct {
 
 static QueueHandle_t s_tone_queue;
 static volatile bool s_tone_open;       /* tone_task holds the codec */
+static volatile bool s_spk_wants;       /* spk_open() waits for tone_task to let it go */
 
 /* RAM audit (E1b): with AOS_AUDIT_PSRAM_STACKS the tone task gets its stack
  * in PSRAM: it only writes PCM to I2S and never touches flash. The http,
@@ -1407,7 +1408,8 @@ static void tone_task(void *arg)
         /* If the recorder asked for the codec, release it before anything
          * else. We get here promptly because rec_start pushes an empty note to
          * wake the queue. */
-        if ((s_mic_holds_codec || aos_hal_audio_is_playing()) && open) {
+        if (open && (s_mic_holds_codec || aos_hal_audio_is_playing() ||
+                     (s_spk_wants && uxQueueMessagesWaiting(s_tone_queue) == 0))) {
             esp_codec_dev_close(s_speaker);
             open = false;
             s_tone_open = false;
@@ -1497,8 +1499,9 @@ void aos_hal_beep(int freq_hz, int ms)
     if (freq_hz <= 0 || ms <= 0 || ms > 2000) {
         return;
     }
-    if (!s_tone_queue) {
-        return;             /* the HAL has not started yet */
+    if (!s_tone_queue || s_spk_wants) {
+        return;             /* the HAL has not started yet, or a streaming
+                             * sound is taking the speaker this very moment */
     }
 
     tone_note_t note = { (uint16_t)freq_hz, (uint16_t)ms };
@@ -4627,14 +4630,26 @@ static bool spk_open(uint32_t sample_rate)
     /* The microphone that was just closed lets go of the codec when its task
      * ends, a little after the close; and the tone task may still hold it for
      * a note. Wait for both, bounded: the walkie's release-to-listen is this
-     * wait plus the codec's open. */
+     * wait plus the codec's open.
+     *
+     * The tone task keeps the codec 5 s after its last note, so it has to be
+     * asked: until 2026-12-21 it was not, and anything streamed within 5 s of
+     * a beep waited these 800 ms and failed ("the speaker is someone else's:
+     * not said", the Basquet face's narrator after the ball's bounces; a
+     * notification that beeps and is then read out loud). It finishes the
+     * notes already queued first. */
+    s_spk_wants = true;
+    if (s_speaker_open && s_tone_queue) {
+        tone_note_t wake = { 0, 0 };
+        xQueueSend(s_tone_queue, &wake, 0);
+    }
     for (int i = 0; i < 80 && (s_mic_holds_codec || s_speaker_open); i++) {
         vTaskDelay(pdMS_TO_TICKS(10));
     }
-    if (s_mic_holds_codec || s_speaker_open) {
-        return false;
-    }
-    return spk_ring_prepare(sample_rate) && spk_task_start();
+    bool ok = !s_mic_holds_codec && !s_speaker_open && spk_ring_prepare(sample_rate) &&
+              spk_task_start();
+    s_spk_wants = false;
+    return ok;
 }
 
 /* The ring, one second at the app's rate, emptied. */

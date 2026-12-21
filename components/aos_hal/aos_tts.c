@@ -216,7 +216,10 @@ fail:
 static int clean_text(char *t)
 {
     int w = 0;
-    for (int r = 0; t[r];) {
+    const int len = (int)strlen(t);
+    /* against len and not the NUL: a text cut in the middle of an emoji ends
+     * short of the 3 or 4 bytes skipped here */
+    for (int r = 0; r < len;) {
         unsigned char c = (unsigned char)t[r];
         if (c == '*' || c == '#' || c == '`' || c == '_' || c == '|' || c == '>' || c == '~') {
             r++;

@@ -408,14 +408,36 @@ async function catalogo() {
     cat = r.ok ? await r.json() : null;
     if (cat && cat.schema !== 1) cat = null;
   } catch (e) { cat = null; }
+  if (!cat) return;
+  /* the parts of the system come apart (tools/gen_store.py says why) */
+  if (cat.system) {
+    cat.cats = cat.cats.concat([cat.system.cat]);
+    cat.items = cat.items.concat(cat.system.items);
+  }
+  for (const it of cat.items) it.base = it.files;
 }
+
+/* An item's pieces on this watch: its own and, of the languages that travel
+   only on the card, those of the ones installed. */
+function armarPiezas() {
+  for (const it of cat.items) {
+    it.files = it.base.concat(Object.keys(it.langs || {}).filter(c => {
+      const l = look["lang/" + c + "/_sistema.lang"];
+      return l && l.size >= 0;
+    }).map(c => it.langs[c]));
+    it.size = it.files.reduce((n, f) => n + f.size, 0);
+  }
+}
+
+/* Every piece it could have put, whatever the languages now: to take it off. */
+function todasLasPiezas(it) { return it.base.concat(Object.values(it.langs || {})); }
 
 /* What the watch has of every piece. A look that fails keeps the last one:
    an empty answer would show everything as not installed. */
 async function mirar() {
   if (!cat) { look = {}; return; }
   const dests = [];
-  for (const it of cat.items) for (const f of it.files) dests.push(f.dest);
+  for (const it of cat.items) for (const f of todasLasPiezas(it)) dests.push(f.dest);
   try {
     const r = await fetch("/api/store/look", { method: "POST", body: dests.join("\n") });
     if (!r.ok) return;
@@ -424,7 +446,9 @@ async function mirar() {
       const [d, s, h] = line.split("\t");
       if (d && h) nuevo[d] = { size: parseInt(s, 10), sha: h };
     }
-    if (Object.keys(nuevo).length === dests.length) look = nuevo;
+    /* a place this firmware does not know is left out of the answer: that
+       piece counts as absent, the rest stand (a cut answer throws above) */
+    if (Object.keys(nuevo).length) { look = nuevo; armarPiezas(); }
   } catch (e) { /* the next one */ }
 }
 
@@ -472,7 +496,7 @@ async function quitar(it) {
       await fetch("/api/esferas/quitar", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
                                            body: "id=" + encodeURIComponent(it.id) });
     }
-    await enviar("/api/store/remove", it.files.map(f => f.dest));
+    await enviar("/api/store/remove", todasLasPiezas(it).map(f => f.dest));
     $("ficha").close();
     await estado(); await mirar(); pintar();
   } catch (e) { aos.brindis(tx("fallo", e.message)); }

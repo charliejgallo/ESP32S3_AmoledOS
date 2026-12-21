@@ -30,6 +30,16 @@ Newest first. Versions are git tags; what is above the latest tag is on
   texts) and the five voices, from `store/system.json`. Tried on the watch
   from a Store served by the Mac: the French voice installed and spoke, and
   Italian appeared in the language list after the restart.
+- **Fixed: the voice, and any streamed sound, right after a beep**. The tone
+  task keeps the speaker for 5 s after its last note and was never asked for
+  it, so what came in that time was not heard: the Basquet narrator, a
+  notification that beeps and is then read out loud.
+- **Fixed: a message cut in the middle of an emoji** made the voice read past
+  the end of its text.
+- **The Store keeps as many receipts as it needs** (400 before, fewer than the
+  pieces of the new catalogue), written once per item. A language's catalogues
+  come only to a watch that has the language, and a watch on v0.24.0 or
+  earlier can read the new catalogue as before.
 - **The 12-hour clock**: Settings → Time → *12-hour clock* writes "9:05"
   with "p. m." where the firmware shows the time (the status bar, the
   built-in faces, Settings, notifications, alarms, world clock) and says it

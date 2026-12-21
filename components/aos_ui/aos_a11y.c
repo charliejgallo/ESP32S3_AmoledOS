@@ -12,6 +12,7 @@
 #include "aos_i18n.h"
 #include "aos_time_phrase.h"
 
+#include <string.h>
 #include <time.h>
 
 #define KEY_CONTRAST "a11y_hc"
@@ -167,6 +168,18 @@ void aos_a11y_notif_arrived(const char *app, const char *title, const char *mess
     char text[360];
     snprintf(text, sizeof text, "%s. %s. %.240s", app ? app : "", title ? title : "",
              message ? message : "");
+    /* the cut may have left half a character at the end: out with it */
+    size_t n = strlen(text), k = n;
+    while (k > 0 && n - k < 4 && ((unsigned char)text[k - 1] & 0xC0) == 0x80) {
+        k--;
+    }
+    if (k > 0 && (unsigned char)text[k - 1] >= 0xC0) {
+        unsigned char c = (unsigned char)text[k - 1];
+        size_t want = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
+        if (n - (k - 1) < want) {
+            text[k - 1] = 0;
+        }
+    }
     aos_hal_say(text);                  /* false with no voice: then it stays silent */
 }
 

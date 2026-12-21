@@ -72,10 +72,11 @@
 #define CATALOG_MAX     (1024 * 1024)
 #define PIECE_MAX       (16u * 1024 * 1024)
 #define PIECES_MAX      192     /* an install is a few; a verify, every file of the card */
-#define RECEIPTS_MAX    400
+#define RECEIPTS_MAX    4000    /* they grow by RECEIPTS_STEP as they are needed */
+#define RECEIPTS_STEP   256
 #define URL_MAX         256
 #define DEST_MAX        64
-#define BODY_MAX        (32 * 1024)
+#define BODY_MAX        (96 * 1024)     /* a look asks for every piece of the catalogue */
 #define STACK           8192
 
 #define BIG(n)   heap_caps_calloc(1, (n), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
@@ -96,7 +97,9 @@ typedef struct {
 typedef enum { J_NONE = 0, J_REFRESH, J_INSTALL, J_VERIFY } job_t;
 
 AOS_BSS_PSRAM static piece_t   s_pieces[PIECES_MAX];
-AOS_BSS_PSRAM static receipt_t s_rec[RECEIPTS_MAX];
+static receipt_t *s_rec;                /* PSRAM */
+static int        s_rec_cap;
+static bool       s_rec_dirty;          /* set and not in the file yet */
 AOS_BSS_PSRAM static char      s_source[URL_MAX];
 AOS_BSS_PSRAM static aos_fetch_t s_dl;
 
@@ -295,6 +298,26 @@ static void store_dir(void)
 
 /* ---- receipts ------------------------------------------------------------ */
 
+/* Room for one more. 400 fixed ones were fewer than the pieces of v0.25.0's
+ * catalogue: past them an installed item never showed as installed. */
+static bool receipts_room(void)     /* with the lock */
+{
+    if (s_rec_n < s_rec_cap) {
+        return true;
+    }
+    if (s_rec_cap >= RECEIPTS_MAX) {
+        return false;
+    }
+    receipt_t *b = heap_caps_realloc(s_rec, (s_rec_cap + RECEIPTS_STEP) * sizeof *b,
+                                     MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!b) {
+        return false;
+    }
+    s_rec = b;
+    s_rec_cap += RECEIPTS_STEP;
+    return true;
+}
+
 static void receipts_load(void)     /* with the lock */
 {
     if (s_rec_n >= 0 || !aos_hal_path_sd_root()) {
@@ -308,7 +331,7 @@ static void receipts_load(void)     /* with the lock */
         return;
     }
     char line[160];
-    while (s_rec_n < RECEIPTS_MAX && fgets(line, sizeof line, f)) {
+    while (receipts_room() && fgets(line, sizeof line, f)) {
         receipt_t *r = &s_rec[s_rec_n];
         unsigned size;
         if (sscanf(line, "%63[^\t]\t%u\t%64s", r->dest, &size, r->sha) == 3 && strlen(r->sha) == 64) {
@@ -337,6 +360,9 @@ static bool receipts_save(void)     /* with the lock */
         remove(p);
         ok = rename(tmp, p) == 0;
     }
+    if (ok) {
+        s_rec_dirty = false;
+    }
     return ok;
 }
 
@@ -351,18 +377,20 @@ static receipt_t *receipt_find(const char *dest)   /* with the lock */
     return NULL;
 }
 
+/* Kept in memory; job_task() writes the file when the item is done. Writing
+ * it for every piece was the whole list again each time. */
 static void receipt_set(const char *dest, uint32_t size, const char *sha)
 {
     lock();
     receipt_t *r = receipt_find(dest);
-    if (!r && s_rec_n >= 0 && s_rec_n < RECEIPTS_MAX) {
+    if (!r && s_rec_n >= 0 && receipts_room()) {
         r = &s_rec[s_rec_n++];
         snprintf(r->dest, sizeof r->dest, "%s", dest);
     }
     if (r) {
         r->size = size;
         snprintf(r->sha, sizeof r->sha, "%s", sha);
-        receipts_save();
+        s_rec_dirty = true;
     }
     unlock();
 }
@@ -734,6 +762,9 @@ static void job_task(void *arg)
         job_verify();
     }
     lock();
+    if (s_rec_dirty) {
+        receipts_save();
+    }
     s_job = J_NONE;
     s_jobs_done++;
     unlock();
