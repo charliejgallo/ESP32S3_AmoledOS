@@ -165,6 +165,8 @@ FACE_EXTRAS = {
     "face.generativo": [("face-generativo-estilos.png", "The five styles: spirograph, Lissajous, fractal, tree and flow"),
                         ("face-generativo-paletas.png", "The flow in the seven palettes: rainbow, neon, aurora, fire, ocean, pastel and gold"),
                         ("face-generativo-variantes.png", "Dissolving after a tap, deep in the Mandelbrot set, a gold tree, and dimmed")],
+    "face.tocadiscos": [("face-tocadiscos-variantes.png", "Red translucent on aluminium, a picture disc on matte black, and dimmed"),
+                        ("face-tocadiscos-musica.png", "With the watch's music: the song on the label and the arm on it, paused, and a scratch")],
 }
 
 # JPEG pictures: no wider than this on the page
