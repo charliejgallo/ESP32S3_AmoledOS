@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Básquet</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Basketball face (docs/FACES.md). It writes one thing,
+     face_basquet.cfg in dir=faces, key=value lines:
+       local=#rrggbb  visita=#rrggbb       the two teams' colours
+       cancha=interior|calle               the arena, or a street court
+       dificultad=facil|normal|dificil     the rim's size and distance, the help
+       sonido=0|1                          bounces, the rim and the crowd
+       relator=0|1                         the commentator's call (a voice on the card)
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview draws the court, the hoop and the
+     scoreboard as face_basquet.c does, at half size. -->
+<style>
+  [hidden] { display: none !important; }
+  .fb-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fb-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fb-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .fb-ajustes { width: 100%; }
+  .fb-ajustes label.t { display: block; color: var(--dim); font-size: 13px; margin: 12px 0 4px; }
+  .fb-ajustes select { width: 100%; box-sizing: border-box; }
+  .fb-equipo { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+  .fb-equipo input[type=color] { width: 40px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .fb-colores { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fb-color { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2c2c31; cursor: pointer; padding: 0; }
+  .fb-check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; color: var(--text); font-size: 14px; }
+  .fb-check input { accent-color: var(--accent); margin-top: 3px; }
+  .fb-nota { color: var(--dim); font-size: 13px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Básquet</h1></div>
+  <p class="sub" data-t="bajada">Un aro visto de frente, la pelota en el piso de la cancha y la hora en el tablero
+  del estadio: las horas son los puntos del local y los minutos los del visitante. Deslizá el dedo hacia arriba
+  desde la pelota para tirar (cuanto más largo y rápido, más alto), y si entra, el tablero grita ¡canasta!</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fb-arriba">
+      <canvas id="previa" class="fb-previa" width="368" height="448"></canvas>
+      <div class="fb-ajustes">
+        <label class="t" data-t="l_local">El local (su color pinta la llave)</label>
+        <div class="fb-equipo">
+          <input type="color" id="local"><div class="fb-colores" id="col_local"></div>
+        </div>
+
+        <label class="t" data-t="l_visita">El visitante</label>
+        <div class="fb-equipo">
+          <input type="color" id="visita"><div class="fb-colores" id="col_visita"></div>
+        </div>
+
+        <label class="t" for="cancha" data-t="l_cancha">La cancha</label>
+        <select id="cancha">
+          <option value="interior" data-t="o_interior">Estadio, con piso de madera</option>
+          <option value="calle" data-t="o_calle">Callejera, de asfalto, al atardecer</option>
+        </select>
+
+        <label class="t" for="dificultad" data-t="l_dificultad">La dificultad</label>
+        <select id="dificultad">
+          <option value="facil" data-t="o_facil">Fácil: el aro grande y cerca, y el reloj ayuda mucho</option>
+          <option value="normal" data-t="o_normal">Normal</option>
+          <option value="dificil" data-t="o_dificil">Difícil: el aro chico y lejos, casi sin ayuda</option>
+        </select>
+
+        <div class="fb-check"><input type="checkbox" id="sonido"><span data-t="g_sonido">Sonido: el pique, el aro y
+        la hinchada en cada canasta</span></div>
+        <div class="fb-check"><input type="checkbox" id="relator"><span data-t="g_relator">Relator: el reloj canta
+        la canasta con su voz</span></div>
+        <p class="fb-nota" data-t="nota_relator">El relator necesita una voz en la tarjeta (/tts, desde v0.25.0);
+        sin ella no dice nada.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Basketball",
+    bajada: "A hoop seen from the front, the ball on the court's floor and the time on the arena's scoreboard: the hours are the home side's points and the minutes the visitors'. Swipe up from the ball to shoot (the longer and faster, the higher), and if it goes in the scoreboard shouts it.",
+    l_local: "The home side (its colour paints the key)", l_visita: "The visitors", l_cancha: "The court",
+    o_interior: "An arena, with a wooden floor", o_calle: "A street court, asphalt, at dusk",
+    l_dificultad: "Difficulty",
+    o_facil: "Easy: a big rim, near, and the watch helps a lot", o_normal: "Normal",
+    o_dificil: "Hard: a small rim, far, and hardly any help",
+    g_sonido: "Sound: the bounce, the rim and the crowd at every basket",
+    g_relator: "Commentator: the watch calls the basket with its voice",
+    nota_relator: "The commentator needs a voice on the card (/tts, from v0.25.0); without one it says nothing.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ", local: "HOME", visita: "AWAY"
+  },
+  de: {
+    titulo: "Basketball",
+    bajada: "Ein Korb von vorn, der Ball auf dem Hallenboden und die Uhrzeit auf der Anzeigetafel: die Stunden sind die Punkte der Heimmannschaft, die Minuten die der Gäste. Wisch vom Ball aus nach oben, um zu werfen (je länger und schneller, desto höher), und geht er rein, ruft es die Tafel.",
+    l_local: "Die Heimmannschaft (ihre Farbe färbt die Zone)", l_visita: "Die Gäste", l_cancha: "Das Spielfeld",
+    o_interior: "Eine Halle mit Parkett", o_calle: "Ein Streetball-Platz, Asphalt, in der Dämmerung",
+    l_dificultad: "Schwierigkeit",
+    o_facil: "Leicht: ein großer Ring, nah, und die Uhr hilft viel", o_normal: "Normal",
+    o_dificil: "Schwer: ein kleiner Ring, weit weg, und kaum Hilfe",
+    g_sonido: "Ton: das Aufprallen, der Ring und die Fans bei jedem Korb",
+    g_relator: "Kommentator: die Uhr ruft den Korb mit ihrer Stimme",
+    nota_relator: "Der Kommentator braucht eine Stimme auf der Karte (/tts, ab v0.25.0); ohne sie sagt er nichts.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ", local: "HEIM", visita: "GAST"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ", local: "LOCAL", visita: "VISITA"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_basquet.cfg";    /* beside the face, in the flash */
+const COLORES = ["#1d4e9e", "#c8102e", "#552583", "#fdb927", "#007a33", "#000000",
+                 "#e56020", "#00788c", "#ffffff", "#860038", "#0e2240", "#6cace4"];
+let cfg = { local: "#1d4e9e", visita: "#c8102e", cancha: "interior", dificultad: "normal",
+            sonido: true, relator: true };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return ["local", "visita", "cancha", "dificultad"].map((k) => k + "=" + cfg[k]).join("\n") +
+         "\nsonido=" + (cfg.sonido ? 1 : 0) + "\nrelator=" + (cfg.relator ? 1 : 0) + "\n";
+}
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  for (const k of ["local", "visita"]) {
+    const v = (leido[k] || "").toLowerCase();
+    if (HEX.test(v)) cfg[k] = v;
+  }
+  if (leido.cancha === "interior" || leido.cancha === "calle") cfg.cancha = leido.cancha;
+  if (["facil", "normal", "dificil"].includes(leido.dificultad)) cfg.dificultad = leido.dificultad;
+  for (const k of ["sonido", "relator"]) if (k in leido) cfg[k] = leido[k] === "1";
+  pintar();
+}
+
+function pintar() {
+  for (const k of ["local", "visita", "cancha", "dificultad"]) $(k).value = cfg[k];
+  for (const k of ["sonido", "relator"]) $(k).checked = cfg[k];
+  previa();
+}
+
+/* ------------------------------------------------------------ drawing -- */
+
+function rgb(h) {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+function escala(h, k) {
+  const c = rgb(h).map((v) => Math.max(0, Math.min(255, Math.round(v * k))));
+  return "rgb(" + c.join(",") + ")";
+}
+/* face_basquet.c's readable(): towards white if too dark to read on black */
+function legible(h) {
+  const [r, g, b] = rgb(h), l = (r * 3 + g * 6 + b) / 10;
+  if (l >= 90) return h;
+  const k = (90 - l) / 140;
+  return "rgb(" + [r, g, b].map((v) => Math.round(v + (255 - v) * k)).join(",") + ")";
+}
+
+/* the camera of face_basquet.c */
+const F = 1336, ZC = 8, EYE = 0.9, BR = 0.12, RIMY = 1.35;
+const HZ = 362 - (EYE - BR) * F / ZC;
+const ps = (z) => F / (z + ZC), px = (x, z) => 184 + x * ps(z), py = (y, z) => HZ - (y - EYE) * ps(z);
+const NIVEL = { facil: [0.26, 2.70], normal: [0.23, 2.95], dificil: [0.205, 3.35] };
+
+/* the face lit, at its 368x448, the ball resting on its spot */
+function previa() {
+  const W = 368, H = 448, CX = 184;
+  const ctx = $("previa").getContext("2d");
+  const calle = cfg.cancha === "calle";
+  const [rr, rz] = NIVEL[cfg.dificultad];
+  const bz = rz + rr + 0.12, ft = Math.floor(py(0, 6)), ad = Math.floor(py(0.36, 6));
+  ctx.clearRect(0, 0, W, H);
+  /* behind */
+  if (calle) {
+    const g = ctx.createLinearGradient(0, 0, 0, ad);
+    g.addColorStop(0, "#0e122c"); g.addColorStop(0.55, "#4a3064"); g.addColorStop(1, "#f08a46");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, ad);
+    let s = 0xc17b;
+    const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; };
+    ctx.fillStyle = "#1c1a28";
+    for (let x = -10; x < W;) {
+      const r = rnd(), bw = 22 + r % 34, bh = 40 + (r >>> 8) % 110;
+      ctx.fillRect(x, ad - 12 - bh, bw, bh + 12);
+      x += bw + (r >>> 4) % 6;
+    }
+    const top = Math.floor(py(2.3, 6));
+    ctx.strokeStyle = "rgba(168,172,178,0.35)"; ctx.lineWidth = 1;
+    for (let x = -H; x < W + H; x += 9) {
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + (ad - top), ad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x - (ad - top), ad); ctx.stroke();
+    }
+    ctx.fillStyle = "#787c82"; ctx.fillRect(0, top - 2, W, 4);
+    ctx.fillStyle = "#5c5c5a"; ctx.fillRect(0, ad, W, ft - ad + 2);
+  } else {
+    ctx.fillStyle = "#16171d"; ctx.fillRect(0, 0, W, ad);
+    let s = 0xba5ce7;
+    const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; };
+    for (let y = 5; y < ad - 4; y += 7) for (let x = 2; x < W - 2; x += 5) {
+      const r = rnd();
+      if ((r & 7) < 2) continue;
+      const k = (r >>> 3) & 7;
+      ctx.globalAlpha = (0.12 + 0.40 * y / ad) * (0.6 + 0.4 * ((r >>> 8) & 255) / 255) * 0.75;
+      ctx.fillStyle = k < 4 ? (x < W / 2 ? cfg.local : cfg.visita) : ["#e8e4da", "#2a2a30", "#c89a78", "#8a6248"][k - 4];
+      ctx.fillRect(x, y, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+    for (let x = 0; x < W; x += 46) {
+      ctx.fillStyle = escala((x / 46) & 1 ? cfg.local : cfg.visita, 0.45);
+      ctx.fillRect(x, ad, 46, ft - ad + 2);
+    }
+  }
+  /* the floor */
+  const g = ctx.createLinearGradient(0, ft, 0, H);
+  if (calle) { g.addColorStop(0, "#3c3c40"); g.addColorStop(1, "#45454a"); }
+  else { g.addColorStop(0, "#b67a44"); g.addColorStop(0.5, "#d5965a"); g.addColorStop(1, "#c08450"); }
+  ctx.fillStyle = g; ctx.fillRect(0, ft, W, H - ft);
+  const zb = bz + 0.05, zf = zb - 1.75;
+  const quad = (pts) => { ctx.beginPath(); pts.forEach(([x, z], i) => i ? ctx.lineTo(px(x, z), py(0, z)) : ctx.moveTo(px(x, z), py(0, z))); ctx.closePath(); };
+  if (!calle) {
+    ctx.fillStyle = escala(cfg.local, 0.42); quad([[-4, zb], [4, zb], [4, 6], [-4, 6]]); ctx.fill();
+  }
+  ctx.globalAlpha = calle ? 0.47 : 0.75;
+  ctx.fillStyle = escala(cfg.local, calle ? 0.55 : 0.92); quad([[-0.8, zf], [0.8, zf], [0.8, zb], [-0.8, zb]]); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = calle ? "rgba(232,232,226,0.8)" : "rgba(244,242,236,0.92)"; ctx.lineWidth = 2;
+  quad([[-0.8, zf], [0.8, zf], [0.8, zb], [-0.8, zb]]); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, py(0, zb)); ctx.lineTo(W, py(0, zb)); ctx.stroke();
+  for (const [cz, r] of [[zf, 0.6], [rz, 2.45]]) {
+    ctx.beginPath();
+    for (let a = 0; a <= 64; a++) {
+      const t = Math.PI + Math.PI * a / 64, x = r * Math.cos(t), z = cz + r * Math.sin(t);
+      a ? ctx.lineTo(px(x, z), py(0, z)) : ctx.moveTo(px(x, z), py(0, z));
+    }
+    ctx.stroke();
+  }
+  /* the pole and the board */
+  const pz = bz + (calle ? 0.45 : 0.9), sb = ps(bz);
+  ctx.fillStyle = calle ? "#7a7e84" : "#22242a";
+  const pw = (calle ? 0.06 : 0.10) * ps(pz);
+  ctx.fillRect(CX - pw, py(RIMY - 0.13, bz), 2 * pw, py(0, pz) - py(RIMY - 0.13, bz));
+  const x0 = CX - 0.75 * sb, y0 = py(RIMY + 0.66, bz), y1 = py(RIMY - 0.13, bz);
+  ctx.fillStyle = calle ? "#dcdcd4" : "rgba(200,220,236,0.18)";
+  ctx.fillRect(x0, y0, 1.5 * sb, y1 - y0);
+  ctx.strokeStyle = calle ? "#3c3e42" : "#eeeeec"; ctx.lineWidth = calle ? 2 : 3.5;
+  ctx.strokeRect(x0, y0, 1.5 * sb, y1 - y0);
+  ctx.strokeStyle = calle ? "#ce481e" : "#eeeeec"; ctx.lineWidth = 2.5;
+  ctx.strokeRect(CX - 0.3 * sb, py(RIMY + 0.42, bz), 0.6 * sb, py(RIMY + 0.03, bz) - py(RIMY + 0.42, bz));
+  /* the net and the rim */
+  const rcy = py(RIMY, rz), rx = rr * ps(rz), ry = rx * 0.24, L = 0.4 * ps(rz);
+  ctx.strokeStyle = calle ? "rgba(196,200,206,0.9)" : "rgba(246,246,244,0.85)"; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 12; i++) {
+    const a = (i + 0.5) * Math.PI / 6, am = a + Math.PI / 12;
+    const t = [CX + rx * Math.cos(a), rcy + ry * Math.sin(a)];
+    const t2 = [CX + rx * Math.cos(a + Math.PI / 6), rcy + ry * Math.sin(a + Math.PI / 6)];
+    const m = [CX + rx * 0.8 * Math.cos(am), rcy + L / 2 + ry * 0.8 * Math.sin(am)];
+    const b = [CX + rx * 0.56 * Math.cos(a), rcy + L + ry * 0.56 * Math.sin(a)];
+    const b2 = [CX + rx * 0.56 * Math.cos(a + Math.PI / 6), rcy + L + ry * 0.56 * Math.sin(a + Math.PI / 6)];
+    for (const [p, q] of [[t, m], [t2, m], [m, b], [m, b2]]) {
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = calle ? "#c24a1e" : "#e8541c"; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.ellipse(CX, rcy, rx, ry, 0, 0, 6.283); ctx.stroke();
+  /* the ball and its shadow */
+  const r = BR * ps(0);
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.beginPath(); ctx.ellipse(CX, py(0, 0), r * 0.95, r * 0.28, 0, 0, 6.283); ctx.fill();
+  const bg = ctx.createRadialGradient(CX - r * 0.4, 362 - r * 0.55, 1, CX, 362, r);
+  bg.addColorStop(0, "#f39050"); bg.addColorStop(1, "#7a3414");
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.arc(CX, 362, r, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = "#22140a"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(CX - r, 362); ctx.lineTo(CX + r, 362); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX + 3, 362 - r); ctx.quadraticCurveTo(CX - 4, 362, CX + 3, 362 + r); ctx.stroke();
+  /* the scoreboard */
+  ctx.fillStyle = "#46484f"; ctx.fillRect(70, 0, 1, 8); ctx.fillRect(297, 0, 1, 8);
+  ctx.fillStyle = "#0c0c0f"; ctx.strokeStyle = "#4e505a"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(35, 7, 298, 82, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#141418";
+  ctx.fillRect(CX - 112, 31, 92, 43); ctx.fillRect(CX + 20, 31, 92, 43);
+  const ahora = new Date();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "bold 15px sans-serif";
+  ctx.fillStyle = legible(cfg.local); ctx.fillText(tx("local"), CX - 66, 20);
+  ctx.fillStyle = legible(cfg.visita); ctx.fillText(tx("visita"), CX + 66, 20);
+  ctx.fillStyle = "#ff5c34"; ctx.font = "bold 42px sans-serif";
+  ctx.fillText(String(ahora.getHours()), CX - 66, 54);
+  ctx.fillText(String(ahora.getMinutes()).padStart(2, "0"), CX + 66, 54);
+  ctx.fillRect(CX - 8, 51, 16, 5);
+}
+
+/* ------------------------------------------------------------- inputs -- */
+
+function opciones() {
+  for (const lado of ["local", "visita"]) {
+    const caja = $("col_" + lado);
+    caja.innerHTML = "";
+    for (const c of COLORES) {
+      const b = document.createElement("button");
+      b.className = "fb-color";
+      b.style.background = c;
+      b.title = c;
+      b.onclick = () => { cfg[lado] = c; pintar(); };
+      caja.appendChild(b);
+    }
+  }
+}
+
+for (const k of ["local", "visita"]) $(k).oninput = () => { cfg[k] = $(k).value; previa(); };
+for (const k of ["cancha", "dificultad"]) $(k).onchange = () => { cfg[k] = $(k).value; previa(); };
+for (const k of ["sonido", "relator"]) $(k).onchange = () => { cfg[k] = $(k).checked; };
+
+$("guardar").onclick = async () => {
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+aos.init(TR).then(async () => {
+  opciones();
+  await leerCfg();
+});
+</script>
+</body>
+</html>

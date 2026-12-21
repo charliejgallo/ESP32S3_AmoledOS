@@ -74,6 +74,7 @@ in `faces/face_hello`.
 | **Football** (`face.futbol`) | a pitch seen from above, the time on the stadium's scoreboard: the hours the home side's goals, the minutes the visitors' ("10 - 25" at 10:25), the two shirts and the date | **A tap kicks the ball** away from the finger, harder the nearer; **tilting the watch rolls it**, against the grass, off the boards and the posts; level is however the watch is held when the screen lights, so it works on the wrist and in the hand. In a goal "¡GOL!" blinks on the scoreboard in the watch's language, the crowd roars on the speaker and, with a voice on the card (v0.25.0), the watch shouts it; then the ball goes back to the centre spot. The two shirts (two colours and a pattern each), the pitch by day or at night under floodlights, a keeper walking in each goal, the sound and the commentator on its page, `/face_futbol`. The pitch is drawn once into a buffer; a frame sends only the ball's, a keeper's or the scoreboard's rows, and with everything still nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_futbol/README.md)). |
 | **Departures** (`face.partidas`) | the departures board of an airport or a station, in split-flap letters | The time in four big flaps and, under it, four to six departures to other cities: the local time there (worked out from its POSIX TZ string with World's code, summer time included, without touching the watch's zone), the city, a made-up flight or train number and its status (on time, boarding, delayed: each city leaves on the hour there, every one, two or three hours), sorted by time. When something changes its letters turn flap by flap through their drum, two frames a flap, a line left to right, with a short click on the speaker. Yellow, white or green letters, airport or train station, the click and the cities on its page, `/face_partidas`. Still it draws nothing; turning, only the flaps that turn. Dimmed, the time alone in grey ([its README](../faces/face_partidas/README.md)). |
 | **Turntable** (`face.tocadiscos`) | a record turning on a turntable seen from above, the time and the date on its label | **The tonearm is the minute hand**: the stylus runs from the record's edge to the run-out across the hour and glides back at the next. The record turns at 10 rpm while the watch's music plays (the label then shows the song's title, the arm follows its position and the 33's lamp is lit) and stops while it is paused; without music it turns at 4 rpm for 20 s after the screen lights or a touch, then coasts to a stop. **A tap on the label** pauses, plays on or plays the last song heard. **Drag a finger on the record** to scratch it: it stops under the finger and turns with it either way, and with the player stopped the speaker plays what the groove holds at the finger's speed, backwards too. Black, red translucent or picture-disc vinyl, a walnut, aluminium or matte black plinth, the arm on the song or the minutes and the sound on its page, `/face_tocadiscos`. Nothing is rotated as an image: every pixel of the platter knows its radius and angle, and turning is a lookup in a polar texture. Dimmed, two faint rings, the arm as a line and the time ([its README](../faces/face_tocadiscos/README.md)). |
+| **Basketball** (`face.basquet`) | a hoop seen from the front, the ball on the court's floor, the time on the arena's scoreboard: the hours the home side's points, the minutes the visitors' ("HOME 10 - 25 AWAY"), the date | **A swipe up that starts on the ball shoots it**: the swipe's speed and length are the power, its slant the aim; elsewhere a swipe up is still the launcher. The ball flies in three dimensions through the camera's projection, spins, bounces off the backboard, the rim (a torus) and the floor, and rolls back; a tap dribbles it, tilting rolls it sideways before a throw. In a basket "¡CANASTA!" blinks on the scoreboard in the watch's language, the net swings, the crowd cheers and, with a voice on the card (v0.25.0), the watch calls it; baskets in a row are counted. The teams' colours, an arena with a parquet or a street court at dusk, the difficulty (the rim's size and distance, and how much the watch forgives), the sound and the commentator on its page, `/face_basquet`. The court is drawn once; a frame sends only the ball's, the net's or the scoreboard's rows, and with the ball resting nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_basquet/README.md)). |
 
 ### Home's list
 
@@ -399,6 +400,24 @@ the record turns 20 s after the screen lights or a touch and then coasts to
 a stop, and nothing is drawn; about 1.6 MB in PSRAM. The scratch's sound
 opens the streaming speaker at 16 kHz only when the player is stopped (no
 song playing or paused), and lets it go 1.5 s after the finger lifts.
+
+### Basketball's file
+
+<img src="img/face-basquet-variantes.png" width="760" alt="Basketball: the street court on hard, BASKET! and KORB! with other colours, and dimmed">
+
+Basketball's settings are `face_basquet.cfg` beside the face, `key=value`
+lines written by its page: `local` and `visita` (`#rrggbb`, the two teams'
+colours), `cancha` (`interior`, `calle`), `dificultad` (`facil`, `normal`,
+`dificil`), and `sonido` and `relator` (`0` or `1`); the face reads it when it
+is made, when the screen lights and every 10 s while it is lit. Without it,
+blue against red in the arena, on normal, sound and commentator on. The
+baskets in a row are the preference `basquet_racha` (NVS), written when the
+face goes or the screen dims. The swipe is the face's only when it lands on
+the resting ball, and then the system's swipes are held off
+(`aos_ui_block_gestures`) until the finger lifts. The court, the stands, the
+backboard and the scoreboard are a full-resolution buffer in PSRAM drawn
+once; the ball, the rim and the net are drawn over a copy of the rectangles
+that changed.
 
 ## Choosing one
 

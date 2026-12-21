@@ -171,6 +171,8 @@ FACE_EXTRAS = {
                       ("face-partidas-variantes.png", "White letters, green letters at a train station, in German in July (summer time), and dimmed")],
     "face.tocadiscos": [("face-tocadiscos-variantes.png", "Red translucent on aluminium, a picture disc on matte black, and dimmed"),
                         ("face-tocadiscos-musica.png", "With the watch's music: the song on the label and the arm on it, paused, and a scratch")],
+    "face.basquet": [("face-basquet-tiro.png", "A throw: rising in front of the backboard, over the scoreboard, onto the rim, in, and through the net under BASKET!"),
+                     ("face-basquet-variantes.png", "The street court on hard with a streak, BASKET! and KORB! with other colours, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
