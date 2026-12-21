@@ -3,7 +3,13 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.24.0 — 2026-12-21
+
+**Seven apps, six watchfaces, and sharing your Wi-Fi.** A space shooter you
+play by looking around, Generala, a sanctuary of mythical creatures, a chess
+clock, habits, notes and QR codes; Christmas, retro LCD, falling blocks, an
+infographic, a terminal and generative art; and the watch shows its network
+as a QR, and how full its watchfaces' memory is.
 
 - **Share this network.** Settings → Wi-Fi → *Share this network* shows the
   saved network's name and a QR a phone's camera joins it with. The firmware
