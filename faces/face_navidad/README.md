@@ -45,7 +45,7 @@ smaller rather than letting the screen cut it.
 - **The lights:** coloured (the default), warm white, cold blue, or red and
   gold.
 - **The snow:** a little, normal or a lot: how many flakes are in the air
-  (34, 70, 120) and how much snow the ground keeps (1300, 2500, 3800 grains;
+  (20, 40, 70) and how much snow the ground keeps (1300, 2500, 3800 grains;
   past that, a flake that lands melts).
 - **The scene:** by the date (the tree from 1 December to 6 January, the
   winter night the rest of the year), always the tree, or always the winter
@@ -79,8 +79,8 @@ Two kinds of snow:
 
 - **In the air**, particles. Each has a depth: the far ones are dim, slow
   (16–22 px/s at the scene's half resolution) and pass behind the tree and the
-  snow; the near ones are brighter, faster (22–30 px/s), the biggest two
-  pixels wide, and they land. They fall along gravity, swaying across it, and
+  snow; the near ones are brighter, faster (22–30 px/s), the biggest three
+  pixels wide (never taller: a row is what the panel costs), and they land. They fall along gravity, swaying across it, and
   are born again upwind when they leave the screen.
 - **Lying**, a grid at the scene's resolution (184x224: a cell is 2x2 screen
   pixels), the same kind of cellular automaton as Sand's. A near flake that
@@ -115,24 +115,42 @@ automaton, a few milliseconds).
 The still scene (the sky's gradient, dithered so the dark blues do not band,
 the stars, the moon, the ground, the tree with its shading and needles, the
 garlands, the presents; or the winter night's hills, pines and cabin) is made
-once into a buffer of its own when the face is made or the scene changes. A
-frame copies it, draws the lying snow (the side of a heap facing "up" bright,
+once into a buffer of its own when the face is made or the scene changes.
+
+A frame draws again **only the rows something changed on**: where the flakes
+are now and were the frame before, where snow moved or landed (and the rows
+next to them, since a grain's shade depends on the cell above it), and the
+rows of the lights and the star when they step. Each such row is made from
+the still scene, then the lying snow (the side of a heap facing "up" bright,
 the rest a shade bluer), the lights (each twinkling at its own rate: a soft
-halo and a core) and the star, then the flakes, and `face_clock.h`'s
-`fk_show()` sends only the rows that differ from the screen. The time, the
-date and the countdown are masks at full resolution with a dark halo, over
-everything.
+halo and a core), the star and the flakes; of those rows only the ones that
+differ from the screen are sent. The time, the date and the countdown are
+masks at full resolution with a dark halo, over everything.
 
-The automaton runs only while something can move: after a landing, a tilt or
-a shake, two steps a frame, and only over the rows that have snow; once
-nothing moved it sleeps until the next landing.
+The automaton runs only while something can move, two steps a frame, and
+each step looks only at the rows where something changed in the step before
+(a landing, a grain that moved, all of them after a tilt or a shake); once
+nothing moved it sleeps until the next landing. Whether a cell is next to the
+tree (where snow sticks) is worked out once with the scene.
 
-**12 frames a second** (`frame_ms` 80). The flakes reach most rows, so the
-simulator sends ~115–140 of the scene's 224 rows a frame.
+**10 frames a second** (`frame_ms` 100), **the lights 4 times a second**.
+The push to the panel costs by the row, so that is what was cut: in the
+simulator ~65 of the scene's 224 rows a frame, standing, 85–100 while the
+heap slides after a tilt.
 
-**Memory**, all PSRAM: the scene 82 KB, the grid and its stamps 82 KB, the
-flakes 123 KB (room for a shake of 4400), plus `face_clock.h`'s buffers
-(~560 KB).
+**The first build was too heavy:** on the watch, 11–12 frames a second busy
+50–54 % of the time, 195 ms to open. It copied and compared the whole scene
+every frame, twinkled the lights every frame, had 70 flakes (some three rows
+tall) at 12 frames a second, ran the automaton over every row with snow and
+dropped the starting snow grain by grain from under the text. The simulator
+showed ~125 rows a frame then: with the rate, 57 % fewer rows a second now.
+The snow that is there when the face appears now falls straight to each
+column's top instead of walking down to it, and the sky is made a row at a
+time.
+
+**Memory**, all PSRAM: the scene 82 KB, the grid, its stamps and the
+tree-contact map 123 KB, the flakes 123 KB (room for a shake of 4400), plus
+`face_clock.h`'s buffers (~560 KB).
 
 **Dimmed:** black, the tree still and dark with its lights as dim dots and
 the star dim gold (the winter night: the two pines and the cabin's window),
@@ -151,7 +169,8 @@ and the pseudo-language fit.
 To measure on the watch, with `/api/status`:
 
 - `face_fps` and `face_busy`, held still (the flakes falling, the snow at
-  rest) and while tilting and shaking, on each snow setting.
+  rest) and while tilting and shaking, on each snow setting. The aim is
+  30 % or less (the first build: 50–54 %).
 - The heap (`heap`) with the face on, against another face: everything is
   PSRAM.
 - How long `create()` takes (the log's `face face.navidad opened ... in N

@@ -28,10 +28,15 @@
  * pines and no countdown (its page can choose either all year).
  *
  * The drawing: the still scene (sky, stars, moon, ground, tree, presents)
- * is made once into 'bg'; a frame copies it, draws the snow of the grid, the
- * lights, the star and the flakes over it, and face_clock.h's fk_show() sends
- * only the rows that differ from the screen. The flakes reach most rows, so
- * it is drawn as seldom as it looks right: 12 frames a second (frame_ms 80).
+ * is made once into 'bg'. A frame draws again only the rows something
+ * changed on (where the flakes are and were, where snow moved or landed, the
+ * lights' rows when they step, 4 times a second): each from 'bg', with the
+ * snow, the lights, the star and the flakes over it, and of those only the
+ * rows that differ from the screen are sent. The push to the panel costs by
+ * the row, so a flake is one row tall, and there are 40 of them at the
+ * normal setting. 10 frames a second (frame_ms 100). On the watch the first
+ * build (every row made and compared every frame, 70 flakes, the lights
+ * every frame, 12 a second) was busy 50-54 % of the time.
  * Dimmed: black, the tree still and dark with its lights off, the time in
  * grey.
  *
@@ -59,7 +64,8 @@
 
 #define FACE_ID     "face.navidad"
 #define CFG_FILE    "face_navidad.cfg"
-#define STEP_MS     80              /* 12 frames a second */
+#define STEP_MS     100             /* 10 frames a second */
+#define LIGHT_HZ    4               /* the lights and the star change this often */
 
 #define GW          FC_SW           /* the snow's grid: the scene's pixels */
 #define GH          FC_SH
@@ -112,6 +118,13 @@ typedef struct {
     uint16_t  *bg;                  /* the still scene, lit */
     uint8_t   *cell;                /* GW x GH */
     uint8_t   *stamp;               /* the pass a grain last moved in */
+    uint8_t   *nt;                  /* per cell: next to the tree (snow sticks) */
+    uint8_t    act[GH];             /* rows the automaton looks at this step */
+    uint8_t    nact[GH];            /* ...and the next */
+    uint8_t    dirty[GH];           /* rows to draw again this frame */
+    uint8_t    ovl[GH];             /* rows the flakes were drawn on last frame */
+    bool       full;                /* the next frame draws every row */
+    int        light_tick;          /* the lights' step, LIGHT_HZ a second */
     uint8_t    pass;
     uint16_t   rowcnt[GH];          /* grains a row */
     int        grains;
@@ -227,7 +240,7 @@ static bool cfg_load(nav_t *f)
 /* how many flakes are in the air, and how much snow the ground keeps */
 static int ambient_flakes(const nav_t *f)
 {
-    static const int N[3] = { 34, 70, 120 };
+    static const int N[3] = { 20, 40, 70 };
     return N[f->cfg.snow];
 }
 
@@ -579,8 +592,12 @@ static void sky(nav_t *f)
 {
     for (int y = 0; y < GH; y++) {
         col_t c = sky_at((float)y);
+        uint16_t q[4];
+        for (int i = 0; i < 4; i++) {
+            q[i] = c565d(c, i, y);
+        }
         for (int x = 0; x < GW; x++) {
-            f->bg[y * GW + x] = c565d(c, x, y);
+            f->bg[y * GW + x] = q[x & 3];
         }
     }
     /* the stars, fewer near the horizon, none round the moon */
@@ -725,32 +742,53 @@ static void build_scene(nav_t *f)
         cabin(f, 104, ground_winter(104));
         f->nbulb = 0;
     }
+    /* where snow sticks to the tree: next to it, worked out once */
+    for (int y = 0; y < GH; y++) {
+        for (int x = 0; x < GW; x++) {
+            uint8_t t = 0;
+            for (int j = -1; j <= 1 && !t; j++) {
+                int yy = y + j;
+                if (yy < 0 || yy >= GH) continue;
+                for (int i = -1; i <= 1; i++) {
+                    int xx = x + i;
+                    if (xx >= 0 && xx < GW && f->cell[yy * GW + xx] == C_TREE) {
+                        t = 1;
+                        break;
+                    }
+                }
+            }
+            f->nt[y * GW + x] = t;
+        }
+    }
+    memset(f->nact, 1, GH);
+    f->full = true;
 }
 
 /* -------------------------------------------------------------------------- */
 /* The snow on the ground                                                     */
 /* -------------------------------------------------------------------------- */
 
+/* A change at row y: it and its neighbours are drawn again (a grain's shade
+ * depends on the cell above it) and looked at by the automaton's next step. */
+static inline void touch_row(nav_t *f, int y)
+{
+    for (int j = LV_MAX(0, y - 1); j <= LV_MIN(GH - 1, y + 1); j++) {
+        f->dirty[j] = 1;
+        f->nact[j] = 1;
+    }
+}
+
 static inline void put_grain(nav_t *f, int x, int y)
 {
     f->cell[y * GW + x] = (uint8_t)(1 + (fc_rand(&f->seed) & 3));
     f->rowcnt[y]++;
     f->grains++;
+    touch_row(f, y);
 }
 
 static inline bool touches_tree(const nav_t *f, int x, int y)
 {
-    for (int j = -1; j <= 1; j++) {
-        int yy = y + j;
-        if (yy < 0 || yy >= GH) continue;
-        for (int i = -1; i <= 1; i++) {
-            int xx = x + i;
-            if (xx >= 0 && xx < GW && f->cell[yy * GW + xx] == C_TREE) {
-                return true;
-            }
-        }
-    }
-    return false;
+    return f->nt[y * GW + x] != 0;
 }
 
 static inline bool empty(const nav_t *f, int x, int y)
@@ -758,16 +796,32 @@ static inline bool empty(const nav_t *f, int x, int y)
     return x >= 0 && y >= 0 && x < GW && y < GH && f->cell[y * GW + x] == 0;
 }
 
-/* A grain dropped at column x, falling until it rests: for the snow that is
- * already there when the face appears. */
-static void drop_settle(nav_t *f, int x, int y)
+#define SEED_Y      92              /* the snow already there falls from here */
+
+/* the first occupied row of column x from y down */
+static int col_floor(const nav_t *f, int x, int y)
 {
-    if (!empty(f, x, y)) {
+    while (y < GH && f->cell[y * GW + x] == 0) {
+        y++;
+    }
+    return y;
+}
+
+/* A grain dropped at column x, falling until it rests: for the snow that is
+ * already there when the face appears. 'top' is each column's first occupied
+ * row from SEED_Y, so a fall is a jump, not a walk (create() runs every time
+ * an app closes). */
+static void drop_settle(nav_t *f, int16_t *top, int x)
+{
+    int y = top[x] - 1;
+    if (y < SEED_Y) {
         return;
     }
     for (int it = 0; it < 400; it++) {
         if (empty(f, x, y + 1)) {
-            y++;
+            /* above the column's top it is a jump; under an overhang (a
+             * tier's edge) a walk */
+            y = y + 1 < top[x] ? top[x] - 1 : col_floor(f, x, y + 1) - 1;
             continue;
         }
         if (y + 1 >= GH || touches_tree(f, x, y)) {
@@ -789,14 +843,22 @@ static void drop_settle(nav_t *f, int x, int y)
         }
     }
     put_grain(f, x, y);
+    if (y < top[x]) {
+        top[x] = (int16_t)y;
+    }
 }
 
 static void preseed(nav_t *f)
 {
+    int16_t top[GW];
+    for (int x = 0; x < GW; x++) {
+        top[x] = (int16_t)col_floor(f, x, SEED_Y);
+    }
     int n = snow_cap(f) * 55 / 100;
     for (int i = 0; i < n; i++) {
-        drop_settle(f, (int)(fc_randf(&f->seed) * GW), 92);
+        drop_settle(f, top, (int)(fc_randf(&f->seed) * GW));
     }
+    memset(f->nact, 1, GH);
     f->awake = true;
 }
 
@@ -817,7 +879,7 @@ static int ca_step(nav_t *f)
     bool rev = gx > 0 || (gx == 0 && (f->pass & 1));
     int x0 = rev ? GW - 1 : 0, x1 = rev ? -1 : GW, xs = rev ? -1 : 1;
     for (int y = y0; y != y1; y += ys) {
-        if (!f->rowcnt[y]) {
+        if (!f->rowcnt[y] || !f->act[y]) {
             continue;
         }
         uint8_t *row = f->cell + y * GW;
@@ -858,11 +920,34 @@ static int ca_step(nav_t *f)
                 row[x] = 0;
                 f->rowcnt[y]--;
                 f->rowcnt[ny]++;
+                touch_row(f, y);
+                if (ny != y) {
+                    touch_row(f, ny);
+                }
                 moved++;
             }
         }
     }
     return moved;
+}
+
+/* Two steps of the automaton, each only over the rows something changed
+ * near in the step before; asleep when nothing did. */
+static void ca_run(nav_t *f)
+{
+    for (int s = 0; s < 2; s++) {
+        memcpy(f->act, f->nact, GH);
+        memset(f->nact, 0, GH);
+        bool any = false;
+        for (int y = 0; y < GH && !any; y++) {
+            any = f->act[y] != 0;
+        }
+        if (!any) {
+            f->awake = false;
+            return;
+        }
+        ca_step(f);
+    }
 }
 
 /* Gravity quantised to the eight directions; within FLAT_DEG of down it is
@@ -933,7 +1018,7 @@ static bool land(nav_t *f, int x, int y)
     for (int k = 0; k < 4; k++) {
         if (empty(f, x, y)) {
             if (f->grains < snow_cap(f)) {
-                put_grain(f, x, y);
+                put_grain(f, x, y);     /* wakes its rows */
                 f->awake = true;
             }
             return true;
@@ -1056,6 +1141,7 @@ static void lift(nav_t *f, float frac)
             row[x] = 0;
             f->rowcnt[y]--;
             f->grains--;
+            touch_row(f, y);
             float up = 70 + 110 * fc_randf(&f->seed);
             float side = (fc_randf(&f->seed) * 2 - 1) * 45;
             q->x = x + 0.5f;
@@ -1083,20 +1169,26 @@ static const uint32_t LIGHTS[4][5] = {
     { 0xFF3434, 0xFFC84A, 0xFF3434, 0xFFC84A, 0xFF3434 },   /* red and gold */
 };
 
-static void draw_bulbs(nav_t *f, uint16_t *b, bool aod)
+static void draw_bulb(const nav_t *f, uint16_t *b, const bulb_t *u, bool aod)
 {
-    for (int i = 0; i < f->nbulb; i++) {
-        const bulb_t *u = &f->bulb[i];
+    {
         uint16_t col = fc_hex(LIGHTS[f->cfg.lights][u->n % 5]);
         if (aod) {
             fd_circle(b, u->x, u->y, 1.2f, fc_scale(col, 95), 255);
-            continue;
+            return;
         }
-        float s = 0.5f + 0.5f * sinf(f->t * u->w + u->ph);
+        float s = 0.5f + 0.5f * sinf(f->light_tick * (1.0f / LIGHT_HZ) * u->w + u->ph);
         float br = 0.22f + 0.78f * s * s;
         fd_circle(b, u->x, u->y, 4.2f, col, (uint32_t)(80 * br));
         fd_circle(b, u->x, u->y, 1.8f, fc_mix(col, 0xFFFF, (uint32_t)(110 * br)),
                   (uint32_t)(120 + 135 * br));
+    }
+}
+
+static void draw_bulbs(nav_t *f, uint16_t *b, bool aod)
+{
+    for (int i = 0; i < f->nbulb; i++) {
+        draw_bulb(f, b, &f->bulb[i], aod);
     }
 }
 
@@ -1108,14 +1200,14 @@ static void draw_top_star(nav_t *f, uint16_t *b, bool aod)
         draw_star(b, TREE_CX, cy, 6.5f, fc_scale(gold, 60), 255);
         return;
     }
-    float s = 0.5f + 0.5f * sinf(f->t * 1.1f);
+    float s = 0.5f + 0.5f * sinf(f->light_tick * (1.0f / LIGHT_HZ) * 1.1f);
     fd_circle(b, TREE_CX, cy, 12, gold, (uint32_t)(20 + 26 * s));
     fd_circle(b, TREE_CX, cy, 7, gold, (uint32_t)(30 + 30 * s));
     draw_star(b, TREE_CX, cy, 7.0f, gold, 255);
     fd_circle(b, TREE_CX, cy, 1.6f, 0xFFFF, (uint32_t)(140 + 100 * s));
 }
 
-static void draw_grains(nav_t *f, uint16_t *b)
+static void draw_grains(nav_t *f, uint16_t *b, const uint8_t *rows)
 {
     static const uint32_t SURF[4] = { 0xF6F9FF, 0xFFFFFF, 0xEEF3FF, 0xF2F6FF };
     static const uint32_t DEEP[4] = { 0xC8D3EA, 0xD0DAEE, 0xC2CEE6, 0xCCD6EC };
@@ -1126,7 +1218,7 @@ static void draw_grains(nav_t *f, uint16_t *b)
     }
     int ux = -DIRS[f->dir][0], uy = -DIRS[f->dir][1];
     for (int y = 0; y < GH; y++) {
-        if (!f->rowcnt[y]) {
+        if (!f->rowcnt[y] || !rows[y]) {
             continue;
         }
         const uint8_t *row = f->cell + y * GW;
@@ -1167,27 +1259,126 @@ static void draw_flakes(nav_t *f, uint16_t *b)
         uint32_t a = (uint32_t)(170 + 85 * (p->z - NEAR_Z) / (1 - NEAR_Z));
         fd_px(b, x, y, white, a);
         if (p->z > 0.86f) {
-            fd_px(b, x - 1, y, white, a / 3);
-            fd_px(b, x + 1, y, white, a / 3);
-            fd_px(b, x, y - 1, white, a / 3);
-            fd_px(b, x, y + 1, white, a / 3);
+            /* the big ones wider, not taller: a flake costs one row */
+            fd_px(b, x - 1, y, white, a / 2);
+            fd_px(b, x + 1, y, white, a / 2);
         }
     }
 }
 
+/* the rows the flakes are on now */
+static void flake_rows(const nav_t *f, uint8_t *rows)
+{
+    memset(rows, 0, GH);
+    for (int i = 0; i < f->nfl; i++) {
+        const flake_t *p = &f->fl[i];
+        int y = (int)floorf(p->y);
+        if (p->alive && y >= 0 && y < GH && p->x >= -1 && p->x < GW + 1) {
+            rows[y] = 1;
+        }
+    }
+}
+
+static bool rows_hit(const uint8_t *rows, float y0, float y1)
+{
+    for (int y = LV_MAX(0, (int)y0); y <= LV_MIN(GH - 1, (int)y1); y++) {
+        if (rows[y]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* fd_show() over the rows marked only: the others are as on the screen */
+static int show_rows(fc_t *fc, const uint16_t *work, const uint8_t *rows)
+{
+    enum { GAP = 6 };
+    int bx0 = FC_SW, bx1 = -1, by0 = -1, last = -1, n = 0;
+    for (int y = 0; y <= FC_SH; y++) {
+        bool diff = false;
+        int a = 0, b = FC_SW - 1;
+        if (y < FC_SH && rows[y]) {
+            uint16_t *dst = fc->small + y * FC_SW;
+            const uint16_t *src = work + y * FC_SW;
+            if (memcmp(dst, src, FC_SW * sizeof(uint16_t)) != 0) {
+                diff = true;
+                n++;
+                while (dst[a] == src[a]) a++;
+                while (dst[b] == src[b]) b--;
+                memcpy(dst + a, src + a, (size_t)(b - a + 1) * sizeof(uint16_t));
+            }
+        }
+        if (diff) {
+            if (by0 < 0) {
+                by0 = y;
+                bx0 = FC_SW;
+                bx1 = -1;
+            }
+            if (a < bx0) bx0 = a;
+            if (b > bx1) bx1 = b;
+            last = y;
+        } else if (by0 >= 0 && (y - last > GAP || y == FC_SH)) {
+            fc_present(fc, bx0, by0, bx1 + 1, last + 1);
+            by0 = -1;
+        }
+    }
+    return n;
+}
+
+/* Draws again only the rows something changed on: where the flakes are and
+ * were, where the snow moved or landed, and the lights' rows when they step
+ * (LIGHT_HZ). Each such row is made from the still scene, then the snow, the
+ * lights and the flakes over it; the rest of 'work' is never looked at. Of
+ * those rows only the ones that differ from the screen are sent. */
 static void render(nav_t *f)
 {
     fk_t *k = &f->k;
     fk_bench_begin(k);
     uint16_t *w = k->work;
-    memcpy(w, f->bg, GW * GH * sizeof(uint16_t));
-    draw_grains(f, w);
+    uint8_t *d = f->dirty, now[GH];
+    int tick = (int)(f->t * LIGHT_HZ);
+    float star_y = TIERS[0].ya - 2.5f;
+    if (f->tree && tick != f->light_tick) {
+        f->light_tick = tick;
+        for (int i = 0; i < f->nbulb; i++) {
+            for (int y = (int)f->bulb[i].y - 5; y <= (int)f->bulb[i].y + 5; y++) {
+                d[y] = 1;
+            }
+        }
+        for (int y = (int)star_y - 13; y <= (int)star_y + 13; y++) {
+            d[y] = 1;
+        }
+    }
+    flake_rows(f, now);
+    for (int y = 0; y < GH; y++) {
+        d[y] |= now[y] | f->ovl[y] | f->full;
+    }
+    memcpy(f->ovl, now, GH);
+    for (int y = 0; y < GH; y++) {
+        if (d[y]) {
+            memcpy(w + y * GW, f->bg + y * GW, GW * sizeof(uint16_t));
+        }
+    }
+    draw_grains(f, w, d);
     if (f->tree) {
-        draw_bulbs(f, w, false);
-        draw_top_star(f, w, false);
+        if (rows_hit(d, star_y - 13, star_y + 13)) {
+            draw_top_star(f, w, false);
+        }
+        for (int i = 0; i < f->nbulb; i++) {
+            if (rows_hit(d, f->bulb[i].y - 5, f->bulb[i].y + 5)) {
+                draw_bulb(f, w, &f->bulb[i], false);
+            }
+        }
     }
     draw_flakes(f, w);
-    fk_show(k);
+    int rows = show_rows(&k->fc, w, d);
+    memset(d, 0, GH);
+    f->full = false;
+#ifdef AOS_SIM_BUILTIN
+    fk_bench_end(k, rows);
+#else
+    (void)rows;
+#endif
 }
 
 /* Dimmed: black, the tree (or the pines and the window) still and dark. */
@@ -1207,6 +1398,7 @@ static void render_aod(nav_t *f)
         rect(w, NULL, 94, by - 12, 100, by - 6, (col_t){ 90, 64, 30 }, 0);
     }
     fd_show(&f->k.fc, w);
+    f->full = true;                     /* lit again: every row */
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1336,6 +1528,10 @@ static void frame(void *ctx, uint32_t dt_ms)
     if (d != f->dir) {
         f->dir = d;
         f->awake = true;
+        memset(f->nact, 1, GH);         /* the whole heap may slide now */
+        for (int y = 0; y < GH; y++) {
+            f->dirty[y] |= f->rowcnt[y] != 0;   /* and its bright side turned */
+        }
     }
     if (jolt > SHAKE_G) {
         lift(f, LV_MIN(0.6f, 0.15f + (jolt - SHAKE_G) * 0.8f));
@@ -1348,9 +1544,7 @@ static void frame(void *ctx, uint32_t dt_ms)
 #endif
     flakes_step(f, dt);
     if (f->awake) {
-        int moved = ca_step(f);
-        moved += ca_step(f);
-        f->awake = moved > 0;
+        ca_run(f);
     }
     render(f);
 }
@@ -1364,11 +1558,13 @@ static void *create(lv_obj_t *root)
     f->bg = malloc(GW * GH * sizeof(uint16_t));         /* PSRAM, 82 KB */
     f->cell = calloc(GW * GH, 1);                       /* 41 KB */
     f->stamp = calloc(GW * GH, 1);                      /* 41 KB */
+    f->nt = calloc(GW * GH, 1);                         /* 41 KB */
     f->fl = calloc(MAXP, sizeof(flake_t));              /* 123 KB */
-    if (!f->bg || !f->cell || !f->stamp || !f->fl || !fk_init(&f->k, root, "navidad")) {
+    if (!f->bg || !f->cell || !f->stamp || !f->nt || !f->fl || !fk_init(&f->k, root, "navidad")) {
         free(f->bg);
         free(f->cell);
         free(f->stamp);
+        free(f->nt);
         free(f->fl);
         lv_free(f);
         return NULL;
@@ -1423,6 +1619,7 @@ static void refresh(void *ctx, const struct tm *now_unused)
         if (cfg_load(f)) {
             check_scene(f);
             flakes_fill(f);
+            f->full = true;
             force = true;
         }
     }
@@ -1472,6 +1669,7 @@ static void destroy(void *ctx)
     free(f->bg);
     free(f->cell);
     free(f->stamp);
+    free(f->nt);
     free(f->fl);
     lv_free(f);
 }

@@ -219,7 +219,7 @@ const previa = (() => {
   const stars = Array.from({ length: 50 }, () => [Math.random() * W, Math.random() * Math.random() * 170,
                                                   0.25 + 0.75 * Math.random() * Math.random()]);
   function ajustes() {
-    const n = { poca: 34, normal: 70, mucha: 120 }[cfg.nieve];
+    const n = { poca: 20, normal: 40, mucha: 70 }[cfg.nieve];
     while (flakes.length < n) flakes.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + 0.7 * Math.random(),
                                             ph: Math.random() * 6.28 });
     flakes.length = n;
