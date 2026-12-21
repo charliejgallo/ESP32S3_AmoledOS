@@ -1,0 +1,492 @@
+# Adivinha quem sou - Portuguese words.
+# One per line: category|word. '~' marks where a long word may break
+# with a hyphen. Lines starting with '#' are comments.
+#
+# ani animais
+ani|Cachorro
+ani|Gato
+ani|Elefante
+ani|Girafa
+ani|Leão
+ani|Tigre
+ani|Macaco
+ani|Canguru
+ani|Pinguim
+ani|Golfinho
+ani|Tubarão
+ani|Baleia
+ani|Crocodilo
+ani|Cobra
+ani|Tartaruga
+ani|Coelho
+ani|Cavalo
+ani|Vaca
+ani|Porco
+ani|Ovelha
+ani|Galinha
+ani|Pato
+ani|Coruja
+ani|Águia
+ani|Papagaio
+ani|Flamingo
+ani|Morcego
+ani|Esquilo
+ani|Urso
+ani|Panda
+ani|Lobo
+ani|Raposa
+ani|Zebra
+ani|Hipopótamo
+ani|Rinoceronte
+ani|Camelo
+ani|Coala
+ani|Polvo
+ani|Caranguejo
+ani|Água-viva
+ani|Borboleta
+ani|Abelha
+ani|Formiga
+ani|Aranha
+ani|Caracol
+ani|Sapo
+ani|Mosquito
+ani|Gorila
+ani|Foca
+ani|Avestruz
+ani|Pavão
+ani|Camaleão
+ani|Ouriço
+ani|Lhama
+ani|Castor
+ani|Guaxinim
+ani|Rato
+ani|Lagartixa
+ani|Cavalo-marinho
+ani|Minhoca
+# pro profissões
+pro|Médico
+pro|Bombeiro
+pro|Policial
+pro|Professora
+pro|Cozinheiro
+pro|Astronauta
+pro|Piloto de avião
+pro|Dentista
+pro|Cabeleireira
+pro|Carpinteiro
+pro|Eletricista
+pro|Encanador
+pro|Carteiro
+pro|Pintor
+pro|Fotógrafo
+pro|Jornalista
+pro|Advogada
+pro|Juiz
+pro|Veterinária
+pro|Enfermeiro
+pro|Padeiro
+pro|Açougueiro
+pro|Jardineiro
+pro|Mecânico
+pro|Arquiteta
+pro|Cientista
+pro|Palhaço
+pro|Mágico
+pro|Cantor
+pro|Bailarina
+pro|Ator
+pro|Jogador de futebol
+pro|Árbitro
+pro|Garçom
+pro|Taxista
+pro|Fazendeiro
+pro|Pescador
+pro|Pedreiro
+pro|Costureira
+pro|Escritor
+pro|Salva-vidas
+pro|Bibliotecária
+pro|Caixa
+pro|Programadora
+pro|Detetive
+pro|Mergulhador
+pro|Sapateiro
+pro|Relojoeiro
+pro|Domador de leões
+pro|Malabarista
+pro|Maestro
+pro|Aeromoça
+pro|Farmacêutico
+pro|Arqueóloga
+pro|Escultor
+pro|Locutor de rádio
+pro|Lenhador
+pro|Apicultor
+pro|Gari
+pro|Guia de turismo
+# obj objetos
+obj|Guarda-chuva
+obj|Tesoura
+obj|Despertador
+obj|Telefone
+obj|Chave
+obj|Cadeira
+obj|Abajur
+obj|Espelho
+obj|Escova de dentes
+obj|Pente
+obj|Martelo
+obj|Vassoura
+obj|Bicicleta
+obj|Violão
+obj|Livro
+obj|Lápis
+obj|Mochila
+obj|Óculos
+obj|Chapéu
+obj|Chinelo
+obj|Vela
+obj|Colher
+obj|Garfo
+obj|Xícara
+obj|Garrafa
+obj|Travesseiro
+obj|Cama
+obj|Televisão
+obj|Controle remoto
+obj|Computador
+obj|Câmera fotográfica
+obj|Fones de ouvido
+obj|Bola
+obj|Balão
+obj|Escada
+obj|Lanterna
+obj|Bússola
+obj|Mapa
+obj|Chave de fenda
+obj|Ferro de passar
+obj|Secador de cabelo
+obj|Liquidificador
+obj|Torradeira
+obj|Aspirador de pó
+obj|Ventilador
+obj|Tapete
+obj|Ímã
+obj|Lupa
+obj|Cadeado
+obj|Carteira
+obj|Gravata
+obj|Cachecol
+obj|Luva
+obj|Frigideira
+obj|Regador
+obj|Carrinho de mão
+obj|Âncora
+obj|Ampulheta
+obj|Calculadora
+obj|Termômetro
+# com comidas
+com|Pizza
+com|Hambúrguer
+com|Cachorro-quente
+com|Pastel
+com|Churrasco
+com|Feijoada
+com|Macarrão
+com|Arroz
+com|Sopa
+com|Salada
+com|Sorvete
+com|Bolo de aniversário
+com|Chocolate
+com|Pão
+com|Queijo
+com|Ovo frito
+com|Banana
+com|Maçã
+com|Laranja
+com|Melancia
+com|Morango
+com|Uvas
+com|Limão
+com|Abacaxi
+com|Pipoca
+com|Batata frita
+com|Panqueca
+com|Croissant
+com|Brigadeiro
+com|Doce de leite
+com|Café
+com|Chá
+com|Leite
+com|Iogurte
+com|Sushi
+com|Tacos
+com|Milho
+com|Cenoura
+com|Tomate
+com|Cebola
+com|Alho
+com|Alface
+com|Brócolis
+com|Frango assado
+com|Peixe
+com|Biscoito
+com|Bala
+com|Chiclete
+com|Pudim
+com|Gelatina
+com|Torrada
+com|Sanduíche
+com|Ravióli
+com|Nhoque
+com|Azeitonas
+com|Abacate
+com|Coco
+com|Pera
+com|Pêssego
+com|Pão de queijo
+# dep esportes
+dep|Futebol
+dep|Basquete
+dep|Tênis
+dep|Natação
+dep|Boxe
+dep|Ciclismo
+dep|Golfe
+dep|Vôlei
+dep|Rúgbi
+dep|Hóquei
+dep|Esqui
+dep|Surfe
+dep|Patinação no gelo
+dep|Maratona
+dep|Salto em distância
+dep|Salto com vara
+dep|Lançamento de dardo
+dep|Ginástica artística
+dep|Caratê
+dep|Judô
+dep|Esgrima
+dep|Remo
+dep|Escalada
+dep|Pingue-pongue
+dep|Badminton
+dep|Beisebol
+dep|Boliche
+dep|Sinuca
+dep|Xadrez
+dep|Pesca
+dep|Hipismo
+dep|Polo
+dep|Paraquedismo
+dep|Mergulho
+dep|Yoga
+dep|Skate
+dep|Snowboard
+dep|Polo aquático
+dep|Luta livre
+dep|Tiro com arco
+dep|Handebol
+dep|Críquete
+dep|Automobilismo
+dep|Motocross
+dep|Corrida de saco
+dep|Pular corda
+dep|Levantamento de peso
+dep|Cama elástica
+dep|Kitesurfe
+dep|Triatlo
+dep|Salto em altura
+dep|Corrida de obstáculos
+dep|Curling
+dep|Taekwondo
+dep|Sumô
+dep|Padel
+dep|Canoagem
+dep|Tiro ao alvo
+dep|Patinação de velocidade
+dep|Saltos ornamentais
+# per personagens (genéricos, de ficção e de contos)
+per|Pirata
+per|Bruxa
+per|Vampiro
+per|Múmia
+per|Zumbi
+per|Fada
+per|Mago
+per|Sereia
+per|Robô
+per|Super-herói
+per|Cavaleiro
+per|Princesa
+per|Rei
+per|Rainha
+per|Ogro
+per|Duende
+per|Fantasma
+per|Extraterrestre
+per|Ninja
+per|Vaqueiro
+per|Espião
+per|Homem das cavernas
+per|Gladiador
+per|Viking
+per|Samurai
+per|Dragão
+per|Unicórnio
+per|Gigante
+per|Lobisomem
+per|Gênio da lâmpada
+per|Bobo da corte
+per|Mosqueteiro
+per|Faraó
+per|Elfo
+per|Troll
+per|Centauro
+per|Ciclope
+per|Esqueleto
+per|Espantalho
+per|Boneco de neve
+per|Papai Noel
+per|Fada do dente
+per|Coelhinho da Páscoa
+per|Fada madrinha
+per|Príncipe encantado
+per|Lobo mau
+per|Gnomo
+per|Yeti
+per|Cientista maluco
+per|Ladrão de joias
+per|Xerife
+per|Bandido
+per|Capitão de navio
+per|Supervilão
+per|Homem invisível
+per|Mímico
+per|Sapo encantado
+per|Rei dos mares
+per|Arqueiro da floresta
+per|Marciano
+# acc ações para mímica
+acc|Dançar
+acc|Nadar
+acc|Cozinhar
+acc|Dormir
+acc|Espirrar
+acc|Bocejar
+acc|Escovar os dentes
+acc|Pentear o cabelo
+acc|Andar de bicicleta
+acc|Dirigir
+acc|Soltar pipa
+acc|Pescar
+acc|Pintar uma parede
+acc|Tocar violão
+acc|Tocar piano
+acc|Tocar bateria
+acc|Tirar uma foto
+acc|Falar ao telefone
+acc|Ler o jornal
+acc|Chorar
+acc|Rir
+acc|Aplaudir
+acc|Pular num pé só
+acc|Fazer malabarismo
+acc|Ordenhar uma vaca
+acc|Cortar a grama
+acc|Varrer
+acc|Passar roupa
+acc|Lavar a louça
+acc|Tomar banho
+acc|Fazer a barba
+acc|Maquiar-se
+acc|Amarrar o cadarço
+acc|Encher um balão
+acc|Soprar as velinhas
+acc|Abrir um presente
+acc|Chutar uma bola
+acc|Remar
+acc|Escalar uma montanha
+acc|Andar a cavalo
+acc|Fazer flexões
+acc|Andar na corda bamba
+acc|Ser uma estátua
+acc|Carregar uma bandeja
+acc|Empurrar um carro
+acc|Trocar uma fralda
+acc|Guiar o trânsito
+acc|Tricotar
+acc|Costurar um botão
+acc|Pregar um prego
+acc|Passear com o cachorro
+acc|Procurar as chaves
+acc|Enfiar a linha na agulha
+acc|Descascar uma banana
+acc|Espremer um limão
+acc|Fazer bolhas de sabão
+acc|Tomar sol
+acc|Subir uma escada
+acc|Abrir um guarda-chuva
+acc|Vestir um casaco
+# mix de tudo um pouco
+mix|Praia
+mix|Vulcão
+mix|Deserto
+mix|Selva
+mix|Castelo
+mix|Farol
+mix|Ponte
+mix|Aeroporto
+mix|Hospital
+mix|Biblioteca
+mix|Circo
+mix|Zoológico
+mix|Museu
+mix|Estádio
+mix|Arranha-céu
+mix|Pirâmide
+mix|Iglu
+mix|Barraca de camping
+mix|Submarino
+mix|Helicóptero
+mix|Trem
+mix|Barco a vela
+mix|Foguete
+mix|Balão de ar quente
+mix|Ambulância
+mix|Caminhão de bombeiros
+mix|Trator
+mix|Moto
+mix|Patinete
+mix|Arco-íris
+mix|Tempestade
+mix|Terremoto
+mix|Eclipse
+mix|Lua cheia
+mix|Estrela cadente
+mix|Planeta
+mix|Violino
+mix|Trombeta
+mix|Tambor
+mix|Harpa
+mix|Acordeão
+mix|Flauta
+mix|Aniversário
+mix|Casamento
+mix|Carnaval
+mix|Natal
+mix|Ano-Novo
+mix|Fogos de artifício
+mix|Montanha-russa
+mix|Carrossel
+mix|Escorregador
+mix|Balanço
+mix|Gangorra
+mix|Fogueira
+mix|Baú do tesouro
+mix|Elevador
+mix|Semáforo
+mix|Ilha deserta
+mix|Cachoeira
+mix|Caverna
