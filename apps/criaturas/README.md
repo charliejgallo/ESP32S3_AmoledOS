@@ -199,17 +199,3 @@ Preferences, all `cr_*`: the essence (two halves), the fraction, the stamp,
 the nests open, each nest (species, element and level in one integer) and
 its rest, the egg and when it hatches, the bestiary (four integers), the
 arena rank and the births.
-
-## For the general README
-
-**Criaturas** — a sanctuary of mythical creatures on a floating island that
-grows a little at a time and keeps producing while the watch sleeps: open
-it, collect, decide one thing, close it. Ten species from the phoenix to the
-yeti, modelled in 3D in Blender, hatch from eggs and evolve through four
-forms as they level up; two adults of different elements cross into one of
-90 rare creatures for a bestiary of 10 x 10; three short games with a
-creature (a duel, a flight after stardust, a rune sequence) pay in essence.
-On opening, what the sanctuary made while you were away, up to twelve hours,
-all from the saved time: nothing runs in the background.
-
-| <img src="docs/img/app-criaturas.png" width="200"><br>**Criaturas** — a sanctuary of mythical creatures on a floating island that keeps producing essence while the watch sleeps: ten species from the phoenix to the yeti, eggs that hatch with the app closed, and creatures that evolve from a hatchling in its shell to an ascended form. On opening, "Mientras no estabas": what it made since the last visit, up to twelve hours. | <img src="docs/img/app-criaturas-bestiario.png" width="200"><br>Two adults of different elements cross into a rare one: the body of the first in the colours of the second. Ten bodies by ten elements are the bestiary, 10 pure and 90 rare. Duel, Flight (tilting the watch, in the hand or on the wrist) and Runes are short games with a creature that pay in essence. | <img src="docs/img/app-criaturas-ficha.png" width="200"><br>The creatures are 3D, built and rendered by Python scripts in Blender as Monster Hop's are, in four forms of four idle frames each. The pack keeps each pixel's shading and region, and the watch colours them, so any body takes any element's colours. More in [apps/criaturas/README.md](apps/criaturas/README.md). |

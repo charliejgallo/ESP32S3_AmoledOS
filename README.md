@@ -3,7 +3,7 @@
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
 368x448 AMOLED you can hold in your hand. Forty-six watchfaces — thirty-nine of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, seventy-two more loaded from the microSD
+accelerometer — twenty built-in apps, seventy-three more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
 file on the card is an app too, two emulators, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
@@ -649,7 +649,7 @@ a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 
 #### New in v0.24.0
 
-Six apps, each designed in the simulator and used on the watch before it
+Seven apps, each designed in the simulator and used on the watch before it
 came in, and all of them in the portal's Store; Espectros was Charlie's
 own idea.
 
@@ -661,6 +661,7 @@ own idea.
 | <img src="docs/img/app-espectros.png" width="200"><br>**Espectros** — the screen is a window onto the space around you: turn and move the watch, in the hand or on the wrist, to find the neon ghosts floating on a sphere around you, and catch them with the sight; it swallows them. An arrow on the rim points to the nearest, even behind you, and a hum rises as you close in. | <img src="docs/img/app-espectros-timido.png" width="200"><br>Five kinds that come level by level: the common one, the shy one that flees the sight until it tires, the one that blinks, the violet one that only shows if you keep still, and the big one that ends each level. Standing (360 degrees) or seated (ahead and to the sides); easy (tap once it locks on) or normal (hold it centred while the sight charges). | <img src="docs/img/app-espectros-grande.png" width="200"><br>Where the watch points comes from a Mahony filter: the gyroscope turns it, gravity keeps it level, and the heading is recentred every round and with the button, since there is no compass. Sprites that face the camera, stars and nebulae fixed in the world, all light added onto black at 30 fps. More in [apps/espectros/README.md](apps/espectros/README.md). |
 | <img src="docs/img/app-notas.png" width="200"><br>**Notas** — notes and lists on the wrist. The menu shows each with how many items are left, and the last one opened comes first. | <img src="docs/img/app-notas-lista.png" width="200"><br>A touch ticks an item and another unticks it; *Limpiar tachados* deletes the ticked ones. The watch changes only the bytes of what it ticks in `data/notas.txt`, a Markdown file you can also edit by hand. | <img src="docs/img/app-notas-nota.png" width="200"><br>Everything is written in the page `/notas`, made for the phone: paste a whole list and each line is an item, drag to reorder. Watch and page each apply their change to the file as it is at that moment, so neither undoes the other. More in [apps/notas/README.md](apps/notas/README.md). |
 | <img src="docs/img/app-generala.png" width="200"><br>**Generala** — the five-dice game with Argentine rules, solo, against the watch or 2 to 4 passing it around. Shake the watch to roll; tap the dice to keep them in the tray. | <img src="docs/img/app-generala-planilla.png" width="200"><br>The sheet shows what the dice would score in every open box; a served generala wins on the spot. | <img src="docs/img/app-generala-final.png" width="200"><br>The dice are cubes drawn by code in any orientation, so they tumble and bounce onto the cloth. More in [apps/generala/README.md](apps/generala/README.md). |
+| <img src="docs/img/app-criaturas.png" width="200"><br>**Criaturas** — a sanctuary of mythical creatures on a floating island that keeps producing essence while the watch sleeps: ten species from the phoenix to the yeti, eggs that hatch with the app closed, and creatures that evolve from a hatchling in its shell to an ascended form. On opening, "Mientras no estabas": what it made since the last visit, up to twelve hours. | <img src="docs/img/app-criaturas-bestiario.png" width="200"><br>Two adults of different elements cross into a rare one: the body of the first in the colours of the second. Ten bodies by ten elements are the bestiary, 10 pure and 90 rare. Duel, Flight (tilting the watch, in the hand or on the wrist) and Runes are short games with a creature that pay in essence. | <img src="docs/img/app-criaturas-ficha.png" width="200"><br>The creatures are 3D, built and rendered by Python scripts in Blender as Monster Hop's are, in four forms of four idle frames each. The pack keeps each pixel's shading and region, and the watch colours them, so any body takes any element's colours. More in [apps/criaturas/README.md](apps/criaturas/README.md). |
 
 #### New in v0.22.0
 
