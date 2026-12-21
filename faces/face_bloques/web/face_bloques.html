@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Bloques</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Bloques face (docs/FACES.md). It writes one thing,
+     face_bloques.cfg in dir=faces, key=value lines:
+       paleta=neon|pastel|mono|retro
+       velocidad=lenta|normal|rapida      how fast the pieces fall
+       segundos=1|0                       the seconds as a small row
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview builds the time with the face's own
+     tilings (written into this page by tools/gen_tilings.py) and its motion,
+     at the scene's resolution, doubled as the watch does. -->
+<style>
+  [hidden] { display: none !important; }
+  .fb-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .fb-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .fb-previa { width: 230px; height: 280px; border-radius: 30px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; cursor: pointer; }
+  .fb-ajustes { width: 100%; }
+  .fb-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .fb-ajustes select { width: 100%; box-sizing: border-box; }
+  .fb-paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .fb-paleta { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px;
+               border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+               text-align: left; font: inherit; font-size: 14px; }
+  .fb-paleta.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .fb-muestra { display: flex; gap: 3px; }
+  .fb-muestra i { width: 14px; height: 14px; border-radius: 2px; display: block; }
+  .fb-check { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--text); font-size: 14px; }
+  .fb-check input { accent-color: var(--accent); }
+  .fb-nota { color: var(--dim); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Bloques</h1></div>
+  <p class="sub" data-t="bajada">La hora hecha de bloques de cuatro cuadrados. Cuando cambia el minuto, los dígitos
+  que cambian se desarman y caen, y piezas nuevas bajan desde arriba, giran y encajan hasta formar el dígito
+  nuevo. Entre cambios la hora queda quieta. Al tocar la esfera, la hora se rearma entera.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="fb-arriba">
+      <canvas id="previa" class="fb-previa" width="368" height="448"></canvas>
+      <div class="fb-ajustes">
+        <label data-t="l_paleta">Los colores</label>
+        <div class="fb-paletas" id="paletas"></div>
+
+        <label for="velocidad" data-t="l_velocidad">La velocidad de caída</label>
+        <select id="velocidad">
+          <option value="lenta" data-t="o_lenta">Lenta</option>
+          <option value="normal" data-t="o_normal">Normal</option>
+          <option value="rapida" data-t="o_rapida">Rápida</option>
+        </select>
+
+        <div class="fb-check"><input type="checkbox" id="segundos"><span data-t="g_segundos">Los segundos, en una
+        fila chica de bloques debajo (cambia una vez por segundo)</span></div>
+
+        <p class="fb-nota" data-t="nota">Tocar la vista previa la rearma, como un toque en el reloj.</p>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Blocks",
+    bajada: "The time made of blocks of four squares. When the minute turns, the digits that change come apart and fall, and new pieces drop from above, turn and fit until they make the new digit. Between changes the time stands still. A tap on the face builds the whole time again.",
+    l_paleta: "The colours", l_velocidad: "How fast they fall",
+    o_lenta: "Slow", o_normal: "Normal", o_rapida: "Fast",
+    g_segundos: "The seconds, in a small row of blocks underneath (it changes once a second)",
+    nota: "A tap on the preview builds it again, as a tap on the watch does.",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: "
+  },
+  de: {
+    titulo: "Blöcke",
+    bajada: "Die Uhrzeit aus Blöcken von vier Quadraten. Wenn die Minute wechselt, zerfallen die Ziffern, die sich ändern, und fallen herunter, und neue Teile kommen von oben, drehen sich und rasten ein, bis sie die neue Ziffer bilden. Dazwischen steht die Uhrzeit still. Ein Tippen aufs Zifferblatt baut die ganze Uhrzeit neu auf.",
+    l_paleta: "Die Farben", l_velocidad: "Wie schnell sie fallen",
+    o_lenta: "Langsam", o_normal: "Normal", o_rapida: "Schnell",
+    g_segundos: "Die Sekunden, in einer kleinen Reihe aus Blöcken darunter (ändert sich einmal pro Sekunde)",
+    nota: "Ein Tippen auf die Vorschau baut sie neu auf, wie ein Tippen auf die Uhr.",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: "
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ",
+  p_neon: "Neón", p_pastel: "Pastel", p_mono: "Monocromo", p_retro: "Retro"
+};
+const NOMBRES = {
+  en: { p_neon: "Neon", p_pastel: "Pastel", p_mono: "Monochrome", p_retro: "Retro" },
+  de: { p_neon: "Neon", p_pastel: "Pastell", p_mono: "Monochrom", p_retro: "Retro" }
+};
+const $ = aos.$;
+const tx = (clave) => {
+  const l = aos.idioma();
+  if (l === "es") return ES[clave] || clave;
+  return (NOMBRES[l] && NOMBRES[l][clave]) || aos.t(clave);
+};
+
+const ARCHIVO = "face_bloques.cfg";   /* beside the face, in the flash */
+/* face_bloques.c's PALS: a colour for each kind of piece, then the colon's */
+const PALETAS = {
+  neon:   ["#4d7cff", "#ff4d4d", "#2ee6a8", "#c04dff", "#ff9f1c", "#b4f000", "#ff2e88", "#e8e8f0"],
+  pastel: ["#a8c4ff", "#ffb3b3", "#a8e6cf", "#d7b8ff", "#ffd3a5", "#d8f0a0", "#f7a8c8", "#f0ece6"],
+  mono:   ["#f0f0f0", "#9a9a9a", "#c6c6c6", "#b4b4b4", "#e2e2e2", "#a8a8a8", "#d2d2d2", "#ffffff"],
+  retro:  ["#e8b33c", "#d9b48f", "#8da53f", "#b5443b", "#3e9a93", "#d9643a", "#8e5a8c", "#f2e6c9"]
+};
+let cfg = { paleta: "neon", velocidad: "normal", segundos: false };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "paleta=" + cfg.paleta + "\nvelocidad=" + cfg.velocidad + "\nsegundos=" + (cfg.segundos ? 1 : 0) + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  cfg.paleta = PALETAS[leido.paleta] ? leido.paleta : "neon";
+  cfg.velocidad = ["lenta", "rapida"].includes(leido.velocidad) ? leido.velocidad : "normal";
+  cfg.segundos = leido.segundos === "1";
+  $("velocidad").value = cfg.velocidad;
+  $("segundos").checked = cfg.segundos;
+  pintar();
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll(".fb-paleta")) b.classList.toggle("sel", b.dataset.id === cfg.paleta);
+}
+
+for (const id of Object.keys(PALETAS)) {
+  const b = document.createElement("button");
+  b.className = "fb-paleta";
+  b.dataset.id = id;
+  const m = document.createElement("span");
+  m.className = "fb-muestra";
+  for (const c of PALETAS[id].slice(0, 7)) {
+    const i = document.createElement("i");
+    i.style.background = c;
+    m.appendChild(i);
+  }
+  const n = document.createElement("span");
+  n.dataset.t = "p_" + id;
+  b.append(n, m);
+  b.onclick = () => { cfg.paleta = id; pintar(); };
+  $("paletas").appendChild(b);
+}
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='p_']")) el.textContent = tx(el.dataset.t);
+}
+$("velocidad").onchange = () => { cfg.velocidad = $("velocidad").value; };
+$("segundos").onchange = () => { cfg.segundos = $("segundos").checked; };
+$("guardar").onclick = async () => {
+  cfg.velocidad = $("velocidad").value;
+  cfg.segundos = $("segundos").checked;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+/* face_bloques.c at the scene's 184x224: the same tilings, layout and
+ * motion. The tilings: [digit][variant] = pieces in drop order, each
+ * [kind, cell, cell, cell, cell], a cell y * 6 + x. */
+/* TILINGS: written by faces/face_bloques/tools/gen_tilings.py */
+const TILINGS = [
+  [[[5,47,53,58,59],[5,48,54,55,56],[2,50,51,52,57],[2,37,42,43,49],[2,34,40,41,46],[4,25,30,31,36],[3,22,28,29,35],[2,12,18,19,24],[0,5,11,17,23],[3,0,6,7,13],[4,1,2,8,9],[6,3,4,10,16]], [[5,48,54,55,56],[4,50,51,57,58],[2,47,52,53,59],[2,37,42,43,49],[2,34,40,41,46],[4,25,30,31,36],[3,22,28,29,35],[2,12,18,19,24],[0,5,11,17,23],[3,0,6,7,13],[4,1,2,8,9],[6,3,4,10,16]], [[0,56,57,58,59],[3,49,50,54,55],[6,47,51,52,53],[0,30,36,42,48],[2,34,40,41,46],[0,25,31,37,43],[3,22,28,29,35],[4,13,18,19,24],[0,5,11,17,23],[2,2,7,8,9],[6,3,4,10,16],[5,0,1,6,12]], [[5,48,54,55,56],[4,50,51,57,58],[3,46,52,53,59],[3,36,42,43,49],[2,35,40,41,47],[2,25,30,31,37],[2,22,28,29,34],[4,13,18,19,24],[0,5,11,17,23],[2,0,6,7,12],[4,1,2,8,9],[6,3,4,10,16]]],
+  [[[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[6,32,38,44,45],[0,21,27,33,39],[5,18,19,20,26],[0,12,13,14,15],[1,2,3,8,9]], [[6,53,57,58,59],[5,48,54,55,56],[0,49,50,51,52],[6,32,38,44,45],[0,21,27,33,39],[0,8,14,20,26],[1,12,13,18,19],[6,2,3,9,15]], [[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[5,33,39,44,45],[0,20,26,32,38],[0,9,15,21,27],[1,12,13,18,19],[5,2,3,8,14]], [[0,55,56,57,58],[5,51,52,53,59],[6,48,49,50,54],[6,32,38,44,45],[0,21,27,33,39],[5,18,19,20,26],[0,12,13,14,15],[1,2,3,8,9]]],
+  [[[0,55,56,57,58],[6,48,49,50,54],[5,51,52,53,59],[5,31,32,37,43],[0,24,30,36,42],[6,29,33,34,35],[0,25,26,27,28],[1,16,17,22,23],[0,7,8,9,10],[6,0,1,2,6],[5,3,4,5,11]], [[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[1,36,37,42,43],[0,31,32,33,34],[5,27,28,29,35],[6,24,25,26,30],[0,5,11,17,23],[6,9,10,16,22],[5,0,6,7,8],[0,1,2,3,4]], [[0,55,56,57,58],[5,51,52,53,59],[6,48,49,50,54],[1,36,37,42,43],[6,29,33,34,35],[5,24,30,31,32],[0,25,26,27,28],[6,9,10,16,22],[0,5,11,17,23],[5,0,6,7,8],[0,1,2,3,4]], [[0,55,56,57,58],[6,48,49,50,54],[5,51,52,53,59],[1,36,37,42,43],[0,31,32,33,34],[5,27,28,29,35],[6,24,25,26,30],[0,5,11,17,23],[6,9,10,16,22],[5,0,6,7,8],[0,1,2,3,4]]],
+  [[[6,53,57,58,59],[5,48,54,55,56],[0,49,50,51,52],[1,40,41,46,47],[0,31,32,33,34],[0,17,23,29,35],[6,24,25,26,30],[5,16,22,27,28],[0,7,8,9,10],[5,3,4,5,11],[6,0,1,2,6]], [[6,53,57,58,59],[5,48,54,55,56],[0,49,50,51,52],[1,40,41,46,47],[0,31,32,33,34],[6,24,25,26,30],[5,27,28,29,35],[6,9,10,16,22],[0,5,11,17,23],[5,0,6,7,8],[0,1,2,3,4]], [[0,41,47,53,59],[0,55,56,57,58],[6,48,49,50,54],[5,40,46,51,52],[0,31,32,33,34],[6,24,25,26,30],[5,27,28,29,35],[1,16,17,22,23],[0,7,8,9,10],[6,0,1,2,6],[5,3,4,5,11]], [[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[0,29,35,41,47],[6,33,34,40,46],[5,24,30,31,32],[0,25,26,27,28],[1,16,17,22,23],[5,0,6,7,8],[6,5,9,10,11],[0,1,2,3,4]]],
+  [[[6,46,52,58,59],[0,35,41,47,53],[5,32,33,34,40],[6,18,24,30,31],[0,11,17,23,29],[0,7,13,19,25],[6,22,26,27,28],[5,4,5,10,16],[5,0,1,6,12]], [[1,52,53,58,59],[6,34,40,46,47],[0,23,29,35,41],[0,30,31,32,33],[5,19,25,26,27],[0,6,12,18,24],[0,10,16,22,28],[6,4,5,11,17],[6,0,1,7,13]], [[1,52,53,58,59],[5,35,41,46,47],[5,32,33,34,40],[6,18,24,30,31],[0,7,13,19,25],[0,11,17,23,29],[6,22,26,27,28],[5,4,5,10,16],[5,0,1,6,12]], [[6,46,52,58,59],[0,35,41,47,53],[5,32,33,34,40],[5,19,25,30,31],[0,11,17,23,29],[0,6,12,18,24],[6,22,26,27,28],[6,0,1,7,13],[5,4,5,10,16]]],
+  [[[6,53,57,58,59],[5,48,54,55,56],[0,49,50,51,52],[1,40,41,46,47],[0,12,18,24,30],[0,31,32,33,34],[5,27,28,29,35],[6,13,19,25,26],[0,7,8,9,10],[6,0,1,2,6],[5,3,4,5,11]], [[0,55,56,57,58],[5,51,52,53,59],[6,48,49,50,54],[1,40,41,46,47],[0,31,32,33,34],[0,12,18,24,30],[5,27,28,29,35],[6,13,19,25,26],[6,5,9,10,11],[5,0,6,7,8],[0,1,2,3,4]], [[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[1,40,41,46,47],[0,31,32,33,34],[5,27,28,29,35],[6,24,25,26,30],[5,7,8,13,19],[0,0,6,12,18],[6,5,9,10,11],[0,1,2,3,4]], [[0,55,56,57,58],[0,41,47,53,59],[6,48,49,50,54],[5,40,46,51,52],[0,31,32,33,34],[5,27,28,29,35],[6,24,25,26,30],[1,12,13,18,19],[0,7,8,9,10],[5,3,4,5,11],[6,0,1,2,6]]],
+  [[[2,51,56,57,58],[3,49,50,54,55],[3,46,52,53,59],[2,36,42,43,48],[0,29,35,41,47],[3,24,30,31,37],[4,25,26,32,33],[6,27,28,34,40],[1,12,13,18,19],[6,5,9,10,11],[5,0,6,7,8],[0,1,2,3,4]], [[0,54,55,56,57],[4,51,52,58,59],[3,40,46,47,53],[5,42,48,49,50],[2,31,36,37,43],[2,29,34,35,41],[3,27,28,32,33],[6,24,25,26,30],[1,12,13,18,19],[0,7,8,9,10],[5,3,4,5,11],[6,0,1,2,6]], [[2,49,54,55,56],[4,50,51,57,58],[3,46,52,53,59],[4,37,42,43,48],[0,29,35,41,47],[6,30,31,32,36],[2,28,33,34,40],[5,19,25,26,27],[0,6,12,18,24],[6,7,8,9,13],[1,4,5,10,11],[0,0,1,2,3]], [[0,54,55,56,57],[4,51,52,58,59],[5,42,48,49,50],[3,40,46,47,53],[3,30,36,37,43],[2,29,34,35,41],[3,27,28,32,33],[2,19,25,26,31],[5,12,13,18,24],[0,7,8,9,10],[6,0,1,2,6],[5,3,4,5,11]]],
+  [[[1,52,53,58,59],[5,35,41,46,47],[0,22,28,34,40],[6,16,17,23,29],[0,7,8,9,10],[5,3,4,5,11],[6,0,1,2,6]], [[6,46,52,58,59],[0,35,41,47,53],[5,28,29,34,40],[1,16,17,22,23],[6,5,9,10,11],[5,0,6,7,8],[0,1,2,3,4]], [[5,47,53,58,59],[0,34,40,46,52],[6,28,29,35,41],[1,16,17,22,23],[5,0,6,7,8],[6,5,9,10,11],[0,1,2,3,4]], [[5,47,53,58,59],[0,34,40,46,52],[6,28,29,35,41],[1,16,17,22,23],[0,7,8,9,10],[6,0,1,2,6],[5,3,4,5,11]]],
+  [[[6,53,57,58,59],[3,50,51,55,56],[2,42,48,49,54],[4,41,46,47,52],[3,30,36,37,43],[2,33,34,35,40],[1,25,26,31,32],[5,16,22,27,28],[0,11,17,23,29],[4,13,18,19,24],[2,0,6,7,12],[4,1,2,8,9],[2,3,4,5,10]], [[1,49,50,55,56],[0,36,42,48,54],[6,53,57,58,59],[5,40,46,51,52],[0,29,35,41,47],[6,30,31,37,43],[4,25,26,32,33],[2,22,27,28,34],[2,12,18,19,24],[0,5,11,17,23],[3,0,6,7,13],[4,1,2,8,9],[6,3,4,10,16]], [[6,42,48,54,55],[6,53,57,58,59],[2,49,50,51,56],[4,41,46,47,52],[3,30,36,37,43],[2,26,31,32,33],[6,27,28,34,40],[0,17,23,29,35],[1,18,19,24,25],[5,10,11,16,22],[3,7,8,12,13],[6,0,1,2,6],[6,3,4,5,9]], [[5,48,54,55,56],[1,51,52,57,58],[6,46,47,53,59],[6,37,43,49,50],[5,30,31,36,42],[5,29,35,40,41],[4,25,26,32,33],[2,22,27,28,34],[2,12,18,19,24],[0,5,11,17,23],[3,0,6,7,13],[5,8,9,10,16],[0,1,2,3,4]]],
+  [[[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[1,40,41,46,47],[0,32,33,34,35],[3,25,26,30,31],[2,12,18,19,24],[6,23,27,28,29],[2,10,16,17,22],[3,0,6,7,13],[4,1,2,8,9],[5,3,4,5,11]], [[5,48,54,55,56],[6,53,57,58,59],[0,49,50,51,52],[1,40,41,46,47],[0,32,33,34,35],[3,25,26,30,31],[4,13,18,19,24],[2,22,27,28,29],[0,5,11,17,23],[2,0,6,7,12],[4,1,2,8,9],[6,3,4,10,16]], [[1,48,49,54,55],[0,56,57,58,59],[6,46,50,51,52],[0,35,41,47,53],[5,32,33,34,40],[3,25,26,30,31],[2,12,18,19,24],[2,22,27,28,29],[0,5,11,17,23],[3,0,6,7,13],[4,1,2,8,9],[6,3,4,10,16]], [[0,55,56,57,58],[6,48,49,50,54],[5,51,52,53,59],[1,40,41,46,47],[2,25,30,31,32],[4,26,27,33,34],[3,22,28,29,35],[4,13,18,19,24],[0,5,11,17,23],[2,0,6,7,12],[5,8,9,10,16],[0,1,2,3,4]]]
+];
+/* /TILINGS */
+
+const previa = (() => {
+  const cv = $("previa"), ctx = cv.getContext("2d");
+  const SW = 184, SH = 224, CELL = 6, BW = 6, BH = 10, TOP = 86, COLON_X = 87;
+  const SLOT_X = [6, 47, 102, 143];
+  const FALL_V = 190, LAND_L = 8, SPAWN_Y = -12, STAGE_GAP = 2, SPAWN_DT = 0.18;
+  const BUILD_DELAY = 0.35, SLOT_DELAY = 0.25, GLOW_S = 0.35, DEB_G = 520, DEB_LIFE = 1.1;
+  const slots = [0, 1, 2, 3].map(() => ({ digit: -1, v: 0, next: 0, wait: 0 }));
+  const grid = [0, 1, 2, 3].map(() => new Array(60).fill(0));
+  const glow = [0, 1, 2, 3].map(() => new Array(60).fill(0));
+  const pid = [0, 1, 2, 3].map(() => new Array(60).fill(0));
+  let falls = [], debris = [], shown = [-1, -1, -1, -1];
+  const ccx = (s, i) => SLOT_X[s] + (i % BW) * CELL + 2.5, ccy = (i) => TOP + Math.floor(i / BW) * CELL + 2.5;
+
+  function rgb(h) { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+  function mix(a, b, t) { return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
+  const css = (c) => "rgb(" + c.join(",") + ")";
+
+  /* face_bloques.c's shade() and block(): a piece is one shape, lit on its
+   * top and left, shaded on its bottom and right, a glint in its corner;
+   * 'open' is the sides joined to the piece (1 top, 2 right, 4 bottom, 8 left) */
+  function shade(i, j, o) {
+    if ((i === 5 && !(o & 2)) || (j === 5 && !(o & 4))) return 0;
+    if (i === 5 && j === 5) return 1;
+    if (j === 0 && !(o & 1)) return 2;
+    if (j === 4 && !(o & 4)) return 3;
+    if (i === 0 && !(o & 8)) return 2;
+    if (i === 4 && !(o & 2)) return 4;
+    if (i === 1 && j === 1 && !(o & 9)) return 5;
+    return 1;
+  }
+  function block(x, y, ang, open, hex, alpha, gl) {
+    let c = rgb(hex);
+    if (gl > 0) c = mix(c, [255, 255, 255], gl * 170 / 255);
+    const col = [null, css(c), css(mix(c, [255, 255, 255], 95 / 255)), css(mix(c, [0, 0, 0], 1 - 150 / 255)),
+                 css(mix(c, [0, 0, 0], 1 - 205 / 255)), css(mix(c, [255, 255, 255], 175 / 255))];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (Math.abs(ang) < 0.02) {
+      ctx.translate(Math.floor(x - 2.5 + 0.5), Math.floor(y - 2.5 + 0.5));
+    } else {
+      ctx.translate(x, y); ctx.rotate(ang); ctx.translate(-2.5, -2.5);
+    }
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) {
+      const k = shade(i, j, open);
+      if (k) { ctx.fillStyle = col[k]; ctx.fillRect(i, j, 1.02, 1.02); }
+    }
+    ctx.restore();
+  }
+  function pieceOpen(cells, c) {
+    let o = 0;
+    for (const d of cells) {
+      if (d === c - BW) o |= 1;
+      if (d === c + BW) o |= 4;
+      if (d === c - 1 && c % BW) o |= 8;
+      if (d === c + 1 && (c + 1) % BW) o |= 2;
+    }
+    return o;
+  }
+  function gridOpen(s, i) {
+    const id = pid[s], me = id[i], x = i % BW;
+    let o = 0;
+    if (i >= BW && id[i - BW] === me) o |= 1;
+    if (i + BW < 60 && id[i + BW] === me) o |= 4;
+    if (x > 0 && id[i - 1] === me) o |= 8;
+    if (x < BW - 1 && id[i + 1] === me) o |= 2;
+    return o;
+  }
+
+  function place(s, d) {
+    grid[s].fill(0); glow[s].fill(0); pid[s].fill(0);
+    const sl = slots[s];
+    sl.digit = d; sl.next = TILINGS[d][sl.v].length;
+    TILINGS[d][sl.v].forEach((p, n) => { for (let k = 1; k < 5; k++) { grid[s][p[k]] = p[0] + 1; pid[s][p[k]] = n + 1; } });
+  }
+
+  function fallPos(p) {
+    const t1 = (p.dist - LAND_L) / FALL_V;
+    let d;
+    if (p.t < t1) d = FALL_V * p.t;
+    else {
+      const tau = Math.min(p.t - t1, 2 * LAND_L / FALL_V);
+      d = p.dist - LAND_L + FALL_V * tau - FALL_V * FALL_V / (4 * LAND_L) * tau * tau;
+    }
+    let a = Math.max(0, Math.min(1, d / p.stage));
+    a = a * a * (3 - 2 * a);
+    return [p.fx + p.dx0 * (1 - a), p.fy - p.dist + d, p.ang0 * (1 - a)];
+  }
+  const fallDone = (p) => p.t >= (p.dist - LAND_L) / FALL_V + 2 * LAND_L / FALL_V;
+
+  function addDebris(x, y, kind, ang, cx, cy) {
+    const dx = x - cx, dy = y - cy, m = Math.hypot(dx, dy) + 1, push = 18 + 26 * Math.random();
+    debris.push({ kind, x, y, ang, age: 0,
+      vx: dx / m * push + (Math.random() - 0.5) * 20, vy: dy / m * push * 0.5 - 40 - 30 * Math.random(),
+      av: (Math.random() - 0.5) * 9,
+      delay: (BH * CELL - (y - TOP)) / (BH * CELL) * 0.18 + 0.08 * Math.random() });
+  }
+
+  function breakSlot(s) {
+    const cx = SLOT_X[s] + 18, cy = TOP + 30;
+    for (let i = 0; i < 60; i++) {
+      if (grid[s][i]) addDebris(ccx(s, i), ccy(i), grid[s][i] - 1, 0, cx, cy);
+      grid[s][i] = 0; glow[s][i] = 0; pid[s][i] = 0;
+    }
+    for (const p of falls.filter((q) => q.slot === s)) {
+      const [x, y, ang] = fallPos(p), cs = Math.cos(ang), sn = Math.sin(ang);
+      for (let k = 0; k < 4; k++) addDebris(x + p.ox[k] * cs - p.oy[k] * sn, y + p.ox[k] * sn + p.oy[k] * cs, p.kind, ang, cx, cy);
+    }
+    falls = falls.filter((q) => q.slot !== s);
+  }
+
+  function rebuild(s, d, delay, otra) {
+    const sl = slots[s];
+    breakSlot(s);
+    if (otra || sl.digit !== d) sl.v = (sl.v + 1 + Math.floor(Math.random() * 3)) % 4;
+    sl.digit = d; sl.next = 0; sl.wait = delay;
+  }
+
+  function spawn(s) {
+    const sl = slots[s], pc = TILINGS[sl.digit][sl.v][sl.next++];
+    const cells = pc.slice(1);
+    const fx = cells.reduce((a, c) => a + ccx(s, c), 0) / 4, fy = cells.reduce((a, c) => a + ccy(c), 0) / 4;
+    const cmin = Math.min(...cells.map((c) => c % BW)), cmax = Math.max(...cells.map((c) => c % BW));
+    const rmax = Math.max(...cells.map((c) => Math.floor(c / BW)));
+    const dist = fy - SPAWN_Y;
+    const lo = -1 - cmin, hi = BW - cmax;
+    falls.push({ slot: s, kind: pc[0], cells, fx, fy, t: 0, dist, id: sl.next,
+      open: cells.map((c) => pieceOpen(cells, c)),
+      ox: cells.map((c) => ccx(s, c) - fx), oy: cells.map((c) => ccy(c) - fy),
+      stage: Math.max(1, dist - (rmax + 1 + STAGE_GAP) * CELL),
+      ang0: [-Math.PI, -Math.PI / 2, Math.PI / 2, Math.PI][Math.floor(Math.random() * 4)],
+      dx0: (lo + Math.floor(Math.random() * (hi - lo + 1))) * CELL });
+  }
+
+  function step(dt, dtg) {
+    for (let s = 0; s < 4; s++) {
+      const sl = slots[s];
+      if (sl.digit < 0 || sl.next >= TILINGS[sl.digit][sl.v].length) continue;
+      sl.wait -= dt;
+      while (sl.wait <= 0 && sl.next < TILINGS[sl.digit][sl.v].length) { spawn(s); sl.wait += SPAWN_DT; }
+    }
+    for (const p of falls) {
+      p.t += dt;
+      if (fallDone(p)) {
+        for (const c of p.cells) { grid[p.slot][c] = p.kind + 1; pid[p.slot][c] = p.id; glow[p.slot][c] = 1; }
+        p.done = true;
+      }
+    }
+    falls = falls.filter((p) => !p.done);
+    for (const d of debris) {
+      if (d.delay > 0) { d.delay -= dt; continue; }
+      d.age += dt; d.vy += DEB_G * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.ang += d.av * dt;
+    }
+    debris = debris.filter((d) => d.age <= DEB_LIFE && d.y < SH + 6);
+    for (const g of glow) for (let i = 0; i < 60; i++) g[i] = Math.max(0, g[i] - dtg / GLOW_S);
+  }
+
+  function digits(now) {
+    const h = now.getHours(), m = now.getMinutes();
+    return [Math.floor(h / 10), h % 10, Math.floor(m / 10), m % 10];
+  }
+
+  function draw(now) {
+    const pal = PALETAS[cfg.paleta] || PALETAS.neon;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);       /* the scene's pixels, doubled as on the watch */
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, SW, SH);
+    const inkHex = "#" + mix(rgb(pal[7]), [0, 0, 0], 1 - 200 / 255).map((x) => x.toString(16).padStart(2, "0")).join("");
+    for (const q of [2, 6]) for (let k = 0; k < 4; k++)
+      block(COLON_X + (k & 1) * CELL + 2.5, TOP + q * CELL + (k >> 1) * CELL + 2.5, 0, [6, 12, 3, 9][k], inkHex, 1, 0);
+    for (let s = 0; s < 4; s++) for (let i = 0; i < 60; i++)
+      if (grid[s][i]) block(ccx(s, i), ccy(i), 0, gridOpen(s, i), pal[grid[s][i] - 1], 1, glow[s][i] * glow[s][i]);
+    for (const d of debris) {
+      block(d.x, d.y, d.ang, 0, pal[d.kind], Math.max(0, Math.min(1, (1 - d.age / DEB_LIFE) * 1.6)), 0);
+    }
+    for (const p of falls) {
+      const [x, y, ang] = fallPos(p), cs = Math.cos(ang), sn = Math.sin(ang);
+      for (let k = 0; k < 4; k++) block(x + p.ox[k] * cs - p.oy[k] * sn, y + p.ox[k] * sn + p.oy[k] * cs, ang, p.open[k], pal[p.kind], 1, 0);
+    }
+    /* the date, as the watch writes it (aos_font_body at the screen's size) */
+    ctx.fillStyle = "#9a9a9a";
+    ctx.font = "600 10px Montserrat, system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const dia = now.toLocaleDateString(aos.idioma() || "es", { weekday: "short" }).replace(".", "").toUpperCase();
+    ctx.fillText(dia + " " + now.getDate(), SW / 2, TOP + 60 + 17);
+    if (cfg.segundos) {
+      const SMALL = [0x7B6F, 0x2C97, 0x73E7, 0x73CF, 0x5BC9, 0x79CF, 0x79EF, 0x7249, 0x7BEF, 0x7BCF];
+      const sec = now.getSeconds(), w = 8, x0 = SW / 2 - w - 1 - 1;
+      ctx.fillStyle = css(mix(rgb(pal[7]), [0, 0, 0], 1 - 150 / 255));
+      [Math.floor(sec / 10), sec % 10].forEach((d, n) => {
+        for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++)
+          if (SMALL[d] & (1 << (14 - (r * 3 + k)))) ctx.fillRect(x0 + n * (w + 4) + k * 3, 184 + r * 3, 2, 2);
+      });
+    }
+  }
+
+  let antes = 0;
+  function cuadro(t) {
+    const dt = antes ? Math.min(0.12, (t - antes) / 1000) : 0;
+    antes = t;
+    const now = new Date(), d = digits(now);
+    for (let s = 3, n = 0; s >= 0; s--) {
+      if (d[s] !== shown[s]) {
+        if (shown[s] < 0) place(s, d[s]);
+        else rebuild(s, d[s], BUILD_DELAY + SLOT_DELAY * n++, false);
+        shown[s] = d[s];
+      }
+    }
+    const k = { lenta: 0.65, normal: 1, rapida: 1.5 }[cfg.velocidad] || 1;
+    step(dt * k, dt);
+    draw(now);
+    requestAnimationFrame(cuadro);
+  }
+  function rearmar() {
+    for (let s = 3; s >= 0; s--) rebuild(s, shown[s], BUILD_DELAY + SLOT_DELAY * (3 - s), true);
+  }
+  cv.onclick = rearmar;
+  return {
+    empezar: () => {
+      if (!TILINGS.length) return;
+      for (const sl of slots) sl.v = Math.floor(Math.random() * 4);
+      requestAnimationFrame(cuadro);
+      setTimeout(rearmar, 600);   /* show it building once */
+    }
+  };
+})();
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  previa.empezar();
+});
+</script>
+</body>
+</html>

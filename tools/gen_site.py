@@ -152,6 +152,8 @@ FACE_EXTRAS = {
                    ("face-mundo-variantes.png", "The June solstice with New York and Sydney, the March equinox centred on Greenwich, and dimmed")],
     "face.glow": [("face-glow-desvanecido.png", "Three strokes fading over 15 s: white-hot, neon, dimmer and thinner, a faint trace"),
                   ("face-glow-variantes.png", "The rainbow, fine cyan, thick magenta, orange, and dimmed")],
+    "face.bloques": [("face-bloques-armado.png", "09:59 turning into 10:00: the old digits come apart, the new pieces fall, turn and lock"),
+                     ("face-bloques-paletas.png", "Neon, pastel with the seconds, monochrome, retro, and dimmed")],
 }
 
 # JPEG pictures: no wider than this on the page
