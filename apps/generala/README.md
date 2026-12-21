@@ -225,13 +225,3 @@ A scripted shake that rolls: `AOS_SIM_KEYS="ms:4000,tilt:50x0,ms:150,tilt:-50x0"
 - A game against the watch: its turn should keep the screen on (it calls
   `aos_hal_activity()` while it plays), and the side button should roll.
 - Leave in the middle of a turn, open again, **Continuar partida**.
-
-## For the general README
-
-**Generala** — the five-dice game with Argentine rules: three rolls a turn,
-the kept dice in a tray, and the sheet with numbers, straight, full, four of a
-kind, generala and double. Alone against your record, against the watch, or
-2 to 4 passing it around; shake the watch to roll. The dice are cubes drawn by
-code, with relief, rolling in 3D onto a cloth.
-
-| <img src="docs/img/app-generala.png" width="200"><br>**Generala** — the five-dice game with Argentine rules, solo, against the watch or 2 to 4 passing it around. Shake the watch to roll; tap the dice to keep them in the tray. | <img src="docs/img/app-generala-planilla.png" width="200"><br>The sheet shows what the dice would score in every open box; a served generala wins on the spot. | <img src="docs/img/app-generala-final.png" width="200"><br>The dice are cubes drawn by code in any orientation, so they tumble and bounce onto the cloth. More in [apps/generala/README.md](apps/generala/README.md). |

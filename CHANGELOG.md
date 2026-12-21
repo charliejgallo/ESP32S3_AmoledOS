@@ -23,6 +23,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **Espectros**, a space shooter played by looking around with the watch in
   the hand (gyroscope and accelerometer), and **Notas**, notes and lists
   written in the portal and ticked on the watch.
+- **Generala**, the five-dice game with Argentine rules: alone, against the
+  watch or 2 to 4 passing it around, rolled by shaking the watch.
 - **Retro LCD**, a watchface: an eighties liquid-crystal digital watch of its
   own design.
 - **Navidad**, a watchface: a Christmas tree under snow that piles up and

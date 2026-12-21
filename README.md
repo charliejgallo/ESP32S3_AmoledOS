@@ -3,7 +3,7 @@
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
 368x448 AMOLED you can hold in your hand. Forty-six watchfaces — thirty-nine of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, seventy-one more loaded from the microSD
+accelerometer — twenty built-in apps, seventy-two more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
 file on the card is an app too, two emulators, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
@@ -649,7 +649,7 @@ a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 
 #### New in v0.24.0
 
-Five apps, each designed in the simulator and used on the watch before it
+Six apps, each designed in the simulator and used on the watch before it
 came in, and all of them in the portal's Store; Espectros was Charlie's
 own idea.
 
@@ -660,6 +660,7 @@ own idea.
 | <img src="docs/img/app-qr.png" width="200"><br>**QR** — codes for somebody else's phone to scan: your Wi-Fi without reading out the password, your contact as a vCard and up to five links. One card each, swiped up, at full brightness with the screen held on. | <img src="docs/img/app-qr-wifi.png" width="200"><br>The Wi-Fi's code is the firmware's own "share this network" screen: the app opens it and never sees the password. | <img src="docs/img/app-qr-contacto.png" width="200"><br>The contact and the links come from the app's portal page, `/qr`, and land in its preferences file on the card; the app redraws by itself. More in [apps/qr/README.md](apps/qr/README.md). |
 | <img src="docs/img/app-espectros.png" width="200"><br>**Espectros** — the screen is a window onto the space around you: turn and move the watch, in the hand or on the wrist, to find the neon ghosts floating on a sphere around you, and catch them with the sight; it swallows them. An arrow on the rim points to the nearest, even behind you, and a hum rises as you close in. | <img src="docs/img/app-espectros-timido.png" width="200"><br>Five kinds that come level by level: the common one, the shy one that flees the sight until it tires, the one that blinks, the violet one that only shows if you keep still, and the big one that ends each level. Standing (360 degrees) or seated (ahead and to the sides); easy (tap once it locks on) or normal (hold it centred while the sight charges). | <img src="docs/img/app-espectros-grande.png" width="200"><br>Where the watch points comes from a Mahony filter: the gyroscope turns it, gravity keeps it level, and the heading is recentred every round and with the button, since there is no compass. Sprites that face the camera, stars and nebulae fixed in the world, all light added onto black at 30 fps. More in [apps/espectros/README.md](apps/espectros/README.md). |
 | <img src="docs/img/app-notas.png" width="200"><br>**Notas** — notes and lists on the wrist. The menu shows each with how many items are left, and the last one opened comes first. | <img src="docs/img/app-notas-lista.png" width="200"><br>A touch ticks an item and another unticks it; *Limpiar tachados* deletes the ticked ones. The watch changes only the bytes of what it ticks in `data/notas.txt`, a Markdown file you can also edit by hand. | <img src="docs/img/app-notas-nota.png" width="200"><br>Everything is written in the page `/notas`, made for the phone: paste a whole list and each line is an item, drag to reorder. Watch and page each apply their change to the file as it is at that moment, so neither undoes the other. More in [apps/notas/README.md](apps/notas/README.md). |
+| <img src="docs/img/app-generala.png" width="200"><br>**Generala** — the five-dice game with Argentine rules, solo, against the watch or 2 to 4 passing it around. Shake the watch to roll; tap the dice to keep them in the tray. | <img src="docs/img/app-generala-planilla.png" width="200"><br>The sheet shows what the dice would score in every open box; a served generala wins on the spot. | <img src="docs/img/app-generala-final.png" width="200"><br>The dice are cubes drawn by code in any orientation, so they tumble and bounce onto the cloth. More in [apps/generala/README.md](apps/generala/README.md). |
 
 #### New in v0.22.0
 
