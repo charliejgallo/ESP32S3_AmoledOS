@@ -6,6 +6,7 @@
  * LVGL task esp_lvgl_port creates; that is why every access to LVGL objects
  * from here goes between aos_hal_lock()/aos_hal_unlock().
  */
+#include "aos_a11y.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -308,6 +309,7 @@ void app_main(void)
         if (aos_hal_lock(100)) {
             aos_ui_tick();
             aos_alarm_service_tick();
+            aos_a11y_tick();        /* the hourly chime, when it is asked for */
             aos_hal_unlock();
 
             aos_dynapp_tick();      /* closes the .so files that were left unused */

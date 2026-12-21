@@ -13,6 +13,7 @@
  * frame that holds the two pages; aos_ui.c slides and hides that frame and
  * never looks inside it.
  */
+#include "aos_a11y.h"
 #include "aos_ui.h"
 #include "aos_menu.h"
 #include "aos_folder_icon.h"
@@ -577,7 +578,7 @@ static void slide_x(lv_obj_t *obj, int32_t from, int32_t to, lv_anim_completed_c
     lv_anim_init(&a);
     lv_anim_set_var(&a, obj);
     lv_anim_set_values(&a, from, to);
-    lv_anim_set_duration(&a, FOLDER_ANIM_MS);
+    lv_anim_set_duration(&a, aos_motion_ms(FOLDER_ANIM_MS));  /* Settings > Accessibility */
     lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
     lv_anim_set_exec_cb(&a, anim_x_cb);
     lv_anim_set_completed_cb(&a, done);

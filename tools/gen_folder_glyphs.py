@@ -85,7 +85,9 @@ SETTINGS = ["wifi", "bluetooth", "flashlight", "watch-variant", "leaf",
             "cellphone", "lightning-bolt", "skip-previous", "play", "pause",
             "skip-next", "cog", "music-note",
             # Settings -> Update (aos_update.c), v0.18.0
-            "update"]
+            "update",
+            # Settings -> Accessibility, v0.25.0
+            "human"]
 
 FILES = {
     "mdi.ttf":   "https://cdn.jsdelivr.net/npm/@mdi/font@%s/fonts/materialdesignicons-webfont.ttf",

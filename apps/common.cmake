@@ -82,6 +82,10 @@ endforeach()
 # este archivo y se quedan en la NVS, porque andan sin tarjeta. Un nombre
 # pelado, sin comillas: project_so() arma la linea de comandos a mano (ver
 # arriba, las fuentes) y aos_hal.h lo pasa a texto.
+# Every module, app or watchface: the header switches that only the firmware
+# should see (AOS_C_DIM, aos_theme.h, v0.25.0).
+idf_build_set_property(COMPILE_DEFINITIONS "AOS_MODULE_BUILD=1" APPEND)
+
 get_filename_component(_aos_apps_dir "${AOS_ROOT}/apps" REALPATH)
 get_filename_component(_aos_parent "${CMAKE_SOURCE_DIR}" DIRECTORY)
 get_filename_component(_aos_parent "${_aos_parent}" REALPATH)

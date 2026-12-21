@@ -16,6 +16,12 @@ Newest first. Versions are git tags; what is above the latest tag is on
   card from `<card>/lang/<xx>/web/<page>.json` (es/en/de stay inside each
   page). Tried with the French pack on the watch: Settings and the apps in
   French, "Couver un œuf" drawn whole.
+- **Settings → Accessibility**: **high contrast** (the system's grey text
+  much lighter), **reduce motion** (the menu, folders, control centre and
+  face flip without animation) and the **hourly chime** (a ding-dong on the
+  hour, a short tone on the quarters if asked, never in do-not-disturb).
+  Card apps and watchfaces keep the grey they were built with
+  (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
 - **Speech ahead of the first word**: `aos_hal_say_prepare()` loads the
   voice before anything is said, for what speaks on a tap.
 - **Hablada**, a watchface: the time very large, said out loud on a tap in

@@ -18,6 +18,7 @@
  *
  * It is two solid 280x75 fills over 200 ms, once a minute.
  */
+#include "aos_a11y.h"
 #include "aos_watchface.h"
 #include "aos_theme.h"
 #include "aos_i18n.h"
@@ -99,7 +100,7 @@ static void card_set(flip_card_t *c, const char *text, bool animate)
     lv_anim_set_var(&a, c);
     lv_anim_set_exec_cb(&a, flap_exec);
     lv_anim_set_values(&a, 0, 200);
-    lv_anim_set_duration(&a, FLAP_MS);
+    lv_anim_set_duration(&a, aos_motion_ms(FLAP_MS));  /* Settings > Accessibility */
     lv_anim_start(&a);
 }
 

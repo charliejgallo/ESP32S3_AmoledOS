@@ -14,6 +14,7 @@
  * Navigation is by gesture: swipe up from the clock opens the menu, swipe
  * right goes back.
  */
+#include "aos_a11y.h"
 #include "aos_ui.h"
 #include "aos_theme.h"
 #include "aos_icon_ops.h"
@@ -95,7 +96,7 @@ static void slide(lv_obj_t *obj, bool vertical, int32_t from, int32_t to,
     lv_anim_init(&a);
     lv_anim_set_var(&a, obj);
     lv_anim_set_values(&a, from, to);
-    lv_anim_set_duration(&a, ANIM_MS);
+    lv_anim_set_duration(&a, aos_motion_ms(ANIM_MS));  /* Settings > Accessibility */
     lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
     lv_anim_set_exec_cb(&a, vertical ? anim_y_cb : anim_x_cb);
     if (done) {
