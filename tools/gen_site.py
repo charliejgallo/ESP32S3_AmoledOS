@@ -152,6 +152,9 @@ FACE_EXTRAS = {
                    ("face-mundo-variantes.png", "The June solstice with New York and Sydney, the March equinox centred on Greenwich, and dimmed")],
     "face.glow": [("face-glow-desvanecido.png", "Three strokes fading over 15 s: white-hot, neon, dimmer and thinner, a faint trace"),
                   ("face-glow-variantes.png", "The rainbow, fine cyan, thick magenta, orange, and dimmed")],
+    "face.navidad": [("face-navidad-variantes.png", "Standing, tilted left (the snow slides), just shaken, and dimmed"),
+                     ("face-navidad-fechas.png", "The night of the 24th, Christmas Day, New Year's Eve, and the winter night after 6 January"),
+                     ("face-navidad-luces.png", "The four lights: coloured, warm white, cold blue, red and gold")],
 }
 
 # JPEG pictures: no wider than this on the page

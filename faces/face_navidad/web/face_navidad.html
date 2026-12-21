@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Navidad</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Christmas face (docs/FACES.md). It writes one thing,
+     face_navidad.cfg in dir=faces, key=value lines:
+       luces=multi|calidas|frias|rojas     the tree's lights
+       nieve=poca|normal|mucha             how much snow falls and stays
+       cuenta=1|0                          the countdown under the time
+       escena=auto|arbol|invierno          by the date, or always one
+     The face reads it when it is made, when the screen lights and every
+     10 s while it is lit. The preview is a sketch of the face, not the
+     face itself. -->
+<style>
+  [hidden] { display: none !important; }
+  .nv-arriba { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 560px) { .nv-arriba { grid-template-columns: 1fr; justify-items: center; } }
+  .nv-previa { width: 184px; height: 224px; border-radius: 26px; background: #000;
+               box-shadow: 0 0 0 6px #1b1b20, 0 0 0 7px #2c2c31; display: block; }
+  .nv-ajustes { width: 100%; }
+  .nv-ajustes label { display: block; color: var(--dim); font-size: 13px; margin: 10px 0 4px; }
+  .nv-ajustes select { width: 100%; box-sizing: border-box; }
+  .nv-luces { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .nv-luz { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
+            border: 1px solid #2c2c31; background: #141418; color: var(--text); cursor: pointer;
+            text-align: left; font: inherit; font-size: 14px; }
+  .nv-luz.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .nv-puntos { display: flex; gap: 3px; flex: none; }
+  .nv-puntos i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+  .nv-check { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--text); font-size: 14px; }
+  .nv-check input { accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Navidad</h1></div>
+  <p class="sub" data-t="bajada">Un árbol con luces que titilan en una noche de nieve, con la hora arriba. La
+  nieve cae y se junta en el piso y en las ramas; al inclinar el reloj se corre hacia ese lado y al sacudirlo
+  vuela y vuelve a caer. Abajo de la hora, cuánto falta para Navidad y después para Año Nuevo.</p>
+
+  <nav class="paginas"></nav>
+
+  <section>
+    <div class="nv-arriba">
+      <canvas id="previa" class="nv-previa" width="184" height="224"></canvas>
+      <div class="nv-ajustes">
+        <label data-t="l_luces">Las luces</label>
+        <div class="nv-luces" id="luces"></div>
+
+        <label for="nieve" data-t="l_nieve">La nieve</label>
+        <select id="nieve">
+          <option value="poca" data-t="o_poca">Poca</option>
+          <option value="normal" data-t="o_normal">Normal</option>
+          <option value="mucha" data-t="o_mucha">Mucha</option>
+        </select>
+
+        <label for="escena" data-t="l_escena">La escena</label>
+        <select id="escena">
+          <option value="auto" data-t="o_auto">Según la fecha: el árbol del 1 de diciembre al 6 de enero, después el invierno</option>
+          <option value="arbol" data-t="o_arbol">Siempre el árbol</option>
+          <option value="invierno" data-t="o_invierno">Siempre el invierno (una cabaña y pinos, sin árbol)</option>
+        </select>
+
+        <div class="nv-check"><input type="checkbox" id="cuenta"><span data-t="g_cuenta">Mostrar la cuenta
+        regresiva (con el árbol): "faltan 4 días para Navidad", la noche del 24 las horas hasta la medianoche, y
+        después lo mismo para Año Nuevo</span></div>
+
+        <div class="fila" style="margin-top:14px">
+          <button id="guardar" data-t="guardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Christmas",
+    bajada: "A tree with twinkling lights on a snowy night, with the time above it. The snow falls and gathers on the ground and on the branches; tilt the watch and it slides that way, shake it and it flies up and falls again. Under the time, how long until Christmas, and then until New Year.",
+    l_luces: "The lights", l_nieve: "The snow", o_poca: "A little", o_normal: "Normal", o_mucha: "A lot",
+    l_escena: "The scene",
+    o_auto: "By the date: the tree from 1 December to 6 January, the winter night after",
+    o_arbol: "Always the tree", o_invierno: "Always the winter night (a cabin and pines, no tree)",
+    g_cuenta: "Show the countdown (with the tree): \"4 days to Christmas\", on the night of the 24th the hours to midnight, and then the same for New Year",
+    luz_multi: "Coloured", luz_calidas: "Warm white", luz_frias: "Cold blue", luz_rojas: "Red and gold",
+    guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
+    fallo: "failed: ", falta: "4 days to Christmas"
+  },
+  de: {
+    titulo: "Weihnachten",
+    bajada: "Ein Baum mit funkelnden Lichtern in einer verschneiten Nacht, die Uhrzeit darüber. Der Schnee fällt und sammelt sich auf dem Boden und auf den Zweigen; neigt man die Uhr, rutscht er zu dieser Seite, schüttelt man sie, fliegt er auf und fällt wieder. Unter der Uhrzeit, wie lange es noch bis Weihnachten dauert, und danach bis Neujahr.",
+    l_luces: "Die Lichter", l_nieve: "Der Schnee", o_poca: "Wenig", o_normal: "Normal", o_mucha: "Viel",
+    l_escena: "Die Szene",
+    o_auto: "Nach Datum: der Baum vom 1. Dezember bis 6. Januar, danach die Winternacht",
+    o_arbol: "Immer der Baum", o_invierno: "Immer die Winternacht (eine Hütte und Kiefern, kein Baum)",
+    g_cuenta: "Den Countdown zeigen (mit dem Baum): „noch 4 Tage bis Weihnachten“, in der Nacht des 24. die Stunden bis Mitternacht, danach dasselbe für Neujahr",
+    luz_multi: "Bunt", luz_calidas: "Warmweiß", luz_frias: "Kaltblau", luz_rojas: "Rot und Gold",
+    guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
+    fallo: "fehlgeschlagen: ", falta: "noch 4 Tage bis Weihnachten"
+  }
+};
+const ES = {
+  guardado: "guardado: el reloj lo toma en 10 s, o al encenderse la pantalla",
+  fallo: "falló: ", falta: "faltan 4 días para Navidad",
+  luz_multi: "De colores", luz_calidas: "Blancas cálidas", luz_frias: "Azules frías", luz_rojas: "Rojas y doradas"
+};
+const $ = aos.$;
+const tx = (clave) => aos.idioma() === "es" ? (ES[clave] || clave) : aos.t(clave);
+
+const ARCHIVO = "face_navidad.cfg";      /* beside the face, in the flash */
+/* the same colours as LIGHTS[] in face_navidad.c */
+const LUCES = {
+  multi:   ["#ff3b3b", "#ffc63a", "#3ae070", "#4a9cff", "#ff62c8"],
+  calidas: ["#ffd58a", "#ffe6b0", "#ffc870", "#ffd58a", "#ffe6b0"],
+  frias:   ["#8ccbff", "#e8f4ff", "#5aa8ff", "#bce0ff", "#e8f4ff"],
+  rojas:   ["#ff3434", "#ffc84a", "#ff3434", "#ffc84a", "#ff3434"]
+};
+const NIEVE = ["poca", "normal", "mucha"], ESCENA = ["auto", "arbol", "invierno"];
+let cfg = { luces: "multi", nieve: "normal", cuenta: true, escena: "auto" };
+
+/* ------------------------------------------------------------ settings -- */
+
+function cfgTexto() {
+  return "luces=" + cfg.luces + "\nnieve=" + cfg.nieve + "\ncuenta=" + (cfg.cuenta ? 1 : 0) +
+         "\nescena=" + cfg.escena + "\n";
+}
+
+async function leerCfg() {
+  const leido = {};
+  try {
+    const r = await fetch("/api/download?dir=faces&name=" + ARCHIVO + "&_=" + Date.now());
+    if (r.ok) {
+      for (const linea of (await r.text()).split("\n")) {
+        const i = linea.indexOf("=");
+        if (i > 0) leido[linea.slice(0, i).trim()] = linea.slice(i + 1).trim();
+      }
+    }
+  } catch (e) {}
+  cfg.luces = LUCES[leido.luces] ? leido.luces : "multi";
+  cfg.nieve = NIEVE.includes(leido.nieve) ? leido.nieve : "normal";
+  cfg.cuenta = leido.cuenta !== "0";
+  cfg.escena = ESCENA.includes(leido.escena) ? leido.escena : "auto";
+  $("nieve").value = cfg.nieve;
+  $("escena").value = cfg.escena;
+  $("cuenta").checked = cfg.cuenta;
+  pintar();
+}
+
+function pintar() {
+  for (const b of document.querySelectorAll(".nv-luz")) b.classList.toggle("sel", b.dataset.id === cfg.luces);
+  previa.ajustes();
+}
+
+for (const id of Object.keys(LUCES)) {
+  const b = document.createElement("button");
+  b.className = "nv-luz";
+  b.dataset.id = id;
+  const m = document.createElement("span");
+  m.className = "nv-puntos";
+  for (const c of LUCES[id].slice(0, 4)) {
+    const i = document.createElement("i");
+    i.style.background = c;
+    i.style.boxShadow = "0 0 6px " + c;
+    m.appendChild(i);
+  }
+  const n = document.createElement("span");
+  n.dataset.t = "luz_" + id;
+  b.append(m, n);
+  b.onclick = () => { cfg.luces = id; pintar(); };
+  $("luces").appendChild(b);
+}
+
+function nombres() {
+  for (const el of document.querySelectorAll("[data-t^='luz_']")) el.textContent = tx(el.dataset.t);
+}
+
+$("nieve").onchange = () => { cfg.nieve = $("nieve").value; pintar(); };
+$("escena").onchange = () => { cfg.escena = $("escena").value; pintar(); };
+$("cuenta").onchange = () => { cfg.cuenta = $("cuenta").checked; pintar(); };
+
+$("guardar").onclick = async () => {
+  cfg.nieve = $("nieve").value;
+  cfg.escena = $("escena").value;
+  cfg.cuenta = $("cuenta").checked;
+  try {
+    const r = await fetch("/api/upload?dir=faces&name=" + ARCHIVO, { method: "POST", body: cfgTexto() });
+    if (!r.ok) throw new Error(r.status);
+    aos.brindis(tx("guardado"));
+  } catch (e) {
+    aos.brindis(tx("fallo") + (e.message || e));
+  }
+};
+
+/* ------------------------------------------------------------- preview -- */
+
+/* A sketch of the face at the scene's 184x224: the tree and its lights, or
+ * the cabin, the snow falling and a little lying, the time and the
+ * countdown. */
+const previa = (() => {
+  const W = 184, H = 224;
+  const ctx = $("previa").getContext("2d");
+  const TIERS = [[104, 128, 20], [114, 150, 31], [128, 172, 42], [144, 197, 54]];
+  const PER = [4, 6, 7, 9];
+  const bulbs = [];
+  TIERS.forEach(([ya, yb, hw], i) => {
+    const h = yb - ya, ye = yb - 0.34 * h, sag = 0.2 * h, we = hw * (ye - ya) / h * 0.86;
+    for (let j = 0; j < PER[i]; j++) {
+      const u = -1 + 2 * (j + 0.5) / PER[i];
+      bulbs.push({ x: 92 + u * we, y: ye + sag * (1 - u * u), ph: Math.random() * 6.28, w: 1 + 2.2 * Math.random(),
+                   n: bulbs.length });
+    }
+  });
+  let flakes = [];
+  const stars = Array.from({ length: 50 }, () => [Math.random() * W, Math.random() * Math.random() * 170,
+                                                  0.25 + 0.75 * Math.random() * Math.random()]);
+  function ajustes() {
+    const n = { poca: 34, normal: 70, mucha: 120 }[cfg.nieve];
+    while (flakes.length < n) flakes.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + 0.7 * Math.random(),
+                                            ph: Math.random() * 6.28 });
+    flakes.length = n;
+  }
+  function arbolHoy() {
+    if (cfg.escena !== "auto") return cfg.escena === "arbol";
+    const d = new Date();
+    return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  }
+  function arbol(t) {
+    ctx.fillStyle = "#2a1a10";
+    ctx.fillRect(87, 192, 10, 16);
+    for (const [ya, yb, hw] of TIERS) {
+      const g = ctx.createLinearGradient(92 - hw, 0, 92 + hw, 0);
+      g.addColorStop(0, "#0b3a22"); g.addColorStop(1, "#257a44");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(92, ya); ctx.lineTo(92 + hw, yb); ctx.lineTo(92 - hw, yb); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(240,246,255,0.85)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(92 - hw, yb - 1); ctx.lineTo(92, ya); ctx.lineTo(92 + hw, yb - 1); ctx.stroke();
+    }
+    const cols = LUCES[cfg.luces];
+    for (const b of bulbs) {
+      const s = 0.5 + 0.5 * Math.sin(t * b.w + b.ph), br = 0.22 + 0.78 * s * s;
+      ctx.globalAlpha = 0.3 * br; ctx.fillStyle = cols[b.n % 5];
+      ctx.beginPath(); ctx.arc(b.x, b.y, 4.2, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 0.5 + 0.5 * br;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 1.8, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#ffd45a";
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const r = k & 1 ? 2.9 : 7, a = -Math.PI / 2 + k * Math.PI / 5;
+      ctx.lineTo(92 + r * Math.cos(a), 101.5 + r * Math.sin(a));
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#c4202c"; ctx.fillRect(42, 195, 18, 15);
+    ctx.fillStyle = "#2c54be"; ctx.fillRect(112, 199, 14, 11);
+  }
+  function invierno() {
+    ctx.fillStyle = "#42507a";
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, 160 + 8 * Math.sin(x * 0.03 + 0.8) + 4 * Math.sin(x * 0.071 + 2));
+    ctx.lineTo(W, H); ctx.fill();
+    ctx.fillStyle = "#5c3822"; ctx.fillRect(89, 180, 30, 16);
+    ctx.fillStyle = "#3a221c";
+    ctx.beginPath(); ctx.moveTo(104, 165); ctx.lineTo(124, 181); ctx.lineTo(84, 181); ctx.fill();
+    ctx.fillStyle = "#ffc86e"; ctx.fillRect(94, 184, 6, 6);
+  }
+  let antes = 0, t = 0;
+  function cuadro(ms) {
+    const dt = antes ? Math.min(0.1, (ms - antes) / 1000) : 0;
+    antes = ms; t += dt;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#03061a"); g.addColorStop(0.9, "#142248");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, b] of stars) { ctx.fillStyle = "rgba(220,230,255," + b + ")"; ctx.fillRect(x, y, 1, 1); }
+    ctx.fillStyle = "#faf4de"; ctx.beginPath(); ctx.arc(154, 30, 8.5, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#050a20"; ctx.beginPath(); ctx.arc(150.5, 27.5, 7.6, 0, 6.29); ctx.fill();
+    const conArbol = arbolHoy();
+    if (conArbol) arbol(t); else invierno();
+    ctx.fillStyle = "#dfe6f6";
+    ctx.beginPath(); ctx.moveTo(0, H);
+    const base = conArbol ? 207 : 194;
+    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, base + 2 * Math.sin(x * 0.045 + 0.5));
+    ctx.lineTo(W, H); ctx.fill();
+    for (const f of flakes) {
+      f.y += (10 + 20 * f.z) * dt;
+      f.x += 7 * Math.sin(t * (0.9 + 0.5 * f.z) + f.ph) * dt;
+      if (f.y > H) { f.y = -2; f.x = Math.random() * W; }
+      ctx.fillStyle = "rgba(242,246,255," + (0.25 + 0.75 * f.z) + ")";
+      ctx.fillRect(f.x, f.y, f.z > 0.86 ? 2 : 1, f.z > 0.86 ? 2 : 1);
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 5;
+    const d = new Date();
+    ctx.fillStyle = "#f4f8ff"; ctx.font = "600 38px sans-serif";
+    ctx.fillText(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), W / 2, 42);
+    if (cfg.cuenta && conArbol) {
+      ctx.fillStyle = "#ffd27a"; ctx.font = "10px sans-serif";
+      ctx.fillText(tx("falta"), W / 2, 84);
+    }
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(cuadro);
+  }
+  return { ajustes, empezar: () => requestAnimationFrame(cuadro) };
+})();
+
+aos.init(TR).then(async () => {
+  nombres();
+  await leerCfg();
+  previa.empezar();
+});
+</script>
+</body>
+</html>
