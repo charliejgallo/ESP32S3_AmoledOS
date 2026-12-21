@@ -1,0 +1,303 @@
+geo|Qual è la capitale dell'Australia?|Canberra|Sydney|Melbourne|Perth
+geo|Qual è la capitale del Canada?|Ottawa|Toronto|Montréal|Vancouver
+geo|Quale fiume attraversa la città di Baghdad?|Tigri|Eufrate|Giordano|Indo
+geo|Qual è la capitale del Kenya?|Nairobi|Mombasa|Kampala|Dodoma
+geo|Qual è la capitale del Marocco?|Rabat|Casablanca|Marrakech|Fez
+geo|In quale paese si trova il Kilimangiaro?|Tanzania|Kenya|Uganda|Etiopia
+geo|Quale stretto separa la Spagna dal Marocco?|Gibilterra|Bosforo|Hormuz|Dardanelli
+geo|Quale paese ha una bandiera bianca con un cerchio rosso al centro?|Giappone|Corea del Sud|Cina|Vietnam
+geo|Qual è la capitale dell'Ecuador?|Quito|Guayaquil|Cuenca|Caracas
+geo|Quale mare separa la penisola arabica dall'Africa?|Mar Rosso|Mar Nero|Mar Caspio|Mar Egeo
+geo|Qual è la capitale della Turchia?|Ankara|Istanbul|Smirne|Antalya
+geo|Quale fiume attraversa Budapest?|Danubio|Reno|Elba|Vistola
+geo|In quale catena montuosa si trova l'Aconcagua?|Ande|Montagne Rocciose|Alpi|Himalaya
+geo|Qual è la capitale della Nigeria?|Abuja|Lagos|Accra|Dakar
+geo|In quale paese si trova Machu Picchu?|Perù|Bolivia|Ecuador|Cile
+geo|In quale oceano si trovano le Maldive?|Indiano|Pacifico|Atlantico|Artico
+geo|Qual è la capitale della Nuova Zelanda?|Wellington|Auckland|Christchurch|Hamilton
+geo|Quale paese ha un cedro al centro della bandiera?|Libano|Cipro|Siria|Iraq
+geo|Quale fiume attraversa Parigi?|Senna|Loira|Rodano|Garonna
+geo|Qual è la capitale del Vietnam?|Hanoi|Città di Ho Chi Minh|Da Nang|Hue
+geo|In quale paese si trova la maggior parte del deserto di Atacama?|Cile|Perù|Messico|Argentina
+geo|In quale paese si trova la città di Timbuctù?|Mali|Niger|Ciad|Senegal
+geo|Quali due paesi si dividono il lago Titicaca?|Perù e Bolivia|Cile e Bolivia|Perù ed Ecuador|Argentina e Cile
+geo|Antananarivo è la capitale di quale paese?|Madagascar|Mozambico|Malawi|Mauritius
+geo|Quale stretto separa l'Asia dal Nord America?|Bering|Magellano|Malacca|Messina
+geo|Qual è la capitale della Colombia?|Bogotá|Medellín|Cali|Cartagena
+geo|Su quale isola giapponese si trova il monte Fuji?|Honshu|Hokkaido|Kyushu|Shikoku
+geo|In quale città hanno sede il governo e il parlamento svizzeri?|Berna|Zurigo|Ginevra|Basilea
+geo|In quale oceano sfocia il Rio delle Amazzoni?|Atlantico|Pacifico|Indiano|Artico
+geo|Quale paese condivide il deserto del Gobi con la Mongolia?|Cina|Russia|Kazakistan|India
+geo|Quale paese ha una bandiera azzurra e bianca con un sole al centro?|Argentina|Uruguay|Honduras|Nicaragua
+geo|Quale paese asiatico ha un drago sulla bandiera?|Bhutan|Nepal|Mongolia|Laos
+geo|In quale mare sfocia il Volga?|Mar Caspio|Mar Nero|Mar Baltico|Mar Bianco
+geo|Quale catena attraversa la Russia da nord a sud e segna il confine tra Europa e Asia?|Urali|Carpazi|Altai|Alpi
+geo|Qual è la capitale dell'Etiopia?|Addis Abeba|Asmara|Mogadiscio|Khartum
+geo|In quale paese si trova l'antica città di Petra?|Giordania|Egitto|Libano|Siria
+geo|Quale paese condivide le cascate Vittoria con lo Zambia?|Zimbabwe|Botswana|Mozambico|Angola
+geo|In quale paese si trova il tempio di Angkor Wat?|Cambogia|Thailandia|Laos|Birmania
+geo|Quale canale collega il Mediterraneo al Mar Rosso?|Canale di Suez|Canale di Panama|Canale di Kiel|Canale di Corinto
+geo|Qual è la capitale del Pakistan?|Islamabad|Karachi|Lahore|Kabul
+geo|Con quale paese l'Argentina condivide il Río de la Plata?|Uruguay|Paraguay|Brasile|Cile
+geo|Quale paese ha sulla bandiera un globo blu con stelle dentro un rombo giallo?|Brasile|Portogallo|Giamaica|Bolivia
+geo|Quale catena montuosa separa la Francia dalla Spagna?|Pirenei|Alpi|Appennini|Carpazi
+his|In che anno Cristoforo Colombo raggiunse per la prima volta l'America?|1492|1488|1498|1504
+his|Chi fu il primo imperatore della Cina unificata?|Qin Shi Huang|Puyi|Yongle|Kangxi
+his|Quale conquistador spagnolo fece cadere l'Impero azteco?|Hernán Cortés|Francisco Pizarro|Pedro de Valdivia|Diego de Almagro
+his|Chi guidò la spedizione partita nel 1519 che compì il primo giro del mondo?|Ferdinando Magellano|Francis Drake|James Cook|Amerigo Vespucci
+his|Quale navigatore portoghese aprì la rotta marittima per l'India circumnavigando l'Africa?|Vasco da Gama|Bartolomeu Dias|Pedro Álvares Cabral|Enrico il Navigatore
+his|In che anno iniziò la Rivoluzione francese con la presa della Bastiglia?|1789|1769|1799|1804
+his|Quale città era divisa dal muro caduto nel 1989?|Berlino|Vienna|Praga|Varsavia
+his|Quale meraviglia del mondo antico sorgeva ad Alessandria?|Il Faro|Il Colosso|I Giardini pensili|Il Mausoleo
+his|Chi attraversò le Alpi con gli elefanti per attaccare Roma?|Annibale|Amilcare|Scipione|Pirro
+his|Quale civiltà costruì la città di Chichén Itzá?|Maya|Aztechi|Inca|Olmechi
+his|Chi fu il primo essere umano a viaggiare nello spazio?|Jurij Gagarin|Alan Shepard|John Glenn|Aleksej Leonov
+his|Quale statista prussiano guidò l'unificazione della Germania nel 1871?|Bismarck|Metternich|Hindenburg|Stresemann
+his|Chi guidò la Marcia del sale in India nel 1930?|Mahatma Gandhi|Jawaharlal Nehru|Muhammad Ali Jinnah|Subhas Chandra Bose
+his|In che anno Nelson Mandela divenne presidente del Sudafrica?|1994|1990|1986|1999
+his|Quale liberatore diede il proprio nome alla Bolivia?|Simón Bolívar|José de San Martín|Antonio José de Sucre|Bernardo O'Higgins
+his|Quale generale attraversò le Ande con il suo esercito nel 1817 per liberare il Cile?|José de San Martín|Simón Bolívar|Antonio José de Sucre|José Artigas
+his|Su quale impero regnò Solimano il Magnifico?|Ottomano|Persiano|Moghul|Bizantino
+his|Quale imperatore moghul fece costruire il Taj Mahal?|Shah Jahan|Akbar|Babur|Aurangzeb
+his|Qual era la capitale dell'Impero bizantino?|Costantinopoli|Roma|Atene|Antiochia
+his|Chi fondò l'Impero mongolo?|Gengis Khan|Kublai Khan|Tamerlano|Attila
+his|Di quale faraone fu scoperta nel 1922 la tomba quasi intatta?|Tutankhamon|Ramses II|Cheope|Akhenaton
+his|Chi raggiunse per primo il Polo Sud, nel 1911?|Roald Amundsen|Robert F. Scott|Ernest Shackleton|Robert Peary
+his|Chi regnava in Inghilterra quando l'Invincibile Armata fu sconfitta nel 1588?|Elisabetta I|Maria I|Vittoria|Enrico VIII
+his|In che anno gli Stati Uniti proclamarono la propria indipendenza?|1776|1783|1765|1791
+his|Quale città romana fu sepolta dal Vesuvio nel 79 d.C.?|Pompei|Ostia|Ravenna|Siracusa
+his|Su quale isola morì Napoleone in esilio?|Sant'Elena|Elba|Corsica|Sardegna
+his|Quale impero dell'Africa occidentale governò Mansa Musa?|Mali|Songhai|Ghana|Kanem-Bornu
+his|In quale battaglia l'Etiopia sconfisse l'Italia nel 1896?|Adua|Isandlwana|Omdurman|El Alamein
+his|Chi fu il primo imperatore romano?|Augusto|Giulio Cesare|Nerone|Traiano
+his|Sotto quale dinastia fu costruita gran parte della Grande Muraglia che vediamo oggi?|Ming|Qin|Han|Tang
+his|Quale titolo ebbero per secoli i supremi capi militari del Giappone?|Shogun|Daimyo|Samurai|Mikado
+his|Quale scrittura aiutò a decifrare la Stele di Rosetta?|Geroglifici|Cuneiforme|Lineare B|Rune
+his|Quale navigatore norreno raggiunse il Nord America intorno all'anno 1000?|Leif Erikson|Erik il Rosso|Harald Hardrada|Ragnar Lodbrok
+his|In che anno avvenne la Rivoluzione d'ottobre in Russia?|1917|1905|1912|1921
+his|Come si chiamava la rete di vie terrestri tra la Cina e il Mediterraneo?|Via della seta|Via delle spezie|Via dell'ambra|Via dell'incenso
+his|In che anno Haiti ottenne l'indipendenza?|1804|1791|1810|1821
+his|Quale re forgiò il potente regno zulu all'inizio dell'Ottocento?|Shaka|Cetshwayo|Moshoeshoe|Menelik II
+his|Quale imperatore inca fu catturato da Pizarro a Cajamarca nel 1532?|Atahualpa|Huáscar|Pachacútec|Manco Cápac
+his|In quale guerra combatté Giovanna d'Arco?|Guerra dei cent'anni|Guerra dei trent'anni|Guerra delle due rose|Guerra dei sette anni
+his|Quale trattato del 1919 pose fine alla guerra tra gli Alleati e la Germania?|Versailles|Vestfalia|Utrecht|Brest-Litovsk
+his|Con quale paese la Spagna si divise le nuove terre nel trattato di Tordesillas del 1494?|Portogallo|Francia|Inghilterra|Venezia
+his|In quale paese avvenne la Restaurazione Meiji del 1868?|Giappone|Cina|Corea|Vietnam
+his|Chi fondò la città egizia di Alessandria?|Alessandro Magno|Tolomeo I|Filippo II|Ramses II
+sci|Qual è il simbolo chimico dell'oro?|Au|Ag|Ge|Gd
+sci|Titano è la luna più grande di quale pianeta?|Saturno|Giove|Urano|Nettuno
+sci|Qual è l'unità SI della resistenza elettrica?|Ohm|Volt|Ampere|Watt
+sci|Quanti protoni ha il nucleo di un atomo di carbonio?|6|12|8|4
+sci|A livello del mare, a che temperatura in Fahrenheit bolle l'acqua?|212 °F|180 °F|100 °F|200 °F
+sci|Chi scoprì la penicillina nel 1928?|Alexander Fleming|Louis Pasteur|Robert Koch|Joseph Lister
+sci|Quanto vale pi greco arrotondato a due decimali?|3,14|3,16|3,12|3,41
+sci|Chi formulò la teoria della relatività generale?|Albert Einstein|Max Planck|Niels Bohr|Isaac Newton
+sci|Quale gas costituisce la maggior parte dell'atmosfera terrestre?|Azoto|Ossigeno|Anidride carbonica|Argon
+sci|Quale unità si usa per misurare la frequenza?|Hertz|Pascal|Joule|Tesla
+sci|Chi fu la prima donna a vincere un premio Nobel?|Marie Curie|Rosalind Franklin|Lise Meitner|Ada Lovelace
+sci|Quale metallo è liquido a temperatura ambiente?|Mercurio|Piombo|Stagno|Alluminio
+sci|A quanti gradi Celsius corrisponde circa lo zero assoluto?|-273 °C|-173 °C|-373 °C|-73 °C
+sci|Quale chimico presentò nel 1869 la sua tavola periodica degli elementi?|Dmitrij Mendeleev|Antoine Lavoisier|John Dalton|Ernest Rutherford
+sci|Qual è la formula chimica del sale da cucina?|NaCl|KCl|NaOH|CaCl2
+sci|Chi scoprì nel 1610 le quattro lune maggiori di Giove?|Galileo Galilei|Niccolò Copernico|Giovanni Keplero|Tycho Brahe
+sci|Quale minerale ha durezza 10 nella scala di Mohs?|Diamante|Quarzo|Topazio|Corindone
+sci|Qual è circa la velocità della luce nel vuoto?|300.000 km/s|30.000 km/s|3.000 km/s|3.000.000 km/s
+sci|Quale pianeta ruota quasi coricato, con l'asse inclinato di circa 98 gradi?|Urano|Nettuno|Saturno|Venere
+sci|Qual è l'elemento chimico più abbondante nell'universo?|Idrogeno|Elio|Ossigeno|Carbonio
+sci|Qual è il più piccolo numero primo?|2|1|3|5
+sci|Come si chiama la galassia che contiene il sistema solare?|Via Lattea|Andromeda|Triangolo|Sombrero
+sci|Qual è il sistema stellare più vicino al Sole?|Alfa Centauri|Sirio|Rigel|Aldebaran
+sci|Quanto impiega circa la luce del Sole a raggiungere la Terra?|8 minuti|8 secondi|8 ore|80 minuti
+sci|Quale sapiente greco avrebbe gridato "Eureka!" nella vasca da bagno?|Archimede|Euclide|Pitagora|Talete
+sci|Qual è il pH dell'acqua pura a 25 °C?|7|0|14|1
+sci|Quale gas nobile dà la luce rosso-arancio alle classiche insegne luminose?|Neon|Argon|Xeno|Kripton
+sci|Chi scoprì i raggi X nel 1895?|Wilhelm Röntgen|Henri Becquerel|Max Planck|Ernest Rutherford
+sci|Quale pianeta ha una tempesta gigante chiamata Grande Macchia Rossa?|Giove|Saturno|Nettuno|Marte
+sci|Quale numero si scrive XL in numeri romani?|40|60|90|110
+sci|Quanto fa 2 elevato alla 10?|1024|1000|2048|512
+sci|Su quale pianeta si trova il gigantesco vulcano Olympus Mons?|Marte|Venere|Mercurio|Giove
+sci|Di che colore diventa la cartina al tornasole blu in un acido?|Rosso|Verde|Giallo|Nero
+sci|Quale famosa cometa ritorna circa ogni 76 anni?|Halley|Hale-Bopp|Encke|Hyakutake
+sci|Quale pianeta ha la superficie più calda del sistema solare?|Venere|Mercurio|Marte|Terra
+sci|Quale numero segue nella serie 1, 1, 2, 3, 5, 8...?|13|11|12|16
+sci|Quale matematico indiano dà il nome, insieme a Hardy, al numero 1729?|Srinivasa Ramanujan|Aryabhata|Brahmagupta|Bhaskara
+sci|La parola "algoritmo" deriva dal nome di quale matematico persiano?|Al-Khwarizmi|Omar Khayyam|Avicenna|Al-Biruni
+sci|Quale studioso greco calcolò la circonferenza della Terra verso il 240 a.C.?|Eratostene|Archimede|Tolomeo|Aristotele
+sci|Chi affermò nel 1609 che i pianeti seguono orbite ellittiche?|Giovanni Keplero|Galileo Galilei|Isaac Newton|Niccolò Copernico
+sci|Quale fisico formulò il principio di indeterminazione nel 1927?|Werner Heisenberg|Erwin Schrödinger|Paul Dirac|Max Born
+sci|Chi, in un libro del 1543, pose il Sole e non la Terra al centro dell'universo?|Niccolò Copernico|Tolomeo|Galileo Galilei|Giovanni Keplero
+sci|Qual è la stella più luminosa del cielo notturno?|Sirio|Stella Polare|Vega|Betelgeuse
+tec|Chi inventò il World Wide Web nel 1989?|Tim Berners-Lee|Vint Cerf|Bill Gates|Steve Jobs
+tec|In che anno l'Apollo 11 atterrò sulla Luna?|1969|1967|1971|1965
+tec|Quale codice di punti e linee si usava nel telegrafo?|Codice Morse|Braille|ASCII|Codice a barre
+tec|Come si chiamava il primo satellite artificiale, lanciato nel 1957?|Sputnik 1|Explorer 1|Vanguard 1|Telstar 1
+tec|Quale sistema di numerazione ha base 16?|Esadecimale|Binario|Ottale|Decimale
+tec|Quale azienda lanciò il primo iPhone nel 2007?|Apple|Nokia|Samsung|Motorola
+tec|In quale paese entrò in servizio nel 1964 il treno proiettile Shinkansen?|Giappone|Cina|Corea del Sud|Francia
+tec|Quale linguaggio di programmazione prende il nome da un gruppo comico britannico?|Python|Ruby|Java|Perl
+tec|Quale matematico britannico propose nel 1950 un test per capire se una macchina pensa?|Alan Turing|Charles Babbage|John von Neumann|Claude Shannon
+tec|Quale energia trasforma in elettricità un aerogeneratore?|Eolica|Solare|Geotermica|Mareomotrice
+tec|Su che cosa si basa il GPS per determinare la posizione?|Satelliti|Ripetitori cellulari|Radar|Bussole magnetiche
+tec|Quale aereo di linea supersonico fu costruito insieme da Regno Unito e Francia?|Concorde|Tupolev Tu-144|Boeing 707|Caravelle
+tec|Quale telescopio spaziale fu lanciato nel 1990?|Hubble|James Webb|Kepler|Spitzer
+tec|Quali sonde spaziali portano un disco d'oro con suoni e immagini della Terra?|Voyager|Pioneer|Viking|Mariner
+tec|Quale rover della NASA atterrò su Marte nel 2012?|Curiosity|Perseverance|Spirit|Sojourner
+tec|Che cosa sono QWERTY e AZERTY?|Layout di tastiera|Codici a barre|Tipi di batteria|Formati di immagine
+tec|Chi inventò la dinamite nel 1867?|Alfred Nobel|Thomas Edison|James Watt|Rudolf Diesel
+tec|Quale fisico italiano costruì la prima pila elettrica intorno al 1800?|Alessandro Volta|Luigi Galvani|Enrico Fermi|Guglielmo Marconi
+tec|Quale ingegnere scozzese migliorò la macchina a vapore con un condensatore separato?|James Watt|George Stephenson|Thomas Newcomen|Robert Fulton
+tec|A quale numero decimale corrisponde il binario 101?|5|3|6|7
+tec|Quale auto Ford fu la prima costruita su una catena di montaggio mobile?|Modello T|Modello A|Mustang|Thunderbird
+tec|Con quale paese il tunnel della Manica collega il Regno Unito?|Francia|Belgio|Paesi Bassi|Irlanda
+tec|Che cosa introdusse Johannes Gutenberg in Europa intorno al 1450?|La stampa|Il telescopio|L'orologio a pendolo|Il microscopio
+tec|Chi fu la prima donna a viaggiare nello spazio, nel 1963?|Valentina Tereshkova|Sally Ride|Svetlana Savitskaja|Mae Jemison
+tec|Quale paese compì nel 2019 il primo atterraggio morbido sul lato nascosto della Luna?|Cina|Stati Uniti|Russia|India
+tec|Di quale paese è la missione Chandrayaan-3, atterrata vicino al polo sud lunare nel 2023?|India|Cina|Giappone|Israele
+tec|Quale linguaggio di programmazione creò James Gosling alla Sun Microsystems?|Java|C++|Python|JavaScript
+tec|Chi creò il kernel Linux nel 1991?|Linus Torvalds|Richard Stallman|Dennis Ritchie|Ken Thompson
+tec|Quale azienda giapponese lanciò il lettore portatile Walkman nel 1979?|Sony|Panasonic|Toshiba|Sharp
+tec|Quale azienda creò la console portatile Game Boy?|Nintendo|Sega|Sony|Atari
+tec|In quale paese fu creato il videogioco Tetris nel 1984?|Unione Sovietica|Giappone|Stati Uniti|Ungheria
+tec|Quale famoso ponte sospeso fu inaugurato a San Francisco nel 1937?|Golden Gate|Brooklyn|Tower Bridge|Harbour Bridge
+tec|Su quale fiume è stata costruita la diga delle Tre Gole, in Cina?|Fiume Azzurro|Fiume Giallo|Mekong|Fiume delle Perle
+tec|Quale grande diga sul fiume Paraná è condivisa da Brasile e Paraguay?|Itaipú|Yacyretá|Tucuruí|Belo Monte
+tec|Quale aereo di linea è soprannominato "Jumbo Jet"?|Boeing 747|Boeing 737|Airbus A320|DC-10
+tec|Come si chiamava la cagnolina che nel 1957 fu il primo animale in orbita attorno alla Terra?|Laika|Belka|Strelka|Mushka
+tec|Quali fratelli costruirono il pallone ad aria calda del primo volo con equipaggio, Parigi 1783?|Montgolfier|Wright|Lumière|Pathé
+tec|Quale di queste è una delle quattro grandi invenzioni dell'antica Cina?|La bussola|Il telescopio|La macchina a vapore|Il microscopio
+tec|Chi lanciò il primo razzo a propellente liquido nel 1926?|Robert Goddard|Wernher von Braun|Konstantin Ciolkovskij|Sergej Korolëv
+tec|Quale razzo portò gli astronauti delle missioni Apollo verso la Luna?|Saturn V|Ariane 5|Sojuz|Falcon 9
+tec|Che cosa misura il chilowattora?|Energia|Potenza|Tensione|Corrente
+tec|Quale città inaugurò nel 1863 la prima metropolitana del mondo?|Londra|Parigi|New York|Budapest
+tec|Di che colore è dipinta in realtà la "scatola nera" di un aereo?|Arancione|Nero|Rosso|Giallo
+dep|Quanti giocatori per squadra sono in campo nella pallavolo?|6|5|7|8
+dep|Quale nazione vinse il primo Mondiale di calcio, nel 1930?|Uruguay|Argentina|Brasile|Italia
+dep|In quale città si svolsero i primi Giochi olimpici moderni, nel 1896?|Atene|Parigi|Londra|Roma
+dep|Quale paese ospitò i Mondiali di calcio del 1970?|Messico|Brasile|Spagna|Cile
+dep|Quanti cerchi ci sono sulla bandiera olimpica?|5|4|6|7
+dep|In quale sport si colpisce un volano di piume con la racchetta?|Badminton|Squash|Tennis|Tennistavolo
+dep|Quante buche si giocano in un giro standard di golf?|18|9|12|24
+dep|Quanto è lunga una maratona?|42,195 km|40 km|41,5 km|45 km
+dep|In quale paese è nato il judo?|Giappone|Cina|Corea|Thailandia
+dep|Chi inventò la pallacanestro nel 1891?|James Naismith|Walter Camp|Abner Doubleday|William Morgan
+dep|Quale nazionale vinse i Mondiali di calcio del 2010?|Spagna|Paesi Bassi|Germania|Brasile
+dep|Quale paese vinse in casa i Mondiali di calcio del 1998?|Francia|Brasile|Italia|Germania
+dep|Quale città ospitò nel 1964 i primi Giochi olimpici in Asia?|Tokyo|Seul|Pechino|Osaka
+dep|In quali Olimpiadi Jesse Owens vinse quattro medaglie d'oro?|Berlino 1936|Los Angeles 1932|Londra 1948|Amsterdam 1928
+dep|Quale ginnasta ottenne il primo 10 perfetto della storia olimpica, nel 1976?|Nadia Comaneci|Olga Korbut|Larisa Latynina|Vera Caslavska
+dep|Quanti giocatori per squadra sono in campo in una partita di calcio?|11|10|12|9
+dep|Quanti giocatori schiera in campo una squadra di rugby?|15|11|12|18
+dep|Nel cricket, quanti lanci validi compongono un over?|6|4|8|10
+dep|In che anno si corse il primo Tour de France?|1903|1896|1911|1923
+dep|Il buzkashi, giocato a cavallo, è lo sport nazionale di quale paese?|Afghanistan|Mongolia|Turchia|Egitto
+dep|In quale paese è nata la capoeira, un misto di arte marziale e danza?|Brasile|Cuba|Colombia|Portogallo
+dep|L'hurling è uno sport tradizionale di quale paese?|Irlanda|Scozia|Galles|Islanda
+dep|Su quale superficie si gioca il torneo di Wimbledon?|Erba|Terra rossa|Cemento|Moquette
+dep|Quanti punti vale un touchdown nel football americano?|6|7|3|5
+dep|Chi vinse otto medaglie d'oro alle Olimpiadi di Pechino 2008?|Michael Phelps|Mark Spitz|Ryan Lochte|Ian Thorpe
+dep|Quale atleta etiope vinse a piedi nudi la maratona olimpica del 1960?|Abebe Bikila|Haile Gebrselassie|Mamo Wolde|Kenenisa Bekele
+dep|Quale pugile nacque con il nome di Cassius Clay?|Muhammad Ali|Joe Frazier|Sonny Liston|George Foreman
+dep|Quanti Mondiali vinse Pelé da giocatore?|3|2|4|1
+dep|Quale paese vinse la prima Coppa del mondo di rugby, nel 1987?|Nuova Zelanda|Australia|Francia|Sudafrica
+dep|Quale località ospitò i primi Giochi olimpici invernali, nel 1924?|Chamonix|St. Moritz|Oslo|Lake Placid
+dep|Quale squadra vinse la prima Coppa del mondo di cricket, nel 1975?|Indie Occidentali|Inghilterra|Australia|India
+dep|Dove viene accesa la fiamma olimpica prima di ogni edizione dei Giochi?|Olimpia|Atene|Sparta|Delfi
+dep|Contro quale nazionale Maradona segnò il gol della "mano di Dio" nel 1986?|Inghilterra|Germania|Belgio|Italia
+dep|A quale altezza dal suolo si trova il canestro nella pallacanestro?|3,05 m|2,75 m|3,25 m|3,50 m
+dep|In che anno si tennero per la prima volta le Olimpiadi in Sudamerica?|2016|2012|2008|2020
+dep|Di quale regione è tipico il sepak takraw, una sorta di pallavolo giocata con i piedi?|Sud-est asiatico|Sudamerica|Africa occidentale|Europa orientale
+dep|Quale arte marziale ha un nome che significa "mano vuota"?|Karate|Judo|Aikido|Kendo
+dep|Chi fu il primo a correre il miglio in meno di quattro minuti, nel 1954?|Roger Bannister|John Landy|Paavo Nurmi|Herb Elliott
+dep|Per quale paese gareggiava Emil Zátopek, vincitore di tre ori olimpici nel 1952?|Cecoslovacchia|Polonia|Ungheria|Jugoslavia
+dep|Chi fu sconfitto da Bobby Fischer per il titolo mondiale di scacchi nel 1972?|Boris Spasskij|Anatolij Karpov|Garri Kasparov|Michail Tal
+dep|In che anno il Brasile vinse il suo primo Mondiale di calcio?|1958|1962|1950|1970
+dep|Quanti giocatori schiera in campo una squadra di polo?|4|5|6|3
+dep|La serie di cricket "The Ashes" oppone l'Inghilterra a quale paese?|Australia|India|Nuova Zelanda|Sudafrica
+art|Chi dipinse "Notte stellata"?|Vincent van Gogh|Claude Monet|Paul Gauguin|Paul Cézanne
+art|Quale scultore creò "Il pensatore"?|Auguste Rodin|Michelangelo|Donatello|Bernini
+art|Chi scrisse "Cent'anni di solitudine"?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Jorge Luis Borges
+art|Quale compositore scrisse "Le quattro stagioni"?|Vivaldi|Bach|Händel|Mozart
+art|Quante sinfonie completò Beethoven?|9|7|12|5
+art|Quale dio greco corrisponde al Marte dei Romani?|Ares|Ermes|Apollo|Ade
+art|Nella mitologia norrena, come si chiama il martello di Thor?|Mjölnir|Gungnir|Draupnir|Gjallarhorn
+art|Chi diresse il film "Psyco" (1960)?|Alfred Hitchcock|Orson Welles|Billy Wilder|Stanley Kubrick
+art|In quale città indiana si trova il Taj Mahal?|Agra|Delhi|Jaipur|Mumbai
+art|Quale architetto progettò la Sagrada Família di Barcellona?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer
+art|Amleto, il personaggio di Shakespeare, è principe di quale paese?|Danimarca|Norvegia|Svezia|Scozia
+art|Chi scrisse la "Divina Commedia"?|Dante Alighieri|Petrarca|Boccaccio|Virgilio
+art|Quale strumento ha 88 tasti nella sua forma standard?|Pianoforte|Organo|Clavicembalo|Fisarmonica
+art|Chi dipinse "La persistenza della memoria", con gli orologi molli?|Salvador Dalí|René Magritte|Joan Miró|Max Ernst
+art|Chi dipinse "L'urlo"?|Edvard Munch|Gustav Klimt|Egon Schiele|Vasilij Kandinskij
+art|Chi scrisse "Guerra e pace"?|Lev Tolstoj|Fëdor Dostoevskij|Ivan Turgenev|Nikolaj Gogol
+art|Quale regista giapponese girò "I sette samurai" (1954)?|Akira Kurosawa|Yasujiro Ozu|Kenji Mizoguchi|Hayao Miyazaki
+art|Chi compose il balletto "Il lago dei cigni"?|Ciajkovskij|Stravinskij|Prokofiev|Rimskij-Korsakov
+art|Quale civiltà costruì Machu Picchu?|Gli Inca|Gli Aztechi|I Maya|Gli Olmechi
+art|In quale paese si trova il grande tempio buddista di Borobudur?|Indonesia|Thailandia|Cambogia|Myanmar
+art|Quale dio egizio era raffigurato con la testa di sciacallo?|Anubi|Horus|Ra|Thot
+art|Nel mito greco, chi precipitò volando troppo vicino al sole con ali di cera?|Icaro|Dedalo|Perseo|Teseo
+art|Chi scrisse il romanzo "1984"?|George Orwell|Aldous Huxley|Ray Bradbury|H. G. Wells
+art|Quale compositore scrisse l'opera "Il flauto magico"?|Mozart|Haydn|Schubert|Wagner
+art|A quale regione della Spagna è legato soprattutto il flamenco?|Andalusia|Catalogna|Galizia|Paesi Baschi
+art|Quale muralista messicano fu marito di Frida Kahlo?|Diego Rivera|José Clemente Orozco|David Alfaro Siqueiros|Rufino Tamayo
+art|In quale museo è esposta "La Gioconda"?|Il Louvre|Il Prado|Gli Uffizi|L'Ermitage
+art|Quale artista pop dipinse le lattine di zuppa Campbell?|Andy Warhol|Roy Lichtenstein|Keith Haring|Jackson Pollock
+art|Quale pittore olandese dipinse "La ragazza con l'orecchino di perla"?|Johannes Vermeer|Rembrandt|Frans Hals|Jan Steen
+art|In quale città si trova il teatro dell'opera progettato da Jørn Utzon?|Sydney|Melbourne|Auckland|Copenaghen
+art|Quale poema epico indiano narra come Rama salva Sita?|Ramayana|Mahabharata|Bhagavad Gita|Rigveda
+art|Quale scrittore nigeriano vinse il premio Nobel per la letteratura nel 1986?|Wole Soyinka|Chinua Achebe|Ben Okri|Chimamanda Adichie
+art|Chi dipinse "La nascita di Venere"?|Sandro Botticelli|Tiziano|Raffaello|Caravaggio
+art|In quale città spagnola si trova il palazzo dell'Alhambra?|Granada|Siviglia|Cordova|Toledo
+art|Chi compose il "Bolero" nel 1928?|Maurice Ravel|Claude Debussy|Erik Satie|Camille Saint-Saëns
+art|In quale città si trova Santa Sofia, costruita sotto l'imperatore Giustiniano?|Istanbul|Atene|Roma|Il Cairo
+art|Chi diresse e interpretò "Tempi moderni" (1936)?|Charlie Chaplin|Buster Keaton|Harold Lloyd|Stan Laurel
+art|Chi dipinse "Las Meninas"?|Velázquez|Goya|El Greco|Murillo
+art|Nel mito greco, chi liberò tutti i mali del mondo aprendo un vaso proibito?|Pandora|Persefone|Medusa|Arianna
+art|Come si chiama l'arte giapponese di piegare la carta?|Origami|Ikebana|Bonsai|Haiku
+art|In quale città si trova "L'Ultima Cena" di Leonardo da Vinci?|Milano|Firenze|Roma|Venezia
+art|Di quale paese è strumento tradizionale il didgeridoo?|Australia|Nuova Zelanda|Papua Nuova Guinea|Indonesia
+art|Quale eroe della guerra di Troia era vulnerabile solo nel tallone?|Achille|Ettore|Ulisse|Aiace
+nat|Quanti cuori ha un polpo?|3|1|2|4
+nat|Qual è l'animale più grande che vive oggi sulla Terra?|Balenottera azzurra|Elefante africano|Squalo balena|Capodoglio
+nat|Qual è l'animale terrestre più veloce?|Ghepardo|Leone|Cavallo|Gazzella
+nat|Quale di questi mammiferi depone le uova?|Ornitorinco|Lontra|Armadillo|Castoro
+nat|Qual è l'unico mammifero capace di volare davvero?|Pipistrello|Scoiattolo volante|Petauro dello zucchero|Galeopiteco
+nat|Di cosa si nutre quasi esclusivamente il panda gigante?|Bambù|Eucalipto|Pesce|Frutta
+nat|In quale paese vive allo stato selvatico il drago di Komodo?|Indonesia|Filippine|Malesia|Thailandia
+nat|Di che colore è la pelle dell'orso polare sotto il pelo?|Nera|Bianca|Rosa|Grigia
+nat|Quante vertebre ha il collo di una giraffa?|7|12|18|25
+nat|Di quale paese è originario l'axolotl?|Messico|Perù|Giappone|Colombia
+nat|Qual è l'uccello più grande del mondo?|Struzzo|Emù|Condor delle Ande|Casuario
+nat|Quale uccello sa volare all'indietro?|Colibrì|Rondine|Martin pescatore|Passero
+nat|Quale uccello incapace di volare è un simbolo nazionale della Nuova Zelanda?|Kiwi|Emù|Nandù|Casuario
+nat|Quale uccello incapace di volare viveva solo a Mauritius e si estinse nel XVII secolo?|Dodo|Moa|Alca impenne|Uccello elefante
+nat|Come si chiama lo stadio tra il bruco e la farfalla adulta?|Crisalide|Larva|Imago|Embrione
+nat|In una colonia di formiche, chi depone la maggior parte delle uova?|La regina|Le operaie|I soldati|I maschi
+nat|Quale insetto trasmette la malaria?|Zanzara|Mosca tse-tse|Pulce|Cimice dei letti
+nat|Dove svernano milioni di farfalle monarca del Nord America orientale?|Messico|Brasile|Cuba|Colombia
+nat|Quale dinosauro aveva tre corna sulla testa?|Triceratopo|Stegosauro|Velociraptor|Brachiosauro
+nat|In quale periodo visse il Tyrannosaurus rex?|Cretaceo|Giurassico|Triassico|Permiano
+nat|Quale cratere in Messico è legato all'estinzione dei dinosauri?|Chicxulub|Barringer|Vredefort|Popigai
+nat|Quali animali di oggi discendono dai dinosauri?|Uccelli|Coccodrilli|Lucertole|Tartarughe
+nat|Quale gas prendono le piante dall'aria per la fotosintesi?|Anidride carbonica|Ossigeno|Azoto|Idrogeno
+nat|Quale pigmento dà alle foglie il colore verde?|Clorofilla|Carotene|Melanina|Antocianina
+nat|Quale pianta carnivora chiude di scatto le foglie per catturare gli insetti?|Dionea|Drosera|Nepenthes|Utricularia
+nat|In quale parte un cactus immagazzina soprattutto l'acqua?|Fusto|Radici|Spine|Fiori
+nat|Come si chiama la rete di filamenti sotterranei di un fungo?|Micelio|Spora|Rizoma|Lichene
+nat|Quali alberi crescono nell'acqua salata delle coste tropicali?|Mangrovie|Cipressi|Salici|Betulle
+nat|Qual è l'organo più grande del corpo umano?|La pelle|Il fegato|Il cervello|I polmoni
+nat|Quante ossa ha il corpo umano adulto?|206|186|226|256
+nat|Quale componente del sangue trasporta soprattutto l'ossigeno?|Globuli rossi|Globuli bianchi|Piastrine|Plasma
+nat|Dove si trova l'osso più piccolo del corpo umano?|Nell'orecchio|Nel naso|Nella mano|Nel piede
+nat|Quante cavità ha il cuore umano?|4|2|3|6
+nat|Quale organo produce l'insulina?|Pancreas|Fegato|Rene|Milza
+nat|Qual è l'osso più lungo del corpo umano?|Femore|Tibia|Omero|Perone
+nat|Quale vitamina produce la pelle grazie alla luce del sole?|Vitamina D|Vitamina C|Vitamina A|Vitamina B12
+nat|Quale scala misura l'intensità dei tornado?|Fujita|Richter|Mercalli|Saffir-Simpson
+nat|Come si chiama un uragano nel Pacifico nordoccidentale?|Tifone|Monsone|Tornado|Bufera di neve
+nat|Quale gas della stratosfera filtra gran parte dei raggi UV del Sole?|Ozono|Azoto|Argon|Elio
+nat|Come si chiama il riscaldamento periodico del Pacifico tropicale che altera il clima mondiale?|El Niño|La Niña|Monsone|Corrente del Golfo
+nat|Quale tipo di nube produce i temporali?|Cumulonembo|Cirro|Strato|Altocumulo
+nat|Qual è il pesce più grande del mondo?|Squalo balena|Squalo bianco|Manta gigante|Tonno rosso
+nat|Quale corrente oceanica fredda scorre lungo le coste di Cile e Perù?|Corrente di Humboldt|Corrente del Kuroshio|Corrente di Agulhas|Corrente del Labrador
+nat|In quale oceano si trova la fossa delle Marianne?|Pacifico|Atlantico|Indiano|Artico
+nat|Tra i tentacoli di quale animale vive il pesce pagliaccio?|Anemone di mare|Medusa|Polpo|Calamaro

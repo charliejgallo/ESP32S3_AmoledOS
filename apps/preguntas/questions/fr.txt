@@ -1,0 +1,303 @@
+geo|Quelle est la capitale de l'Australie ?|Canberra|Sydney|Melbourne|Perth
+geo|Quelle est la capitale du Canada ?|Ottawa|Toronto|Montréal|Vancouver
+geo|Quel fleuve traverse la ville de Bagdad ?|Tigre|Euphrate|Jourdain|Indus
+geo|Quelle est la capitale du Kenya ?|Nairobi|Mombasa|Kampala|Dodoma
+geo|Quelle est la capitale du Maroc ?|Rabat|Casablanca|Marrakech|Fès
+geo|Dans quel pays se trouve le Kilimandjaro ?|Tanzanie|Kenya|Ouganda|Éthiopie
+geo|Quel détroit sépare l'Espagne du Maroc ?|Gibraltar|Bosphore|Ormuz|Dardanelles
+geo|Quel pays a un drapeau blanc avec un disque rouge au centre ?|Japon|Corée du Sud|Chine|Vietnam
+geo|Quelle est la capitale de l'Équateur ?|Quito|Guayaquil|Cuenca|Caracas
+geo|Quelle mer sépare la péninsule Arabique de l'Afrique ?|Mer Rouge|Mer Noire|Mer Caspienne|Mer Égée
+geo|Quelle est la capitale de la Turquie ?|Ankara|Istanbul|Izmir|Antalya
+geo|Quel fleuve traverse Budapest ?|Danube|Rhin|Elbe|Vistule
+geo|Dans quelle chaîne de montagnes se trouve l'Aconcagua ?|Andes|Rocheuses|Alpes|Himalaya
+geo|Quelle est la capitale du Nigeria ?|Abuja|Lagos|Accra|Dakar
+geo|Dans quel pays se trouve le Machu Picchu ?|Pérou|Bolivie|Équateur|Chili
+geo|Dans quel océan se trouvent les Maldives ?|Indien|Pacifique|Atlantique|Arctique
+geo|Quelle est la capitale de la Nouvelle-Zélande ?|Wellington|Auckland|Christchurch|Hamilton
+geo|Quel pays a un cèdre au centre de son drapeau ?|Liban|Chypre|Syrie|Irak
+geo|Quel fleuve traverse Paris ?|Seine|Loire|Rhône|Garonne
+geo|Quelle est la capitale du Vietnam ?|Hanoï|Hô Chi Minh-Ville|Da Nang|Hué
+geo|Dans quel pays se trouve la majeure partie du désert d'Atacama ?|Chili|Pérou|Mexique|Argentine
+geo|Dans quel pays se trouve la ville de Tombouctou ?|Mali|Niger|Tchad|Sénégal
+geo|Quels pays se partagent le lac Titicaca ?|Pérou et Bolivie|Chili et Bolivie|Pérou et Équateur|Argentine et Chili
+geo|Antananarivo est la capitale de quel pays ?|Madagascar|Mozambique|Malawi|Maurice
+geo|Quel détroit sépare l'Asie de l'Amérique du Nord ?|Béring|Magellan|Malacca|Messine
+geo|Quelle est la capitale de la Colombie ?|Bogota|Medellín|Cali|Carthagène
+geo|Sur quelle île japonaise se dresse le mont Fuji ?|Honshu|Hokkaido|Kyushu|Shikoku
+geo|Dans quelle ville siègent le gouvernement et le parlement suisses ?|Berne|Zurich|Genève|Bâle
+geo|Dans quel océan se jette l'Amazone ?|Atlantique|Pacifique|Indien|Arctique
+geo|Quel pays partage le désert de Gobi avec la Mongolie ?|Chine|Russie|Kazakhstan|Inde
+geo|Quel pays a un drapeau bleu ciel et blanc avec un soleil au centre ?|Argentine|Uruguay|Honduras|Nicaragua
+geo|Quel pays d'Asie a un dragon sur son drapeau ?|Bhoutan|Népal|Mongolie|Laos
+geo|Dans quelle mer se jette la Volga ?|Mer Caspienne|Mer Noire|Mer Baltique|Mer Blanche
+geo|Quelle chaîne traverse la Russie du nord au sud et marque la limite entre l'Europe et l'Asie ?|Oural|Carpates|Altaï|Alpes
+geo|Quelle est la capitale de l'Éthiopie ?|Addis-Abeba|Asmara|Mogadiscio|Khartoum
+geo|Dans quel pays se trouve la cité antique de Pétra ?|Jordanie|Égypte|Liban|Syrie
+geo|Quel pays partage les chutes Victoria avec la Zambie ?|Zimbabwe|Botswana|Mozambique|Angola
+geo|Dans quel pays se trouve le temple d'Angkor Vat ?|Cambodge|Thaïlande|Laos|Birmanie
+geo|Quel canal relie la Méditerranée à la mer Rouge ?|Canal de Suez|Canal de Panama|Canal de Kiel|Canal de Corinthe
+geo|Quelle est la capitale du Pakistan ?|Islamabad|Karachi|Lahore|Kaboul
+geo|Avec quel pays l'Argentine partage-t-elle le Río de la Plata ?|Uruguay|Paraguay|Brésil|Chili
+geo|Quel pays a sur son drapeau un globe bleu étoilé dans un losange jaune ?|Brésil|Portugal|Jamaïque|Bolivie
+geo|Quelle chaîne de montagnes sépare la France de l'Espagne ?|Pyrénées|Alpes|Apennins|Carpates
+his|En quelle année Christophe Colomb a-t-il atteint l'Amérique pour la première fois ?|1492|1488|1498|1504
+his|Qui fut le premier empereur de la Chine unifiée ?|Qin Shi Huang|Puyi|Yongle|Kangxi
+his|Quel conquistador espagnol a fait tomber l'Empire aztèque ?|Hernán Cortés|Francisco Pizarro|Pedro de Valdivia|Diego de Almagro
+his|Qui dirigeait l'expédition partie en 1519 qui fit le premier tour du monde ?|Fernand de Magellan|Francis Drake|James Cook|Amerigo Vespucci
+his|Quel navigateur portugais a ouvert la route maritime des Indes en contournant l'Afrique ?|Vasco de Gama|Bartolomeu Dias|Pedro Álvares Cabral|Henri le Navigateur
+his|En quelle année la prise de la Bastille a-t-elle lancé la Révolution française ?|1789|1769|1799|1804
+his|Quelle ville était coupée en deux par le mur tombé en 1989 ?|Berlin|Vienne|Prague|Varsovie
+his|Quelle merveille du monde antique se dressait à Alexandrie ?|Le Phare|Le Colosse|Les Jardins suspendus|Le Mausolée
+his|Qui a franchi les Alpes avec des éléphants pour attaquer Rome ?|Hannibal|Hamilcar|Scipion|Pyrrhus
+his|Quelle civilisation a bâti la cité de Chichén Itzá ?|Mayas|Aztèques|Incas|Olmèques
+his|Qui fut le premier être humain à voyager dans l'espace ?|Youri Gagarine|Alan Shepard|John Glenn|Alexeï Leonov
+his|Quel homme d'État prussien a mené l'unification de l'Allemagne en 1871 ?|Bismarck|Metternich|Hindenburg|Stresemann
+his|Qui a mené la marche du sel en Inde en 1930 ?|Mahatma Gandhi|Jawaharlal Nehru|Muhammad Ali Jinnah|Subhas Chandra Bose
+his|En quelle année Nelson Mandela est-il devenu président de l'Afrique du Sud ?|1994|1990|1986|1999
+his|Quel libérateur a donné son nom à la Bolivie ?|Simón Bolívar|José de San Martín|Antonio José de Sucre|Bernardo O'Higgins
+his|Quel général a franchi les Andes avec son armée en 1817 pour libérer le Chili ?|José de San Martín|Simón Bolívar|Antonio José de Sucre|José Artigas
+his|Sur quel empire régnait Soliman le Magnifique ?|Ottoman|Perse|Moghol|Byzantin
+his|Quel empereur moghol a fait construire le Taj Mahal ?|Shah Jahan|Akbar|Babur|Aurangzeb
+his|Quelle était la capitale de l'Empire byzantin ?|Constantinople|Rome|Athènes|Antioche
+his|Qui a fondé l'Empire mongol ?|Gengis Khan|Kubilai Khan|Tamerlan|Attila
+his|Quel pharaon a vu sa tombe presque intacte découverte en 1922 ?|Toutânkhamon|Ramsès II|Khéops|Akhenaton
+his|Qui a atteint le premier le pôle Sud, en 1911 ?|Roald Amundsen|Robert F. Scott|Ernest Shackleton|Robert Peary
+his|Qui régnait sur l'Angleterre lors de la défaite de l'Invincible Armada en 1588 ?|Élisabeth Ire|Marie Ire|Victoria|Henri VIII
+his|En quelle année les États-Unis ont-ils proclamé leur indépendance ?|1776|1783|1765|1791
+his|Quelle ville romaine le Vésuve a-t-il ensevelie en 79 ?|Pompéi|Ostie|Ravenne|Syracuse
+his|Sur quelle île Napoléon est-il mort en exil ?|Sainte-Hélène|Elbe|Corse|Sardaigne
+his|Sur quel empire d'Afrique de l'Ouest régnait Mansa Moussa ?|Mali|Songhaï|Ghana|Kanem-Bornou
+his|Lors de quelle bataille l'Éthiopie a-t-elle vaincu l'Italie en 1896 ?|Adoua|Isandlwana|Omdourman|El Alamein
+his|Qui fut le premier empereur romain ?|Auguste|Jules César|Néron|Trajan
+his|Sous quelle dynastie a été bâtie la majeure partie de la Grande Muraille visible aujourd'hui ?|Ming|Qin|Han|Tang
+his|Quel titre portaient pendant des siècles les chefs militaires suprêmes du Japon ?|Shogun|Daimyo|Samouraï|Mikado
+his|Quelle écriture la pierre de Rosette a-t-elle aidé à déchiffrer ?|Hiéroglyphes|Cunéiforme|Linéaire B|Runes
+his|Quel navigateur viking a atteint l'Amérique du Nord vers l'an 1000 ?|Leif Erikson|Érik le Rouge|Harald Hardrada|Ragnar Lodbrok
+his|En quelle année a eu lieu la révolution d'Octobre en Russie ?|1917|1905|1912|1921
+his|Comment appelait-on le réseau de routes terrestres reliant la Chine à la Méditerranée ?|Route de la soie|Route des épices|Route de l'ambre|Route de l'encens
+his|En quelle année Haïti est-il devenu indépendant ?|1804|1791|1810|1821
+his|Quel roi a forgé le puissant royaume zoulou au début du XIXe siècle ?|Shaka|Cetshwayo|Moshoeshoe|Ménélik II
+his|Quel empereur inca Pizarro a-t-il capturé à Cajamarca en 1532 ?|Atahualpa|Huáscar|Pachacutec|Manco Cápac
+his|Dans quelle guerre Jeanne d'Arc a-t-elle combattu ?|Guerre de Cent Ans|Guerre de Trente Ans|Guerre des Deux-Roses|Guerre de Sept Ans
+his|Quel traité de 1919 a mis fin à la guerre entre les Alliés et l'Allemagne ?|Versailles|Westphalie|Utrecht|Brest-Litovsk
+his|Avec quel pays l'Espagne s'est-elle partagé les terres nouvelles au traité de Tordesillas en 1494 ?|Portugal|France|Angleterre|Venise
+his|Dans quel pays a eu lieu la restauration Meiji de 1868 ?|Japon|Chine|Corée|Vietnam
+his|Qui a fondé la ville égyptienne d'Alexandrie ?|Alexandre le Grand|Ptolémée Ier|Philippe II|Ramsès II
+sci|Quel est le symbole chimique de l'or ?|Au|Ag|Ge|Gd
+sci|Titan est la plus grande lune de quelle planète ?|Saturne|Jupiter|Uranus|Neptune
+sci|Quelle est l'unité SI de la résistance électrique ?|Ohm|Volt|Ampère|Watt
+sci|Combien de protons le noyau d'un atome de carbone contient-il ?|6|12|8|4
+sci|Au niveau de la mer, à quelle température en Fahrenheit l'eau bout-elle ?|212 °F|180 °F|100 °F|200 °F
+sci|Qui a découvert la pénicilline en 1928 ?|Alexander Fleming|Louis Pasteur|Robert Koch|Joseph Lister
+sci|Quelle est la valeur de pi arrondie à deux décimales ?|3,14|3,16|3,12|3,41
+sci|Qui a formulé la théorie de la relativité générale ?|Albert Einstein|Max Planck|Niels Bohr|Isaac Newton
+sci|Quel gaz compose la plus grande partie de l'atmosphère terrestre ?|Azote|Oxygène|Dioxyde de carbone|Argon
+sci|Quelle unité sert à mesurer la fréquence ?|Hertz|Pascal|Joule|Tesla
+sci|Qui fut la première femme à recevoir un prix Nobel ?|Marie Curie|Rosalind Franklin|Lise Meitner|Ada Lovelace
+sci|Quel métal est liquide à température ambiante ?|Mercure|Plomb|Étain|Aluminium
+sci|À combien de degrés Celsius correspond environ le zéro absolu ?|-273 °C|-173 °C|-373 °C|-73 °C
+sci|Quel chimiste a présenté son tableau périodique des éléments en 1869 ?|Dmitri Mendeleïev|Antoine Lavoisier|John Dalton|Ernest Rutherford
+sci|Quelle est la formule chimique du sel de table ?|NaCl|KCl|NaOH|CaCl2
+sci|Qui a découvert en 1610 les quatre plus grandes lunes de Jupiter ?|Galilée|Nicolas Copernic|Johannes Kepler|Tycho Brahe
+sci|Quel minéral occupe le degré 10 sur l'échelle de dureté de Mohs ?|Diamant|Quartz|Topaze|Corindon
+sci|Quelle est la vitesse approximative de la lumière dans le vide ?|300 000 km/s|30 000 km/s|3 000 km/s|3 000 000 km/s
+sci|Quelle planète tourne presque couchée, avec un axe incliné d'environ 98 degrés ?|Uranus|Neptune|Saturne|Vénus
+sci|Quel est l'élément chimique le plus abondant de l'Univers ?|Hydrogène|Hélium|Oxygène|Carbone
+sci|Quel est le plus petit nombre premier ?|2|1|3|5
+sci|Comment s'appelle la galaxie qui abrite le système solaire ?|Voie lactée|Andromède|Triangle|Sombrero
+sci|Quel système stellaire est le plus proche du Soleil ?|Alpha du Centaure|Sirius|Rigel|Aldébaran
+sci|Combien de temps la lumière du Soleil met-elle environ pour atteindre la Terre ?|8 minutes|8 secondes|8 heures|80 minutes
+sci|Quel savant grec aurait crié "Eurêka !" dans son bain ?|Archimède|Euclide|Pythagore|Thalès
+sci|Quel est le pH de l'eau pure à 25 °C ?|7|0|14|1
+sci|Quel gaz noble donne leur lumière rouge orangé aux enseignes lumineuses classiques ?|Néon|Argon|Xénon|Krypton
+sci|Qui a découvert les rayons X en 1895 ?|Wilhelm Röntgen|Henri Becquerel|Max Planck|Ernest Rutherford
+sci|Quelle planète abrite une tempête géante appelée la Grande Tache rouge ?|Jupiter|Saturne|Neptune|Mars
+sci|Quel nombre s'écrit XL en chiffres romains ?|40|60|90|110
+sci|Combien fait 2 puissance 10 ?|1024|1000|2048|512
+sci|Sur quelle planète se trouve le volcan géant Olympus Mons ?|Mars|Vénus|Mercure|Jupiter
+sci|Quelle couleur prend le papier de tournesol bleu dans un acide ?|Rouge|Vert|Jaune|Noir
+sci|Quelle célèbre comète revient environ tous les 76 ans ?|Halley|Hale-Bopp|Encke|Hyakutake
+sci|Quelle planète a la surface la plus chaude du système solaire ?|Vénus|Mercure|Mars|La Terre
+sci|Quel nombre suit dans la suite 1, 1, 2, 3, 5, 8... ?|13|11|12|16
+sci|Quel mathématicien indien donne, avec Hardy, son nom au nombre 1729 ?|Srinivasa Ramanujan|Aryabhata|Brahmagupta|Bhaskara
+sci|Le mot "algorithme" vient du nom de quel mathématicien persan ?|Al-Khwarizmi|Omar Khayyam|Avicenne|Al-Biruni
+sci|Quel savant grec a calculé la circonférence de la Terre vers 240 av. J.-C. ?|Ératosthène|Archimède|Ptolémée|Aristote
+sci|Qui a affirmé en 1609 que les planètes suivent des orbites elliptiques ?|Johannes Kepler|Galilée|Isaac Newton|Nicolas Copernic
+sci|Quel physicien a formulé le principe d'incertitude en 1927 ?|Werner Heisenberg|Erwin Schrödinger|Paul Dirac|Max Born
+sci|Qui, dans un livre de 1543, plaça le Soleil et non la Terre au centre de l'Univers ?|Nicolas Copernic|Ptolémée|Galilée|Johannes Kepler
+sci|Quelle est l'étoile la plus brillante du ciel nocturne ?|Sirius|Étoile polaire|Véga|Bételgeuse
+tec|Qui a inventé le World Wide Web en 1989 ?|Tim Berners-Lee|Vint Cerf|Bill Gates|Steve Jobs
+tec|En quelle année Apollo 11 s'est-il posé sur la Lune ?|1969|1967|1971|1965
+tec|Quel code fait de points et de traits servait au télégraphe ?|Code Morse|Braille|ASCII|Code-barres
+tec|Comment s'appelait le premier satellite artificiel, lancé en 1957 ?|Spoutnik 1|Explorer 1|Vanguard 1|Telstar 1
+tec|Quel système de numération est en base 16 ?|Hexadécimal|Binaire|Octal|Décimal
+tec|Quelle entreprise a lancé le premier iPhone en 2007 ?|Apple|Nokia|Samsung|Motorola
+tec|Dans quel pays le train à grande vitesse Shinkansen a-t-il été mis en service en 1964 ?|Japon|Chine|Corée du Sud|France
+tec|Quel langage de programmation doit son nom à une troupe comique britannique ?|Python|Ruby|Java|Perl
+tec|Quel mathématicien britannique proposa en 1950 un test pour savoir si une machine pense ?|Alan Turing|Charles Babbage|John von Neumann|Claude Shannon
+tec|Quelle énergie une éolienne transforme-t-elle en électricité ?|Énergie du vent|Énergie solaire|Géothermie|Énergie marémotrice
+tec|Sur quoi le GPS s'appuie-t-il pour déterminer une position ?|Des satellites|Des antennes relais|Des radars|Des boussoles
+tec|Quel avion de ligne supersonique le Royaume-Uni et la France ont-ils construit ensemble ?|Concorde|Tupolev Tu-144|Boeing 707|Caravelle
+tec|Quel télescope spatial a été lancé en 1990 ?|Hubble|James Webb|Kepler|Spitzer
+tec|Quelles sondes spatiales emportent un disque doré avec des sons et images de la Terre ?|Voyager|Pioneer|Viking|Mariner
+tec|Quel rover de la NASA s'est posé sur Mars en 2012 ?|Curiosity|Perseverance|Spirit|Sojourner
+tec|Que sont QWERTY et AZERTY ?|Dispositions de clavier|Codes-barres|Types de piles|Formats d'image
+tec|Qui a inventé la dynamite en 1867 ?|Alfred Nobel|Thomas Edison|James Watt|Rudolf Diesel
+tec|Quel physicien italien construisit la première pile électrique vers 1800 ?|Alessandro Volta|Luigi Galvani|Enrico Fermi|Guglielmo Marconi
+tec|Quel ingénieur écossais améliora la machine à vapeur avec un condenseur séparé ?|James Watt|George Stephenson|Thomas Newcomen|Robert Fulton
+tec|Quel nombre décimal correspond au nombre binaire 101 ?|5|3|6|7
+tec|Quelle Ford fut la première voiture construite sur une chaîne de montage mobile ?|Ford T|Ford A|Mustang|Thunderbird
+tec|Avec quel pays le tunnel sous la Manche relie-t-il le Royaume-Uni ?|France|Belgique|Pays-Bas|Irlande
+tec|Qu'a introduit Johannes Gutenberg en Europe vers 1450 ?|L'imprimerie|Le télescope|L'horloge à pendule|Le microscope
+tec|Qui fut la première femme à voyager dans l'espace, en 1963 ?|Valentina Terechkova|Sally Ride|Svetlana Savitskaïa|Mae Jemison
+tec|Quel pays a réussi en 2019 le premier atterrissage en douceur sur la face cachée de la Lune ?|Chine|États-Unis|Russie|Inde
+tec|De quel pays vient la mission Chandrayaan-3, posée près du pôle Sud lunaire en 2023 ?|Inde|Chine|Japon|Israël
+tec|Quel langage de programmation James Gosling a-t-il créé chez Sun Microsystems ?|Java|C++|Python|JavaScript
+tec|Qui a créé le noyau Linux en 1991 ?|Linus Torvalds|Richard Stallman|Dennis Ritchie|Ken Thompson
+tec|Quelle entreprise japonaise a lancé le baladeur Walkman en 1979 ?|Sony|Panasonic|Toshiba|Sharp
+tec|Quelle entreprise a créé la console portable Game Boy ?|Nintendo|Sega|Sony|Atari
+tec|Dans quel pays le jeu vidéo Tetris a-t-il été créé en 1984 ?|Union soviétique|Japon|États-Unis|Hongrie
+tec|Quel célèbre pont suspendu a été inauguré à San Francisco en 1937 ?|Golden Gate|Brooklyn|Tower Bridge|Harbour Bridge
+tec|Sur quel fleuve a été construit le barrage des Trois-Gorges, en Chine ?|Yangtsé|Fleuve Jaune|Mékong|Rivière des Perles
+tec|Quel grand barrage sur le Paraná le Brésil et le Paraguay se partagent-ils ?|Itaipu|Yacyretá|Tucuruí|Belo Monte
+tec|Quel avion de ligne est surnommé "Jumbo Jet" ?|Boeing 747|Boeing 737|Airbus A320|DC-10
+tec|Comment s'appelait la chienne qui, en 1957, fut le premier animal en orbite autour de la Terre ?|Laïka|Belka|Strelka|Mouchka
+tec|Quels frères ont conçu le ballon du premier vol habité, à Paris en 1783 ?|Montgolfier|Wright|Lumière|Pathé
+tec|Laquelle de ces inventions est l'une des quatre grandes inventions de la Chine ancienne ?|La boussole|Le télescope|La machine à vapeur|Le microscope
+tec|Qui a lancé la première fusée à carburant liquide en 1926 ?|Robert Goddard|Wernher von Braun|Constantin Tsiolkovski|Sergueï Korolev
+tec|Quelle fusée a envoyé les astronautes d'Apollo vers la Lune ?|Saturn V|Ariane 5|Soyouz|Falcon 9
+tec|Que mesure un kilowattheure ?|L'énergie|La puissance|La tension|L'intensité
+tec|Quelle ville a inauguré en 1863 le premier métro du monde ?|Londres|Paris|New York|Budapest
+tec|De quelle couleur est réellement peinte la "boîte noire" d'un avion ?|Orange|Noir|Rouge|Jaune
+dep|Combien de joueurs par équipe sont sur le terrain au volley-ball ?|6|5|7|8
+dep|Quel pays a remporté la première Coupe du monde de football, en 1930 ?|Uruguay|Argentine|Brésil|Italie
+dep|Dans quelle ville se sont tenus les premiers Jeux olympiques modernes, en 1896 ?|Athènes|Paris|Londres|Rome
+dep|Quel pays a accueilli la Coupe du monde de football 1970 ?|Mexique|Brésil|Espagne|Chili
+dep|Combien d'anneaux figurent sur le drapeau olympique ?|5|4|6|7
+dep|Dans quel sport frappe-t-on un volant à plumes avec une raquette ?|Badminton|Squash|Tennis|Tennis de table
+dep|Combien de trous joue-t-on sur un parcours de golf standard ?|18|9|12|24
+dep|Quelle est la distance d'un marathon ?|42,195 km|40 km|41,5 km|45 km
+dep|Dans quel pays le judo est-il né ?|Japon|Chine|Corée|Thaïlande
+dep|Qui a inventé le basket-ball en 1891 ?|James Naismith|Walter Camp|Abner Doubleday|William Morgan
+dep|Quelle équipe a remporté la Coupe du monde de football 2010 ?|Espagne|Pays-Bas|Allemagne|Brésil
+dep|Quel pays a gagné à domicile la Coupe du monde de football 1998 ?|France|Brésil|Italie|Allemagne
+dep|Quelle ville a organisé en 1964 les premiers Jeux olympiques en Asie ?|Tokyo|Séoul|Pékin|Osaka
+dep|À quels Jeux olympiques Jesse Owens a-t-il gagné quatre médailles d'or ?|Berlin 1936|Los Angeles 1932|Londres 1948|Amsterdam 1928
+dep|Quelle gymnaste a obtenu le premier 10 parfait de l'histoire olympique, en 1976 ?|Nadia Comaneci|Olga Korbut|Larissa Latynina|Vera Caslavska
+dep|Combien de joueurs par équipe sont sur le terrain lors d'un match de football ?|11|10|12|9
+dep|Combien de joueurs une équipe de rugby aligne-t-elle sur le terrain ?|15|11|12|18
+dep|Au cricket, combien de lancers valides compte un over ?|6|4|8|10
+dep|En quelle année a été couru le premier Tour de France ?|1903|1896|1911|1923
+dep|Le bouzkachi, qui se joue à cheval, est le sport national de quel pays ?|Afghanistan|Mongolie|Turquie|Égypte
+dep|Dans quel pays est née la capoeira, mélange d'art martial et de danse ?|Brésil|Cuba|Colombie|Portugal
+dep|Le hurling est un sport traditionnel de quel pays ?|Irlande|Écosse|Pays de Galles|Islande
+dep|Sur quelle surface se joue le tournoi de Wimbledon ?|Gazon|Terre battue|Surface dure|Moquette
+dep|Combien de points vaut un touchdown au football américain ?|6|7|3|5
+dep|Qui a remporté huit médailles d'or aux Jeux de Pékin en 2008 ?|Michael Phelps|Mark Spitz|Ryan Lochte|Ian Thorpe
+dep|Quel coureur éthiopien a gagné pieds nus le marathon olympique de 1960 ?|Abebe Bikila|Haile Gebrselassie|Mamo Wolde|Kenenisa Bekele
+dep|Quel boxeur est né sous le nom de Cassius Clay ?|Muhammad Ali|Joe Frazier|Sonny Liston|George Foreman
+dep|Combien de Coupes du monde Pelé a-t-il gagnées en tant que joueur ?|3|2|4|1
+dep|Quel pays a remporté la première Coupe du monde de rugby, en 1987 ?|Nouvelle-Zélande|Australie|France|Afrique du Sud
+dep|Quelle station a accueilli les premiers Jeux olympiques d'hiver, en 1924 ?|Chamonix|Saint-Moritz|Oslo|Lake Placid
+dep|Quelle équipe a gagné la première Coupe du monde de cricket, en 1975 ?|Indes occidentales|Angleterre|Australie|Inde
+dep|Où la flamme olympique est-elle allumée avant chaque édition des Jeux ?|Olympie|Athènes|Sparte|Delphes
+dep|Contre quelle équipe Maradona a-t-il marqué le but de la « main de Dieu » en 1986 ?|Angleterre|Allemagne|Belgique|Italie
+dep|À quelle hauteur du sol se trouve un panier de basket-ball ?|3,05 m|2,75 m|3,25 m|3,50 m
+dep|En quelle année les Jeux olympiques ont-ils eu lieu pour la première fois en Amérique du Sud ?|2016|2012|2008|2020
+dep|De quelle région vient le sepak takraw, sorte de volley-ball joué avec les pieds ?|Asie du Sud-Est|Amérique du Sud|Afrique de l'Ouest|Europe de l'Est
+dep|Quel art martial porte un nom qui signifie « main vide » ?|Karaté|Judo|Aïkido|Kendo
+dep|Qui a été le premier à courir le mile en moins de quatre minutes, en 1954 ?|Roger Bannister|John Landy|Paavo Nurmi|Herb Elliott
+dep|Pour quel pays courait Emil Zátopek, triple médaillé d'or olympique en 1952 ?|Tchécoslovaquie|Pologne|Hongrie|Yougoslavie
+dep|Qui Bobby Fischer a-t-il battu pour le titre mondial d'échecs en 1972 ?|Boris Spassky|Anatoli Karpov|Garry Kasparov|Mikhaïl Tal
+dep|En quelle année le Brésil a-t-il gagné sa première Coupe du monde de football ?|1958|1962|1950|1970
+dep|Combien de joueurs compte une équipe de polo sur le terrain ?|4|5|6|3
+dep|La série de cricket « The Ashes » oppose l'Angleterre à quel pays ?|Australie|Inde|Nouvelle-Zélande|Afrique du Sud
+art|Qui a peint « La Nuit étoilée » ?|Vincent van Gogh|Claude Monet|Paul Gauguin|Paul Cézanne
+art|Quel sculpteur a créé « Le Penseur » ?|Auguste Rodin|Michel-Ange|Donatello|Le Bernin
+art|Qui a écrit « Cent ans de solitude » ?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Jorge Luis Borges
+art|Quel compositeur a écrit « Les Quatre Saisons » ?|Vivaldi|Bach|Haendel|Mozart
+art|Combien de symphonies Beethoven a-t-il achevées ?|9|7|12|5
+art|Quel dieu grec correspond au Mars des Romains ?|Arès|Hermès|Apollon|Hadès
+art|Dans la mythologie nordique, comment s'appelle le marteau de Thor ?|Mjölnir|Gungnir|Draupnir|Gjallarhorn
+art|Qui a réalisé le film « Psychose » (1960) ?|Alfred Hitchcock|Orson Welles|Billy Wilder|Stanley Kubrick
+art|Dans quelle ville indienne se trouve le Taj Mahal ?|Agra|Delhi|Jaipur|Bombay
+art|Quel architecte a conçu la Sagrada Família de Barcelone ?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer
+art|Hamlet, le héros de Shakespeare, est prince de quel pays ?|Danemark|Norvège|Suède|Écosse
+art|Qui a écrit « La Divine Comédie » ?|Dante Alighieri|Pétrarque|Boccace|Virgile
+art|Quel instrument compte 88 touches dans sa version standard ?|Piano|Orgue|Clavecin|Accordéon
+art|Qui a peint « La Persistance de la mémoire » et ses montres molles ?|Salvador Dalí|René Magritte|Joan Miró|Max Ernst
+art|Qui a peint « Le Cri » ?|Edvard Munch|Gustav Klimt|Egon Schiele|Vassily Kandinsky
+art|Qui a écrit « Guerre et Paix » ?|Léon Tolstoï|Fiodor Dostoïevski|Ivan Tourgueniev|Nicolas Gogol
+art|Quel cinéaste japonais a réalisé « Les Sept Samouraïs » (1954) ?|Akira Kurosawa|Yasujiro Ozu|Kenji Mizoguchi|Hayao Miyazaki
+art|Qui a composé le ballet « Le Lac des cygnes » ?|Tchaïkovski|Stravinsky|Prokofiev|Rimski-Korsakov
+art|Quelle civilisation a bâti le Machu Picchu ?|Les Incas|Les Aztèques|Les Mayas|Les Olmèques
+art|Dans quel pays se trouve le grand temple bouddhiste de Borobudur ?|Indonésie|Thaïlande|Cambodge|Birmanie
+art|Quel dieu égyptien était représenté avec une tête de chacal ?|Anubis|Horus|Râ|Thot
+art|Dans le mythe grec, qui chuta pour s'être trop approché du soleil avec des ailes de cire ?|Icare|Dédale|Persée|Thésée
+art|Qui a écrit le roman « 1984 » ?|George Orwell|Aldous Huxley|Ray Bradbury|H. G. Wells
+art|Quel compositeur a écrit l'opéra « La Flûte enchantée » ?|Mozart|Haydn|Schubert|Wagner
+art|À quelle région d'Espagne le flamenco est-il surtout associé ?|Andalousie|Catalogne|Galice|Pays basque
+art|Quel muraliste mexicain fut l'époux de Frida Kahlo ?|Diego Rivera|José Clemente Orozco|David Alfaro Siqueiros|Rufino Tamayo
+art|Dans quel musée est exposée « La Joconde » ?|Le Louvre|Le Prado|Les Offices|L'Ermitage
+art|Quel artiste pop a peint les boîtes de soupe Campbell ?|Andy Warhol|Roy Lichtenstein|Keith Haring|Jackson Pollock
+art|Quel peintre néerlandais a peint « La Jeune Fille à la perle » ?|Johannes Vermeer|Rembrandt|Frans Hals|Jan Steen
+art|Dans quelle ville se trouve l'opéra conçu par Jørn Utzon ?|Sydney|Melbourne|Auckland|Copenhague
+art|Quelle épopée indienne raconte comment Rama sauve Sita ?|Ramayana|Mahabharata|Bhagavad-Gita|Rigveda
+art|Quel écrivain nigérian a reçu le prix Nobel de littérature en 1986 ?|Wole Soyinka|Chinua Achebe|Ben Okri|Chimamanda Adichie
+art|Qui a peint « La Naissance de Vénus » ?|Sandro Botticelli|Titien|Raphaël|Le Caravage
+art|Dans quelle ville espagnole se trouve le palais de l'Alhambra ?|Grenade|Séville|Cordoue|Tolède
+art|Qui a composé le « Boléro » en 1928 ?|Maurice Ravel|Claude Debussy|Erik Satie|Camille Saint-Saëns
+art|Dans quelle ville se trouve Sainte-Sophie, bâtie sous l'empereur Justinien ?|Istanbul|Athènes|Rome|Le Caire
+art|Qui a réalisé « Les Temps modernes » (1936) et y tient le rôle principal ?|Charlie Chaplin|Buster Keaton|Harold Lloyd|Stan Laurel
+art|Qui a peint « Les Ménines » ?|Velázquez|Goya|Le Greco|Murillo
+art|Dans le mythe grec, qui libéra tous les maux du monde en ouvrant une jarre interdite ?|Pandore|Perséphone|Méduse|Ariane
+art|Comment s'appelle l'art japonais du pliage du papier ?|Origami|Ikebana|Bonsaï|Haïku
+art|Dans quelle ville se trouve « La Cène » de Léonard de Vinci ?|Milan|Florence|Rome|Venise
+art|De quel pays le didgeridoo est-il un instrument traditionnel ?|Australie|Nouvelle-Zélande|Papouasie-Nouvelle-Guinée|Indonésie
+art|Quel héros de la guerre de Troie n'était vulnérable qu'au talon ?|Achille|Hector|Ulysse|Ajax
+nat|Combien de coeurs possède une pieuvre ?|3|1|2|4
+nat|Quel est le plus grand animal vivant aujourd'hui sur Terre ?|Baleine bleue|Éléphant d'Afrique|Requin-baleine|Cachalot
+nat|Quel est l'animal terrestre le plus rapide ?|Guépard|Lion|Cheval|Gazelle
+nat|Lequel de ces mammifères pond des oeufs ?|Ornithorynque|Loutre|Tatou|Castor
+nat|Quel est le seul mammifère capable de vraiment voler ?|Chauve-souris|Écureuil volant|Phalanger volant|Galéopithèque
+nat|De quoi se nourrit presque exclusivement le panda géant ?|Bambou|Eucalyptus|Poisson|Fruits
+nat|Dans quel pays vit le dragon de Komodo à l'état sauvage ?|Indonésie|Philippines|Malaisie|Thaïlande
+nat|De quelle couleur est la peau de l'ours polaire sous sa fourrure ?|Noire|Blanche|Rose|Grise
+nat|Combien de vertèbres compte le cou d'une girafe ?|7|12|18|25
+nat|De quel pays l'axolotl est-il originaire ?|Mexique|Pérou|Japon|Colombie
+nat|Quel est le plus grand oiseau du monde ?|Autruche|Émeu|Condor des Andes|Casoar
+nat|Quel oiseau peut voler à reculons ?|Colibri|Hirondelle|Martin-pêcheur|Moineau
+nat|Quel oiseau incapable de voler est un symbole national de la Nouvelle-Zélande ?|Kiwi|Émeu|Nandou|Casoar
+nat|Quel oiseau incapable de voler vivait seulement à Maurice et a disparu au XVIIe siècle ?|Dodo|Moa|Grand pingouin|Oiseau-éléphant
+nat|Comment s'appelle le stade entre la chenille et le papillon adulte ?|Chrysalide|Larve|Imago|Embryon
+nat|Dans une colonie de fourmis, qui pond la plupart des oeufs ?|La reine|Les ouvrières|Les soldats|Les mâles
+nat|Quel insecte transmet le paludisme ?|Moustique|Mouche tsé-tsé|Puce|Punaise de lit
+nat|Où des millions de papillons monarques de l'est de l'Amérique du Nord passent-ils l'hiver ?|Mexique|Brésil|Cuba|Colombie
+nat|Quel dinosaure avait trois cornes sur la tête ?|Tricératops|Stégosaure|Vélociraptor|Brachiosaure
+nat|À quelle période vivait le Tyrannosaurus rex ?|Crétacé|Jurassique|Trias|Permien
+nat|Quel cratère du Mexique est associé à l'extinction des dinosaures ?|Chicxulub|Barringer|Vredefort|Popigai
+nat|Quels animaux actuels descendent des dinosaures ?|Les oiseaux|Les crocodiles|Les lézards|Les tortues
+nat|Quel gaz les plantes prennent-elles dans l'air pour la photosynthèse ?|Dioxyde de carbone|Oxygène|Azote|Hydrogène
+nat|Quel pigment donne aux feuilles leur couleur verte ?|Chlorophylle|Carotène|Mélanine|Anthocyane
+nat|Quelle plante carnivore referme brusquement ses feuilles pour piéger les insectes ?|Dionée attrape-mouche|Drosera|Népenthès|Utriculaire
+nat|Dans quelle partie un cactus stocke-t-il surtout l'eau ?|La tige|Les racines|Les épines|Les fleurs
+nat|Comment s'appelle le réseau de filaments souterrains d'un champignon ?|Mycélium|Spore|Rhizome|Lichen
+nat|Quels arbres poussent dans l'eau salée des côtes tropicales ?|Palétuviers|Cyprès|Saules|Bouleaux
+nat|Quel est le plus grand organe du corps humain ?|La peau|Le foie|Le cerveau|Les poumons
+nat|Combien d'os compte le corps humain adulte ?|206|186|226|256
+nat|Quel composant du sang transporte surtout l'oxygène ?|Globules rouges|Globules blancs|Plaquettes|Plasma
+nat|Où se trouve le plus petit os du corps humain ?|Dans l'oreille|Dans le nez|Dans la main|Dans le pied
+nat|Combien de cavités compte le coeur humain ?|4|2|3|6
+nat|Quel organe produit l'insuline ?|Pancréas|Foie|Rein|Rate
+nat|Quel est l'os le plus long du corps humain ?|Fémur|Tibia|Humérus|Péroné
+nat|Quelle vitamine la peau fabrique-t-elle grâce à la lumière du soleil ?|Vitamine D|Vitamine C|Vitamine A|Vitamine B12
+nat|Quelle échelle mesure l'intensité des tornades ?|Fujita|Richter|Mercalli|Saffir-Simpson
+nat|Comment appelle-t-on un ouragan dans le nord-ouest du Pacifique ?|Typhon|Mousson|Tornade|Blizzard
+nat|Quel gaz de la stratosphère filtre une grande partie des UV du Soleil ?|Ozone|Azote|Argon|Hélium
+nat|Quel réchauffement périodique du Pacifique tropical perturbe le climat mondial ?|El Niño|La Niña|Mousson|Gulf Stream
+nat|Quel type de nuage produit les orages ?|Cumulonimbus|Cirrus|Stratus|Altocumulus
+nat|Quel est le plus grand poisson du monde ?|Requin-baleine|Grand requin blanc|Raie manta géante|Thon rouge
+nat|Quel courant océanique froid longe les côtes du Chili et du Pérou ?|Courant de Humboldt|Kuroshio|Courant des Aiguilles|Courant du Labrador
+nat|Dans quel océan se trouve la fosse des Mariannes ?|Pacifique|Atlantique|Indien|Arctique
+nat|Parmi les tentacules de quel animal vit le poisson-clown ?|Anémone de mer|Méduse|Pieuvre|Calmar
