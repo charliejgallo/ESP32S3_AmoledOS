@@ -161,12 +161,3 @@ To measure on the watch, with `/api/status`:
 `BLOQUES_INC=0` shows every digit at once, 00:00, 11:11 ... 99:99, from
 `BLOQUES_K0=<d>`; `BLOQUES_STEPS=<n>` stops after n steps; `BLOQUES_LOG=1`
 prints every frame drawn.
-
-## For the general README
-
-A row for the watchfaces' table:
-
-> **Blocks** (`face.bloques`): the time built of pieces of four squares;
-> when the minute turns, the digits that change fall apart and new pieces
-> drop in, turning, until they fit. A tap builds it all again. Neon, pastel,
-> monochrome or retro, the speed and the seconds on its page.

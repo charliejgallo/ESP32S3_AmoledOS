@@ -27,6 +27,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
   own design.
 - **Navidad**, a watchface: a Christmas tree under snow that piles up and
   slides as the watch tilts, with the countdown to Christmas and New Year.
+- **Bloques**, a watchface: the time built of falling pieces that rebuild
+  the digits that change every minute.
 
 ## v0.23.1 — 2026-12-20
 
