@@ -16,8 +16,10 @@
  *     screen by gn_felt_draw(); the tray is sunk into it.
  *   - Each die is its own 120x140 ARGB8888 canvas (APP-GUIDE 6.4) that LVGL
  *     blends over the cloth, so moving one is lv_obj_set_pos(). gn_die_draw()
- *     paints the cube in any orientation: in the air with one sample a pixel,
- *     and once it lands again with four, one die per frame.
+ *     paints the cube in any orientation, but never while it flies: a die in
+ *     the air is an lv_image switching between 18 tumbling frames drawn once,
+ *     over a shadow drawn once; its landing picture is drawn while it flies,
+ *     and once all are still each is drawn again with four samples a pixel.
  *   - Everything else is plain LVGL objects, built once and refilled.
  *
  * Files: gn_rules (scoring and the machine's player), gn_dice (the dice and
@@ -64,7 +66,18 @@
 #define IMU_PERIOD_MS   100
 
 #define FRAME_MS        30
-#define SLIDE_MS        240
+#define SLIDE_MS        220
+
+/* The throw. A die in the air is one of NTUM frames of a die tumbling,
+ * drawn once when the app opens, over a soft shadow drawn once too; it lands
+ * at LAND_T of its flight showing the face it was given (that picture drawn
+ * while the others fly, one a frame) and slides to a stop. */
+#define NTUM            18
+#define FLY_W           100             /* a tumbling frame: the die alone */
+#define SHD_W           72
+#define SHD_H           64
+#define THROW_MS        640             /* plus up to 160, so they do not land as one */
+#define LAND_T          0.58f
 
 #define MAX_PLAYERS     4
 #define SAVE_KEY        "gn_game"
@@ -107,6 +120,12 @@ typedef struct {
     lv_obj_t *dcv[GN_DICE];
     gn_box_t  dbox[GN_DICE];
     uint32_t *mini_buf[6];
+    uint32_t *tum_buf[NTUM];
+    lv_image_dsc_t tum_dsc[NTUM];
+    int       tum_ready;                /* how many tumbling frames are drawn */
+    uint32_t *shd_buf;
+    lv_image_dsc_t shd_dsc;
+    lv_obj_t *fly[GN_DICE], *shd[GN_DICE];
 
     /* ---- the dice as things on the table ---- */
     float     x[GN_DICE], y[GN_DICE], lift[GN_DICE], yaw[GN_DICE], shade[GN_DICE];
@@ -115,7 +134,12 @@ typedef struct {
     uint32_t  t0[GN_DICE], dur[GN_DICE];
     float     sx[GN_DICE], sy[GN_DICE], tx[GN_DICE], ty[GN_DICE];
     float     yaw0[GN_DICE], yaw1[GN_DICE];
-    float     axis[GN_DICE][3], ang[GN_DICE], axis2[GN_DICE][3], ang2[GN_DICE];
+    uint8_t   tum0[GN_DICE];            /* its first tumbling frame */
+    int8_t    tdir[GN_DICE];            /* and which way it turns */
+    uint8_t   tspin[GN_DICE];           /* frames it turns through in the air */
+    int8_t    tshown[GN_DICE];          /* the frame on screen now */
+    bool      final_ready[GN_DICE];     /* its landing picture is drawn */
+    bool      landed[GN_DICE];
     int8_t    spot[GN_DICE], slot[GN_DICE];
     bool      need_hq[GN_DICE];
     bool      rolling;
@@ -170,6 +194,7 @@ typedef struct {
     bool      auto_play;                /* GENERALA_AUTO: the machine plays for all */
     uint8_t   speed;                    /* GENERALA_AUTO: everything this much faster */
     uint8_t   rig;                      /* GENERALA_RIG: the first roll is all this face */
+    uint32_t  freeze;                   /* GENERALA_FREEZE: a throw stops this far in */
 
     note_t    notes[16];
     int       nnotes;
@@ -178,6 +203,30 @@ typedef struct {
 } gn_t;
 
 static gn_t G;
+
+/* GENERALA_PROF=1 (simulator only): what a frame of the throw costs the app -
+ * microseconds of its own work, pixels it repaints itself and pixels it hands
+ * LVGL to blend - printed when the dice come to rest. */
+#ifndef ESP_PLATFORM
+#include <time.h>
+static struct {
+    bool     on;
+    uint32_t frames;
+    uint64_t us, painted, blended;
+} s_prof;
+
+static uint64_t prof_us(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000u + (uint64_t)ts.tv_nsec / 1000u;
+}
+#define PROF_PAINT(n)   (s_prof.painted += (uint64_t)(n))
+#define PROF_BLEND(n)   (s_prof.blended += (uint64_t)(n))
+#else
+#define PROF_PAINT(n)   ((void)0)
+#define PROF_BLEND(n)   ((void)0)
+#endif
 
 /* -------------------------------------------------------------------------- */
 /* Small things                                                                */
@@ -410,12 +459,14 @@ static void die_matrix(int i)
 static void die_draw(int i, int quality)
 {
     gn_die_draw(G.dbuf[i], CW, CH, CAX, CAY, DIE_S, &G.rot[i], G.lift[i], quality,
-                G.shade[i], &G.dbox[i]);
+                G.shade[i], 0, &G.dbox[i]);
+    PROF_PAINT((G.dbox[i].x1 - G.dbox[i].x0) * (G.dbox[i].y1 - G.dbox[i].y0) * quality * quality);
     lv_obj_invalidate(G.dcv[i]);
 }
 
 static void die_place(int i)
 {
+    PROF_BLEND(2 * CW * CH);            /* the old place and the new */
     lv_obj_set_pos(G.dcv[i], iround(G.x[i]) - CAX, iround(G.y[i]) - CAY);
 }
 
@@ -548,12 +599,68 @@ static void layout_dice(float shade)
         }
         G.shade[i] = shade;
         show(G.dcv[i], true);
+        show(G.fly[i], false);
+        show(G.shd[i], false);
         die_rest(i);
+        die_draw(i, 1);                 /* at once, so no old picture shows */
     }
+}
+
+/* ---- the tumbling frames ---- */
+
+/* One more of the NTUM frames of a die tumbling: the cube turned about a
+ * slanted axis by 360/NTUM degrees a frame, so the last runs into the first.
+ * They are drawn while the menu is up, one a frame; a throw before they are
+ * all there draws the rest at once. */
+static void tumble_prepare(void)
+{
+    if (G.tum_ready >= NTUM) {
+        return;
+    }
+    int k = G.tum_ready++;
+    gn_mat3_t base, m;
+    gn_mat_face_up(&base, 1, 0.35f);
+    gn_mat_turn(&m, &base, 0.62f, 0.48f, 0.62f, 6.2832f * (float)k / NTUM);
+    gn_die_draw(G.tum_buf[k], FLY_W, FLY_W, FLY_W / 2.0f, FLY_W / 2.0f, DIE_S, &m, 0.0f, 2,
+                1.0f, GN_DRAW_NO_SHADOW, NULL);
+    PROF_PAINT(FLY_W * FLY_W * 4);
+}
+
+static void image_dsc(lv_image_dsc_t *d, uint32_t *buf, int w, int h)
+{
+    memset(d, 0, sizeof(*d));
+    d->header.magic  = LV_IMAGE_HEADER_MAGIC;
+    d->header.cf     = LV_COLOR_FORMAT_ARGB8888;
+    d->header.w      = (uint32_t)w;
+    d->header.h      = (uint32_t)h;
+    d->header.stride = (uint32_t)w * 4;
+    d->data          = (const uint8_t *)buf;
+    d->data_size     = (uint32_t)(w * h * 4);
+}
+
+/* A die in the air: its tumbling frame and its shadow where they belong. */
+static void fly_place(int i, int frame)
+{
+    if (frame != G.tshown[i]) {
+        G.tshown[i] = (int8_t)frame;
+        lv_image_set_src(G.fly[i], &G.tum_dsc[frame]);
+    }
+    float lift = G.lift[i];
+    lv_obj_set_pos(G.fly[i], iround(G.x[i]) - FLY_W / 2,
+                   iround(G.y[i] - lift * GN_TILT_SIN) - FLY_W / 2);
+    float dx, dy;
+    gn_shadow_offset(DIE_S, lift, &dx, &dy);
+    lv_obj_set_pos(G.shd[i], iround(G.x[i] + dx) - SHD_W / 2, iround(G.y[i] + dy) - SHD_H / 2);
+    int opa = 255 - (int)(lift * 3.5f);
+    lv_obj_set_style_opa(G.shd[i], (lv_opa_t)(opa < 90 ? 90 : opa), 0);
+    PROF_BLEND(2 * (FLY_W * FLY_W + SHD_W * SHD_H));
 }
 
 static void start_roll(void)
 {
+    while (G.tum_ready < NTUM) {
+        tumble_prepare();
+    }
     uint32_t now = lv_tick_get();
     int order[5] = { 0, 1, 2, 3, 4 };
     for (int k = 4; k > 0; k--) {
@@ -585,31 +692,27 @@ static void start_roll(void)
         float x, y;
         spot_pos(s, &x, &y);
         G.anim[i] = ANIM_ROLL;
-        G.t0[i]   = now + T((uint32_t)(n * 35));
-        G.dur[i]  = T(880 + (rnd() % 300));
+        G.t0[i]   = now + T((uint32_t)(n * 30));
+        G.dur[i]  = T(THROW_MS + (rnd() % 160));
         G.sx[i]   = throw_x + (frand() - 0.5f) * 70.0f;
-        G.sy[i]   = SH + 30.0f;
+        G.sy[i]   = SH + 20.0f;
         G.tx[i]   = x;
         G.ty[i]   = y;
         G.yaw[i]  = (frand() - 0.5f) * 1.2f;
-        /* rolling along the way: about the horizontal axis across it */
-        float dx = G.tx[i] - G.sx[i];
-        float dy = (G.ty[i] - G.sy[i]) / GN_TILT_COS;
-        float len = sqrtf(dx * dx + dy * dy);
-        G.axis[i][0] = -dy / len;
-        G.axis[i][1] = dx / len;
-        G.axis[i][2] = 0.0f;
-        G.ang[i] = len / DIE_S * 0.55f + frand() * 3.0f;
-        /* and a tumble while it flies */
-        float a = frand() * 6.283f, b = frand() * 2.0f - 1.0f;
-        float r = sqrtf(1.0f - b * b);
-        G.axis2[i][0] = r * cosf(a);
-        G.axis2[i][1] = r * sinf(a);
-        G.axis2[i][2] = b;
-        G.ang2[i] = 3.0f + frand() * 6.0f;
+        G.tum0[i]  = (uint8_t)(rnd() % NTUM);
+        G.tdir[i]  = (rnd() & 1) ? 1 : -1;
+        G.tspin[i] = (uint8_t)(NTUM / 2 + rnd() % NTUM);
+        G.tshown[i] = -1;
+        G.final_ready[i] = false;
+        G.landed[i] = false;
         G.x[i] = G.sx[i];
         G.y[i] = G.sy[i];
-        die_place(i);                   /* off the bottom until its turn to fly */
+        G.lift[i] = 40.0f;
+        /* off the cloth until its turn to fly */
+        show(G.dcv[i], false);
+        show(G.fly[i], true);
+        show(G.shd[i], true);
+        fly_place(i, G.tum0[i]);
     }
     G.rolling = n > 0;
     G.bounces = 0;
@@ -618,24 +721,31 @@ static void start_roll(void)
     aos_hal_beep(300, 20);
 }
 
-/* The height of a die thrown onto the cloth, from 0 to 1 of its flight:
- * a fall from the hand, two bounces, then it rolls along the felt. */
+/* How high a thrown die is, from 0 to 1 of its flight: a fall from the hand
+ * to the cloth, one bounce, and it lands at LAND_T. */
 static float hop(float t, int *landing)
 {
-    *landing = t < 0.30f ? 0 : (t < 0.55f ? 1 : (t < 0.72f ? 2 : 3));
-    if (t < 0.30f) {
-        float u = t / 0.30f;
-        return 46.0f * (1.0f - u * u);
+    *landing = t < 0.32f ? 0 : (t < LAND_T ? 1 : 2);
+    if (t < 0.32f) {
+        float u = t / 0.32f;
+        return 40.0f * (1.0f - u * u);
     }
-    if (t < 0.55f) {
-        float u = (t - 0.30f) / 0.25f;
-        return 4.0f * 13.0f * u * (1.0f - u);
-    }
-    if (t < 0.72f) {
-        float u = (t - 0.55f) / 0.17f;
-        return 4.0f * 4.0f * u * (1.0f - u);
+    if (t < LAND_T) {
+        float u = (t - 0.32f) / (LAND_T - 0.32f);
+        return 4.0f * 10.0f * u * (1.0f - u);
     }
     return 0.0f;
+}
+
+/* The picture a thrown die will land with: its face up, turned as it will
+ * rest. Drawn while it flies (it is hidden then), with one sample a pixel;
+ * the four-sample one comes when everything has stopped. */
+static void die_final(int i)
+{
+    G.lift[i] = 0.0f;
+    die_matrix(i);
+    die_draw(i, 1);
+    G.final_ready[i] = true;
 }
 
 static void step_die(int i, uint32_t now)
@@ -643,43 +753,64 @@ static void step_die(int i, uint32_t now)
     if ((int32_t)(now - G.t0[i]) < 0) {
         return;
     }
+    if (G.freeze && G.anim[i] == ANIM_ROLL && now - G.t0[i] > G.freeze) {
+        now = G.t0[i] + G.freeze;
+    }
     float t = (float)(now - G.t0[i]) / (float)G.dur[i];
+    if (t > 1.0f) {
+        t = 1.0f;
+    }
+    if (G.anim[i] == ANIM_SLIDE) {
+        /* no redrawing on the way: the picture moves, with a little hop */
+        float e = t * t * (3.0f - 2.0f * t);
+        G.x[i] = G.sx[i] + (G.tx[i] - G.sx[i]) * e;
+        G.y[i] = G.sy[i] + (G.ty[i] - G.sy[i]) * e;
+        float hop_px = 10.0f * sinf(t * 3.1416f);
+        lv_obj_set_pos(G.dcv[i], iround(G.x[i]) - CAX, iround(G.y[i] - hop_px) - CAY);
+        PROF_BLEND(2 * CW * CH);
+        if (t >= 1.0f) {
+            G.yaw[i] = G.yaw1[i];       /* it settles straight in the tray, turned on the cloth */
+            die_rest(i);
+            die_draw(i, 1);
+        }
+        return;
+    }
+
+    /* the throw: fast out of the hand, braking at the end */
+    float u = 1.0f - t;
+    float e = 1.0f - u * u * u;
+    G.x[i] = G.sx[i] + (G.tx[i] - G.sx[i]) * e;
+    G.y[i] = G.sy[i] + (G.ty[i] - G.sy[i]) * e;
+    int landing;
+    G.lift[i] = hop(t, &landing);
+    if (landing > G.bounces) {
+        G.bounces = (uint8_t)landing;   /* the clack on the cloth, for the first die */
+        aos_hal_beep(landing == 1 ? 160 : 140, landing == 1 ? 18 : 10);
+    }
+    if (!G.landed[i] && t < LAND_T) {
+        /* tumbling: through its frames, slowing with the flight */
+        float k = e / (1.0f - (1.0f - LAND_T) * (1.0f - LAND_T) * (1.0f - LAND_T));
+        int frame = ((int)G.tum0[i] + G.tdir[i] * (int)(k * G.tspin[i]) + NTUM * 4) % NTUM;
+        fly_place(i, frame);
+        return;
+    }
+    if (!G.landed[i]) {
+        G.landed[i] = true;
+        if (!G.final_ready[i]) {
+            die_final(i);
+        }
+        show(G.fly[i], false);
+        show(G.shd[i], false);
+        show(G.dcv[i], true);
+    }
     if (t >= 1.0f) {
         G.x[i] = G.tx[i];
         G.y[i] = G.ty[i];
-        if (G.anim[i] == ANIM_SLIDE) {
-            G.yaw[i] = G.yaw1[i];
-        }
-        die_rest(i);
-        die_draw(i, 1);
-        return;
-    }
-    if (G.anim[i] == ANIM_SLIDE) {
-        float e = t * t * (3.0f - 2.0f * t);
-        G.x[i]    = G.sx[i] + (G.tx[i] - G.sx[i]) * e;
-        G.y[i]    = G.sy[i] + (G.ty[i] - G.sy[i]) * e;
-        G.yaw[i]  = G.yaw0[i] + (G.yaw1[i] - G.yaw0[i]) * e;
-        G.lift[i] = 12.0f * sinf(t * 3.1416f);
-        die_matrix(i);
-    } else {
-        float e = 1.0f - powf(1.0f - t, 2.2f);
-        int   landing;
-        G.x[i]    = G.sx[i] + (G.tx[i] - G.sx[i]) * e;
-        G.y[i]    = G.sy[i] + (G.ty[i] - G.sy[i]) * e;
-        G.lift[i] = hop(t, &landing);
-        gn_mat3_t end, a;
-        gn_mat_face_up(&end, G.dice[i], G.yaw[i]);
-        float air = t < 0.55f ? 1.0f - t / 0.55f : 0.0f;
-        gn_mat_turn(&a, &end, G.axis2[i][0], G.axis2[i][1], G.axis2[i][2], -G.ang2[i] * air * air);
-        gn_mat_turn(&G.rot[i], &a, G.axis[i][0], G.axis[i][1], G.axis[i][2], -G.ang[i] * (1.0f - e));
-        /* the clack of the dice on the table, heard for the first one */
-        if (landing > G.bounces && landing <= 3) {
-            G.bounces = (uint8_t)landing;
-            aos_hal_beep(landing == 1 ? 160 : 140, landing == 1 ? 18 : 10);
-        }
+        G.anim[i]  = ANIM_NONE;
+        G.lift[i]  = 0.0f;
+        G.need_hq[i] = true;
     }
     die_place(i);
-    die_draw(i, 1);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -779,7 +910,10 @@ static void open_screen(int sc)
     }
     bool dice = sc == SC_MENU || sc == SC_TABLE;
     for (int i = 0; i < GN_DICE; i++) {
-        show(G.dcv[i], dice);
+        bool flying = sc == SC_TABLE && G.anim[i] == ANIM_ROLL && !G.landed[i];
+        show(G.dcv[i], dice && !flying);
+        show(G.fly[i], flying);
+        show(G.shd[i], flying);
     }
     if (sc == SC_MENU) {
         /* the game in progress is on the card; Continue reads it back */
@@ -1503,6 +1637,10 @@ static void frame_cb(lv_timer_t *t)
     }
     uint32_t now = lv_tick_get();
     play_due(now);
+#ifndef ESP_PLATFORM
+    uint64_t prof_t0 = prof_us();
+    bool     prof_roll = G.rolling;
+#endif
 
     if (G.pending_roll) {
         G.pending_roll = false;
@@ -1531,16 +1669,39 @@ static void frame_cb(lv_timer_t *t)
         }
     }
     if (G.rolling && !any_anim()) {
+#ifndef ESP_PLATFORM
+        if (s_prof.on && s_prof.frames) {
+            printf("[generala] throw: %u frames, %llu us of app work a frame, %llu px painted, "
+                   "%llu px blended by LVGL\n", (unsigned)s_prof.frames,
+                   (unsigned long long)(s_prof.us / s_prof.frames),
+                   (unsigned long long)(s_prof.painted / s_prof.frames),
+                   (unsigned long long)(s_prof.blended / s_prof.frames));
+        }
+        s_prof.frames = 0;
+        s_prof.us = s_prof.painted = s_prof.blended = 0;
+#endif
         roll_done();
     }
+    /* a die in the air gets its landing picture drawn, one die a frame */
+    for (int i = 0; i < GN_DICE; i++) {
+        if (G.anim[i] == ANIM_ROLL && !G.final_ready[i]) {
+            die_final(i);
+            break;
+        }
+    }
     if (!moving) {
-        /* the dice at rest get their four samples a pixel, one a frame */
-        for (int i = 0; i < GN_DICE; i++) {
+        /* the dice at rest get their four samples a pixel, one a frame; with
+         * none left, the next tumbling frame */
+        bool drew = false;
+        for (int i = 0; i < GN_DICE && !drew; i++) {
             if (G.need_hq[i]) {
                 G.need_hq[i] = false;
                 die_draw(i, 2);
-                break;
+                drew = true;
             }
+        }
+        if (!drew) {
+            tumble_prepare();
         }
     }
 
@@ -1561,6 +1722,12 @@ static void frame_cb(lv_timer_t *t)
         }
     }
     ai_step(now);
+#ifndef ESP_PLATFORM
+    if (prof_roll && G.rolling) {
+        s_prof.frames++;
+        s_prof.us += prof_us() - prof_t0;
+    }
+#endif
     /* While the machine plays nobody touches the screen: keep it on through
      * its turn, the dice in the air and the cheer of a served generala. */
     if ((G.screen == SC_TABLE && G.active && !G.over && bot(G.cur)) || moving || G.end_at ||
@@ -1894,7 +2061,14 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     for (int i = 0; i < 6; i++) {
         G.mini_buf[i] = calloc(34 * 40, 4);
     }
-    bool ok = G.bg_buf && G.ai_mem;
+    for (int i = 0; i < NTUM; i++) {
+        G.tum_buf[i] = calloc((size_t)FLY_W * FLY_W, 4);
+    }
+    G.shd_buf = malloc((size_t)SHD_W * SHD_H * 4);
+    bool ok = G.bg_buf && G.ai_mem && G.shd_buf;
+    for (int i = 0; i < NTUM; i++) {
+        ok = ok && G.tum_buf[i];
+    }
     for (int i = 0; i < GN_DICE; i++) {
         ok = ok && G.dbuf[i];
     }
@@ -1906,10 +2080,15 @@ static void *create(aos_app_t *self, lv_obj_t *root)
         return &G;
     }
     gn_ai_init(&G.ai, G.ai_mem);
+    gn_shadow_draw(G.shd_buf, SHD_W, SHD_H, DIE_S);
+    image_dsc(&G.shd_dsc, G.shd_buf, SHD_W, SHD_H);
+    for (int i = 0; i < NTUM; i++) {
+        image_dsc(&G.tum_dsc[i], G.tum_buf[i], FLY_W, FLY_W);
+    }
     for (int i = 0; i < 6; i++) {
         gn_mat3_t m;
         gn_mat_face_up(&m, i + 1, 0.0f);
-        gn_die_draw(G.mini_buf[i], 34, 40, 15.0f, 19.0f, 10.0f, &m, 0.0f, 2, 1.0f, NULL);
+        gn_die_draw(G.mini_buf[i], 34, 40, 15.0f, 19.0f, 10.0f, &m, 0.0f, 2, 1.0f, 0, NULL);
     }
 
     lv_obj_set_style_bg_color(root, lv_color_hex(0x0B1F15), 0);
@@ -1919,12 +2098,25 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     lv_obj_remove_flag(G.bg, LV_OBJ_FLAG_CLICKABLE);
 
     build_table();
+    /* shadows under every die, then the dice at rest, then the ones in the air */
+    for (int i = 0; i < GN_DICE; i++) {
+        G.shd[i] = lv_image_create(root);
+        lv_image_set_src(G.shd[i], &G.shd_dsc);
+        lv_obj_remove_flag(G.shd[i], LV_OBJ_FLAG_CLICKABLE);
+        show(G.shd[i], false);
+    }
     for (int i = 0; i < GN_DICE; i++) {
         G.dcv[i] = lv_canvas_create(root);
         lv_canvas_set_buffer(G.dcv[i], G.dbuf[i], CW, CH, LV_COLOR_FORMAT_ARGB8888);
         lv_obj_remove_flag(G.dcv[i], LV_OBJ_FLAG_CLICKABLE);
         G.spot[i] = -1;
         G.slot[i] = -1;
+    }
+    for (int i = 0; i < GN_DICE; i++) {
+        G.fly[i] = lv_image_create(root);
+        lv_obj_remove_flag(G.fly[i], LV_OBJ_FLAG_CLICKABLE);
+        G.tshown[i] = -1;
+        show(G.fly[i], false);
     }
     G.banner = aos_label_boxed(root, "", aos_font_body, AOS_C_TEXT, SW - 40, 44);
     lv_obj_set_pos(G.banner, 20, 150);
@@ -1953,6 +2145,10 @@ static void *create(aos_app_t *self, lv_obj_t *root)
      * jump: GENERALA_NOSHAKE=1 keeps those jumps from rolling the dice. */
     const char *ns = getenv("GENERALA_NOSHAKE");
     G.no_shake = ns && ns[0] == '1';
+#ifndef ESP_PLATFORM
+    const char *pf = getenv("GENERALA_PROF");
+    s_prof.on = pf && pf[0] == '1';
+#endif
     /* GENERALA_AUTO=n: the machine plays every seat, n times faster */
     const char *au = getenv("GENERALA_AUTO");
     G.speed = 1;
@@ -1966,6 +2162,13 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     const char *rig = getenv("GENERALA_RIG");
     if (rig && rig[0] >= '1' && rig[0] <= '6') {
         G.rig = (uint8_t)(rig[0] - '0');
+    }
+
+    /* GENERALA_FREEZE=ms: every throw stops that far into its flight, to look
+     * at a die in the air */
+    const char *fz = getenv("GENERALA_FREEZE");
+    if (fz && fz[0] >= '1' && fz[0] <= '9') {
+        G.freeze = (uint32_t)atoi(fz);
     }
 
     /* GENERALA_DEMO=1/2/3/4 opens straight on a solo game, one against the
@@ -2009,6 +2212,10 @@ static void destroy(aos_app_t *self, void *inst)
     for (int i = 0; i < 6; i++) {
         free(G.mini_buf[i]);
     }
+    for (int i = 0; i < NTUM; i++) {
+        free(G.tum_buf[i]);
+    }
+    free(G.shd_buf);
     memset(&G, 0, sizeof(G));
 }
 

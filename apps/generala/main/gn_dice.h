@@ -38,14 +38,23 @@ void gn_mat_face_up(gn_mat3_t *out, int value, float yaw);
 void gn_mat_turn(gn_mat3_t *out, const gn_mat3_t *m, float ax, float ay, float az, float angle);
 int  gn_mat_top(const gn_mat3_t *m);
 
+#define GN_DRAW_NO_SHADOW   1       /* the die alone, for the tumbling frames */
+
 /* Draws one die into an ARGB8888 buffer of w x h. (ax, ay) is where the
  * centre of a die at rest falls in the buffer, s its half size in pixels,
  * 'lift' how high it flies over the cloth. quality 2 takes four samples a
- * pixel (for a die at rest), 1 one (for a die in the air). 'shade' darkens
- * it: 1 is as it is. */
+ * pixel, 1 one. 'shade' darkens it: 1 is as it is. */
 void gn_die_draw(uint32_t *buf, int w, int h, float ax, float ay, float s,
                  const gn_mat3_t *m, float lift, int quality, float shade,
-                 gn_box_t *dirty);
+                 int flags, gn_box_t *dirty);
+
+/* A die's shadow alone, for a die in the air: a soft square, centred in a
+ * w x h ARGB8888 buffer, as the shadow of a die of half size s at rest. */
+void gn_shadow_draw(uint32_t *buf, int w, int h, float s);
+
+/* Where the centre of that shadow falls on the screen, from the point a die
+ * at rest would sit on, for a die flying 'lift' pixels over the cloth. */
+void gn_shadow_offset(float s, float lift, float *dx, float *dy);
 
 /* The green cloth over a whole RGB565 screen, with the tray for the kept
  * dice sunk into it when tray_h > 0. */

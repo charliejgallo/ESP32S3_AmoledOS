@@ -231,9 +231,16 @@ static inline float clamp01(float v)
     return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
 }
 
+void gn_shadow_offset(float s, float lift, float *dx, float *dy)
+{
+    float t = (lift + s) / LZ;
+    *dx = -LX * t;
+    *dy = -LY * t * GN_TILT_COS + s * GN_TILT_SIN;
+}
+
 void gn_die_draw(uint32_t *buf, int w, int h, float ax, float ay, float s,
                  const gn_mat3_t *mm, float lift, int quality, float shade_k,
-                 gn_box_t *dirty)
+                 int flags, gn_box_t *dirty)
 {
     const float (*m)[3] = mm->m;
 
@@ -302,6 +309,9 @@ void gn_die_draw(uint32_t *buf, int w, int h, float ax, float ay, float s,
     if (sopa < 0.2f) {
         sopa = 0.2f;
     }
+    if (flags & GN_DRAW_NO_SHADOW) {
+        sopa = 0.0f;
+    }
     int   flat_axis = 0;
     for (int i = 1; i < 3; i++) {
         if (fabsf(m[2][i]) < fabsf(m[2][flat_axis])) {
@@ -317,6 +327,11 @@ void gn_die_draw(uint32_t *buf, int w, int h, float ax, float ay, float s,
     float dr   = s * 1.75f + 2.0f;
     float scx  = shx, scy = shy * GN_TILT_COS + s * GN_TILT_SIN;
     float sr   = s * 1.42f + blur * 1.5f + 2.0f;
+    if (sopa <= 0.0f) {
+        scx = 0.0f;
+        scy = dcy;
+        sr  = dr;
+    }
     int x0 = (int)floorf(ax + minf(-dr, scx - sr));
     int x1 = (int)ceilf(ax + maxf(dr, scx + sr));
     int y0 = (int)floorf(ay + minf(dcy - dr, scy - sr));
@@ -357,7 +372,7 @@ void gn_die_draw(uint32_t *buf, int w, int h, float ax, float ay, float s,
             }
             float cov = (float)hits / (float)ns;
             float sa  = 0.0f;
-            if (hits < ns) {
+            if (hits < ns && sopa > 0.0f) {
                 float gx = (float)x + 0.5f - ax - shx;
                 float gy = ((float)y + 0.5f - ay - s * GN_TILT_SIN) / GN_TILT_COS - shy;
                 float u = yc * gx + ys * gy, v = -ys * gx + yc * gy;
@@ -388,6 +403,25 @@ void gn_die_draw(uint32_t *buf, int w, int h, float ax, float ay, float s,
         dirty->y0 = (int16_t)y0;
         dirty->x1 = (int16_t)(x1 > x0 ? x1 : x0);
         dirty->y1 = (int16_t)(y1 > y0 ? y1 : y0);
+    }
+}
+
+void gn_shadow_draw(uint32_t *buf, int w, int h, float s)
+{
+    const float hs = s * 0.92f, rr = s * 0.35f, blur = 3.5f, opa = 0.55f;
+    const float cx = w * 0.5f, cy = h * 0.5f;
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            /* on the cloth: the screen's y is the ground's, foreshortened */
+            float u = x + 0.5f - cx, v = (y + 0.5f - cy) / GN_TILT_COS;
+            float qx = fabsf(u) - (hs - rr), qy = fabsf(v) - (hs - rr);
+            float ox = qx > 0.0f ? qx : 0.0f, oy = qy > 0.0f ? qy : 0.0f;
+            float in = qx > qy ? qx : qy;
+            float d = sqrtf(ox * ox + oy * oy) + (in < 0.0f ? in : 0.0f) - rr;
+            float t = clamp01((blur - d) / (2.0f * blur));
+            float a = opa * t * t * (3.0f - 2.0f * t);
+            buf[(size_t)y * w + x] = (uint32_t)(a * 255.0f + 0.5f) << 24;
+        }
     }
 }
 

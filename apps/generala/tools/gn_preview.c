@@ -65,7 +65,7 @@ int main(int argc, char **argv)
         gn_mat3_t m;
         gn_mat_face_up(&m, v, (v - 1) * 0.35f);
         memset(cv, 0, CW * CH * 4);
-        gn_die_draw(cv, CW, CH, AX, AY, s, &m, 0.0f, 2, 1.0f, NULL);
+        gn_die_draw(cv, CW, CH, AX, AY, s, &m, 0.0f, 2, 1.0f, 0, NULL);
         draws++;
         int x = 62 + ((v - 1) % 3) * 112, y = 80 + ((v - 1) / 3) * 92;
         blit(cv, x - AX, y - AY);
@@ -79,7 +79,7 @@ int main(int argc, char **argv)
         gn_mat_face_up(&m, 3 + k, 0.4f);
         gn_mat_turn(&r, &m, 0.6f, 0.48f, 0.64f, 0.9f + k * 0.7f);
         memset(cv, 0, CW * CH * 4);
-        gn_die_draw(cv, CW, CH, AX, AY, s, &r, 20.0f + k * 15, 1, 1.0f, NULL);
+        gn_die_draw(cv, CW, CH, AX, AY, s, &r, 20.0f + k * 15, 1, 1.0f, 0, NULL);
         draws++;
         blit(cv, 100 + k * 170 - AX, 250 - AY);
     }
@@ -88,7 +88,7 @@ int main(int argc, char **argv)
         gn_mat3_t m;
         gn_mat_face_up(&m, 5, 0.0f);
         memset(cv, 0, CW * CH * 4);
-        gn_die_draw(cv, CW, CH, AX, AY, s, &m, 0.0f, 2, 1.0f, NULL);
+        gn_die_draw(cv, CW, CH, AX, AY, s, &m, 0.0f, 2, 1.0f, 0, NULL);
         blit(cv, 184 + (i - 2) * 66 - AX, 304 - AY);
     }
     printf("%.2f ms per die on this machine\n",

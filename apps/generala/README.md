@@ -132,24 +132,44 @@ cc -O2 -I apps/generala/main apps/generala/tools/gn_harness.c apps/generala/main
   bigger and red), and the light is a key from the top left, a fill from the
   camera and a Blinn highlight. The shadow is a soft rounded square on the
   cloth, displaced and blurred with the die's height.
-- **The roll:** each die flies in from the bottom of the screen, falls,
-  bounces twice and rolls to its place, turning about the axis across its
-  path by the distance covered plus a tumble in the air that dies out when
-  it lands, so it stops exactly on the face it was given. In the air it is
-  drawn with one sample a pixel; once still, again with four, one die a
-  frame. Kept dice slide into the tray with a little hop.
+- **The throw draws nothing while it moves.** A die in the air is an
+  `lv_image` showing one of 18 frames of a die tumbling about a slanted axis
+  (100x100 ARGB8888, 40 KB each), drawn once - while the menu is up, one a
+  frame - over its own `lv_image` shadow, a soft square drawn once and faded
+  with the height. Each die starts at its own frame and turns its own way
+  through 9 to 26 of them, slowing with the flight. It comes out of the hand
+  fast and brakes at the end (a cubic ease-out over 640-800 ms), falls,
+  bounces once and lands at 58 % of the flight; from there it is the
+  picture of the face it was given, drawn while it flew (one die a frame,
+  one sample a pixel), sliding to a stop. Once everything is still, each die
+  is drawn again with four samples, one a frame. Kept dice slide into the
+  tray as they are, with a little hop, and are drawn straight once there.
 - **Everything else** is plain LVGL, built once and refilled: the sheet's
   twelve boxes (with six small dice drawn by the same code), the final
   sheet's 13x5 labels, the menu.
 
-Measured on the Mac with `tools/gn_preview.c` (it draws the six faces, two
-dice in the air and a full tray to a PPM and times it): 0.8 ms a die. The
-board is some 20-30 times slower at this kind of work, so a die in the air
-should cost a few ms and five at once something like 15-25 ms a frame plus
-LVGL's blend - **to be measured on the watch**, with `/api/status`'s heap.
+**Why.** The first version drew every die in the air with `gn_die_draw()`
+every frame and the throw looked slow on the watch. Measured in the
+simulator with `GENERALA_PROF=1`, a throw of five dice, averages of eight
+throws:
+
+| | frames a throw | app work a frame (Mac) | px painted a frame | px handed to LVGL |
+| --- | --- | --- | --- | --- |
+| drawn every frame, 1.1 s | 36-42 | 300-710 us | 36 000-75 000 | 72 000-155 000 |
+| tumbling frames, 0.7 s | 26-30 | 47-113 us | 7 000-19 000 | 72 000-159 000 |
+
+The app's own work drops six to seven times; what is left is one landing
+picture a frame and LVGL's blending of the moving images, about the same as
+before (the blended count is an upper bound: old and new place of every
+moving image, before LVGL merges what overlaps). The board is some 20-30
+times slower than the Mac at this, so it went from roughly 15-25 ms of
+drawing a frame to 2-3 - **to be measured on the watch**, with
+`/api/status`'s heap. `tools/gn_preview.c` times one die: 0.8 ms on the Mac
+with four samples a pixel.
 
 **Memory, all PSRAM** (`malloc`): the cloth 330 KB, five dice 336 KB, the
-machine's tables 168 KB, six small dice 33 KB - some 870 KB while it is open,
+18 tumbling frames 720 KB, the machine's tables 168 KB, six small dice
+33 KB, the shadow 18 KB - some 1.6 MB while it is open,
 nothing while it is closed. No internal RAM beyond LVGL's objects.
 
 ## Saving
@@ -185,15 +205,19 @@ through `aos_hal_pref_*`):
 | `GENERALA_SEED=n` | the same dice every run |
 | `GENERALA_AUTO=n` | the machine plays every seat, n times faster, and the screen stays on: whole games in a minute |
 | `GENERALA_RIG=n` | every first roll comes out all n: a served generala on demand |
+| `GENERALA_PROF=1` | prints, after every throw, its frames, the app's microseconds a frame and the pixels it paints and hands LVGL |
+| `GENERALA_FREEZE=ms` | every throw stops that far into its flight, to look at a die in the air |
 | `GENERALA_NOSHAKE=1` | ignores the shake. In the simulator the tilt follows the mouse, and a scripted `tap:` makes it jump far enough to roll the dice |
 
 A scripted shake that rolls: `AOS_SIM_KEYS="ms:4000,tilt:50x0,ms:150,tilt:-50x0"`.
 
 ## What to try on the watch
 
-- How fast five dice roll (frames per second during the throw) and how long
-  the settle takes (five dice redrawn with four samples, one a frame); the
-  heap from `/api/status` with the game open.
+- That the throw now looks quick and smooth: frames per second during it,
+  and the heap from `/api/status` with the game open (some 1.6 MB of PSRAM).
+  The first throw after opening may have to finish drawing the tumbling
+  frames if the menu was left before they were done (18 dice at four
+  samples, a few hundred ms on the board, once).
 - The shake: on the wrist and in the pocket-watch case, that a firm shake
   rolls and that tapping the dice or the buttons does not.
 - That the dice and the sheet's boxes are easy to hit with a finger, and the
