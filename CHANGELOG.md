@@ -3,6 +3,13 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+- **Share this network.** Settings → Wi-Fi → *Share this network* shows the
+  saved network's name and a QR a phone's camera joins it with. The firmware
+  draws it, so the password never reaches an app; card apps can open it with
+  `aos_ui_wifi_share_open()`. Tried with a phone on the watch.
+
 ## v0.23.1 — 2026-12-20
 
 **An easier first Wi-Fi.** The setup network's screen points straight at the

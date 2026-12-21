@@ -1042,6 +1042,10 @@ portal*, chooses which networks are trusted.
   same portal over the cable, at `http://192.168.7.1`
   ([the USB port](#the-usb-port)).
 
+**Guests on your Wi-Fi.** Once the watch is connected, Settings → Wi-Fi →
+**Share this network** shows its name and a QR code: a phone's camera joins
+the same network with it, no password to dictate.
+
 ### 4. From then on: updates and apps over wifi
 
 **The firmware: Settings → System → Update** (since v0.18.0). The page looks
