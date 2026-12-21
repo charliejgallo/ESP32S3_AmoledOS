@@ -73,5 +73,9 @@ apps/mila/assets/_*
 apps/mila/assets/*/_*
 apps/mila/assets/card/
 apps/mila/assets/levels/
+# Criaturas: the same. Renders and criaturas.pak are tracked; the pack in
+# parts and the renderer's scratch are not.
+apps/criaturas/assets/card/
+apps/criaturas/assets/*/_*
 apps/mila/tools/levels/_cand/
 _site/

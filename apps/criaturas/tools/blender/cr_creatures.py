@@ -433,6 +433,7 @@ def kitsune(st, t):
     nt = (1, 3, 5, 9)[st]
     if st == 0:
         k = 0.74
+        shell(0.30, 0.20)
     else:
         k = (0.8, 1.0, 1.1)[st - 1]
     bz = 0.30 * k
@@ -487,7 +488,383 @@ def kitsune(st, t):
                 (0.035 * k, 0.035 * k, 0.05 * k), 'glow', subsurf=0, seg=(10, 8))
 
 
-SPECIES = {'fenix': fenix, 'dragon': dragon, 'kitsune': kitsune}
+# ---- shared pieces -------------------------------------------------------------
+
+def in_shell(t, body_r=0.26, head_r=0.2, ears=None):
+    """a hatchling sitting in the bottom half of its shell: body, head, eyes.
+    Returns the head's centre and radius for the species' own details."""
+    br = sinp(t)
+    shell(0.30, 0.20)
+    ell((0, 0.02, 0.30), (body_r, body_r, body_r - 0.01 + 0.005 * br), 'body')
+    ell((0, -0.10, 0.27), (0.16, 0.12, 0.15), 'belly')
+    hc = V(0, -0.05, 0.56 + 0.006 * br)
+    ell(hc, (head_r * 1.05, head_r, head_r * 0.97), 'body')
+    eyes(hc, head_r, spread=36, lift=8, size=0.34)
+    return hc, head_r
+
+
+def legs4(k, bz, front=-0.13, back=0.20, side=0.16, r=0.065, key='body', paw='body'):
+    for s in (-1, 1):
+        for fy in (front, back):
+            hip = V(s * side * k, fy * k, bz - 0.06 * k)
+            foot = V(s * (side + 0.02) * k, (fy - 0.03) * k, 0.05 * k)
+            sweep([hip, foot], [r * k, r * k * 0.8], key, n=5)
+            ell(foot + V(0, -0.03 * k, -0.02 * k), (r * 1.05 * k, r * 1.35 * k, r * 0.7 * k), paw)
+
+
+def feather_wing(k, root, span, lift, nf, flap, glow_tips=False, side=1, key='second'):
+    s = side
+    ang0 = math.radians(lift - 20)
+    ell(root + V(s * 0.10 * k * math.cos(ang0), 0.02 * k, 0.10 * k * math.sin(ang0)),
+        (0.13 * k, 0.07 * k, 0.09 * k), key, rot=(0, -s * (lift - 20), 0))
+    for f in range(nf):
+        u = f / (nf - 1)
+        ang = math.radians(lift + flap - 70 * u)
+        ln = span * k * (0.95 - 0.35 * u)
+        tip = root + V(s * math.cos(ang) * ln * 0.8, 0.10 * k + 0.12 * u * k, math.sin(ang) * ln)
+        mid = root.lerp(tip, 0.5) + V(0, -0.03 * k, 0.04 * k)
+        kk = 'glow' if (glow_tips and u < 0.4) else key
+        sweep([root, mid, tip], [0.07 * k, 0.08 * k, 0.03 * k], kk, flat=0.3, up=(0, 1, 0), n=9)
+
+
+def bat_wing(k, root, span, up, side=1):
+    s = side
+    elbow = root + V(s * span * 0.45, 0.05 * k, span * (0.25 + up * 0.6))
+    fingers = [elbow + V(s * span * (0.55 - 0.15 * j), 0.08 * k + 0.1 * j * k, span * (0.15 - 0.35 * j))
+               for j in range(3)]
+    sweep([root, elbow], [0.035 * k, 0.025 * k], 'body', n=5, seg=8)
+    for f in fingers:
+        sweep([elbow, f], [0.02 * k, 0.008], 'body', n=5, seg=8)
+    tail_pt = root + V(s * 0.04 * k, 0.22 * k, -0.04 * k)
+    rim = [root + V(0, 0, 0.02 * k), elbow.lerp(fingers[0], 0.25)] + fingers + [tail_pt]
+    membrane([elbow] + rim[1:], 'second', bulge=0.03 * k, normal=(0, 1, 0))
+    membrane([root, elbow, tail_pt], 'second', bulge=0.02 * k, normal=(0, 1, 0))
+
+
+# ---- the griffin -------------------------------------------------------------------
+
+def grifo(st, t):
+    br = sinp(t)
+    if st == 0:
+        hc, hr = in_shell(t)
+        cone(hc + V(0, -hr * 0.9, -0.02), hc + V(0, -hr * 1.5, -0.08), 0.05, 'accent', flat=0.7)
+        for s in (-1, 1):
+            ell((s * 0.25, 0.04, 0.36 + 0.02 * br), (0.06, 0.12, 0.08), 'second', rot=(20, 0, s * 15))
+        ell(hc + V(0, 0.02, hr * 0.85), (0.05, 0.05, 0.05), 'second')
+        return
+    k = (0.8, 1.0, 1.12)[st - 1]
+    bz = 0.40 * k
+    flap = sinp(t) * 6
+    sw = sinp(t, 1, 0.3) * 0.05 * k
+    sweep([(0, 0.28 * k, bz), (sw, 0.5 * k, bz - 0.05 * k), (sw * 2, 0.62 * k, bz + 0.1 * k)],
+          [0.04 * k, 0.03 * k, 0.025 * k], 'body', n=10)
+    ell(V(sw * 2, 0.64 * k, bz + 0.14 * k), (0.07 * k, 0.07 * k, 0.09 * k), 'accent')
+    ell((0, 0.08 * k, bz), (0.22 * k, 0.32 * k, 0.22 * k), 'body')
+    legs4(k, bz, front=-0.12, back=0.24, r=0.06, paw='accent')
+    ell((0, -0.15 * k, bz + 0.12 * k), (0.19 * k, 0.16 * k, 0.22 * k), 'second')
+    hc = V(0, -0.20 * k, bz + 0.33 * k + 0.008 * br)
+    hr = 0.17 * k
+    ell(hc, (hr, hr, hr * 1.02), 'second')
+    eyes(hc, hr, spread=36, lift=8, size=0.3)
+    b0 = hc + V(0, -hr * 0.85, -0.01 * k)
+    sweep([b0, b0 + V(0, -0.09 * k, -0.01 * k), b0 + V(0, -0.12 * k, -0.07 * k)],
+          [0.06 * k, 0.035 * k, 0.008], 'accent', n=8)
+    for s in (-1, 1):
+        cone(hc + V(s * hr * 0.55, hr * 0.2, hr * 0.7), hc + V(s * hr * 0.9, hr * 0.6, hr * 1.4),
+             0.035 * k, 'second', flat=0.5)
+        feather_wing(k, V(s * 0.17 * k, 0.0, bz + 0.12 * k), (0.42, 0.62, 0.9)[st - 1],
+                     (10, 25, 45)[st - 1], (4, 5, 7)[st - 1], flap, glow_tips=(st == 3), side=s)
+    if st == 3:
+        for i in range(5):
+            a = 2 * math.pi * (i / 5 + t / 5)
+            ell((math.cos(a) * 0.5, math.sin(a) * 0.4, 0.62 + 0.15 * math.sin(a * 2)),
+                (0.025, 0.025, 0.035), 'glow', subsurf=0, seg=(8, 6))
+
+
+# ---- the unicorn --------------------------------------------------------------------
+
+def unicornio(st, t):
+    br = sinp(t)
+    if st == 0:
+        hc, hr = in_shell(t)
+        ell(hc + V(0, -hr * 0.85, -hr * 0.3), (hr * 0.5, hr * 0.45, hr * 0.38), 'body')
+        cone(hc + V(0, -hr * 0.3, hr * 0.85), hc + V(0, -hr * 0.4, hr * 1.25), 0.03, 'glow')
+        for i in range(3):
+            ell(hc + V(0, hr * (0.2 + 0.3 * i), hr * (0.75 - 0.25 * i)), (0.05, 0.06, 0.05),
+                'second' if i % 2 == 0 else 'accent')
+        return
+    k = (0.8, 1.0, 1.1)[st - 1]
+    bz = 0.44 * k
+    sw = sinp(t, 1, 0.2) * 0.06 * k
+    for i, key in enumerate(('second', 'accent', 'second')):
+        sweep([(0, 0.26 * k, bz + 0.04 * k), (sw + 0.03 * (i - 1) * k, 0.38 * k, bz - 0.08 * k),
+               (sw * 1.8 + 0.05 * (i - 1) * k, 0.40 * k, bz - 0.30 * k)],
+              [0.05 * k, 0.05 * k, 0.02 * k], key, n=10)
+    ell((0, 0.06 * k, bz), (0.19 * k, 0.30 * k, 0.19 * k), 'body')
+    legs4(k, bz, front=-0.14, back=0.22, side=0.11, r=0.05, paw='second')
+    hc = V(0, -0.24 * k, bz + 0.36 * k + 0.01 * br)
+    hr = 0.16 * k
+    sweep([(0, -0.10 * k, bz + 0.08 * k), (0, -0.20 * k, bz + 0.22 * k), hc], [0.11 * k, 0.09 * k], 'body')
+    ell(hc, (hr, hr * 1.05, hr), 'body')
+    ell(hc + V(0, -hr * 0.95, -hr * 0.35), (hr * 0.6, hr * 0.6, hr * 0.5), 'belly')
+    eyes(hc, hr, spread=40, lift=10, size=0.3)
+    for s in (-1, 1):
+        cone(hc + V(s * hr * 0.5, hr * 0.15, hr * 0.75), hc + V(s * hr * 0.75, hr * 0.3, hr * 1.35),
+             0.035 * k, 'body', flat=0.5)
+    hl = (0.12, 0.2, 0.28)[st - 1] * k
+    hb = hc + V(0, -hr * 0.35, hr * 0.85)
+    cone(hb, hb + V(0, -hl * 0.35, hl), 0.03 * k, 'glow' if st >= 2 else 'accent')
+    nm = (3, 5, 6)[st - 1]
+    for i in range(nm):
+        u = i / (nm - 1)
+        p = hc.lerp(V(0, -0.05 * k, bz + 0.12 * k), u) + V(0, hr * 0.5, hr * 0.6 * (1 - u) + 0.05 * k)
+        ell(p, (0.06 * k, 0.07 * k, 0.07 * k), ('glow' if st == 3 and i % 3 == 1 else
+                                                 ('second' if i % 2 == 0 else 'accent')))
+    if st == 3:
+        for s in (-1, 1):
+            feather_wing(k, V(s * 0.14 * k, 0.0, bz + 0.12 * k), 0.6, 35, 5, sinp(t) * 6, side=s,
+                         key='belly')
+
+
+# ---- the kraken --------------------------------------------------------------------
+
+def kraken(st, t):
+    br = sinp(t)
+    if st == 0:
+        shell(0.30, 0.20)
+        hc = V(0, 0.0, 0.42 + 0.01 * br)
+        ell(hc, (0.25, 0.24, 0.28), 'body')
+        eyes(hc + V(0, 0, -0.04), 0.24, spread=32, lift=0, size=0.34)
+        for i in range(3):
+            a = math.radians(-50 + 50 * i)
+            p0 = V(math.sin(a) * 0.15, -0.12, 0.22)
+            sweep([p0, p0 + V(math.sin(a) * 0.12, -0.12, -0.02), p0 + V(math.sin(a) * 0.2, -0.16, 0.06)],
+                  [0.05, 0.03, 0.015], 'body', n=8)
+        return
+    k = (0.8, 1.0, 1.1)[st - 1]
+    nt = (4, 6, 8)[st - 1]
+    hc = V(0, 0.04 * k, 0.48 * k + 0.012 * br)
+    hr = 0.28 * k
+    for i in range(nt):
+        a = math.pi * (0.1 + 0.8 * i / (nt - 1)) + math.pi
+        w = sinp(t, 1, i / nt) * 0.05 * k
+        d = V(math.cos(a), math.sin(a) * 0.8, 0)
+        p0 = hc + V(0, 0, -hr * 0.6) + d * hr * 0.4
+        p1 = p0 + d * 0.22 * k + V(0, 0, -0.22 * k)
+        p2 = p1 + d * 0.2 * k + V(w, 0, 0.02 * k)
+        p3 = p2 + d * 0.08 * k + V(0, 0, 0.1 * k)
+        sweep([p0, p1, p2, p3], [0.07 * k, 0.055 * k, 0.03 * k, 0.012], 'body', n=12)
+        for j in range(3):
+            ell(p1.lerp(p2, 0.3 * j) + V(0, -0.03 * k, -0.03 * k), (0.018 * k,) * 3, 'accent',
+                subsurf=0, seg=(8, 6))
+    ell(hc + V(0, 0.06 * k, 0.12 * k), (hr * 0.95, hr * 1.0, hr * 1.25), 'body', rot=(-15, 0, 0))
+    eyes(hc + V(0, 0, -0.06 * k), hr, spread=32, lift=-4, size=0.3, glow=(st == 3))
+    for i, (x, z) in enumerate(((-0.6, 0.6), (0.5, 0.75), (0.1, 1.05), (-0.25, 1.2), (0.45, 1.25))):
+        if i < (2, 3, 5)[st - 1]:
+            ell(hc + V(x * hr, -hr * 0.55 + 0.1 * z * hr, z * hr * 0.9), (0.04 * k, 0.03 * k, 0.04 * k),
+                'glow' if st == 3 else 'second', subsurf=0, seg=(10, 8))
+    if st == 3:
+        for i in range(5):
+            a = math.radians(-60 + 30 * i)
+            cone(hc + V(math.sin(a) * hr * 0.6, 0.1 * k, hr * 1.35), hc + V(math.sin(a) * hr * 0.75,
+                 0.12 * k, hr * 1.75), 0.04 * k, 'glow')
+
+
+# ---- the hydra ------------------------------------------------------------------------
+
+def hidra(st, t):
+    br = sinp(t)
+    if st == 0:
+        hc, hr = in_shell(t)
+        ell(hc + V(0, -hr * 0.85, -hr * 0.3), (hr * 0.5, hr * 0.5, hr * 0.35), 'body')
+        cone(hc + V(0, 0.02, hr * 0.8), hc + V(0, 0.08, hr * 1.3), 0.04, 'second', flat=0.5)
+        return
+    k = (0.85, 1.0, 1.1)[st - 1]
+    nh = (2, 3, 5)[st - 1]
+    bz = 0.30 * k
+    sw = sinp(t, 1, 0.2) * 0.05 * k
+    sweep([(0, 0.2 * k, 0.16 * k), (sw, 0.42 * k, 0.08 * k), (sw * 2, 0.58 * k, 0.06 * k)],
+          [0.12 * k, 0.06 * k, 0.015], 'body', n=10)
+    ell((0, 0.02 * k, bz), (0.27 * k, 0.30 * k, 0.24 * k), 'body')
+    ell((0, -0.14 * k, bz - 0.02 * k), (0.18 * k, 0.12 * k, 0.17 * k), 'belly')
+    legs4(k, bz, front=-0.10, back=0.18, side=0.18, r=0.06)
+    for i in range(nh):
+        u = 0.5 if nh == 1 else i / (nh - 1)
+        a = (u - 0.5) * (1.3 if nh <= 3 else 1.9)
+        bob = sinp(t, 1, u) * 0.02 * k
+        base = V(math.sin(a) * 0.14 * k, -0.06 * k, bz + 0.12 * k)
+        top = V(math.sin(a) * 0.48 * k, -0.14 * k, bz + (0.52 - 0.14 * abs(a)) * k + bob)
+        mid = base.lerp(top, 0.5) + V(math.sin(a) * 0.03 * k, 0.06 * k, 0)
+        sweep([base, mid, top], [0.08 * k, 0.065 * k, 0.06 * k], 'body', n=10)
+        hr = 0.11 * k
+        hc = top + V(0, -0.03 * k, 0.03 * k)
+        ell(hc, (hr, hr * 1.1, hr * 0.9), 'body')
+        ell(hc + V(0, -hr * 0.95, -hr * 0.2), (hr * 0.6, hr * 0.6, hr * 0.45), 'body')
+        eyes(hc, hr, spread=40, lift=12, size=0.32, glow=(st == 3))
+        cone(hc + V(0, hr * 0.2, hr * 0.7), hc + V(0, hr * 0.8, hr * 1.4), 0.03 * k,
+             'glow' if st == 3 else 'second', flat=0.4, up=(1, 0, 0))
+
+
+# ---- the manticore --------------------------------------------------------------------
+
+def manticora(st, t):
+    br = sinp(t)
+    if st == 0:
+        hc, hr = in_shell(t)
+        for i in range(8):
+            a = 2 * math.pi * i / 8
+            ell(hc + V(math.cos(a) * hr * 0.85, hr * 0.25, math.sin(a) * hr * 0.85), (0.06, 0.05, 0.06), 'second')
+        ell(hc + V(0, -hr * 0.85, -hr * 0.3), (hr * 0.45, hr * 0.4, hr * 0.32), 'belly')
+        return
+    k = (0.8, 1.0, 1.1)[st - 1]
+    bz = 0.38 * k
+    sweep_k = sinp(t, 1, 0.1) * 0.05 * k
+    tl = (0.5, 0.75, 0.9)[st - 1] * k
+    pts = [V(0, 0.28 * k, bz), V(sweep_k, 0.28 * k + tl * 0.35, bz + tl * 0.2),
+           V(sweep_k, 0.24 * k + tl * 0.45, bz + tl * 0.6), V(sweep_k, 0.10 * k + tl * 0.3, bz + tl * 0.85)]
+    nseg = 6
+    cur = _catmull(pts, nseg * 2 + 1)
+    for i in range(nseg):
+        p = cur[i * 2 + 1]
+        r = (0.065 - 0.006 * i) * k
+        ell(p, (r, r, r * 1.1), 'body', seg=(14, 10))
+    tip = cur[-1]
+    cone(tip, tip + V(0, -0.14 * k, -0.04 * k), 0.05 * k, 'glow' if st == 3 else 'accent')
+    ell((0, 0.08 * k, bz), (0.22 * k, 0.32 * k, 0.21 * k), 'body')
+    legs4(k, bz, front=-0.12, back=0.24, r=0.065)
+    hc = V(0, -0.2 * k, bz + 0.24 * k + 0.008 * br)
+    hr = 0.15 * k
+    nmane = (8, 11, 13)[st - 1]
+    mr = (0.17, 0.22, 0.25)[st - 1] * k
+    for i in range(nmane):
+        a = 2 * math.pi * i / nmane
+        ell(hc + V(math.cos(a) * mr, hr * 0.5, math.sin(a) * mr), (0.08 * k, 0.07 * k, 0.08 * k), 'second')
+    ell(hc + V(0, hr * 0.35, 0), (mr * 0.95, 0.1 * k, mr * 0.95), 'second')
+    ell(hc, (hr, hr, hr), 'body')
+    ell(hc + V(0, -hr * 0.85, -hr * 0.3), (hr * 0.5, hr * 0.42, hr * 0.38), 'belly')
+    ell(hc + V(0, -hr * 1.2, -hr * 0.12), (0.025 * k, 0.02 * k, 0.018 * k), 'pupil', subsurf=0, seg=(8, 6))
+    eyes(hc, hr, spread=38, lift=10, size=0.3, glow=(st == 3))
+    if st >= 2:
+        for s in (-1, 1):
+            bat_wing(k, V(s * 0.15 * k, 0.04 * k, bz + 0.12 * k), (0.4, 0.7)[st - 2] * k,
+                     0.4 + 0.1 * sinp(t), side=s)
+
+
+# ---- the basilisk ---------------------------------------------------------------------
+
+def basilisco(st, t):
+    br = sinp(t)
+    if st == 0:
+        hc, hr = in_shell(t)
+        for i in range(3):
+            cone(hc + V(0, -hr * 0.3 + 0.07 * i, hr * 0.85), hc + V(0, -hr * 0.3 + 0.07 * i, hr * 1.25 - 0.04 * i),
+                 0.035, 'accent', flat=0.4, up=(1, 0, 0))
+        return
+    k = (0.8, 1.0, 1.1)[st - 1]
+    bz = 0.26 * k
+    sw = sinp(t, 1, 0.2)
+    tp = [(0, 0.2 * k, bz - 0.02 * k), (0.08 * k * sw, 0.45 * k, 0.10 * k), (-0.1 * k, 0.65 * k, 0.07 * k),
+          (-0.2 * k + 0.05 * k * sw, 0.6 * k, 0.18 * k)]
+    sweep(tp, [0.13 * k, 0.08 * k, 0.04 * k, 0.012], 'body', n=16)
+    ell((0, 0.02 * k, bz), (0.22 * k, 0.32 * k, 0.17 * k), 'body')
+    ell((0, -0.06 * k, bz - 0.06 * k), (0.16 * k, 0.24 * k, 0.1 * k), 'belly')
+    legs4(k, bz, front=-0.14, back=0.18, side=0.2, r=0.055)
+    ns = (3, 5, 7)[st - 1]
+    for i in range(ns):
+        u = i / max(ns - 1, 1)
+        p = V(0, (-0.12 + 0.4 * u) * k, bz + 0.15 * k * (1 - 0.4 * u))
+        cone(p, p + V(0, 0.04 * k, 0.09 * k), 0.035 * k, 'second', flat=0.4, up=(1, 0, 0))
+    hc = V(0, -0.30 * k, bz + 0.16 * k + 0.008 * br)
+    hr = 0.15 * k
+    sweep([(0, -0.14 * k, bz + 0.04 * k), hc], [0.12 * k, 0.11 * k], 'body')
+    ell(hc, (hr * 1.05, hr * 1.1, hr * 0.9), 'body')
+    ell(hc + V(0, -hr * 1.0, -hr * 0.2), (hr * 0.65, hr * 0.7, hr * 0.45), 'body')
+    eyes(hc, hr, spread=44, lift=16, size=0.3, glow=(st >= 2))
+    nc = (3, 4, 5)[st - 1]
+    for i in range(nc):
+        u = i / (nc - 1)
+        b = hc + V(0, (-0.5 + 0.9 * u) * hr, hr * 0.8)
+        h = (0.12 + 0.05 * math.sin(u * math.pi)) * k * (1.3 if st == 3 else 1.0)
+        cone(b, b + V(0, 0.02 * k, h), 0.045 * k, 'glow' if st == 3 else 'accent', flat=0.35, up=(1, 0, 0))
+    cone(hc + V(0, -hr * 1.3, -hr * 0.65), hc + V(0, -hr * 1.1, -hr * 1.2), 0.035 * k, 'accent', flat=0.5)
+
+
+# ---- the yeti ---------------------------------------------------------------------------
+
+def yeti(st, t):
+    br = sinp(t)
+    if st == 0:
+        hc, hr = in_shell(t, body_r=0.27, head_r=0.22)
+        ell(hc + V(0, -hr * 0.6, -hr * 0.05), (hr * 0.65, hr * 0.5, hr * 0.6), 'accent')
+        eyes(hc + V(0, -0.02, 0.0), hr, spread=32, lift=6, size=0.34)
+        for s in (-1, 1):
+            cone(hc + V(s * hr * 0.6, 0.02, hr * 0.7), hc + V(s * hr * 0.8, 0.04, hr * 1.1), 0.03, 'second')
+        return
+    k = (0.8, 1.0, 1.12)[st - 1]
+    bz = 0.42 * k
+    rnd = __import__('random').Random(st)
+    ell((0, 0.04 * k, bz), (0.32 * k, 0.28 * k, 0.36 * k + 0.006 * br), 'body')
+    for i in range(14):
+        a = rnd.uniform(0, 2 * math.pi)
+        z = rnd.uniform(-0.25, 0.3)
+        ell((math.cos(a) * 0.30 * k, 0.04 * k + math.sin(a) * 0.26 * k, bz + z * k), (0.08 * k,) * 3, 'body',
+            seg=(10, 8))
+    for s in (-1, 1):
+        ell((s * 0.14 * k, -0.06 * k, 0.06 * k), (0.11 * k, 0.15 * k, 0.07 * k), 'accent')
+        wave = (s == 1 and st >= 2)
+        sh = V(s * 0.30 * k, 0.0, bz + 0.12 * k)
+        hand = sh + (V(s * 0.12 * k, -0.04 * k, (0.25 + 0.04 * sinp(t)) * k) if wave
+                     else V(s * 0.08 * k, -0.06 * k, -0.3 * k))
+        sweep([sh, sh.lerp(hand, 0.5) + V(s * 0.04 * k, 0, 0), hand], [0.1 * k, 0.08 * k, 0.07 * k], 'body', n=8)
+        ell(hand, (0.07 * k, 0.06 * k, 0.07 * k), 'accent')
+    hc = V(0, -0.12 * k, bz + 0.28 * k)
+    hr = 0.2 * k
+    ell(hc, (hr * 1.1, hr, hr), 'body')
+    ell(hc + V(0, -hr * 0.62, -0.02 * k), (hr * 0.72, hr * 0.5, hr * 0.62), 'accent')
+    eyes(hc + V(0, -0.02 * k, 0.01 * k), hr, spread=30, lift=6, size=0.3, glow=(st == 3))
+    hl = (0.1, 0.16, 0.22)[st - 1] * k
+    for s in (-1, 1):
+        b = hc + V(s * hr * 0.7, 0.02 * k, hr * 0.6)
+        sweep([b, b + V(s * hl * 0.6, 0, hl * 0.5), b + V(s * hl * 0.5, -0.02 * k, hl * 1.1)],
+              [0.04 * k, 0.03 * k, 0.008], 'second', n=8)
+    if st == 3:
+        for i in range(5):
+            a = math.radians(-60 + 30 * i)
+            p = V(math.sin(a) * 0.2 * k, 0.22 * k, bz + 0.25 * k + 0.05 * k * math.cos(a))
+            cone(p, p + V(math.sin(a) * 0.08 * k, 0.06 * k, 0.2 * k), 0.05 * k, 'glow', flat=0.6)
+
+
+def egg(st, t):
+    """an egg: the body colour with spots of the second; one model for all"""
+    ell((0, 0, 0.27), (0.20, 0.20, 0.27), 'body', seg=(28, 16))
+    rnd = __import__('random').Random(11)
+    for i in range(9):
+        a = rnd.uniform(-1.6, 1.6)
+        z = rnd.uniform(0.12, 0.46)
+        r = 0.2 * math.sqrt(max(0.0, 1 - ((z - 0.27) / 0.27) ** 2))
+        ell((math.sin(a) * r * 0.97, -math.cos(a) * r * 0.97, z), (0.045, 0.02, 0.045), 'second',
+            rot=(0, 0, math.degrees(-a)), seg=(10, 6), subsurf=0)
+
+
+def essence(st, t):
+    """the essence: a gold crystal, rendered in its final colour"""
+    C.mat('gold', base=(1.0, 0.72, 0.18), rough=0.25, metal=0.3, emit=(1.0, 0.75, 0.3),
+          emit_strength=0.6)
+    bm = bmesh.new()
+    top, bot = bm.verts.new(xf(V(0, 0, 0.52))), bm.verts.new(xf(V(0, 0, 0.0)))
+    ring = [bm.verts.new(xf(V(0.17 * math.cos(a), 0.17 * math.sin(a), 0.22)))
+            for a in [2 * math.pi * i / 6 + 0.3 for i in range(6)]]
+    for i in range(6):
+        bm.faces.new((top, ring[i], ring[(i + 1) % 6]))
+        bm.faces.new((bot, ring[(i + 1) % 6], ring[i]))
+    _obj(bm, 'gold', smooth=False, subsurf=0)
+
+
+SPECIES = {'fenix': fenix, 'dragon': dragon, 'kitsune': kitsune, 'grifo': grifo,
+           'unicornio': unicornio, 'kraken': kraken, 'hidra': hidra, 'manticora': manticora,
+           'basilisco': basilisco, 'yeti': yeti}
+ORDER = ['fenix', 'dragon', 'kitsune', 'grifo', 'unicornio', 'kraken', 'hidra', 'manticora',
+         'basilisco', 'yeti']
 STAGE_NAMES = ['cria', 'joven', 'adulta', 'ascendida']
 
 
@@ -496,15 +873,19 @@ def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    ap.add_argument('--only', default='fenix,dragon,kitsune')
+    ap.add_argument('--only', default=','.join(ORDER))
     ap.add_argument('--stages', default='0,1,2,3')
     ap.add_argument('--dirs', default='s')
     ap.add_argument('--frames', type=int, default=1)
     ap.add_argument('--samples', type=int, default=48)
     ap.add_argument('--zoom', type=float, default=1.0)
     ap.add_argument('--cpu', action='store_true')
+    ap.add_argument('--all', action='store_true', help='everything the pack needs')
+    ap.add_argument('--meta-only', action='store_true', help='recompute meta.json, render nothing')
     a = ap.parse_args(argv)
     out = os.path.abspath(a.out)
+    if a.all:
+        return render_all(a, out)
     for sp in a.only.split(','):
         for st in [int(x) for x in a.stages.split(',')]:
             for d in a.dirs.split(','):
@@ -522,6 +903,52 @@ def main():
                                                frames=a.frames))
                     print('rendered', name, flush=True)
                     C.save_meta(out)
+
+
+def render_one(a, out, fn, st, t, name, zoom, passes=('light', 'id', 'shadow'), extra=None):
+    C.reset('neutral', cpu=a.cpu)
+    materials()
+    G.update(objs=[], yaw=DIRS['se'], scale=1.0)
+    fn(st, t)
+    A = C.cell(0, 0, 0)
+    if a.meta_only:
+        # the framing only (what render_sprite would compute), for meta.json
+        w, h, ax, ay = C.fit(G['objs'], A, 3, 0.0 if 'shadow' in passes else None, zoom)
+        info = dict(kind='char', w=int(w), h=int(h), ax=int(ax), ay=int(ay),
+                    anchor=[round(A.x, 4), round(A.y, 4), round(A.z, 4)], zoom=zoom)
+        info.update(extra or {})
+        C._STATE['meta'][name] = info
+    else:
+        C.render_sprite(out, name, G['objs'], A, passes=passes, shadow_z=0.0,
+                        bounce_ground=0.0 if 'light' in passes else None, samples=a.samples,
+                        kind='char', zoom=zoom, extra=extra or {})
+    # reset() empties the list of sprites: save after each one
+    C.save_meta(out)
+    print('rendered', name, flush=True)
+
+
+# The pack's art: names and sizes (the watch's cr_pak.c reads them by name).
+FRAMES = 4
+ZOOM_S, ZOOM_L, ZOOM_T = 1.0, 2.0, 0.42
+
+
+def render_all(a, out):
+    only = [s for s in a.only.split(',') if s in SPECIES]
+    for sp in only:
+        for st in range(4):
+            for f in range(FRAMES):
+                for zoom, suf in ((ZOOM_S, ''), (ZOOM_L, 'L')):
+                    name = '%s_%d_%d%s' % (sp, st, f, suf)
+                    render_one(a, out, SPECIES[sp], st, f / FRAMES, name, zoom,
+                               extra=dict(species=sp, stage=st, frame=f))
+        render_one(a, out, SPECIES[sp], 2, 0.0, '%s_T' % sp, ZOOM_T, passes=('light', 'id'))
+        C.save_meta(out)
+    if 'egg' in a.only or a.only == ','.join(ORDER):
+        for zoom, suf in ((0.55, 'S'), (1.0, 'M'), (2.0, 'L')):
+            render_one(a, out, egg, 0, 0.0, 'egg_' + suf, zoom, passes=('light', 'id'))
+        for zoom, suf in ((0.75, 'S'), (1.15, 'M'), (2.0, 'L')):
+            render_one(a, out, essence, 0, 0.0, 'ess_' + suf, zoom, passes=('color',))
+        C.save_meta(out)
 
 
 if __name__ == '__main__':

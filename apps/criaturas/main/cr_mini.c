@@ -64,7 +64,7 @@ struct cr_mini {
     /* the creature(s) */
     cr_img_t    me_img[2];     /* idle, action */
     lv_obj_t   *me_o;
-    int         me_w;
+    int         me_w, me_h;
     cr_img_t    foe_img[2];
     lv_obj_t   *foe_o;
     cr_beast_t  foe;
@@ -86,7 +86,7 @@ struct cr_mini {
     bool        lunge_me;
 
     /* flight */
-    cr_img_t    star_img, big_img, dark_img;
+    cr_pic_t    star_img, big_img, dark_img;
     item_t      items[N_ITEMS];
     int32_t     cx;            /* creature x, 1/16 px */
     float       ay0;
@@ -174,24 +174,37 @@ static void beep(int hz, int ms)
     aos_hal_beep(hz, ms);
 }
 
-/* a creature image of size `sz`, both looks painted */
-static lv_obj_t *beast_obj(cr_mini_t *m, cr_img_t img[2], const cr_beast_t *b, int sz,
-                           int *w_out, bool mirror)
+/* a creature's two looks (idle: frame 0, action: frame 2), painted into two
+ * images of one size with the anchor at the same pixel, so that swapping
+ * them does not move it */
+static lv_obj_t *beast_obj(cr_mini_t *m, cr_img_t img[2], const cr_beast_t *b, bool large,
+                           int *w_out, int *h_out, bool mirror, int stage)
 {
-    bool adult = cr_is_adult(b);
-    int w = cr_beast_px(adult, sz);
+    int l = 0, r = 0, t = 0, d = 0;
     for (int k = 0; k < 2; k++) {
-        if (cr_img_alloc(&img[k], w, w, true)) {
-            cr_paint_beast(&img[k], 0, 0, sz, b->body, b->elem, adult,
-                           k ? CR_LOOK_ACTION : CR_LOOK_IDLE, mirror);
+        int ax, ay, w, h;
+        if (cr_beast_box(b->body, stage, k * 2, large, &ax, &ay, &w, &h)) {
+            int lx = mirror ? w - ax : ax, rx = mirror ? ax : w - ax;
+            if (lx > l) l = lx;
+            if (rx > r) r = rx;
+            if (ay > t) t = ay;
+            if (h - ay > d) d = h - ay;
+        }
+    }
+    int W = l + r, H = t + d;
+    for (int k = 0; k < 2; k++) {
+        if (cr_img_alloc(&img[k], W, H, true)) {
+            cr_paint_beast(&img[k], l, t, b->body, b->elem, stage, k * 2, large,
+                           CR_PAINT_NOSHADOW | (mirror ? CR_PAINT_MIRROR : 0u));
         }
     }
     lv_obj_t *o = lv_image_create(m->page);
-    lv_image_set_src(o, &img[0].dsc);
-    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
-    if (w_out) {
-        *w_out = w;
+    if (img[0].buf) {
+        lv_image_set_src(o, &img[0].dsc);
     }
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    if (w_out) *w_out = W;
+    if (h_out) *h_out = H;
     return o;
 }
 
@@ -284,10 +297,11 @@ static void duel_build(cr_mini_t *m)
     lv_obj_set_style_bg_grad_color(m->page, lv_color_hex(cr_elem_tint(m->foe.elem, 1, 22)), 0);
     lv_obj_set_style_bg_grad_dir(m->page, LV_GRAD_DIR_VER, 0);
 
-    int fw = 0;
-    m->foe_o = beast_obj(m, m->foe_img, &m->foe, CR_SZ_L, &fw, true);  /* facing ours */
-    m->foe_x = 340 - fw;
-    m->foe_y = 46;
+    int fw = 0, fh = 0;
+    m->foe_o = beast_obj(m, m->foe_img, &m->foe, false, &fw, &fh, true,  /* facing ours */
+                         m->arena >= 10 ? 3 : 2);
+    m->foe_x = 280 - fw / 2;
+    m->foe_y = 172 - fh;
     lv_obj_set_pos(m->foe_o, m->foe_x, m->foe_y);
 
     char name[48], line[80];
@@ -302,9 +316,9 @@ static void duel_build(cr_mini_t *m)
     m->fhp_bar = box(m->page, 30, 114, HPW, 12, 0x2A2030, 6);
     m->fhp_fill = box(m->fhp_bar, 0, 0, HPW, 12, 0xFF5A4A, 6);
 
-    m->me_o = beast_obj(m, m->me_img, &m->me, CR_SZ_L, &m->me_w, false);
-    m->me_x = 34;
-    m->me_y = 264 - m->me_w;
+    m->me_o = beast_obj(m, m->me_img, &m->me, false, &m->me_w, &m->me_h, false, cr_stage(&m->me));
+    m->me_x = 96 - m->me_w / 2;
+    m->me_y = 262 - m->me_h;
     lv_obj_set_pos(m->me_o, m->me_x, m->me_y);
     cr_beast_name(m->me.body, m->me.elem, name, sizeof name);
     l = label(m->page, aos_font_body, 0xFFFFFF, name);
@@ -478,7 +492,6 @@ static void duel_frame(cr_mini_t *m, uint32_t t)
 /* ---- flight ---------------------------------------------------------------------- */
 
 #define FLY_SECS 30
-#define FLY_Y    318
 
 static void fly_build(cr_mini_t *m)
 {
@@ -492,24 +505,19 @@ static void fly_build(cr_mini_t *m)
                           0xB8C0FF, 1);
         lv_obj_set_style_bg_opa(d, (lv_opa_t)(60 + rnd(m) % 120), 0);
     }
-    if (cr_img_alloc(&m->star_img, 28, 28, true)) {
-        cr_paint_ess(&m->star_img, 0, 0, CR_ESS_28, 3, 0, 0);
-    }
-    if (cr_img_alloc(&m->big_img, 42, 42, true)) {
-        cr_paint_ess(&m->big_img, 0, 0, CR_ESS_42, 5, 0, 0);
-    }
-    if (cr_img_alloc(&m->dark_img, 28, 28, true)) {
-        cr_paint_ess(&m->dark_img, 0, 0, CR_ESS_28, 7, CR_PAINT_DARK, cr_rgb565(0x4A2E5E));
-    }
+    cr_pic_ess(&m->star_img, CR_SIZE_S);
+    cr_pic_ess(&m->big_img, CR_SIZE_M);
+    cr_pic_ess_ex(&m->dark_img, CR_SIZE_S, CR_PAINT_DARK, cr_rgb565(0x5A3A78));
     for (int i = 0; i < N_ITEMS; i++) {
         lv_obj_t *o = lv_image_create(m->page);
         lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
         m->items[i].o = o;
     }
-    m->me_o = beast_obj(m, m->me_img, &m->me, CR_SZ_S, &m->me_w, false);
+    m->me_o = beast_obj(m, m->me_img, &m->me, false, &m->me_w, &m->me_h, false, cr_stage(&m->me));
     m->cx = (SCR_W / 2 - m->me_w / 2) * 16;
-    lv_obj_set_pos(m->me_o, m->cx / 16, FLY_Y);
+    m->me_y = 396 - m->me_h;
+    lv_obj_set_pos(m->me_o, m->cx / 16, m->me_y);
 
     m->l_time = label(m->page, aos_font_title, 0xFFFFFF, "0:30");
     center_label(m->l_time, 22);
@@ -538,9 +546,9 @@ static void fly_spawn(cr_mini_t *m, uint32_t t)
         uint32_t r = rnd(m) % 100;
         int dark_pct = 12 + (int)(el / 1500);               /* more shadows later */
         it->kind = r < 8 ? 1 : (r < 8 + (uint32_t)dark_pct ? 2 : 0);
-        const lv_image_dsc_t *src = it->kind == 1 ? &m->big_img.dsc :
-                                    it->kind == 2 ? &m->dark_img.dsc : &m->star_img.dsc;
-        int w = it->kind == 1 ? 42 : 28;
+        const lv_image_dsc_t *src = it->kind == 1 ? &m->big_img.img.dsc :
+                                    it->kind == 2 ? &m->dark_img.img.dsc : &m->star_img.img.dsc;
+        int w = it->kind == 1 ? m->big_img.img.w : m->star_img.img.w;
         it->x = (20 + (int32_t)(rnd(m) % (uint32_t)(SCR_W - 40 - w))) * 16;
         it->y = -w * 16;
         it->vy = (36 + (int32_t)(rnd(m) % 28) + (int32_t)(el / 1000)) ;
@@ -624,14 +632,14 @@ static void fly_frame(cr_mini_t *m, uint32_t t)
         fly_spawn(m, t);
     }
     int mx0 = m->cx / 16 + m->me_w / 6, mx1 = m->cx / 16 + m->me_w * 5 / 6;
-    int my0 = FLY_Y + m->me_w / 6, my1 = FLY_Y + m->me_w;
+    int my0 = m->me_y + m->me_h / 6, my1 = m->me_y + m->me_h;
     for (int i = 0; i < N_ITEMS; i++) {
         item_t *it = &m->items[i];
         if (!it->on) {
             continue;
         }
         it->y += it->vy;
-        int w = it->kind == 1 ? 42 : 28;
+        int w = it->kind == 1 ? m->big_img.img.w : m->star_img.img.w;
         int x = it->x / 16, y = it->y / 16;
         if (y > SCR_H) {
             it->on = false;
@@ -748,8 +756,8 @@ static void runes_build(cr_mini_t *m)
     lv_obj_set_style_bg_color(m->page, lv_color_hex(0x0C0A14), 0);
     lv_obj_set_style_bg_grad_color(m->page, lv_color_hex(cr_elem_tint(m->me.elem, 1, 20)), 0);
     lv_obj_set_style_bg_grad_dir(m->page, LV_GRAD_DIR_VER, 0);
-    m->me_o = beast_obj(m, m->me_img, &m->me, CR_SZ_S, &m->me_w, false);
-    lv_obj_set_pos(m->me_o, SCR_W / 2 - m->me_w / 2, 104 - m->me_w);
+    m->me_o = beast_obj(m, m->me_img, &m->me, false, &m->me_w, &m->me_h, false, cr_stage(&m->me));
+    lv_obj_set_pos(m->me_o, SCR_W / 2 - m->me_w / 2, 104 - m->me_h);
     m->l_round = label(m->page, aos_font_body, 0xFFFFFF, "");
     center_label(m->l_round, 110);
     m->hint = label(m->page, aos_font_small, 0xC8C0E0, "");
@@ -956,8 +964,8 @@ void cr_mini_stop(cr_mini_t *m)
         cr_img_free(&m->me_img[k]);
         cr_img_free(&m->foe_img[k]);
     }
-    cr_img_free(&m->star_img);
-    cr_img_free(&m->big_img);
-    cr_img_free(&m->dark_img);
+    cr_pic_free(&m->star_img);
+    cr_pic_free(&m->big_img);
+    cr_pic_free(&m->dark_img);
     free(m);
 }

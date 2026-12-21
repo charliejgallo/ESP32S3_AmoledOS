@@ -2,19 +2,24 @@
  * AmoledOS - Criaturas míticas: a sanctuary of mythical creatures that grows
  * a little at a time and keeps going while the watch sleeps.
  *
- * Six nests, ten species from the phoenix to the yeti, eggs that take from a
- * minute to four hours, crosses that give a rare creature (one species'
- * body in another's element, 90 of them) and a bestiary of 10 x 10 to fill.
- * Three short games with a creature - Duel, Flight, Runes - pay in essence.
+ * Six nests on a floating island, ten species from the phoenix to the yeti,
+ * eggs that take from a minute to four hours, creatures that evolve through
+ * four forms (cría, joven, adulta, ascendida) as they level up, crosses that
+ * give a rare creature (one species' body in another's element, 90 of them)
+ * and a bestiary of 10 x 10 to fill. Three short games with a creature -
+ * Duel, Flight, Runes - pay in essence.
  *
  * Nothing runs in the background. The game keeps the epoch second of its
  * last accrual; on opening it counts what the sanctuary produced since then
  * (twelve hours at most) and says so: "Mientras no estabas...".
  *
- * Drawing: LVGL objects over still backgrounds. The creatures are images
- * painted once per look (idle, action, eyes shut) and every few seconds one
- * of them blinks, flaps or hops at 8 frames a second; in between, and with
- * the screen off, nothing is drawn. Every image lives in PSRAM.
+ * The art is 3D, modelled and rendered in Blender by script
+ * (tools/blender), packed in criaturas.pak on the card (cr_pak.c) and
+ * coloured here by region, so a rare creature costs no art (cr_art.c).
+ * Drawing: LVGL objects over still backgrounds. A creature's four idle
+ * frames and its blink are painted once into images; every few seconds one
+ * of them blinks, plays its loop or hops at 8 frames a second; in between,
+ * and with the screen off, nothing is drawn. Every image lives in PSRAM.
  *
  * Development switches (getenv is always NULL on the board):
  *   CRIATURAS_NEW=1      start from the first egg, ignoring the saved game
@@ -42,6 +47,7 @@
 #include "cr_art.h"
 #include "cr_game.h"
 #include "cr_mini.h"
+#include "cr_pak.h"
 #include "cr_text.h"
 
 #define SCR_W         368
@@ -76,16 +82,17 @@ static const uint8_t CRIATURAS_ICON[] = {
 
 enum { SCR_HOME, SCR_BEAST, SCR_PLAY, SCR_PICK, SCR_INCUB, SCR_BEST, SCR_GAME, SCR_N };
 enum { OV_NONE, OV_AWAY, OV_HATCH, OV_NEST, OV_RELEASE, OV_CROSS, OV_RESULT };
-enum { AN_NONE, AN_BLINK, AN_FLAP, AN_HOP };
+enum { AN_NONE, AN_BLINK, AN_IDLE, AN_HOP };
 
-/* A creature on screen, with its three looks painted. */
+/* A creature on screen: its four idle frames and the blink, painted once. */
+#define LOOK_BLINK CR_FRAMES
 typedef struct {
     lv_obj_t *img;
-    cr_img_t  look[CR_LOOK_N];
-    int       cx, ground;      /* where it stands, in its parent */
-    int       sz;              /* CR_SZ_S or CR_SZ_L */
-    int8_t    body, elem;      /* what is painted; -1 nothing */
-    bool      adult;
+    cr_pic_t  look[CR_FRAMES + 1];
+    int       cx, ground;      /* where its feet go, in its parent */
+    bool      large;           /* the creature's page: twice the size */
+    bool      mirror;
+    int8_t    body, elem, stage;   /* what is painted; -1 nothing */
     uint32_t  next;            /* next small action */
     uint8_t   anim, step;
     int8_t    shown;           /* the look shown */
@@ -94,9 +101,10 @@ typedef struct {
 } actor_t;
 
 typedef struct {
-    lv_obj_t *cell, *glow, *shadow, *l_name, *l_sub, *l_info, *l_zz, *l_mid;
+    lv_obj_t *chip, *chip_l, *zz, *tap;
     actor_t   act;
-    int8_t    state;           /* -1 locked, 0 free, 1 creature: what the cell shows */
+    int       x, y;            /* the nest on the island */
+    int8_t    state;           /* -1 locked, 0 free, 1 creature: what it shows */
 } nest_ui_t;
 
 #define SHOP_N CR_N_SPECIES
@@ -126,11 +134,11 @@ typedef struct {
     int         pending_hatch; /* a nest whose birth is still to be told */
 
     /* home */
-    lv_obj_t   *l_ess, *l_rate, *ess_row;
-    cr_img_t    ess_icon, ess_small;
+    lv_obj_t   *l_ess, *l_rate, *ess_row, *island_o, *l_nopak;
+    cr_pic_t    ess_icon, island;
     nest_ui_t   nest[CR_NESTS];
     lv_obj_t   *b_incub, *l_incub, *i_incub, *b_best;
-    cr_img_t    egg_small;
+    cr_pic_t    egg_small;
     int8_t      egg_small_elem;
 
     /* beast */
@@ -143,15 +151,15 @@ typedef struct {
 
     /* pick */
     lv_obj_t   *k_title, *k_empty, *k_row[PICK_N], *k_img[PICK_N], *k_name[PICK_N], *k_res[PICK_N];
-    cr_img_t    k_pic[PICK_N];
+    cr_pic_t    k_pic[PICK_N];
     int         k_cross_with;
 
     /* incubator */
     lv_obj_t   *n_title, *n_eggv, *n_egg, *n_name, *n_time, *n_bar, *n_fill, *n_note;
-    cr_img_t    n_eggimg;
+    cr_pic_t    n_eggimg;
     int8_t      n_eggelem;
     lv_obj_t   *n_list, *n_row[SHOP_N], *n_rimg[SHOP_N], *n_rname[SHOP_N], *n_rinfo[SHOP_N];
-    cr_img_t    n_rpic[SHOP_N];
+    cr_pic_t    n_rpic[SHOP_N];
     int8_t      n_rstate[SHOP_N];
 
     /* bestiary */
@@ -164,7 +172,7 @@ typedef struct {
 
     /* the card */
     lv_obj_t   *ov, *ov_box, *ov_img, *ov_title, *ov_text, *ov_btn, *ov_btn_l, *ov_btn2;
-    cr_img_t    ov_pic;
+    cr_pic_t    ov_pic;
     int         ov_kind;
     int         ov_arg;
 } cr_app_t;
@@ -387,7 +395,7 @@ static bool load(cr_app_t *a)
 
 /* ---- actors ----------------------------------------------------------------------------- */
 
-static void actor_init(actor_t *ac, lv_obj_t *parent, int cx, int ground, int sz)
+static void actor_init(actor_t *ac, lv_obj_t *parent, int cx, int ground, bool large)
 {
     memset(ac, 0, sizeof *ac);
     ac->img = lv_image_create(parent);
@@ -395,79 +403,80 @@ static void actor_init(actor_t *ac, lv_obj_t *parent, int cx, int ground, int sz
     lv_obj_add_flag(ac->img, LV_OBJ_FLAG_HIDDEN);
     ac->cx = cx;
     ac->ground = ground;
-    ac->sz = sz;
-    ac->body = ac->elem = -1;
+    ac->large = large;
+    ac->body = ac->elem = ac->stage = -1;
     ac->shown = -1;
 }
 
 static void actor_free(actor_t *ac)
 {
-    for (int k = 0; k < CR_LOOK_N; k++) {
-        cr_img_free(&ac->look[k]);
+    for (int k = 0; k <= CR_FRAMES; k++) {
+        cr_pic_free(&ac->look[k]);
     }
-    ac->body = ac->elem = -1;
+    ac->body = ac->elem = ac->stage = -1;
 }
 
 static void actor_place(actor_t *ac)
 {
-    int w = ac->look[0].w;
-    lv_obj_set_pos(ac->img, ac->cx - w / 2, ac->ground - ac->look[0].h + ac->dy);
+    const cr_pic_t *p = &ac->look[ac->shown < 0 ? 0 : ac->shown];
+    lv_obj_set_pos(ac->img, ac->cx - p->ax, ac->ground - p->ay + ac->dy);
 }
 
 static void actor_look(actor_t *ac, int look)
 {
-    if (ac->shown != look && ac->look[look].buf) {
-        lv_image_set_src(ac->img, &ac->look[look].dsc);
+    if (ac->shown != look && ac->look[look].img.buf) {
+        lv_image_set_src(ac->img, &ac->look[look].img.dsc);
         ac->shown = (int8_t)look;
+        actor_place(ac);
     }
 }
 
 /* paint a creature into the actor if it is not that one already */
+/* paint a creature into the actor if it is not that one already */
 static void actor_set(cr_app_t *a, actor_t *ac, const cr_beast_t *b)
 {
-    if (!b || !b->used) {
+    if (!b || !b->used || !cr_art_ok()) {
         set_hidden(ac->img, true);
         return;
     }
-    bool adult = cr_is_adult(b);
-    if (ac->body != b->body || ac->elem != b->elem || ac->adult != adult || !ac->look[0].buf) {
+    int stage = cr_stage(b);
+    if (ac->body != b->body || ac->elem != b->elem || ac->stage != stage || !ac->look[0].img.buf) {
         /* the image must not show a buffer being freed */
         set_hidden(ac->img, true);
         lv_image_set_src(ac->img, NULL);
         actor_free(ac);
-        int w = cr_beast_px(adult, ac->sz);
-        for (int k = 0; k < CR_LOOK_N; k++) {
-            if (cr_img_alloc(&ac->look[k], w, w, true)) {
-                cr_paint_beast(&ac->look[k], 0, 0, ac->sz, b->body, b->elem, adult, k, false);
-            }
+        unsigned fl = ac->mirror ? CR_PAINT_MIRROR : 0u;
+        for (int f = 0; f < CR_FRAMES; f++) {
+            cr_pic_beast(&ac->look[f], b->body, b->elem, stage, f, ac->large, fl);
         }
+        cr_pic_beast(&ac->look[LOOK_BLINK], b->body, b->elem, stage, 0, ac->large,
+                     fl | CR_PAINT_BLINK);
         ac->body = (int8_t)b->body;
         ac->elem = (int8_t)b->elem;
-        ac->adult = adult;
+        ac->stage = (int8_t)stage;
         ac->shown = -1;
         ac->anim = AN_NONE;
         ac->dy = 0;
         ac->next = ms_now() + 600 + rnd(a) % 3000;
-        actor_place(ac);
     }
-    actor_look(ac, ac->sleeping ? CR_LOOK_BLINK : CR_LOOK_IDLE);
+    actor_look(ac, ac->sleeping ? LOOK_BLINK : 0);
     set_hidden(ac->img, false);
 }
 
+/* every few seconds a creature blinks, runs its idle loop or hops; in
+ * between nothing changes and nothing is drawn */
 static void actor_tick(cr_app_t *a, actor_t *ac, uint32_t t)
 {
     if (ac->body < 0 || lv_obj_has_flag(ac->img, LV_OBJ_FLAG_HIDDEN)) {
         return;
     }
     if (ac->sleeping) {
-        if (ac->anim != AN_NONE) {
+        if (ac->anim != AN_NONE || ac->dy) {
             ac->anim = AN_NONE;
-            if (ac->dy) {
-                ac->dy = 0;
-                actor_place(ac);
-            }
+            ac->dy = 0;
+            actor_place(ac);
         }
-        actor_look(ac, CR_LOOK_BLINK);
+        actor_look(ac, LOOK_BLINK);
         return;
     }
     if (ac->anim == AN_NONE) {
@@ -475,29 +484,27 @@ static void actor_tick(cr_app_t *a, actor_t *ac, uint32_t t)
             return;
         }
         uint32_t r = rnd(a) % 100;
-        ac->anim = r < 45 ? AN_BLINK : (r < 75 ? AN_FLAP : AN_HOP);
+        ac->anim = r < 35 ? AN_BLINK : (r < 85 ? AN_IDLE : AN_HOP);
         ac->step = 0;
     }
     bool end = false;
     switch (ac->anim) {
     case AN_BLINK:
-        actor_look(ac, ac->step < 2 ? CR_LOOK_BLINK : CR_LOOK_IDLE);
+        actor_look(ac, ac->step < 2 ? LOOK_BLINK : 0);
         end = ac->step >= 2;
         break;
-    case AN_FLAP: {
-        static const uint8_t F[] = { 1, 1, 0, 1, 1, 0 };
-        actor_look(ac, F[ac->step] ? CR_LOOK_ACTION : CR_LOOK_IDLE);
-        end = ac->step >= sizeof F - 1;
+    case AN_IDLE:
+        /* the loop twice: 1 2 3 0 1 2 3 0, at 8 frames a second */
+        actor_look(ac, (ac->step + 1) % CR_FRAMES);
+        end = ac->step >= 2 * CR_FRAMES - 1;
         break;
-    }
     case AN_HOP: {
         static const int8_t H[] = { -2, -4, -5, -4, -2, 0 };
-        int dy = H[ac->step] * (ac->sz == CR_SZ_L ? 2 : 1);
+        int dy = H[ac->step] * (ac->large ? 2 : 1);
         if (dy != ac->dy) {
             ac->dy = (int8_t)dy;
             actor_place(ac);
         }
-        actor_look(ac, ac->step < 4 ? CR_LOOK_ACTION : CR_LOOK_IDLE);
         end = ac->step >= sizeof H - 1;
         break;
     }
@@ -520,16 +527,13 @@ static void refresh_all(cr_app_t *a);
 
 /* ---- home ------------------------------------------------------------------------------ */
 
-#define CELL_W 172
-#define CELL_H 94
-#define GRID_Y 68
 
 static void nest_cb(lv_event_t *e)
 {
     cr_app_t *a = lv_event_get_user_data(e);
     lv_obj_t *t = lv_event_get_current_target(e);
     int i = 0;
-    while (i < CR_NESTS && a->nest[i].cell != t) {
+    while (i < CR_NESTS && a->nest[i].tap != t) {
         i++;
     }
     if (i == CR_NESTS || a->closing) {
@@ -561,9 +565,66 @@ static void best_cb(lv_event_t *e)
     show(lv_event_get_user_data(e), SCR_BEST);
 }
 
+/* The sanctuary: a floating island rendered in Blender with its six nests,
+ * the creatures standing on them (back to front), a chip under each nest
+ * and, over everything, an invisible tap area per nest. */
 static void build_home(cr_app_t *a)
 {
     lv_obj_t *p = a->page[SCR_HOME];
+
+    /* a few still stars on the black */
+    for (int i = 0; i < 34; i++) {
+        int sz = 1 + (int)(rnd(a) % 2);
+        lv_obj_t *d = mk_box(p, 8 + (int)(rnd(a) % 352), 64 + (int)(rnd(a) % 330), sz, sz, 0xB8C0FF, 1);
+        lv_obj_set_style_bg_opa(d, (lv_opa_t)(50 + rnd(a) % 140), 0);
+    }
+    a->island_o = lv_image_create(p);
+    lv_obj_remove_flag(a->island_o, LV_OBJ_FLAG_CLICKABLE);
+    if (cr_pic_island(&a->island)) {
+        lv_image_set_src(a->island_o, &a->island.img.dsc);
+        lv_obj_set_pos(a->island_o, 184 - a->island.ax, 232 - a->island.ay);
+    }
+
+    /* the creatures, from the back of the island to the front */
+    int order[CR_NESTS];
+    for (int i = 0; i < CR_NESTS; i++) {
+        order[i] = i;
+        cr_art_nest(i, &a->nest[i].x, &a->nest[i].y);
+    }
+    for (int i = 0; i < CR_NESTS; i++) {
+        for (int j = i + 1; j < CR_NESTS; j++) {
+            if (a->nest[order[j]].y < a->nest[order[i]].y) {
+                int t = order[i];
+                order[i] = order[j];
+                order[j] = t;
+            }
+        }
+    }
+    for (int k = 0; k < CR_NESTS; k++) {
+        nest_ui_t *n = &a->nest[order[k]];
+        actor_init(&n->act, p, n->x, n->y + 4, false);
+        n->act.mirror = n->x > SCR_W / 2;          /* the right ones look in */
+    }
+    for (int i = 0; i < CR_NESTS; i++) {
+        nest_ui_t *n = &a->nest[i];
+        n->chip = mk_box(p, n->x - 34, n->y - 16, 68, 20, 0x000000, 10);
+        lv_obj_set_style_bg_opa(n->chip, LV_OPA_60, 0);
+        n->chip_l = mk_label(n->chip, &aos_montserrat_14, C_TEXT, "");
+        lv_obj_center(n->chip_l);
+        n->zz = mk_label(p, aos_font_small, 0xB8C8FF, "z z");
+        lv_obj_set_pos(n->zz, n->x + 16, n->y - 74);
+        n->state = -2;
+    }
+    /* back to front too, so that where two overlap the nearer one wins */
+    for (int k = 0; k < CR_NESTS; k++) {
+        nest_ui_t *n = &a->nest[order[k]];
+        n->tap = lv_obj_create(p);
+        lv_obj_remove_style_all(n->tap);
+        lv_obj_set_pos(n->tap, n->x - 52, n->y - 72);
+        lv_obj_set_size(n->tap, 104, 96);
+        lv_obj_add_flag(n->tap, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_event_cb(n->tap, nest_cb, LV_EVENT_CLICKED, a);
+    }
 
     /* the essence, the one number that matters */
     a->ess_row = lv_obj_create(p);
@@ -575,53 +636,17 @@ static void build_home(cr_app_t *a)
     lv_obj_set_style_pad_column(a->ess_row, 8, 0);
     lv_obj_remove_flag(a->ess_row, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_align(a->ess_row, LV_ALIGN_TOP_MID, 0, 10);
-    if (cr_img_alloc(&a->ess_icon, 28, 28, true)) {
-        cr_paint_ess(&a->ess_icon, 0, 0, CR_ESS_28, 3, 0, 0);
-    }
     lv_obj_t *ic = lv_image_create(a->ess_row);
-    lv_image_set_src(ic, &a->ess_icon.dsc);
     lv_obj_remove_flag(ic, LV_OBJ_FLAG_CLICKABLE);
+    if (cr_pic_ess(&a->ess_icon, CR_SIZE_S)) {
+        lv_image_set_src(ic, &a->ess_icon.img.dsc);
+    }
     a->l_ess = mk_label(a->ess_row, aos_font_title, C_GOLD, "0");
     a->l_rate = mk_line(p, aos_font_small, C_DIM, 44, 60);
-
-    for (int i = 0; i < CR_NESTS; i++) {
-        nest_ui_t *n = &a->nest[i];
-        int x = i % 2 ? 188 : 8, y = GRID_Y + (i / 2) * (CELL_H + 6);
-        n->cell = mk_box(p, x, y, CELL_W, CELL_H, C_CARD, 18);
-        lv_obj_add_flag(n->cell, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_set_style_bg_opa(n->cell, LV_OPA_70, LV_STATE_PRESSED);
-        lv_obj_add_event_cb(n->cell, nest_cb, LV_EVENT_CLICKED, a);
-        lv_obj_set_style_bg_grad_dir(n->cell, LV_GRAD_DIR_VER, 0);
-        n->glow = mk_box(n->cell, 8, 14, 68, 68, 0, LV_RADIUS_CIRCLE);
-        lv_obj_set_style_bg_opa(n->glow, LV_OPA_30, 0);
-        n->shadow = mk_box(n->cell, 18, 80, 48, 8, 0x000000, LV_RADIUS_CIRCLE);
-        lv_obj_set_style_bg_opa(n->shadow, LV_OPA_40, 0);
-        actor_init(&n->act, n->cell, 42, 86, CR_SZ_S);
-        n->l_name = mk_label(n->cell, aos_font_small, C_TEXT, "");
-        lv_obj_set_pos(n->l_name, 84, 12);
-        lv_obj_set_width(n->l_name, 84);
-        lv_label_set_long_mode(n->l_name, LV_LABEL_LONG_MODE_DOTS);
-        n->l_sub = mk_label(n->cell, &aos_montserrat_14, C_GOLD, "");
-        lv_obj_set_pos(n->l_sub, 84, 34);
-        lv_obj_set_width(n->l_sub, 84);
-        lv_label_set_long_mode(n->l_sub, LV_LABEL_LONG_MODE_DOTS);
-        n->l_info = mk_label(n->cell, &aos_montserrat_14, C_DIM, "");
-        lv_obj_set_pos(n->l_info, 84, 56);
-        lv_obj_set_width(n->l_info, 84);
-        lv_label_set_long_mode(n->l_info, LV_LABEL_LONG_MODE_WRAP);
-        n->l_zz = mk_label(n->cell, aos_font_small, 0xB8C8FF, "z z");
-        lv_obj_set_pos(n->l_zz, 56, 8);
-        n->l_mid = mk_label(n->cell, aos_font_small, C_DIM, "");
-        lv_obj_set_width(n->l_mid, CELL_W - 12);
-        lv_obj_set_style_text_align(n->l_mid, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_align(n->l_mid, LV_ALIGN_CENTER, 0, 0);
-        n->state = -2;
-    }
 
     a->b_incub = mk_button(p, 16, 364, 216, 44, C_CARD2, incub_cb, a);
     a->i_incub = lv_image_create(a->b_incub);
     lv_obj_remove_flag(a->i_incub, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_pos(a->i_incub, 14, 10);
     a->egg_small_elem = -1;
     a->l_incub = mk_label(a->b_incub, aos_font_small, C_TEXT, "");
     lv_obj_set_pos(a->l_incub, 44, 12);
@@ -629,6 +654,10 @@ static void build_home(cr_app_t *a)
     lv_label_set_long_mode(a->l_incub, LV_LABEL_LONG_MODE_DOTS);
     a->b_best = mk_button(p, 240, 364, 112, 44, C_CARD2, best_cb, a);
     btn_label(a->b_best, aos_font_small, _("Bestiario"));
+
+    a->l_nopak = mk_line(p, aos_font_body, C_RED, 190, 30);
+    lv_label_set_long_mode(a->l_nopak, LV_LABEL_LONG_MODE_WRAP);
+    set_text(a->l_nopak, cr_art_ok() ? "" : _("Falta criaturas.pak en la tarjeta"));
 }
 
 static void refresh_nest(cr_app_t *a, int i)
@@ -637,57 +666,37 @@ static void refresh_nest(cr_app_t *a, int i)
     const cr_game_t *g = &a->g;
     const cr_beast_t *b = &g->nest[i];
     int state = i >= g->open ? -1 : (b->used ? 1 : 0);
-    char buf[64], num[24];
+    char buf[48], num[24];
 
     if (state != 1) {
         set_hidden(n->act.img, true);
-        set_hidden(n->glow, true);
-        set_hidden(n->shadow, true);
-        set_hidden(n->l_zz, true);
-        set_text(n->l_name, "");
-        set_text(n->l_sub, "");
-        set_text(n->l_info, "");
-        set_hidden(n->l_mid, false);
-        lv_obj_set_style_bg_grad_dir(n->cell, LV_GRAD_DIR_NONE, 0);
+        set_hidden(n->zz, true);
         if (state == 0) {
-            set_bg(n->cell, C_CARD);
-            set_color(n->l_mid, C_DIM);
-            set_text(n->l_mid, _("Nido libre"));
+            set_text(n->chip_l, _("Libre"));
+            set_color(n->chip_l, C_DIM);
+            set_hidden(n->chip, false);
         } else if (i == g->open) {
-            set_bg(n->cell, 0x121016);
             cr_fmt_num(cr_nest_cost(g), num, sizeof num);
-            snprintf(buf, sizeof buf, _("Nido nuevo\n%s"), num);
-            set_color(n->l_mid, g->essence >= cr_nest_cost(g) ? C_GOLD : 0x6A6478);
-            set_text(n->l_mid, buf);
+            snprintf(buf, sizeof buf, _("Abrir %s"), num);
+            set_text(n->chip_l, buf);
+            set_color(n->chip_l, g->essence >= cr_nest_cost(g) ? C_GOLD : 0x8A8498);
+            set_hidden(n->chip, false);
         } else {
-            set_bg(n->cell, 0x0C0B10);
-            set_color(n->l_mid, 0x4A4656);
-            set_text(n->l_mid, _("Cerrado"));
+            set_hidden(n->chip, true);
         }
+        lv_obj_update_layout(n->chip_l);
+        lv_obj_set_width(n->chip, lv_obj_get_width(n->chip_l) + 20);
+        lv_obj_set_x(n->chip, n->x - lv_obj_get_width(n->chip) / 2);
         n->state = (int8_t)state;
         return;
     }
-    set_hidden(n->l_mid, true);
-    if (n->state != 1 || n->act.body != b->body || n->act.elem != b->elem) {
-        set_bg(n->cell, cr_elem_tint(b->elem, 1, 22));
-        lv_obj_set_style_bg_grad_color(n->cell, lv_color_hex(cr_elem_tint(b->elem, 0, 10)), 0);
-        lv_obj_set_style_bg_grad_dir(n->cell, LV_GRAD_DIR_VER, 0);
-        lv_obj_set_style_bg_color(n->glow, lv_color_hex(CR_PAL_RGB[b->elem][3]), 0);
-    }
     n->state = 1;
-    bool rare = cr_is_rare(b);
-    set_hidden(n->glow, !rare);
-    set_hidden(n->shadow, false);
     n->act.sleeping = b->rest_until > now_s(a);
     actor_set(a, &n->act, b);
-    set_hidden(n->l_zz, !n->act.sleeping);
-    set_text(n->l_name, cr_species_name(b->body));
-    cr_elem_name(b->body, b->elem, buf, sizeof buf);
-    set_text(n->l_sub, buf);
-    cr_fmt_num(cr_beast_rate(b), num, sizeof num);
-    snprintf(buf, sizeof buf, _("Nivel %d\n%s/h"), b->level, num);
-    set_text(n->l_info, buf);
-    lv_obj_set_y(n->l_info, rare ? 54 : 36);
+    set_hidden(n->zz, !n->act.sleeping);
+    /* a creature needs no chip: its page has the numbers, and a chip would
+     * cover the one standing in front */
+    set_hidden(n->chip, true);
 }
 
 static void refresh_header(cr_app_t *a)
@@ -707,12 +716,12 @@ static void refresh_incub_button(cr_app_t *a)
     if (g->egg_on) {
         if (a->egg_small_elem != g->egg_elem) {
             lv_image_set_src(a->i_incub, NULL);
-            cr_img_free(&a->egg_small);
-            if (cr_img_alloc(&a->egg_small, cr_egg_w(CR_EGG_1), cr_egg_h(CR_EGG_1), true)) {
-                cr_paint_egg(&a->egg_small, 0, 0, CR_EGG_1, g->egg_elem, 0, 0);
+            cr_pic_free(&a->egg_small);
+            if (cr_pic_egg(&a->egg_small, g->egg_elem, CR_SIZE_S, 0, 0)) {
+                lv_image_set_src(a->i_incub, &a->egg_small.img.dsc);
+                lv_obj_set_pos(a->i_incub, 26 - a->egg_small.ax, 36 - a->egg_small.ay);
             }
             a->egg_small_elem = (int8_t)g->egg_elem;
-            lv_image_set_src(a->i_incub, &a->egg_small.dsc);
         }
         set_hidden(a->i_incub, false);
         int32_t left = g->egg_ready - now_s(a);
@@ -744,17 +753,18 @@ static void up_cb(lv_event_t *e)
     if (!c) {
         return;
     }
-    bool was_adult = cr_is_adult(b);
+    int stage = cr_stage(b);
     if (!cr_upgrade(&a->g, a->sel)) {
         toast_short(c - a->g.essence);
         return;
     }
     beep_ok();
-    if (!was_adult && cr_is_adult(b)) {
+    if (cr_stage(b) != stage) {
         char n[48], m[96];
         cr_beast_name(b->body, b->elem, n, sizeof n);
-        snprintf(m, sizeof m, _("¡%s ya es adulta!"), n);
+        snprintf(m, sizeof m, _("¡%s evolucionó!"), n);
         aos_ui_toast(m, 2000);
+        aos_hal_beep(1319, 80);
     }
     a->dirty = true;
     save(a);
@@ -792,15 +802,14 @@ static void free_cb(lv_event_t *e)
 static void build_beast(cr_app_t *a)
 {
     lv_obj_t *p = a->page[SCR_BEAST];
-    a->b_title = mk_line(p, aos_font_title, C_TEXT, 16, 30);
-    lv_label_set_long_mode(a->b_title, LV_LABEL_LONG_MODE_DOTS);
-    a->b_sub = mk_line(p, aos_font_body, C_GOLD, 50, 30);
-    a->b_hab = mk_box(p, 24, 80, 320, 160, C_CARD, 28);
+    a->b_hab = mk_box(p, 24, 76, 320, 170, C_CARD, 28);
     lv_obj_set_style_bg_grad_dir(a->b_hab, LV_GRAD_DIR_VER, 0);
-    lv_obj_t *sh = mk_box(a->b_hab, 110, 140, 100, 12, 0x000000, LV_RADIUS_CIRCLE);
-    lv_obj_set_style_bg_opa(sh, LV_OPA_40, 0);
-    actor_init(&a->b_act, a->b_hab, 160, 150, CR_SZ_L);
-    a->b_lvl = mk_line(p, aos_font_body, C_TEXT, 248, 24);
+    /* on the page, not in the panel: a big one may stand out of it */
+    actor_init(&a->b_act, p, 184, 232, true);
+    a->b_title = mk_line(p, aos_font_title, C_TEXT, 10, 30);
+    lv_label_set_long_mode(a->b_title, LV_LABEL_LONG_MODE_DOTS);
+    a->b_sub = mk_line(p, aos_font_body, C_GOLD, 44, 30);
+    a->b_lvl = mk_line(p, aos_font_body, C_TEXT, 250, 24);
     a->b_rate = mk_line(p, aos_font_small, C_DIM, 274, 24);
 
     a->b_up = mk_button(p, 24, 300, 320, 52, C_GREEN, up_cb, a);
@@ -837,8 +846,8 @@ static void refresh_beast(cr_app_t *a)
     int32_t now = now_s(a);
     a->b_act.sleeping = b->rest_until > now;
     actor_set(a, &a->b_act, b);
-    snprintf(buf, sizeof buf, cr_is_adult(b) ? _("Nivel %d de %d · adulta") :
-             _("Nivel %d de %d · cría"), b->level, CR_LVL_MAX);
+    static const char *const STAGE[4] = { N_("cría"), N_("joven"), N_("adulta"), N_("ascendida") };
+    snprintf(buf, sizeof buf, _("Nivel %d de %d · %s"), b->level, CR_LVL_MAX, _(STAGE[cr_stage(b)]));
     set_text(a->b_lvl, buf);
     cr_fmt_num(cr_beast_rate(b), num, sizeof num);
     snprintf(buf, sizeof buf, _("Da %s de esencia por hora"), num);
@@ -863,8 +872,9 @@ static void refresh_beast(cr_app_t *a)
     if (resting) {
         cr_fmt_dur(b->rest_until - now, num, sizeof num);
         snprintf(buf, sizeof buf, _("Descansa %s"), num);
-    } else if (!cr_is_adult(b)) {
-        snprintf(buf, sizeof buf, "%s", _("Cruza desde el nivel 5"));
+    } else if (cr_stage(b) < 3) {
+        static const int NEXT[3] = { 3, CR_ADULT_LVL, 8 };
+        snprintf(buf, sizeof buf, _("Evoluciona en el nivel %d"), NEXT[cr_stage(b)]);
     } else {
         buf[0] = '\0';
     }
@@ -941,7 +951,6 @@ static void build_pick(cr_app_t *a)
         lv_obj_set_style_radius(r, 18, 0);
         a->k_img[i] = lv_image_create(r);
         lv_obj_remove_flag(a->k_img[i], LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_set_pos(a->k_img[i], 10, 6);
         a->k_name[i] = mk_label(r, aos_font_small, C_TEXT, "");
         lv_obj_set_pos(a->k_name[i], 76, 8);
         lv_obj_set_width(a->k_name[i], 232);
@@ -972,11 +981,11 @@ static void refresh_pick(cr_app_t *a)
             }
             a->pick_for[k] = i;
             lv_image_set_src(a->k_img[k], NULL);
-            cr_img_free(&a->k_pic[k]);
-            if (cr_img_alloc(&a->k_pic[k], 48, 48, true)) {
-                cr_paint_beast(&a->k_pic[k], 0, 0, CR_SZ_S, o->body, o->elem, false, CR_LOOK_IDLE, false);
+            cr_pic_free(&a->k_pic[k]);
+            if (cr_pic_thumb(&a->k_pic[k], o->body, o->elem, CR_PAINT_NOSHADOW, 0)) {
+                lv_image_set_src(a->k_img[k], &a->k_pic[k].img.dsc);
+                lv_obj_set_pos(a->k_img[k], 36 - a->k_pic[k].ax, 54 - a->k_pic[k].ay);
             }
-            lv_image_set_src(a->k_img[k], &a->k_pic[k].dsc);
             cr_beast_name(o->body, o->elem, n, sizeof n);
             set_text(a->k_name[k], n);
             cr_beast_name(me->body, o->elem, n, sizeof n);
@@ -1041,7 +1050,6 @@ static void build_incub(cr_app_t *a)
     lv_obj_set_style_bg_opa(glow, LV_OPA_10, 0);
     a->n_egg = lv_image_create(a->n_eggv);
     lv_obj_remove_flag(a->n_egg, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_pos(a->n_egg, 144, 32);
     a->n_eggelem = -1;
     a->n_name = mk_line(a->n_eggv, aos_font_body, C_TEXT, 162, 30);
     a->n_time = mk_line(a->n_eggv, aos_font_huge, C_GOLD, 194, 30);
@@ -1061,7 +1069,6 @@ static void build_incub(cr_app_t *a)
         lv_obj_set_style_radius(r, 18, 0);
         a->n_rimg[s] = lv_image_create(r);
         lv_obj_remove_flag(a->n_rimg[s], LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_set_pos(a->n_rimg[s], 14, 8);
         a->n_rname[s] = mk_label(r, aos_font_body, C_TEXT, "");
         lv_obj_set_pos(a->n_rname[s], 68, 8);
         a->n_rinfo[s] = mk_label(r, &aos_montserrat_14, C_DIM, "");
@@ -1084,11 +1091,11 @@ static void refresh_incub(cr_app_t *a)
         set_text(a->n_title, _("Incubadora"));
         if (a->n_eggelem != g->egg_elem) {
             lv_image_set_src(a->n_egg, NULL);
-            cr_img_free(&a->n_eggimg);
-            if (cr_img_alloc(&a->n_eggimg, cr_egg_w(CR_EGG_4), cr_egg_h(CR_EGG_4), true)) {
-                cr_paint_egg(&a->n_eggimg, 0, 0, CR_EGG_4, g->egg_elem, 0, 0);
+            cr_pic_free(&a->n_eggimg);
+            if (cr_pic_egg(&a->n_eggimg, g->egg_elem, CR_SIZE_L, 0, 0)) {
+                lv_image_set_src(a->n_egg, &a->n_eggimg.img.dsc);
+                lv_obj_set_pos(a->n_egg, 184 - a->n_eggimg.ax, 138 - a->n_eggimg.ay);
             }
-            lv_image_set_src(a->n_egg, &a->n_eggimg.dsc);
             a->n_eggelem = (int8_t)g->egg_elem;
         }
         cr_beast_name(g->egg_body, g->egg_elem, n, sizeof n);
@@ -1128,12 +1135,12 @@ static void refresh_incub(cr_app_t *a)
         int state = open ? 1 : 0;
         if (a->n_rstate[s] != state) {
             lv_image_set_src(a->n_rimg[s], NULL);
-            cr_img_free(&a->n_rpic[s]);
-            if (cr_img_alloc(&a->n_rpic[s], cr_egg_w(CR_EGG_2), cr_egg_h(CR_EGG_2), true)) {
-                cr_paint_egg(&a->n_rpic[s], 0, 0, CR_EGG_2, s, open ? 0 : CR_PAINT_DARK,
-                             cr_rgb565(0x2A2834));
+            cr_pic_free(&a->n_rpic[s]);
+            if (cr_pic_egg(&a->n_rpic[s], s, CR_SIZE_M, open ? 0 : CR_PAINT_DARK,
+                           cr_rgb565(0x2A2834))) {
+                lv_image_set_src(a->n_rimg[s], &a->n_rpic[s].img.dsc);
+                lv_obj_set_pos(a->n_rimg[s], 34 - a->n_rpic[s].ax, 56 - a->n_rpic[s].ay);
             }
-            lv_image_set_src(a->n_rimg[s], &a->n_rpic[s].dsc);
             a->n_rstate[s] = (int8_t)state;
         }
         if (open) {
@@ -1179,13 +1186,14 @@ static void best_paint(cr_app_t *a)
             }
         }
     }
+    /* each thumbnail stands on the bottom of its cell, centred */
     for (int r = 0; r < 10; r++) {
         for (int c = 0; c < 10; c++) {
+            int x = c * BEST_CELL + BEST_CELL / 2, y = r * BEST_CELL + BEST_CELL - 3;
             if (cr_seen(g, r, c)) {
-                cr_paint_beast_half(im, c * BEST_CELL, r * BEST_CELL, r, c, 0, 0);
+                cr_paint_thumb(im, x, y, r, c, CR_PAINT_NOSHADOW, 0);
             } else {
-                cr_paint_beast_half(im, c * BEST_CELL, r * BEST_CELL, r, c, CR_PAINT_DARK,
-                                    cr_rgb565(0x34303F));
+                cr_paint_thumb(im, x, y, r, c, CR_PAINT_DARK, cr_rgb565(0x34303F));
             }
         }
     }
@@ -1368,26 +1376,23 @@ static void build_card(cr_app_t *a)
 }
 
 /* paint the card's picture: a creature, an egg or the essence */
-static void ov_picture(cr_app_t *a, int what, int body, int elem, bool adult)
+/* the card's picture: a creature (in its stage), an egg or the essence */
+static void ov_picture(cr_app_t *a, int what, int body, int elem, int stage)
 {
     lv_image_set_src(a->ov_img, NULL);
-    cr_img_free(&a->ov_pic);
+    cr_pic_free(&a->ov_pic);
+    bool ok;
     if (what == 0) {
-        int w = cr_beast_px(adult, CR_SZ_L);
-        if (cr_img_alloc(&a->ov_pic, w, w, true)) {
-            cr_paint_beast(&a->ov_pic, 0, 0, CR_SZ_L, body, elem, adult, CR_LOOK_IDLE, false);
-        }
+        /* the big frames of the small stages, the nests' of the big ones */
+        ok = cr_pic_beast(&a->ov_pic, body, elem, stage, 0, stage < 2, 0);
     } else if (what == 1) {
-        if (cr_img_alloc(&a->ov_pic, cr_egg_w(CR_EGG_4), cr_egg_h(CR_EGG_4), true)) {
-            cr_paint_egg(&a->ov_pic, 0, 0, CR_EGG_4, elem, 0, 0);
-        }
+        ok = cr_pic_egg(&a->ov_pic, elem, CR_SIZE_L, 0, 0);
     } else {
-        int w = cr_ess_w(CR_ESS_70);
-        if (cr_img_alloc(&a->ov_pic, w, w, true)) {
-            cr_paint_ess(&a->ov_pic, 0, 0, CR_ESS_70, 3, 0, 0);
-        }
+        ok = cr_pic_ess(&a->ov_pic, CR_SIZE_L);
     }
-    lv_image_set_src(a->ov_img, &a->ov_pic.dsc);
+    if (ok) {
+        lv_image_set_src(a->ov_img, &a->ov_pic.img.dsc);
+    }
 }
 
 static void card_set(cr_app_t *a, const char *title, const char *text, const char *btn,
@@ -1415,7 +1420,7 @@ static void card(cr_app_t *a, int kind, int arg)
     switch (kind) {
     case OV_AWAY: {
         const cr_away_t *r = &s_last_away;
-        ov_picture(a, 2, 0, 0, false);
+        ov_picture(a, 2, 0, 0, 0);
         cr_fmt_dur(r->away_s, d, sizeof d);
         cr_fmt_num(r->gained, n, sizeof n);
         int len = snprintf(x, sizeof x, _("Pasaron %s. El santuario juntó %s de esencia."), d, n);
@@ -1434,7 +1439,7 @@ static void card(cr_app_t *a, int kind, int arg)
     }
     case OV_HATCH: {
         const cr_beast_t *b = &g->nest[arg];
-        ov_picture(a, 0, b->body, b->elem, false);
+        ov_picture(a, 0, b->body, b->elem, 0);
         cr_beast_name(b->body, b->elem, n, sizeof n);
         snprintf(t, sizeof t, _("¡Nació tu %s!"), n);
         x[0] = '\0';
@@ -1457,7 +1462,7 @@ static void card(cr_app_t *a, int kind, int arg)
         break;
     }
     case OV_NEST:
-        ov_picture(a, 2, 0, 0, false);
+        ov_picture(a, 2, 0, 0, 0);
         cr_fmt_num(cr_nest_cost(g), n, sizeof n);
         snprintf(x, sizeof x, _("Cuesta %s de esencia."), n);
         card_set(a, _("¿Abrir un nido?"), x, _("Abrir"), g->essence >= cr_nest_cost(g) ?
@@ -1465,7 +1470,7 @@ static void card(cr_app_t *a, int kind, int arg)
         break;
     case OV_RELEASE: {
         const cr_beast_t *b = &g->nest[arg];
-        ov_picture(a, 0, b->body, b->elem, false);
+        ov_picture(a, 0, b->body, b->elem, cr_stage(b));
         cr_beast_name(b->body, b->elem, n, sizeof n);
         snprintf(t, sizeof t, _("¿Liberar %s?"), n);
         cr_fmt_num(cr_release_value(b), m, sizeof m);
@@ -1475,7 +1480,7 @@ static void card(cr_app_t *a, int kind, int arg)
     }
     case OV_CROSS: {
         const cr_beast_t *me = &g->nest[a->sel], *o = &g->nest[arg];
-        ov_picture(a, 1, 0, o->elem, false);
+        ov_picture(a, 1, 0, o->elem, 0);
         cr_beast_name(me->body, o->elem, n, sizeof n);
         snprintf(t, sizeof t, _("Huevo de %s"), n);
         cr_fmt_num(cr_cross_cost(me, o), m, sizeof m);
@@ -1488,7 +1493,7 @@ static void card(cr_app_t *a, int kind, int arg)
     case OV_RESULT: {
         const cr_beast_t *b = &g->nest[a->sel];
         const cr_mini_result_t *r = &s_last_game;
-        ov_picture(a, 0, b->body, b->elem, cr_is_adult(b));
+        ov_picture(a, 0, b->body, b->elem, cr_stage(b));
         cr_fmt_num(cr_reward(g, r->tenths), n, sizeof n);
         if (a->mini_mode == CR_MINI_DUEL) {
             snprintf(t, sizeof t, "%s", r->won ? _("¡Victoria!") : _("Esta vez no"));
@@ -1709,8 +1714,9 @@ static void tick_cb(lv_timer_t *tm)
         uint32_t period = left < 60 ? 1200 : 4000;
         uint32_t ph = t % period;
         int dx = ph < 500 ? ((ph / 125) % 2 ? 3 : -3) : 0;
-        if (lv_obj_get_x(a->n_egg) != 144 + dx) {
-            lv_obj_set_x(a->n_egg, 144 + dx);
+        int x0 = 184 - a->n_eggimg.ax;
+        if (a->n_eggimg.img.buf && lv_obj_get_x(a->n_egg) != x0 + dx) {
+            lv_obj_set_x(a->n_egg, x0 + dx);
         }
     }
 }
@@ -1787,6 +1793,9 @@ static void *criaturas_create(aos_app_t *self, lv_obj_t *root)
     }
     a->pending_hatch = -1;
     a->time_ok = aos_hal_time_is_valid();
+    if (!cr_art_init()) {
+        aos_hal_log("criaturas", "criaturas.pak is missing or unreadable");
+    }
     a->base_ms = ms_now();
 
     bool fresh = env_int("CRIATURAS_NEW") == 1;
@@ -1887,17 +1896,18 @@ static void criaturas_destroy(aos_app_t *self, void *inst)
     }
     actor_free(&a->b_act);
     for (int i = 0; i < PICK_N; i++) {
-        cr_img_free(&a->k_pic[i]);
+        cr_pic_free(&a->k_pic[i]);
     }
     for (int s = 0; s < SHOP_N; s++) {
-        cr_img_free(&a->n_rpic[s]);
+        cr_pic_free(&a->n_rpic[s]);
     }
-    cr_img_free(&a->ess_icon);
-    cr_img_free(&a->ess_small);
-    cr_img_free(&a->egg_small);
-    cr_img_free(&a->n_eggimg);
+    cr_pic_free(&a->ess_icon);
+    cr_pic_free(&a->island);
+    cr_pic_free(&a->egg_small);
+    cr_pic_free(&a->n_eggimg);
     cr_img_free(&a->s_pic);
-    cr_img_free(&a->ov_pic);
+    cr_pic_free(&a->ov_pic);
+    cr_art_done();
     free(a);
 }
 

@@ -1,25 +1,85 @@
 /*
- * Criaturas - painting the palette maps into images.
+ * Criaturas - painting the pack's frames into images.
  */
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC optimize("O2")
+#endif
 #include "cr_art.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "cr_pak.h"
 
 /* LVGL's image cache indexes by the descriptor's pointer: a repainted or
  * freed buffer must be dropped from it (apps/clima, wx_art.c). */
 extern void lv_image_cache_drop(const void *src);
 
-/* The order gen_art.py writes them in. */
-#define MAP_BEAST(sz, adult, sp, f) ((((sz) * 2 + (adult)) * CR_SPECIES + (sp)) * 2 + (f))
-#define MAP_EGG(i)                  (4 * CR_SPECIES * 2 + (i))
-#define MAP_ESS(i)                  (4 * CR_SPECIES * 2 + 3 + (i))
+static const char *const SP[CR_SPECIES] = {
+    "fenix", "dragon", "kitsune", "grifo", "unicornio", "kraken", "hidra", "manticora",
+    "basilisco", "yeti",
+};
 
-#define I_GLINT 29
+static uint8_t s_pal[CR_SPECIES][16][3];
+static int16_t s_nest[6][2];
+static bool    s_ok;
+
+#define ID_BODY  1
+#define ID_PUPIL 6
+#define ID_CATCH 7
+#define SHADOW_OPA 150         /* of 255, at the darkest */
+
+bool cr_art_init(void)
+{
+    s_ok = false;
+    if (!cr_pak_open()) {
+        return false;
+    }
+    cr_spr_t b;
+    if (!cr_pak_load("pal", &b) || b.len < sizeof s_pal) {
+        cr_spr_free(&b);
+        cr_pak_close();
+        return false;
+    }
+    memcpy(s_pal, b.px, sizeof s_pal);
+    cr_spr_free(&b);
+    if (cr_pak_load("nests", &b) && b.len >= 24) {
+        for (int i = 0; i < 6; i++) {
+            s_nest[i][0] = (int16_t)(b.px[i * 4] | (b.px[i * 4 + 1] << 8));
+            s_nest[i][1] = (int16_t)(b.px[i * 4 + 2] | (b.px[i * 4 + 3] << 8));
+        }
+    }
+    cr_spr_free(&b);
+    s_ok = true;
+    return true;
+}
+
+void cr_art_done(void)
+{
+    cr_pak_close();
+    s_ok = false;
+}
+
+bool cr_art_ok(void)
+{
+    return s_ok;
+}
+
+void cr_art_nest(int i, int *x, int *y)
+{
+    if (i < 0 || i > 5) {
+        i = 0;
+    }
+    *x = s_nest[i][0];
+    *y = s_nest[i][1];
+}
 
 bool cr_img_alloc(cr_img_t *im, int w, int h, bool alpha)
 {
     memset(im, 0, sizeof *im);
+    if (w < 1) w = 1;
+    if (h < 1) h = 1;
     size_t bytes = (size_t)w * (size_t)h * (alpha ? 3u : 2u);
     im->buf = malloc(bytes);                        /* > 1 KB: PSRAM */
     if (!im->buf) {
@@ -48,24 +108,10 @@ void cr_img_free(cr_img_t *im)
     memset(im, 0, sizeof *im);
 }
 
-int cr_beast_px(bool adult, int sz)
+void cr_pic_free(cr_pic_t *p)
 {
-    return CR_MAPS[MAP_BEAST(sz ? 1 : 0, adult ? 1 : 0, 0, 0)].w;
-}
-
-int cr_egg_w(int i)
-{
-    return CR_MAPS[MAP_EGG(i)].w;
-}
-
-int cr_egg_h(int i)
-{
-    return CR_MAPS[MAP_EGG(i)].h;
-}
-
-int cr_ess_w(int i)
-{
-    return CR_MAPS[MAP_ESS(i)].w;
+    cr_img_free(&p->img);
+    p->ax = p->ay = 0;
 }
 
 static uint16_t blend565(uint16_t bg, uint16_t fg, unsigned a)   /* a 0..255 */
@@ -76,25 +122,6 @@ static uint16_t blend565(uint16_t bg, uint16_t fg, unsigned a)   /* a 0..255 */
     unsigned g = (fgg * a + bgg * (255 - a)) / 255;
     unsigned b = (fb * a + bb * (255 - a)) / 255;
     return (uint16_t)((r << 11) | (g << 5) | b);
-}
-
-/* one pixel of a map: colour and alpha 0..255 (0: nothing) */
-static inline unsigned px_of(uint8_t v, const uint16_t *pal, unsigned flags, uint16_t shade,
-                             uint16_t *c)
-{
-    unsigned al = v >> 5, i = v & 31u;
-    if (!al) {
-        return 0;
-    }
-    if (flags & CR_PAINT_DARK) {
-        *c = shade;
-    } else {
-        if ((flags & CR_PAINT_BLINK) && i >= I_GLINT) {
-            i = 3;                                  /* the lid: body, step 2 */
-        }
-        *c = pal[i];
-    }
-    return al * 255u / 7u;
 }
 
 static void put(cr_img_t *im, int x, int y, uint16_t c, unsigned a)
@@ -119,102 +146,168 @@ static void put(cr_img_t *im, int x, int y, uint16_t c, unsigned a)
     }
 }
 
-static void paint_map(cr_img_t *im, int map, int x, int y, const uint16_t *pal, unsigned flags,
-                      uint16_t shade)
+/* paint a loaded frame with its anchor at (x, y) */
+static void paint(cr_img_t *im, const cr_spr_t *s, int x, int y, int elem, unsigned flags,
+                  uint16_t shade)
 {
-    if (!im->buf) {
+    if (!im->buf || !s->px) {
         return;
     }
-    const cr_map_t *m = &CR_MAPS[map];
-    const uint8_t *p = CR_RLE + m->off;
-    int w = m->w, n = w * m->h, i = 0;
     bool mirror = flags & CR_PAINT_MIRROR;
-    while (i < n) {
-        int run = *p++;
-        uint8_t v = *p++;
-        uint16_t c = 0;
-        unsigned a = px_of(v, pal, flags, shade, &c);
-        if (a) {
-            for (int k = 0; k < run; k++) {
-                int mx = (i + k) % w, my = (i + k) / w;
-                put(im, x + (mirror ? w - 1 - mx : mx), y + my, c, a);
-            }
-        }
-        i += run;
-    }
-    lv_image_cache_drop(&im->dsc);
-}
-
-void cr_paint_beast(cr_img_t *im, int x, int y, int sz, int body, int elem, bool adult,
-                    int look, bool mirror)
-{
-    if (body < 0 || body >= CR_SPECIES || elem < 0 || elem >= CR_SPECIES) {
-        return;
-    }
-    int f = look == CR_LOOK_ACTION ? 1 : 0;
-    unsigned fl = (look == CR_LOOK_BLINK ? CR_PAINT_BLINK : 0u) | (mirror ? CR_PAINT_MIRROR : 0u);
-    paint_map(im, MAP_BEAST(sz ? 1 : 0, adult ? 1 : 0, body, f), x, y, CR_PAL[elem], fl, 0);
-}
-
-void cr_paint_egg(cr_img_t *im, int x, int y, int which, int elem, unsigned flags,
-                  uint16_t shade)
-{
-    if (elem < 0 || elem >= CR_SPECIES || which < 0 || which > 2) {
-        return;
-    }
-    paint_map(im, MAP_EGG(which), x, y, CR_PAL[elem], flags, shade);
-}
-
-void cr_paint_ess(cr_img_t *im, int x, int y, int which, int elem, unsigned flags,
-                  uint16_t shade)
-{
-    if (elem < 0 || elem >= CR_SPECIES || which < 0 || which > 2) {
-        return;
-    }
-    paint_map(im, MAP_ESS(which), x, y, CR_PAL[elem], flags, shade);
-}
-
-void cr_paint_beast_half(cr_img_t *im, int x, int y, int body, int elem, unsigned flags,
-                         uint16_t shade)
-{
-    if (body < 0 || body >= CR_SPECIES || elem < 0 || elem >= CR_SPECIES || !im->buf) {
-        return;
-    }
-    const cr_map_t *m = &CR_MAPS[MAP_BEAST(0, 1, body, 0)];
-    int w = m->w, h = m->h, n = w * h;
-    uint8_t *raw = malloc((size_t)n);              /* 4 KB: PSRAM */
-    if (!raw) {
-        return;
-    }
-    const uint8_t *p = CR_RLE + m->off;
-    for (int i = 0; i < n;) {
-        int run = *p++;
-        uint8_t v = *p++;
-        memset(raw + i, v, (size_t)(i + run <= n ? run : n - i));
-        i += run;
-    }
-    const uint16_t *pal = CR_PAL[elem];
-    for (int by = 0; by < h / 2; by++) {
-        for (int bx = 0; bx < w / 2; bx++) {
-            unsigned r = 0, g = 0, b = 0, at = 0;
-            for (int k = 0; k < 4; k++) {
-                uint8_t v = raw[(by * 2 + (k >> 1)) * w + bx * 2 + (k & 1)];
-                uint16_t c;
-                unsigned a = px_of(v, pal, flags, shade, &c);
-                r += (c >> 11) * a;
-                g += ((c >> 5) & 63) * a;
-                b += (c & 31) * a;
-                at += a;
-            }
-            if (!at) {
+    int ox = x - (mirror ? s->w - s->ax : s->ax), oy = y - s->ay;
+    const uint8_t (*pal)[3] = s_pal[elem < 0 || elem >= CR_SPECIES ? 0 : elem];
+    for (int sy = 0; sy < s->h; sy++) {
+        for (int sx = 0; sx < s->w; sx++) {
+            int dx = ox + (mirror ? s->w - 1 - sx : sx), dy = oy + sy;
+            if (s->type == CR_PAK_RGBA) {
+                const uint8_t *p = s->px + ((size_t)sy * s->w + sx) * 3;
+                if (p[2]) {
+                    put(im, dx, dy, (flags & CR_PAINT_DARK) ? shade : (uint16_t)(p[0] | (p[1] << 8)),
+                        p[2]);
+                }
                 continue;
             }
-            uint16_t c = (uint16_t)(((r / at) << 11) | ((g / at) << 5) | (b / at));
-            put(im, x + bx, y + by, c, at / 4);
+            const uint8_t *p = s->px + ((size_t)sy * s->w + sx) * 2;
+            unsigned a4 = p[1] & 15, id = p[1] >> 4;
+            if (!a4) {
+                continue;
+            }
+            if (id == 0) {                                   /* the shadow */
+                if (!(flags & (CR_PAINT_NOSHADOW | CR_PAINT_DARK))) {
+                    put(im, dx, dy, 0, a4 * SHADOW_OPA / 15);
+                }
+                continue;
+            }
+            uint16_t c;
+            if (flags & CR_PAINT_DARK) {
+                c = shade;
+            } else {
+                if ((flags & CR_PAINT_BLINK) && (id == ID_PUPIL || id == ID_CATCH)) {
+                    id = ID_BODY;
+                }
+                unsigned l = p[0];
+                unsigned r = pal[id][0] * l / 196, g = pal[id][1] * l / 196, b = pal[id][2] * l / 196;
+                if (r > 255) r = 255;
+                if (g > 255) g = 255;
+                if (b > 255) b = 255;
+                c = (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+            }
+            put(im, dx, dy, c, a4 * 17);
         }
     }
-    free(raw);
     lv_image_cache_drop(&im->dsc);
+}
+
+/* load `name` and paint it into a fresh picture of its own size */
+static bool pic(cr_pic_t *p, const char *name, int elem, unsigned flags, uint16_t shade)
+{
+    memset(p, 0, sizeof *p);
+    cr_spr_t s;
+    if (!s_ok || !cr_pak_load(name, &s)) {
+        return false;
+    }
+    bool ok = cr_img_alloc(&p->img, s.w, s.h, true);
+    if (ok) {
+        p->ax = (flags & CR_PAINT_MIRROR) ? s.w - s.ax : s.ax;
+        p->ay = s.ay;
+        paint(&p->img, &s, p->ax, p->ay, elem, flags, shade);
+    }
+    cr_spr_free(&s);
+    return ok;
+}
+
+bool cr_pic_beast(cr_pic_t *p, int body, int elem, int stage, int frame, bool large,
+                  unsigned flags)
+{
+    char n[32];
+    if (body < 0 || body >= CR_SPECIES) {
+        memset(p, 0, sizeof *p);
+        return false;
+    }
+    snprintf(n, sizeof n, "%s_%d_%d%s", SP[body], stage & 3, frame & 3, large ? "L" : "");
+    return pic(p, n, elem, flags, 0);
+}
+
+bool cr_pic_thumb(cr_pic_t *p, int body, int elem, unsigned flags, uint16_t shade)
+{
+    char n[32];
+    if (body < 0 || body >= CR_SPECIES) {
+        memset(p, 0, sizeof *p);
+        return false;
+    }
+    snprintf(n, sizeof n, "%s_T", SP[body]);
+    return pic(p, n, elem, flags, shade);
+}
+
+bool cr_pic_egg(cr_pic_t *p, int elem, int size, unsigned flags, uint16_t shade)
+{
+    static const char *const N[] = { "egg_S", "egg_M", "egg_L" };
+    return pic(p, N[size < 0 || size > 2 ? 1 : size], elem, flags | CR_PAINT_NOSHADOW, shade);
+}
+
+bool cr_pic_ess(cr_pic_t *p, int size)
+{
+    return cr_pic_ess_ex(p, size, 0, 0);
+}
+
+bool cr_pic_ess_ex(cr_pic_t *p, int size, unsigned flags, uint16_t shade)
+{
+    static const char *const N[] = { "ess_S", "ess_M", "ess_L" };
+    return pic(p, N[size < 0 || size > 2 ? 1 : size], 0, flags, shade);
+}
+
+bool cr_beast_box(int body, int stage, int frame, bool large, int *ax, int *ay, int *w, int *h)
+{
+    char n[32];
+    cr_spr_t s;
+    if (!s_ok || body < 0 || body >= CR_SPECIES) {
+        return false;
+    }
+    snprintf(n, sizeof n, "%s_%d_%d%s", SP[body], stage & 3, frame & 3, large ? "L" : "");
+    if (!cr_pak_load(n, &s)) {
+        return false;
+    }
+    *ax = s.ax;
+    *ay = s.ay;
+    *w = s.w;
+    *h = s.h;
+    cr_spr_free(&s);
+    return true;
+}
+
+void cr_paint_beast(cr_img_t *im, int x, int y, int body, int elem, int stage, int frame,
+                    bool large, unsigned flags)
+{
+    char n[32];
+    cr_spr_t s;
+    if (!s_ok || body < 0 || body >= CR_SPECIES) {
+        return;
+    }
+    snprintf(n, sizeof n, "%s_%d_%d%s", SP[body], stage & 3, frame & 3, large ? "L" : "");
+    if (cr_pak_load(n, &s)) {
+        paint(im, &s, x, y, elem, flags, 0);
+        cr_spr_free(&s);
+    }
+}
+
+bool cr_pic_island(cr_pic_t *p)
+{
+    return pic(p, "island", 0, 0, 0);
+}
+
+void cr_paint_thumb(cr_img_t *im, int x, int y, int body, int elem, unsigned flags,
+                    uint16_t shade)
+{
+    char n[32];
+    cr_spr_t s;
+    if (!s_ok || body < 0 || body >= CR_SPECIES) {
+        return;
+    }
+    snprintf(n, sizeof n, "%s_T", SP[body]);
+    if (cr_pak_load(n, &s)) {
+        paint(im, &s, x, y, elem, flags, shade);
+        cr_spr_free(&s);
+    }
 }
 
 uint16_t cr_rgb565(uint32_t rgb)
@@ -228,9 +321,8 @@ uint32_t cr_elem_tint(int elem, int slot, int pct)
     if (elem < 0 || elem >= CR_SPECIES) {
         elem = 0;
     }
-    uint32_t c = CR_PAL_RGB[elem][slot & 3];
-    uint32_t r = ((c >> 16) & 0xFF) * (uint32_t)pct / 100;
-    uint32_t g = ((c >> 8) & 0xFF) * (uint32_t)pct / 100;
-    uint32_t b = (c & 0xFF) * (uint32_t)pct / 100;
+    static const uint8_t ID[4] = { 1, 2, 3, 4 };
+    const uint8_t *c = s_pal[elem][ID[slot & 3]];
+    uint32_t r = c[0] * (uint32_t)pct / 100, g = c[1] * (uint32_t)pct / 100, b = c[2] * (uint32_t)pct / 100;
     return (r << 16) | (g << 8) | b;
 }

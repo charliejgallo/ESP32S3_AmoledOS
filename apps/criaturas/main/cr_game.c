@@ -66,6 +66,11 @@ bool cr_is_rare(const cr_beast_t *b)
     return b->body != b->elem;
 }
 
+int cr_stage(const cr_beast_t *b)
+{
+    return b->level >= 8 ? 3 : (b->level >= CR_ADULT_LVL ? 2 : (b->level >= 3 ? 1 : 0));
+}
+
 uint64_t cr_beast_rate(const cr_beast_t *b)
 {
     if (!b->used || b->level < 1) {

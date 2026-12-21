@@ -64,6 +64,9 @@ uint64_t cr_beast_rate(const cr_beast_t *b);     /* essence per hour */
 uint64_t cr_total_rate(const cr_game_t *g);
 bool     cr_is_adult(const cr_beast_t *b);
 bool     cr_is_rare(const cr_beast_t *b);
+/* The form it has: 0 cría (levels 1-2), 1 joven (3-4), 2 adulta (5-7),
+ * 3 ascendida (8-10). It crosses from adulta on. */
+int      cr_stage(const cr_beast_t *b);
 
 uint64_t cr_egg_cost(int species);
 int32_t  cr_hatch_s(int species);
