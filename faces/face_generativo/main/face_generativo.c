@@ -7,10 +7,10 @@
  *   - spirograph: hypotrochoids and epitrochoids traced by a pen at an even
  *     pace; when one closes, the next starts with other gears, over the old
  *     one as it fades;
- *   - Lissajous: a pen on two sines whose frequencies come from the time (the
- *     hour across, the hour plus the quarter of the hour down), the phase
- *     between them drifting so the figure turns slowly; its trail fades in a
- *     few seconds;
+ *   - Lissajous: a pen on two sines whose frequencies come from the time (1,
+ *     2 or 3 across as the hours go round, that plus one plus the quarter of
+ *     the hour down), the phase between them drifting so the figure turns
+ *     slowly; its trail is as long as the figure;
  *   - fractal: a slow dive into the Mandelbrot set, each view computed a few
  *     rows a frame from the middle outwards, under a budget of iterations a
  *     frame, and the next view a little deeper;
@@ -65,7 +65,7 @@
 #define GAP         6               /* clean rows cheaper to send than to split */
 #define DISSOLVE_S  2.0f            /* a drawing's ink fades in this at renewal */
 #define FRACT_BUDGET 80000          /* Mandelbrot iterations a frame */
-#define NPART       48              /* the flow's particles */
+#define NPART       40              /* the flow's particles */
 #define MAXB        512             /* the tree's growing tips */
 #define GX          6               /* the flow's noise lattice */
 #define GY          7
@@ -82,7 +82,7 @@ static const char *const STYLE_NAME[NSTYLE] = {
 static const uint8_t TURN[NSTYLE] = { ST_ESPIRO, ST_FLUJO, ST_LISSA, ST_ARBOL, ST_FRACTAL };
 /* ms between steps: the pen styles touch few rows and go at 20 a second, the
  * ones that touch the whole screen slower */
-static const uint16_t STEP[NSTYLE] = { 50, 66, 50, 66, 100 };
+static const uint16_t STEP[NSTYLE] = { 50, 66, 50, 66, 125 };
 /* how long ink lasts, s (0: until the renewal) */
 static const float LIFE[NSTYLE] = { 70.0f, 5.0f, 0.0f, 0.0f, 28.0f };
 
@@ -447,7 +447,7 @@ static void clear_ink(gen_t *g)
 /* How long ink lasts: the fade visits every row once a 'cycle' and takes 'dec'
  * levels off it, a few at a time so the steps do not show, and as seldom as
  * that allows so a slow fade costs little. */
-static void set_life(gen_t *g, float life)
+static void set_life(gen_t *g, float life, float min_cycle)
 {
     g->life = life;
     if (life <= 0) {
@@ -455,7 +455,7 @@ static void set_life(gen_t *g, float life)
         return;
     }
     float c = 6.0f * life / 255.0f;
-    g->cycle = c < 0.3f ? 0.3f : c > 2.0f ? 2.0f : c;
+    g->cycle = c < min_cycle ? min_cycle : c > 2.0f ? 2.0f : c;
 }
 
 static void fade_row(gen_t *g, int y, int d)
@@ -683,7 +683,9 @@ static void li_step(gen_t *g, float dt)
     float w = 2 * FC_PI / T;
     float todo = w * dt;
     if (!g->dissolving) {
-        set_life(g, 1.6f * T);  /* the whole figure, its oldest part dim */
+        /* the whole figure, its oldest part dim; the whole screen faded
+         * twice a second, not more: the figure covers all of it */
+        set_life(g, 1.6f * T, 0.5f);
     }
     const float AX = 84, AY = 104;
     /* steps so the pen moves under a cell at a time */
@@ -960,7 +962,7 @@ static void fl_step(gen_t *g, float dt)
         g->fl.blend -= 1;
     }
     g->fl.turn += dt * sk * 0.03f;
-    float v = 24.0f * sk * dt;
+    float v = 26.0f * sk * dt;
     for (int i = 0; i < NPART; i++) {
         part_t *p = &g->fl.p[i];
         p->life -= dt;
@@ -1029,7 +1031,7 @@ static void begin(gen_t *g, bool next_style)
     pick_palette(g);
     build_lut(g);
     clear_ink(g);
-    set_life(g, LIFE[g->style]);
+    set_life(g, LIFE[g->style], 0.45f);
     g->dissolving = false;
     g->age = 0;
     g->acc = 0;
@@ -1042,7 +1044,7 @@ static void renew(gen_t *g)
     if (!g->dissolving) {
         g->dissolving = true;
         g->dis_t = 0;
-        set_life(g, DISSOLVE_S * 0.8f);
+        set_life(g, DISSOLVE_S * 0.8f, 0.3f);
     }
 }
 
