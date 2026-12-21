@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Hábitos</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The page of the Habitos app (apps/habitos/README.md). Three text files in
+     the card's data folder, through the generic file API, no firmware:
+       habitos.txt        the habits: this page writes it
+       habitos-reloj.txt  what was marked on the watch: only the watch writes it
+       habitos-web.txt    what was entered here: only this page writes it
+     A record is "YYYY-MM-DD id value stamp"; for each habit and day the later
+     stamp wins, whichever file it is in. The same rules as main/hb_core.c. -->
+<style>
+  .hb-dia { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .hb-dia input[type=date] { flex: 0 1 auto; }
+  .hb-dia .hb-cual { font-weight: 600; min-width: 7em; }
+  .hb-fila { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .hb-fila:first-child { border-top: 0; }
+  .hb-punto { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .hb-nom { flex: 1 1 9em; min-width: 7em; }
+  .hb-nom b { display: block; }
+  .hb-nom small { color: var(--dim); }
+  .hb-ctl { display: flex; align-items: center; gap: 6px; }
+  .hb-ctl input[type=number] { width: 7em; }
+  .hb-ctl .hb-n { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+  .hb-cara { background: none; border: 2px solid transparent; padding: 2px; border-radius: 50%; cursor: pointer; line-height: 0; opacity: .45; }
+  .hb-cara.on { border-color: var(--text); opacity: 1; }
+  .hb-ctl.sin .hb-cara { opacity: 1; }
+  .hb-hecho.on { background: var(--green); color: #000; }
+  .hb-rejilla { overflow-x: auto; }
+  .hb-rejilla table { border-collapse: separate; border-spacing: 3px; font-size: .8em; }
+  .hb-rejilla th { font-weight: 500; color: var(--dim); white-space: nowrap; }
+  .hb-rejilla th.hb-h { text-align: left; color: var(--text); padding-right: 6px; max-width: 10em; overflow: hidden; text-overflow: ellipsis; }
+  .hb-rejilla td { width: 26px; min-width: 26px; height: 26px; border-radius: 6px; background: var(--line); text-align: center; cursor: pointer; font-size: .85em; color: #000; }
+  .hb-rejilla td.sel { outline: 2px solid var(--text); }
+  .hb-rejilla th.hoy { color: var(--text); }
+  .hb-graf { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .hb-graf text { fill: var(--dim); font-size: 12px; }
+  .hb-cifras { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+  .hb-cifras div { min-width: 6em; }
+  .hb-cifras b { display: block; font-size: 1.4em; }
+  .hb-cifras span { color: var(--dim); font-size: .85em; }
+  .hb-ed { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .hb-ed:first-child { border-top: 0; }
+  .hb-ed .hb-l1, .hb-ed .hb-l2 { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hb-ed input[type=text] { flex: 1 1 10em; min-width: 8em; width: auto; }
+  .hb-ed select { width: auto; flex: 0 1 auto; }
+  .hb-ed input[type=number], .hb-ed label input[type=text] { width: 6em; flex: none; min-width: 0; }
+  .hb-ed input.hb-chico { width: 6em; flex: none; }
+  .hb-ed label { color: var(--dim); font-size: .85em; display: flex; gap: 4px; align-items: center; }
+  .hb-color { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .hb-color.on { border-color: var(--text); }
+  .hb-ed .hb-aviso { color: var(--amber); font-size: .85em; }
+  .hb-sel { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hb-sel select { width: auto; flex: 0 1 auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Hábitos</h1></div>
+  <p class="sub" data-t="bajada">Lo que anotás en el reloj y acá: hábitos, peso o ánimo. En el reloj se marca el día con un toque; acá se carga cualquier día, se mira la historia larga y se arman los hábitos.</p>
+
+  <nav class="paginas"></nav>
+
+  <div class="tarjeta">
+    <h3 data-t="t_dia">Anotar</h3>
+    <div class="hb-dia">
+      <button class="sec chica" id="dia-ant" aria-label="-1">◀</button>
+      <input type="date" id="dia">
+      <button class="sec chica" id="dia-sig" aria-label="+1">▶</button>
+      <span class="hb-cual" id="dia-nom"></span>
+      <button class="sec chica" id="dia-hoy" data-t="hoy">Hoy</button>
+    </div>
+    <div id="anotar"></div>
+    <p class="vacio" id="vacio" data-t="vacio" hidden>Todavía no hay hábitos: agregalos abajo, o abrí la app en el reloj y crea cuatro de ejemplo.</p>
+    <p class="sub" id="estado"></p>
+  </div>
+
+  <div class="tarjeta">
+    <h3 data-t="t_semanas">Las últimas tres semanas</h3>
+    <div class="hb-rejilla" id="rejilla"></div>
+    <p class="sub" data-t="rejilla_nota">Tocá un cuadro para anotar ese día.</p>
+  </div>
+
+  <div class="tarjeta">
+    <h3 data-t="t_historia">Historia</h3>
+    <div class="hb-sel">
+      <select id="h-cual"></select>
+      <select id="h-rango">
+        <option value="30" data-t="r30">30 días</option>
+        <option value="90" data-t="r90">3 meses</option>
+        <option value="365" data-t="r365">Un año</option>
+        <option value="0" data-t="rtodo">Todo</option>
+      </select>
+      <button class="sec chica" id="csv" data-t="csv">Bajar CSV</button>
+    </div>
+    <svg class="hb-graf" id="graf" viewBox="0 0 720 230" role="img"></svg>
+    <div class="hb-cifras" id="cifras"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h3 data-t="t_editar">Los hábitos</h3>
+    <div id="editor"></div>
+    <div class="fila">
+      <button class="sec" id="agregar" data-t="agregar">Agregar un hábito</button>
+      <button id="guardar" data-t="guardar">Guardar los hábitos</button>
+    </div>
+    <p class="sub" id="ed-nota"></p>
+  </div>
+
+  <div class="aviso">
+    <p data-t="nota">Todo vive en la carpeta data de la tarjeta: habitos.txt (los hábitos), habitos-reloj.txt (lo que se anota en el reloj) y habitos-web.txt (lo que se anota acá). Cada lado escribe solo su archivo y, para un mismo día, vale lo último que se anotó, así que el reloj y esta página nunca se pisan. La app relee los cambios sola a los pocos segundos.</p>
+  </div>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  es: {
+    titulo: "Hábitos",
+    bajada: "Lo que anotás en el reloj y acá: hábitos, peso o ánimo. En el reloj se marca el día con un toque; acá se carga cualquier día, se mira la historia larga y se arman los hábitos.",
+    t_dia: "Anotar", hoy: "Hoy", ayer: "Ayer",
+    vacio: "Todavía no hay hábitos: agregalos abajo, o abrí la app en el reloj y crea cuatro de ejemplo.",
+    t_semanas: "Las últimas tres semanas", rejilla_nota: "Tocá un cuadro para anotar ese día.",
+    t_historia: "Historia", r30: "30 días", r90: "3 meses", r365: "Un año", rtodo: "Todo", csv: "Bajar CSV",
+    t_editar: "Los hábitos", agregar: "Agregar un hábito", guardar: "Guardar los hábitos",
+    nota: "Todo vive en la carpeta data de la tarjeta: habitos.txt (los hábitos), habitos-reloj.txt (lo que se anota en el reloj) y habitos-web.txt (lo que se anota acá). Cada lado escribe solo su archivo y, para un mismo día, vale lo último que se anotó, así que el reloj y esta página nunca se pisan. La app relee los cambios sola a los pocos segundos.",
+    hecho: "Hecho", marcar: "Marcar", borrar_dia: "Borrar",
+    racha: "racha {n}", sin_racha: "sin racha", de: "{v} de {m}",
+    guardado: "Guardado", guardando: "Guardando…", err: "No se pudo guardar en el reloj ({e})",
+    err_leer: "No se pudo leer la tarjeta del reloj ({e})", releido: "El reloj anotó algo: actualizado",
+    c_racha: "racha actual", c_mejor: "mejor racha", c_dias: "días cumplidos", c_anotados: "días anotados",
+    c_prom: "promedio", c_min: "mínimo", c_max: "máximo", c_cambio: "cambio", dias: "días",
+    sin_datos: "Sin datos en este rango.",
+    tipo_si: "Sí o no", tipo_cuenta: "Cuenta (+1 por toque)", tipo_valor: "Número (peso…)", tipo_animo: "Ánimo (1 a 5)",
+    nombre_ph: "Nombre", unidad: "unidad", meta: "meta", paso: "paso", color: "color",
+    subir: "Subir", bajar: "Bajar", quitar: "Quitar",
+    quitar_seg: "¿Quitar «{n}»? Lo anotado queda en la tarjeta, pero deja de verse.",
+    sin_guardar: "Hay cambios sin guardar en los hábitos.",
+    topes: "Hasta {n} hábitos. El nombre, hasta {b} bytes.",
+    raros: "El reloj no muestra estos caracteres: {c}",
+    largo: "Nombre demasiado largo: el reloj lo corta.",
+    ejemplo_caminar: "Caminar", ejemplo_agua: "Agua", ejemplo_vasos: "vasos", ejemplo_peso: "Peso", ejemplo_animo: "Ánimo",
+    nuevo: "Hábito nuevo", hab_guardados: "Hábitos guardados",
+    dias_cortos: "dom lun mar mié jue vie sáb"
+  },
+  en: {
+    titulo: "Habits",
+    bajada: "What you log on the watch and here: habits, weight or mood. On the watch a day is marked with one tap; here you can log any day, look at the long history and set up the habits.",
+    t_dia: "Log", hoy: "Today", ayer: "Yesterday",
+    vacio: "No habits yet: add them below, or open the app on the watch and it creates four examples.",
+    t_semanas: "The last three weeks", rejilla_nota: "Click a square to log that day.",
+    t_historia: "History", r30: "30 days", r90: "3 months", r365: "A year", rtodo: "All", csv: "Download CSV",
+    t_editar: "The habits", agregar: "Add a habit", guardar: "Save the habits",
+    nota: "Everything lives in the card's data folder: habitos.txt (the habits), habitos-reloj.txt (what is logged on the watch) and habitos-web.txt (what is logged here). Each side writes only its own file and, for the same day, the latest entry wins, so the watch and this page never overwrite each other. The app picks up changes by itself within a few seconds.",
+    hecho: "Done", marcar: "Mark", borrar_dia: "Clear",
+    racha: "streak {n}", sin_racha: "no streak", de: "{v} of {m}",
+    guardado: "Saved", guardando: "Saving…", err: "Could not save to the watch ({e})",
+    err_leer: "Could not read the watch's card ({e})", releido: "The watch logged something: updated",
+    c_racha: "current streak", c_mejor: "best streak", c_dias: "days done", c_anotados: "days logged",
+    c_prom: "average", c_min: "lowest", c_max: "highest", c_cambio: "change", dias: "days",
+    sin_datos: "No data in this range.",
+    tipo_si: "Yes or no", tipo_cuenta: "Count (+1 per tap)", tipo_valor: "Number (weight…)", tipo_animo: "Mood (1 to 5)",
+    nombre_ph: "Name", unidad: "unit", meta: "goal", paso: "step", color: "colour",
+    subir: "Up", bajar: "Down", quitar: "Remove",
+    quitar_seg: "Remove “{n}”? What was logged stays on the card, but is no longer shown.",
+    sin_guardar: "The habits have unsaved changes.",
+    topes: "Up to {n} habits. The name, up to {b} bytes.",
+    raros: "The watch does not show these characters: {c}",
+    largo: "Name too long: the watch cuts it.",
+    ejemplo_caminar: "Walk", ejemplo_agua: "Water", ejemplo_vasos: "glasses", ejemplo_peso: "Weight", ejemplo_animo: "Mood",
+    nuevo: "New habit", hab_guardados: "Habits saved",
+    dias_cortos: "Sun Mon Tue Wed Thu Fri Sat"
+  },
+  de: {
+    titulo: "Gewohnheiten",
+    bajada: "Was du auf der Uhr und hier einträgst: Gewohnheiten, Gewicht oder Stimmung. Auf der Uhr wird der Tag mit einem Tippen abgehakt; hier trägst du jeden Tag ein, siehst die lange Geschichte und richtest die Gewohnheiten ein.",
+    t_dia: "Eintragen", hoy: "Heute", ayer: "Gestern",
+    vacio: "Noch keine Gewohnheiten: füge sie unten hinzu, oder öffne die App auf der Uhr, sie legt vier Beispiele an.",
+    t_semanas: "Die letzten drei Wochen", rejilla_nota: "Klicke auf ein Feld, um diesen Tag einzutragen.",
+    t_historia: "Verlauf", r30: "30 Tage", r90: "3 Monate", r365: "Ein Jahr", rtodo: "Alles", csv: "CSV herunterladen",
+    t_editar: "Die Gewohnheiten", agregar: "Gewohnheit hinzufügen", guardar: "Gewohnheiten speichern",
+    nota: "Alles liegt im Ordner data der Karte: habitos.txt (die Gewohnheiten), habitos-reloj.txt (was auf der Uhr eingetragen wird) und habitos-web.txt (was hier eingetragen wird). Jede Seite schreibt nur ihre eigene Datei, und für denselben Tag gilt der letzte Eintrag, so überschreiben sich Uhr und Seite nie. Die App liest Änderungen nach ein paar Sekunden selbst neu ein.",
+    hecho: "Erledigt", marcar: "Abhaken", borrar_dia: "Löschen",
+    racha: "Serie {n}", sin_racha: "keine Serie", de: "{v} von {m}",
+    guardado: "Gespeichert", guardando: "Speichere…", err: "Konnte nicht auf der Uhr speichern ({e})",
+    err_leer: "Konnte die Karte der Uhr nicht lesen ({e})", releido: "Die Uhr hat etwas eingetragen: aktualisiert",
+    c_racha: "aktuelle Serie", c_mejor: "beste Serie", c_dias: "Tage geschafft", c_anotados: "Tage eingetragen",
+    c_prom: "Durchschnitt", c_min: "niedrigster", c_max: "höchster", c_cambio: "Änderung", dias: "Tage",
+    sin_datos: "Keine Daten in diesem Zeitraum.",
+    tipo_si: "Ja oder nein", tipo_cuenta: "Zähler (+1 pro Tippen)", tipo_valor: "Zahl (Gewicht…)", tipo_animo: "Stimmung (1 bis 5)",
+    nombre_ph: "Name", unidad: "Einheit", meta: "Ziel", paso: "Schritt", color: "Farbe",
+    subir: "Hoch", bajar: "Runter", quitar: "Entfernen",
+    quitar_seg: "„{n}“ entfernen? Die Einträge bleiben auf der Karte, werden aber nicht mehr angezeigt.",
+    sin_guardar: "Die Gewohnheiten haben ungespeicherte Änderungen.",
+    topes: "Bis zu {n} Gewohnheiten. Der Name bis zu {b} Bytes.",
+    raros: "Diese Zeichen zeigt die Uhr nicht: {c}",
+    largo: "Name zu lang: die Uhr kürzt ihn.",
+    ejemplo_caminar: "Gehen", ejemplo_agua: "Wasser", ejemplo_vasos: "Gläser", ejemplo_peso: "Gewicht", ejemplo_animo: "Stimmung",
+    nuevo: "Neue Gewohnheit", hab_guardados: "Gewohnheiten gespeichert",
+    dias_cortos: "So Mo Di Mi Do Fr Sa"
+  }
+};
+const $ = aos.$;
+const t = k => aos.t(k);
+const fmt = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => v[k]);
+
+/* ---------- the format, as main/hb_core.c ---------- */
+const DIR = "sd/data", F_DEFS = "habitos.txt", F_RELOJ = "habitos-reloj.txt", F_WEB = "habitos-web.txt";
+const MAX_HAB = 16, NAME_BYTES = 47, UNIT_BYTES = 15;
+const TIPOS = ["si", "cuenta", "valor", "animo"];
+const COLORES = ["#30D158", "#40C8E0", "#0A84FF", "#BF5AF2", "#FF375F", "#FF9F0A", "#FFD60A", "#A2845E"];
+const ANIMO = ["#3A3A3C", "#FF453A", "#FF9F0A", "#FFD60A", "#9BE15D", "#30D158"];
+
+let defs = [];          /* [{ id, tipo, nombre, unidad, meta, paso, color }] numbers as numbers */
+let reg = new Map();    /* "id|YYYY-MM-DD" -> { val (number or null), stamp (number), web } merged */
+let propios = new Map();/* the same, only this page's: what goes back to habitos-web.txt */
+let editados = null;    /* the editor's copy of defs while it has changes */
+let firmas = {};        /* file sizes at the last read, to notice the watch */
+let dia = hoyISO();
+
+function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function hoyISO() { return iso(new Date()); }
+function deISO(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function sumar(s, n) { const d = deISO(s); d.setDate(d.getDate() + n); return iso(d); }
+function sello() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return Number(d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()));
+}
+function num(s) {
+  if (s === undefined || s === null) return null;
+  s = String(s).trim().replace(",", ".");
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  return Math.round(parseFloat(s) * 100) / 100;
+}
+function decimales(paso) { const c = Math.round(paso * 100); return c % 100 === 0 ? 0 : (c % 10 === 0 ? 1 : 2); }
+function exacto(v) { return String(Math.round(v * 100) / 100); }
+function mostrar(def, v) { return v === null || v === undefined ? "" : v.toLocaleString(aos.idioma(), { minimumFractionDigits: decimales(def.paso), maximumFractionDigits: decimales(def.paso) }); }
+
+function leerDefs(txt) {
+  const out = [], vistos = new Set();
+  txt.replace(/^﻿/, "").split("\n").forEach(r => {
+    r = r.replace(/\r$/, "");
+    if (!r.trim() || r.trim()[0] === "#") return;
+    const f = r.split("|").map(s => s.trim());
+    if (f.length < 3 || !/^[a-z0-9_-]{1,15}$/.test(f[0]) || vistos.has(f[0]) || out.length >= MAX_HAB) return;
+    vistos.add(f[0]);
+    const tipo = TIPOS.includes(f[1]) ? f[1] : "si";
+    let paso = num(f[5]);
+    if (!(paso > 0)) paso = tipo === "valor" ? 0.1 : 1;
+    if (tipo === "si" || tipo === "animo" || (tipo === "cuenta" && paso % 1)) paso = 1;
+    const meta = num(f[4]);
+    const c = /^[0-7]$/.test(f[6] || "") ? +f[6] : out.length % 8;
+    out.push({ id: f[0], tipo, nombre: f[2] || f[0], unidad: f[3] || "", meta: meta > 0 ? meta : 0, paso, color: c });
+  });
+  return out;
+}
+function escribirDefs(ds) {
+  return "# Habitos for AmoledOS, written by the portal page /habitos.\n" +
+         "# id|type|name|unit|goal|step|colour, type = si, cuenta, valor or animo\n" +
+         ds.map(d => [d.id, d.tipo, limpio(d.nombre), limpio(d.unidad), d.meta > 0 ? exacto(d.meta) : "",
+                      exacto(d.paso), d.color].join("|")).join("\n") + "\n";
+}
+function limpio(s) { return String(s).replace(/[|\r\n]/g, " ").trim(); }
+
+/* records: "YYYY-MM-DD id value stamp", a line cut short is dropped */
+function leerRegs(txt, web, destino) {
+  txt.split("\n").forEach(r => {
+    const p = r.trim().split(/\s+/);
+    if (p.length < 4 || p[0][0] === "#" || !/^\d{4}-\d{2}-\d{2}$/.test(p[0]) || !/^\d{14}$/.test(p[3])) return;
+    const val = p[2] === "-" ? null : num(p[2]);
+    if (val === null && p[2] !== "-") return;
+    poner(destino, p[1] + "|" + p[0], { val, stamp: Number(p[3]), web });
+  });
+}
+/* keeps the later stamp; on the same second the page wins, as on the watch */
+function poner(m, k, r) {
+  const o = m.get(k);
+  if (!o || r.stamp > o.stamp || (r.stamp === o.stamp && r.web)) m.set(k, r);
+}
+function escribirRegs() {
+  const ids = new Set(defs.map(d => d.id));
+  return [...propios.entries()]
+    .filter(([k]) => !defs.length || ids.has(k.split("|")[0]))
+    .sort((a, b) => a[0].split("|")[1].localeCompare(b[0].split("|")[1]) || a[0].localeCompare(b[0]))
+    .map(([k, r]) => { const [id, d] = k.split("|"); return d + " " + id + " " + (r.val === null ? "-" : exacto(r.val)) + " " + r.stamp; })
+    .join("\n") + "\n";
+}
+
+function valor(id, d) { const r = reg.get(id + "|" + d); return r ? r.val : null; }
+function cuenta(def, v) {
+  if (v === null || v === undefined) return false;
+  if (def.tipo === "si") return v > 0;
+  if (def.tipo === "cuenta") return v >= (def.meta > 0 ? def.meta : 1);
+  return true;
+}
+function racha(def, hasta) {
+  let d = cuenta(def, valor(def.id, hasta)) ? hasta : sumar(hasta, -1), n = 0;
+  while (cuenta(def, valor(def.id, d))) { n++; d = sumar(d, -1); }
+  return n;
+}
+function mejor(def) {
+  const dias = [...reg.entries()].filter(([k, r]) => k.startsWith(def.id + "|") && cuenta(def, r.val))
+                 .map(([k]) => k.split("|")[1]).sort();
+  let best = 0, run = 0, prev = null;
+  dias.forEach(d => { run = prev && sumar(prev, 1) === d ? run + 1 : 1; prev = d; best = Math.max(best, run); });
+  return best;
+}
+
+/* ---------- the watch's files ---------- */
+async function bajar(nombre) {
+  const r = await fetch("/api/download?dir=" + DIR + "&name=" + nombre + "&_=" + Date.now(), { cache: "no-store" });
+  if (r.status === 404) return "";
+  if (!r.ok) throw new Error(r.status);
+  return r.text();
+}
+async function subir(nombre, cuerpo) {
+  const r = await fetch("/api/upload?dir=" + DIR + "&name=" + nombre, { method: "POST", body: cuerpo });
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+}
+async function leerFirmas() {
+  const r = await fetch("/api/list?dir=" + DIR, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  const f = {};
+  ((await r.json()).files || []).forEach(x => { if (/^habitos/.test(x.name)) f[x.name] = x.size; });
+  return f;
+}
+
+async function cargar(callado) {
+  try {
+    const [td, tr, tw, fs] = await Promise.all([bajar(F_DEFS), bajar(F_RELOJ), bajar(F_WEB), leerFirmas()]);
+    defs = leerDefs(td);
+    reg = new Map(); propios = new Map();
+    leerRegs(tr, false, reg);
+    leerRegs(tw, true, propios);
+    propios.forEach((r, k) => poner(reg, k, r));
+    firmas = fs;
+    if (!editados) pintarEditor();
+    pintarTodo();
+    if (callado) aos.brindis(t("releido"));
+  } catch (e) {
+    estado(fmt(t("err_leer"), { e: e.message || e }), "mal");
+  }
+}
+
+/* the watch may write while the page is open: its file grows */
+async function vigilar() {
+  if (document.hidden || guardandoYa || pendiente) return;   /* first our own save */
+  try {
+    const f = await leerFirmas();
+    if (f[F_RELOJ] !== firmas[F_RELOJ] || f[F_DEFS] !== firmas[F_DEFS]) cargar(true);
+  } catch (e) { /* the watch went to sleep: next time */ }
+}
+
+let pendiente = null, guardandoYa = false;
+function anotar(def, d, v) {
+  const k = def.id + "|" + d, o = reg.get(k);
+  let s = sello();
+  if (o && s <= o.stamp) s = o.stamp + 1;     /* clocks disagree: still the later one */
+  const r = { val: v, stamp: s, web: true };
+  reg.set(k, r); propios.set(k, r);
+  pintarTodo();
+  clearTimeout(pendiente);
+  pendiente = setTimeout(guardarRegs, 600);   /* a burst of clicks is one upload */
+}
+async function guardarRegs() {
+  pendiente = null;
+  guardandoYa = true;
+  estado(t("guardando"), "");
+  try {
+    await subir(F_WEB, escribirRegs());
+    estado(t("guardado"), "bien");
+  } catch (e) {
+    estado(fmt(t("err"), { e: e.message || e }), "mal");
+  }
+  guardandoYa = false;
+}
+function estado(txt, cls) { const e = $("estado"); e.textContent = txt; e.className = "sub " + (cls || ""); }
+
+/* ---------- drawing ---------- */
+function cara(n, tam) {
+  const c = ANIMO[n], b = tam / 2;
+  const boca = n === 3 ? `<line x1="${b * .62}" y1="${b * 1.4}" x2="${b * 1.38}" y2="${b * 1.4}" stroke="#000" stroke-width="${tam / 14}" stroke-linecap="round"/>`
+    : `<path d="M${b * (n % 4 === 1 ? .55 : .66)} ${b * (n > 3 ? 1.25 : 1.55)} Q${b} ${b * (n > 3 ? (n === 5 ? 1.75 : 1.6) : (n === 1 ? 1.05 : 1.2))} ${b * (n % 4 === 1 ? 1.45 : 1.34)} ${b * (n > 3 ? 1.25 : 1.55)}" fill="none" stroke="#000" stroke-width="${tam / 14}" stroke-linecap="round"/>`;
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-hidden="true"><circle cx="${b}" cy="${b}" r="${b}" fill="${c}"/>` +
+    `<ellipse cx="${b * .66}" cy="${b * .75}" rx="${tam / 18}" ry="${tam / 13}" fill="#000"/><ellipse cx="${b * 1.34}" cy="${b * .75}" rx="${tam / 18}" ry="${tam / 13}" fill="#000"/>${boca}</svg>`;
+}
+function nombreDia(d) {
+  if (d === hoyISO()) return t("hoy");
+  if (d === sumar(hoyISO(), -1)) return t("ayer");
+  const x = deISO(d);
+  return t("dias_cortos").split(" ")[x.getDay()] + " " + x.toLocaleDateString(aos.idioma(), { day: "numeric", month: "short" });
+}
+function el(tag, props, ...hijos) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  hijos.forEach(h => e.append(h));
+  return e;
+}
+
+function pintarAnotar() {
+  const cont = $("anotar");
+  cont.textContent = "";
+  $("vacio").hidden = defs.length > 0;
+  $("dia").value = dia;
+  $("dia-nom").textContent = nombreDia(dia);
+  $("dia-sig").disabled = dia >= hoyISO();
+  $("dia-hoy").hidden = dia === hoyISO();
+  defs.forEach(def => {
+    const v = valor(def.id, dia), rc = racha(def, hoyISO());
+    const fila = el("div", { className: "hb-fila" });
+    const punto = el("span", { className: "hb-punto" });
+    punto.style.background = COLORES[def.color];
+    const nom = el("div", { className: "hb-nom" }, el("b", { textContent: def.nombre }),
+                   el("small", { textContent: rc ? fmt(t("racha"), { n: rc }) : t("sin_racha") }));
+    const ctl = el("div", { className: "hb-ctl" });
+    if (def.tipo === "si") {
+      const on = v !== null && v > 0;
+      const b = el("button", { className: "hb-hecho " + (on ? "on" : "sec"), textContent: on ? "✓ " + t("hecho") : t("marcar") });
+      b.onclick = () => anotar(def, dia, on ? null : 1);
+      ctl.append(b);
+    } else if (def.tipo === "cuenta") {
+      const n = v === null ? 0 : v;
+      const menos = el("button", { className: "sec chica", textContent: "−" });
+      menos.onclick = () => anotar(def, dia, n - 1 > 0 ? n - 1 : null);
+      menos.disabled = n <= 0;
+      const mas = el("button", { className: "sec chica", textContent: "+" });
+      mas.onclick = () => anotar(def, dia, n + 1);
+      const txt = def.meta > 0 ? fmt(t("de"), { v: n, m: def.meta }) : String(n);
+      ctl.append(menos, el("span", { className: "hb-n", textContent: txt + (def.unidad ? " " + def.unidad : "") }), mas);
+    } else if (def.tipo === "valor") {
+      const inp = el("input", { type: "number", step: String(def.paso), value: v === null ? "" : String(v) });
+      inp.placeholder = (() => { for (let k = 1; k < 400; k++) { const x = valor(def.id, sumar(dia, -k)); if (x !== null) return mostrar(def, x); } return ""; })();
+      inp.onchange = () => { const x = num(inp.value); if (inp.value.trim() === "" || x !== null) anotar(def, dia, inp.value.trim() === "" ? null : x); };
+      ctl.append(inp, el("span", { textContent: def.unidad }));
+      if (v !== null) {
+        const x = el("button", { className: "sec chica", textContent: t("borrar_dia") });
+        x.onclick = () => anotar(def, dia, null);
+        ctl.append(x);
+      }
+    } else {
+      if (v === null) ctl.classList.add("sin");
+      for (let m = 1; m <= 5; m++) {
+        const b = el("button", { className: "hb-cara" + (v === m ? " on" : "") });
+        b.innerHTML = cara(m, 30);
+        b.title = m;
+        b.onclick = () => anotar(def, dia, v === m ? null : m);
+        ctl.append(b);
+      }
+    }
+    fila.append(punto, nom, ctl);
+    cont.append(fila);
+  });
+}
+
+function colorCelda(def, v) {
+  if (v === null || v === undefined) return "";
+  if (def.tipo === "animo") return ANIMO[Math.max(1, Math.min(5, Math.round(v)))];
+  if (def.tipo === "si") return v > 0 ? COLORES[def.color] : "";
+  if (def.tipo === "cuenta") return cuenta(def, v) ? COLORES[def.color] : COLORES[def.color] + "70";
+  return COLORES[def.color] + "b0";
+}
+function pintarRejilla() {
+  const N = 21, hoy = hoyISO(), dias = [];
+  for (let k = N - 1; k >= 0; k--) dias.push(sumar(hoy, -k));
+  const tab = el("table");
+  const cab = el("tr", {}, el("th"));
+  dias.forEach(d => cab.append(el("th", { textContent: deISO(d).getDate(), className: d === hoy ? "hoy" : "" })));
+  tab.append(cab);
+  defs.forEach(def => {
+    const tr = el("tr", {}, el("th", { className: "hb-h", textContent: def.nombre }));
+    dias.forEach(d => {
+      const v = valor(def.id, d), td = el("td");
+      const c = colorCelda(def, v);
+      if (c) td.style.background = c;
+      if (def.tipo === "cuenta" && v) td.textContent = v;
+      if (def.tipo === "valor" && v !== null) { td.textContent = "•"; td.title = mostrar(def, v) + " " + def.unidad; }
+      if (d === dia) td.className = "sel";
+      td.onclick = () => { dia = d; pintarTodo(); $("anotar").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+      tr.append(td);
+    });
+    tab.append(tr);
+  });
+  $("rejilla").textContent = "";
+  $("rejilla").append(tab);
+}
+
+/* ---------- the long history ---------- */
+function pintarHistoria() {
+  const sel = $("h-cual"), antes = sel.value;
+  sel.textContent = "";
+  defs.forEach(d => sel.append(el("option", { value: d.id, textContent: d.nombre })));
+  if (defs.some(d => d.id === antes)) sel.value = antes;
+  const def = defs.find(d => d.id === sel.value);
+  const svg = $("graf"), cif = $("cifras");
+  svg.innerHTML = ""; cif.textContent = "";
+  if (!def) return;
+  const hoy = hoyISO();
+  let n = +$("h-rango").value;
+  if (!n) {
+    const pr = [...reg.keys()].filter(k => k.startsWith(def.id + "|")).map(k => k.split("|")[1]).sort()[0];
+    n = pr ? Math.round((deISO(hoy) - deISO(pr)) / 864e5) + 1 : 30;
+  }
+  const dias = [];
+  for (let k = n - 1; k >= 0; k--) dias.push(sumar(hoy, -k));
+  const vals = dias.map(d => valor(def.id, d));
+  const hay = vals.filter(v => v !== null);
+  const col = COLORES[def.color], W = 720, H = 230, X0 = 44, X1 = W - 8, Y0 = 12, Y1 = H - 26;
+  let s = "", alto = H;
+  if (!hay.length) {
+    s = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${aos.esc(t("sin_datos"))}</text>`;
+  } else if (def.tipo === "si") {
+    /* a calendar: one column per week, Monday on top */
+    const lunes = d => (deISO(d).getDay() + 6) % 7;
+    const sem = Math.ceil((n + lunes(dias[0])) / 7), c = Math.max(6, Math.min(30, Math.floor((X1 - X0) / sem)));
+    alto = Y0 + 7 * c + 8;
+    const izq = X0 + Math.max(0, ((X1 - X0) - sem * c) / 2);
+    dias.forEach((d, i) => {
+      const k = i + lunes(dias[0]), x = izq + Math.floor(k / 7) * c, y = Y0 + (k % 7) * c;
+      const v = vals[i];
+      s += `<rect x="${x}" y="${y}" width="${c - 3}" height="${c - 3}" rx="3" fill="${v > 0 ? col : "var(--line)"}"><title>${d}</title></rect>`;
+    });
+    const nd = t("dias_cortos").split(" ");
+    [1, 3, 5].forEach(w => { s += `<text x="${izq - 6}" y="${Y0 + (w - 1) * c + c * .7}" text-anchor="end">${aos.esc(nd[w])}</text>`; });
+  } else {
+    let lo, hi;
+    if (def.tipo === "valor") {
+      lo = Math.min(...hay, def.meta > 0 ? def.meta : Infinity); hi = Math.max(...hay, def.meta > 0 ? def.meta : -Infinity);
+      const pad = (hi - lo) / 8 || def.paso * 5; lo -= pad; hi += pad;
+    } else {
+      lo = 0; hi = def.tipo === "animo" ? 5 : Math.max(...hay, def.meta || 1);
+    }
+    const y = v => Y1 - (v - lo) / (hi - lo) * (Y1 - Y0);
+    const paso = (X1 - X0) / n, x = i => X0 + paso * i + paso / 2;
+    /* the scale */
+    [lo, (lo + hi) / 2, hi].forEach(v => {
+      s += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>` +
+           `<text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end">${aos.esc(mostrar(def, def.tipo === "valor" ? v : Math.round(v)))}</text>`;
+    });
+    if (def.tipo === "valor") {
+      let pts = [];
+      vals.forEach((v, i) => { if (v !== null) pts.push(x(i).toFixed(1) + "," + y(v).toFixed(1)); });
+      s += `<polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" opacity=".7"/>`;
+      if (n <= 120) vals.forEach((v, i) => { if (v !== null) s += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${col}"><title>${dias[i]}: ${aos.esc(mostrar(def, v))}</title></circle>`; });
+    } else {
+      const bw = Math.max(1, paso * .72);
+      vals.forEach((v, i) => {
+        if (v === null) return;
+        const c = def.tipo === "animo" ? ANIMO[Math.max(1, Math.min(5, Math.round(v)))] : (cuenta(def, v) ? col : col + "80");
+        s += `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(1, Y1 - y(v))}" rx="${Math.min(3, bw / 3)}" fill="${c}"><title>${dias[i]}: ${v}</title></rect>`;
+      });
+    }
+    if (def.meta > 0 && def.tipo !== "animo") {
+      s += `<line x1="${X0}" x2="${X1}" y1="${y(def.meta)}" y2="${y(def.meta)}" stroke="${col}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+    }
+    /* a few dates along the bottom */
+    const marcas = Math.min(6, n);
+    for (let j = 0; j < marcas; j++) {
+      const i = Math.round(j * (n - 1) / Math.max(1, marcas - 1));
+      s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${aos.esc(deISO(dias[i]).toLocaleDateString(aos.idioma(), { day: "numeric", month: "short" }))}</text>`;
+    }
+  }
+  svg.setAttribute("viewBox", "0 0 " + W + " " + alto);
+  svg.innerHTML = s;
+
+  /* the numbers */
+  const cifra = (v, txt) => cif.append(el("div", {}, el("b", { textContent: v }), el("span", { textContent: txt })));
+  cifra(racha(def, hoy), t("c_racha"));
+  cifra(mejor(def), t("c_mejor"));
+  const hechos = vals.filter(v => cuenta(def, v)).length;
+  if (def.tipo === "si" || def.tipo === "cuenta") {
+    cifra(hechos + " / " + n + " (" + Math.round(100 * hechos / n) + " %)", t("c_dias"));
+  } else {
+    cifra(hay.length + " / " + n, t("c_anotados"));
+  }
+  if (hay.length && def.tipo !== "si") {
+    const prom = hay.reduce((a, b) => a + b, 0) / (def.tipo === "cuenta" ? n : hay.length);
+    const u = def.unidad ? " " + def.unidad : "";
+    cifra(prom.toLocaleString(aos.idioma(), { maximumFractionDigits: def.tipo === "valor" ? decimales(def.paso) + 1 : 1 }) + u, t("c_prom"));
+    if (def.tipo === "valor") {
+      cifra(mostrar(def, Math.min(...hay)) + u, t("c_min"));
+      cifra(mostrar(def, Math.max(...hay)) + u, t("c_max"));
+      if (hay.length > 1) {
+        const dlt = Math.round((hay[hay.length - 1] - hay[0]) * 100) / 100;
+        cifra((dlt > 0 ? "+" : "") + mostrar(def, dlt) + u, t("c_cambio"));
+      }
+    }
+  }
+}
+
+function pintarTodo() { pintarAnotar(); pintarRejilla(); pintarHistoria(); }
+
+/* ---------- the habits themselves ---------- */
+function bytes(s) { return new TextEncoder().encode(s).length; }
+function raros(s) { return [...new Set([...s.normalize("NFC")].filter(c => c.codePointAt(0) > 0xFF))].join(" "); }
+function nuevoId(nombre, usados) {
+  let base = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_")
+                   .replace(/^_+|_+$/g, "").slice(0, 12) || "h";
+  let id = base, i = 2;
+  while (usados.has(id)) id = base.slice(0, 12) + (i++);
+  return id;
+}
+function idsUsados() {
+  const u = new Set((editados || defs).map(d => d.id));
+  reg.forEach((r, k) => u.add(k.split("|")[0]));     /* not even an old one's history */
+  return u;
+}
+function sucio() { if (!editados) editados = defs.map(d => Object.assign({}, d)); $("ed-nota").textContent = t("sin_guardar"); }
+
+function pintarEditor() {
+  const ds = editados || defs, cont = $("editor");
+  cont.textContent = "";
+  ds.forEach((d, i) => {
+    const caja = el("div", { className: "hb-ed" });
+    const l1 = el("div", { className: "hb-l1" }), l2 = el("div", { className: "hb-l2" });
+    const nom = el("input", { type: "text", value: d.nombre, placeholder: t("nombre_ph") });
+    const aviso = el("span", { className: "hb-aviso" });
+    const avisar = () => {
+      const r = raros(nom.value + d.unidad);
+      aviso.textContent = bytes(nom.value) > NAME_BYTES ? t("largo") : r ? fmt(t("raros"), { c: r }) : "";
+    };
+    nom.oninput = () => { sucio(); editados[i].nombre = nom.value; avisar(); };
+    const tipo = el("select");
+    TIPOS.forEach(x => tipo.append(el("option", { value: x, textContent: t("tipo_" + x) })));
+    tipo.value = d.tipo;
+    tipo.onchange = () => {
+      sucio(); const e = editados[i]; e.tipo = tipo.value;
+      e.paso = e.tipo === "valor" ? 0.1 : 1;
+      if (e.tipo === "si" || e.tipo === "animo") { e.meta = 0; e.unidad = ""; }
+      pintarEditor();
+    };
+    const boton = (txt, fn, cls) => { const b = el("button", { className: "sec chica " + (cls || ""), textContent: txt }); b.onclick = fn; return b; };
+    l1.append(nom, tipo,
+      boton("↑", () => { if (i) { sucio(); editados.splice(i - 1, 0, editados.splice(i, 1)[0]); pintarEditor(); } }),
+      boton("↓", () => { if (i < ds.length - 1) { sucio(); editados.splice(i + 1, 0, editados.splice(i, 1)[0]); pintarEditor(); } }),
+      boton(t("quitar"), () => { if (confirm(fmt(t("quitar_seg"), { n: d.nombre }))) { sucio(); editados.splice(i, 1); pintarEditor(); } }, "mala"));
+    l1.children[2].title = t("subir"); l1.children[3].title = t("bajar");
+    if (d.tipo === "cuenta" || d.tipo === "valor") {
+      const campo = (k, ancho, paso) => {
+        const inp = el("input", { type: k === "unidad" ? "text" : "number", className: "hb-chico", value: k === "unidad" ? d.unidad : (d[k] || "") });
+        if (paso) inp.step = paso;
+        if (k === "unidad") inp.maxLength = UNIT_BYTES;
+        inp.oninput = () => { sucio(); editados[i][k] = k === "unidad" ? inp.value : (num(inp.value) || 0); if (k === "unidad") avisar(); };
+        l2.append(el("label", {}, t(k), inp));
+      };
+      campo("unidad");
+      campo("meta", 0, d.tipo === "valor" ? String(d.paso) : "1");
+      if (d.tipo === "valor") campo("paso", 0, "0.01");
+    }
+    const cols = el("label", {}, t("color"));
+    COLORES.forEach((c, k) => {
+      const b = el("button", { className: "hb-color" + (k === d.color ? " on" : ""), title: String(k) });
+      b.style.background = c;
+      b.onclick = () => { sucio(); editados[i].color = k; pintarEditor(); };
+      cols.append(b);
+    });
+    l2.append(cols);
+    caja.append(l1, l2, aviso);
+    avisar();
+    cont.append(caja);
+  });
+  $("agregar").disabled = ds.length >= MAX_HAB;
+  $("ed-nota").textContent = editados ? t("sin_guardar") : fmt(t("topes"), { n: MAX_HAB, b: NAME_BYTES });
+}
+
+$("agregar").onclick = () => {
+  sucio();
+  if (editados.length >= MAX_HAB) return;
+  const usados = idsUsados(), nombre = t("nuevo");
+  editados.push({ id: nuevoId(nombre, usados), tipo: "si", nombre, unidad: "", meta: 0, paso: 1, color: editados.length % 8, nuevo: true });
+  pintarEditor();
+  const ins = $("editor").querySelectorAll("input[type=text]");
+  if (ins.length) { const u = ins[ins.length - 1]; u.focus(); u.select(); }
+};
+$("guardar").onclick = async () => {
+  const ds = (editados || defs).filter(d => d.nombre.trim());
+  /* a new habit takes its id from its final name */
+  const usados = new Set(ds.filter(d => !d.nuevo).map(d => d.id));
+  reg.forEach((r, k) => usados.add(k.split("|")[0]));
+  ds.forEach(d => { if (d.nuevo) { d.id = nuevoId(d.nombre, usados); usados.add(d.id); delete d.nuevo; } });
+  ds.forEach(d => { if (!(d.paso > 0)) d.paso = d.tipo === "valor" ? 0.1 : 1; if (d.tipo === "cuenta") d.paso = 1; });
+  try {
+    await subir(F_DEFS, escribirDefs(ds));
+    editados = null;
+    aos.brindis(t("hab_guardados"));
+    cargar();
+  } catch (e) {
+    aos.brindis(fmt(t("err"), { e: e.message || e }));
+  }
+};
+
+/* ---------- the rest ---------- */
+$("dia").onchange = () => { if ($("dia").value) { dia = $("dia").value > hoyISO() ? hoyISO() : $("dia").value; pintarTodo(); } };
+$("dia-ant").onclick = () => { dia = sumar(dia, -1); pintarTodo(); };
+$("dia-sig").onclick = () => { if (dia < hoyISO()) { dia = sumar(dia, 1); pintarTodo(); } };
+$("dia-hoy").onclick = () => { dia = hoyISO(); pintarTodo(); };
+$("h-cual").onchange = pintarHistoria;
+$("h-rango").onchange = pintarHistoria;
+$("csv").onclick = () => {
+  const filas = [["fecha", "id", "nombre", "valor", "unidad"].join(",")];
+  [...reg.entries()].filter(([, r]) => r.val !== null).sort((a, b) => a[0].split("|")[1].localeCompare(b[0].split("|")[1]))
+    .forEach(([k, r]) => {
+      const [id, d] = k.split("|"), def = defs.find(x => x.id === id);
+      if (def) filas.push([d, id, '"' + def.nombre.replace(/"/g, '""') + '"', exacto(r.val), def.unidad].join(","));
+    });
+  const a = el("a", { href: URL.createObjectURL(new Blob([filas.join("\n") + "\n"], { type: "text/csv" })), download: "habitos.csv" });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+window.addEventListener("beforeunload", e => { if (editados) { e.preventDefault(); e.returnValue = ""; } });
+
+aos.init(TR).then(() => { $("dia").max = hoyISO(); cargar(); setInterval(vigilar, 5000); });
+</script>
+</body>
+</html>
