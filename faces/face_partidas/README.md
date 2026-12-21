@@ -137,16 +137,3 @@ flap and is short enough, and whether many at once (six statuses changing)
 are too much; whether the dark flaps read on the panel.
 
 `face_partidas.so`: 24 KB, face ABI 1, 58 symbols.
-
-## For the general README
-
-**Departures**, the departures board of an airport (or a station) in
-split-flap letters: the time in four big flaps and four to six departures
-to other cities with the time there, a made-up flight and its status; when
-the minute changes the flaps turn one by one through their drums, with a
-click on the speaker. Cities, yellow, white or green letters, airport or
-train station from its page.
-
-| <img src="docs/img/face-partidas.png" width="110"> |
-|---|
-| [partidas](faces/face_partidas/README.md) |

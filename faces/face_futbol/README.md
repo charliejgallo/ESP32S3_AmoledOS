@@ -156,18 +156,3 @@ everything still; the internal heap beside them; how long `create()` takes
 5 degrees and 6 s feel right on the wrist and in the hand; the crowd's
 loudness and the commentator's voice on the speaker; whether a kick on the
 release feels immediate.
-
-## For the general README
-
-A cell for the faces' table, beside the others of v0.25.0:
-
-```markdown
-| <img src="docs/img/face-futbol.png" width="110"> |
-| [fútbol](faces/face_futbol/README.md) |
-```
-
-And for the list of what is new: **Football**, a pitch seen from above with
-the time on the scoreboard (the hours the home side's goals, the minutes
-the visitors'): a tap kicks the ball, tilting rolls it, and a goal blinks
-"¡GOL!" with the crowd's roar and, with a voice on the card, the
-commentator's shout.

@@ -204,20 +204,3 @@ plinth: about 5 ms on the Mac) are for the firmware session to measure on
 the watch, with and without music and while scratching. Also to hear there:
 the scratch through the real speaker, and how long `aos_hal_spk_open()`
 takes the first time.
-
-## For the general README
-
-A sentence for the paragraph of the release's faces, and its cell for the
-table of pictures under it:
-
-```
-**Tocadiscos**, a record turning on a turntable seen from above: the time
-and the date on the label, the tonearm as the minute hand (or on the song
-the watch is playing, whose title the label then shows), a tap on the label
-to pause, and a scratch under the finger, with its sound.
-```
-
-```
-| <img src="docs/img/face-tocadiscos.png" width="110"> |
-| [tocadiscos](faces/face_tocadiscos/README.md) |
-```

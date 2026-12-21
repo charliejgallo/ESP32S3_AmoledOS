@@ -20,6 +20,10 @@ Newest first. Versions are git tags; what is above the latest tag is on
   voice before anything is said, for what speaks on a tap.
 - **Hablada**, a watchface: the time very large, said out loud on a tap in
   the watch's language, or in tones with no voice.
+- **Three more watchfaces:** Fútbol (kick and tilt the ball, a goal on the
+  scoreboard that keeps the time), Partidas (a split-flap departures board
+  with other cities' time) and Tocadiscos (a turning record, the tonearm as
+  the minute hand).
 
 ## v0.24.0 — 2026-12-21
 
