@@ -24,6 +24,8 @@
 #include <time.h>
 
 #include "esp_http_server.h"
+#include "lvgl.h"
+#include "src/libs/lodepng/lodepng.h"  /* pagina(): inflate */
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
@@ -38,43 +40,33 @@
 
 static const char *TAG = "aos_web";
 
-/* The page is embedded with EMBED_TXTFILES; the linker defines these symbols. */
-extern const uint8_t portal_html_start[] asm("_binary_portal_html_start");
-extern const uint8_t portal_html_end[]   asm("_binary_portal_html_end");
-extern const uint8_t wifi_html_start[]   asm("_binary_wifi_html_start");
-extern const uint8_t wifi_html_end[]     asm("_binary_wifi_html_end");
-extern const uint8_t pato_html_start[]   asm("_binary_pato_html_start");
-extern const uint8_t pato_html_end[]     asm("_binary_pato_html_end");
-extern const uint8_t iconos_html_start[] asm("_binary_iconos_html_start");
-extern const uint8_t iconos_html_end[]   asm("_binary_iconos_html_end");
-extern const uint8_t red_html_start[]    asm("_binary_red_html_start");
-extern const uint8_t red_html_end[]      asm("_binary_red_html_end");
-extern const uint8_t usb_html_start[]    asm("_binary_usb_html_start");
-extern const uint8_t usb_html_end[]      asm("_binary_usb_html_end");
-extern const uint8_t ap_html_start[]     asm("_binary_ap_html_start");
-extern const uint8_t ap_html_end[]       asm("_binary_ap_html_end");
-extern const uint8_t aos_css_start[]     asm("_binary_aos_css_start");
-extern const uint8_t aos_css_end[]       asm("_binary_aos_css_end");
-extern const uint8_t aos_js_start[]      asm("_binary_aos_js_start");
-extern const uint8_t menu_html_start[]   asm("_binary_menu_html_start");
-extern const uint8_t tienda_html_start[] asm("_binary_tienda_html_start");
-extern const uint8_t tienda_html_end[]   asm("_binary_tienda_html_end");
-extern const uint8_t menu_html_end[]     asm("_binary_menu_html_end");
-extern const uint8_t aic_js_start[]      asm("_binary_aic_js_start");
-extern const uint8_t aic_js_end[]        asm("_binary_aic_js_end");
-extern const uint8_t glifos_js_start[]   asm("_binary_glifos_js_start");
-extern const uint8_t glifos_js_end[]     asm("_binary_glifos_js_end");
-extern const uint8_t aos_js_end[]        asm("_binary_aos_js_end");
-extern const uint8_t inicio_html_start[]   asm("_binary_inicio_html_start");
-extern const uint8_t inicio_html_end[]     asm("_binary_inicio_html_end");
-extern const uint8_t ajustes_html_start[]  asm("_binary_ajustes_html_start");
-extern const uint8_t ajustes_html_end[]    asm("_binary_ajustes_html_end");
-extern const uint8_t pantalla_html_start[] asm("_binary_pantalla_html_start");
-extern const uint8_t pantalla_html_end[]   asm("_binary_pantalla_html_end");
-extern const uint8_t registro_html_start[] asm("_binary_registro_html_start");
-extern const uint8_t registro_html_end[]   asm("_binary_registro_html_end");
-extern const uint8_t alarmas_html_start[]  asm("_binary_alarmas_html_start");
-extern const uint8_t alarmas_html_end[]    asm("_binary_alarmas_html_end");
+/* The pages, gzipped at build time (CMakeLists.txt); the linker defines these
+ * symbols. PAGE(wifi_html) is what pagina() and estatico() take. */
+#define PAGE_DECL(n) \
+    extern const uint8_t n##_gz_start[] asm("_binary_" #n "_gz_start"); \
+    extern const uint8_t n##_gz_end[]   asm("_binary_" #n "_gz_end")
+#define PAGE(n) n##_gz_start, (size_t)(n##_gz_end - n##_gz_start)
+
+PAGE_DECL(portal_html);
+PAGE_DECL(wifi_html);
+PAGE_DECL(pato_html);
+PAGE_DECL(iconos_html);
+PAGE_DECL(red_html);
+PAGE_DECL(usb_html);
+PAGE_DECL(ap_html);
+PAGE_DECL(aos_css);
+PAGE_DECL(aos_js);
+PAGE_DECL(menu_html);
+PAGE_DECL(tienda_html);
+PAGE_DECL(aic_js);
+PAGE_DECL(glifos_js);
+PAGE_DECL(inicio_html);
+PAGE_DECL(ajustes_html);
+PAGE_DECL(pantalla_html);
+PAGE_DECL(registro_html);
+PAGE_DECL(alarmas_html);
+
+static esp_err_t pagina(httpd_req_t *req, const char *tipo, const uint8_t *gz, size_t len);
 
 /* Defined further down, used by the status handler above them. */
 static void json_escape(char *dst, size_t dst_len, const char *src);
@@ -461,9 +453,7 @@ static esp_err_t pmu_handler(httpd_req_t *req)
 
 static esp_err_t page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html");
-    return httpd_resp_send(req, (const char *)portal_html_start,
-                           portal_html_end - portal_html_start - 1);
+    return pagina(req, "text/html", PAGE(portal_html));
 }
 
 static esp_err_t status_handler(httpd_req_t *req)
@@ -1124,9 +1114,7 @@ static esp_err_t mkdir_handler(httpd_req_t *req)
 
 static esp_err_t wifi_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)wifi_html_start,
-                           wifi_html_end - wifi_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(wifi_html));
 }
 
 static esp_err_t scan_handler(httpd_req_t *req)
@@ -1254,6 +1242,36 @@ static void json_escape(char *dst, size_t dst_len, const char *src)
     dst[w] = 0;
 }
 
+/* Sends a page that is kept gzipped, which is how a browser takes it. A
+ * client that does not say it accepts gzip (curl, a script) gets it opened:
+ * the same deflate, past gzip's 10 bytes of header and before its 8 of tail
+ * (the CRC and the length), with the inflate the PNGs bring. */
+static esp_err_t pagina(httpd_req_t *req, const char *tipo, const uint8_t *gz, size_t len)
+{
+    char acepta[128] = "";
+    httpd_req_get_hdr_value_str(req, "Accept-Encoding", acepta, sizeof(acepta));
+    httpd_resp_set_type(req, tipo);
+    httpd_resp_set_hdr(req, "Vary", "Accept-Encoding");
+    if (strstr(acepta, "gzip")) {
+        httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+        return httpd_resp_send(req, (const char *)gz, len);
+    }
+
+    unsigned char *out = NULL;
+    size_t n = 0;
+    unsigned err = len > 18 ? lodepng_inflate(&out, &n, gz + 10, len - 18,
+                                              &lodepng_default_decompress_settings) : 1;
+    esp_err_t e;
+    if (err) {
+        ESP_LOGE(TAG, "%s: the page could not be opened (%u)", req->uri, err);
+        e = httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "page");
+    } else {
+        e = httpd_resp_send(req, (const char *)out, n);
+    }
+    lv_free(out);
+    return e;
+}
+
 /* The two files every page shares. The browser keeps them, and asks each time
  * whether they are still the ones it has (an ETag made of this build's hash,
  * answered with a 304 and no body): it was "an hour's cache" until v0.17.0,
@@ -1261,12 +1279,12 @@ static void json_escape(char *dst, size_t dst_len, const char *src)
  * stylesheet and driven by the old script until someone thought of reloading
  * without the cache. */
 static esp_err_t estatico(httpd_req_t *req, const char *tipo,
-                          const uint8_t *ini, const uint8_t *fin)
+                          const uint8_t *gz, size_t len)
 {
     char etag[24] = "\"", visto[24] = "";
     esp_app_get_elf_sha256(etag + 1, 17);          /* 16 hex digits */
     strlcat(etag, "\"", sizeof(etag));
-    httpd_resp_set_type(req, tipo);
+    httpd_resp_set_type(req, tipo);     /* the 304 too: the browser keeps what it says */
     httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
     httpd_resp_set_hdr(req, "ETag", etag);
     if (httpd_req_get_hdr_value_str(req, "If-None-Match", visto, sizeof(visto)) == ESP_OK &&
@@ -1274,18 +1292,18 @@ static esp_err_t estatico(httpd_req_t *req, const char *tipo,
         httpd_resp_set_status(req, "304 Not Modified");
         return httpd_resp_send(req, NULL, 0);
     }
-    return httpd_resp_send(req, (const char *)ini, fin - ini - 1);
+    return pagina(req, tipo, gz, len);
 }
 
 static esp_err_t css_handler(httpd_req_t *req)
 {
-    return estatico(req, "text/css; charset=utf-8", aos_css_start, aos_css_end);
+    return estatico(req, "text/css; charset=utf-8", PAGE(aos_css));
 }
 
 static esp_err_t js_handler(httpd_req_t *req)
 {
     return estatico(req, "application/javascript; charset=utf-8",
-                    aos_js_start, aos_js_end);
+                    PAGE(aos_js));
 }
 
 /* /aic.js: the AIC interpreter both /iconos and /menu draw app icons with.
@@ -1293,39 +1311,33 @@ static esp_err_t js_handler(httpd_req_t *req)
  * by tools/gen_folder_glyphs.py. Both cached like aos.js. */
 static esp_err_t aic_js_handler(httpd_req_t *req)
 {
-    return estatico(req, "application/javascript; charset=utf-8", aic_js_start, aic_js_end);
+    return estatico(req, "application/javascript; charset=utf-8", PAGE(aic_js));
 }
 
 static esp_err_t glifos_js_handler(httpd_req_t *req)
 {
-    return estatico(req, "application/javascript; charset=utf-8", glifos_js_start, glifos_js_end);
+    return estatico(req, "application/javascript; charset=utf-8", PAGE(glifos_js));
 }
 
 /* The Store (docs/STORE.md): the page draws the catalogue the watch keeps. */
 static esp_err_t tienda_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)tienda_html_start, tienda_html_end - tienda_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(tienda_html));
 }
 
 static esp_err_t menu_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)menu_html_start, menu_html_end - menu_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(menu_html));
 }
 
 static esp_err_t usb_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)usb_html_start,
-                           usb_html_end - usb_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(usb_html));
 }
 
 static esp_err_t ap_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)ap_html_start,
-                           ap_html_end - ap_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(ap_html));
 }
 
 static esp_err_t ap_get_handler(httpd_req_t *req)
@@ -1482,9 +1494,7 @@ static esp_err_t ap_estado_handler(httpd_req_t *req)
  * by MAC is resolved in there, with an OUI table living in the JavaScript. */
 static esp_err_t red_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)red_html_start,
-                           red_html_end - red_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(red_html));
 }
 
 static esp_err_t clima_get_handler(httpd_req_t *req)
@@ -1867,9 +1877,7 @@ static void rc_profile_path(char *out, size_t len)
  * scripts (.pato files, dir=pato); the firmware only stores the bytes. */
 static esp_err_t pato_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)pato_html_start,
-                           pato_html_end - pato_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(pato_html));
 }
 
 static esp_err_t cotiz_get_handler(httpd_req_t *req)
@@ -3193,30 +3201,22 @@ static esp_err_t paginas_handler(httpd_req_t *req)
 
 static esp_err_t inicio_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)inicio_html_start,
-                           inicio_html_end - inicio_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(inicio_html));
 }
 
 static esp_err_t ajustes_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)ajustes_html_start,
-                           ajustes_html_end - ajustes_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(ajustes_html));
 }
 
 static esp_err_t pantalla_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)pantalla_html_start,
-                           pantalla_html_end - pantalla_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(pantalla_html));
 }
 
 static esp_err_t registro_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)registro_html_start,
-                           registro_html_end - registro_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(registro_html));
 }
 
 /* Reads a small form body into 'body'. Returns false having already sent the
@@ -4000,9 +4000,7 @@ static esp_err_t respaldo_post_handler(httpd_req_t *req)
 
 static esp_err_t iconos_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)iconos_html_start,
-                           iconos_html_end - iconos_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(iconos_html));
 }
 
 /* GET /api/log?desde=N: the ring from offset N to the end, as text. The
@@ -4076,9 +4074,7 @@ static esp_err_t log_handler(httpd_req_t *req)
 
 static esp_err_t alarmas_page_handler(httpd_req_t *req)
 {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, (const char *)alarmas_html_start,
-                           alarmas_html_end - alarmas_html_start - 1);
+    return pagina(req, "text/html; charset=utf-8", PAGE(alarmas_html));
 }
 
 /* GET /api/alarmas: the six slots. Empty ones come with minuto -1. */

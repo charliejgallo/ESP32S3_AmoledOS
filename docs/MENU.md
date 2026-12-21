@@ -179,8 +179,10 @@ says -its descriptor and its icon, nothing else for any of the 41 apps- is
 kept in `/spiffs/data/apps.cache`, checked by file name, size and date and by
 the firmware's ELF hash; only new or changed modules are opened, and the file
 is written only when something changed. After a firmware update every `.so` is
-opened once again. `lua.so` is still opened every boot: its apps are the
-scripts on the card, not the module. Measured on charlie's watch (41
+opened once again. `lua.so` and `python.so` are still opened every boot: their
+apps are the scripts on the card, not the module. Each is opened once, and
+kept open between its first app and the rest (until v0.25.0 it was opened
+twice, 0.4 s for the two). Measured on charlie's watch (41
 modules, 45 apps): the scan took 2820 ms when every `.so` was opened (the
 first boot of the new firmware) and 396 ms from the cache, and the apps were
 in the launcher at 4.5 s of boot instead of 6.9 s. The boot log says how it

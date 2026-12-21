@@ -334,6 +334,7 @@ by hand: strip up to `\x7fELF` and `esp-coredump info_corefile --core <file>
 | `tools/gen_symbols.py` | generates the symbol table the apps resolve against |
 | `tools/gen_fonts.py` | regenerates Montserrat with the Latin-1 supplement |
 | `tools/gen_lang.py` | extracts, checks and embeds the translation catalogues |
+| `tools/pack_lang.py`, `tools/gz.py` | run by the build: the embedded languages and the portal's pages, compressed |
 | `tools/install_lang.sh <ip> <code>` | uploads a language pack over WiFi |
 | `tools/captura.py <ip> [out.png]` | takes a screenshot of the board over HTTP |
 | `tools/battery_night.py <ip>` | records a night on battery over WiFi; `--report` the morning after |

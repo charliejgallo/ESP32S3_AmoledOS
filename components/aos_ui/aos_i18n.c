@@ -13,6 +13,8 @@
 #include "aos_i18n.h"
 #include "aos_hal.h"
 #include "aos_lang_embedded.h"
+#include "lvgl.h"
+#include "src/libs/lodepng/lodepng.h"
 
 #include <dirent.h>
 #include <stdio.h>
@@ -414,9 +416,9 @@ static const aos_lang_pack_t *embedded_pack(const char *code)
     return NULL;
 }
 
-/* Mutable copy of an embedded catalogue. catalog_parse() unescapes IN PLACE,
- * and the embedded blob is in flash and const: without a copy, the first
- * unescape() writes into read-only memory. */
+/* Mutable copy of an embedded catalogue: opened from its zlib stream, with
+ * the inflate the PNGs already bring (lodepng), or copied when it travels
+ * plain. catalog_parse() unescapes IN PLACE, so it always needs a copy. */
 static char *embedded_dup(const char *code, const char *file)
 {
     const aos_lang_pack_t *p = embedded_pack(code);
@@ -425,11 +427,31 @@ static char *embedded_dup(const char *code, const char *file)
     }
     for (int i = 0; i < p->nfiles; i++) {
         if (strcmp(p->files[i].file, file) == 0) {
-            size_t n = strlen(p->files[i].blob);
-            char *copy = malloc(n + 1);
-            if (copy) {
-                memcpy(copy, p->files[i].blob, n + 1);
+            const aos_lang_file_t *f = &p->files[i];
+            char *copy = malloc(f->size + 1);
+            if (!copy) {
+                return NULL;
             }
+            if (f->packed == f->size) {
+                memcpy(copy, f->data, f->size);
+            } else {
+                /* lodepng hands back memory of LVGL's heap, and a catalogue
+                 * is let go with free() */
+                unsigned char *text = NULL;
+                size_t n = 0;
+                unsigned err = lodepng_zlib_decompress(&text, &n, f->data, f->packed,
+                                                       &lodepng_default_decompress_settings);
+                if (err || n != f->size) {
+                    aos_hal_log("i18n", "embedded %s/%s: could not open it (%u)",
+                                code, file, err);
+                    lv_free(text);
+                    free(copy);
+                    return NULL;
+                }
+                memcpy(copy, text, n);
+                lv_free(text);
+            }
+            copy[f->size] = '\0';
             return copy;
         }
     }

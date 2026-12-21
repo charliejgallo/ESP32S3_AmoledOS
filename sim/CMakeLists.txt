@@ -48,6 +48,16 @@ add_subdirectory(lvgl)
 target_link_libraries(lvgl PUBLIC ${SDL2_LIBRARIES})
 
 file(GLOB AOS_UI_SRC   CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_ui/*.c)
+# The embedded languages, compressed as in the firmware (tools/pack_lang.py).
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+list(FILTER AOS_UI_SRC EXCLUDE REGEX "aos_lang_embedded\\.c$")
+set(LANG_SRC  ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_ui/aos_lang_embedded.c)
+set(LANG_PACK ${CMAKE_CURRENT_SOURCE_DIR}/../tools/pack_lang.py)
+set(LANG_OUT  ${CMAKE_CURRENT_BINARY_DIR}/aos_lang_packed.c)
+add_custom_command(OUTPUT ${LANG_OUT}
+    COMMAND ${Python3_EXECUTABLE} ${LANG_PACK} ${LANG_SRC} ${LANG_OUT}
+    DEPENDS ${LANG_SRC} ${LANG_PACK} VERBATIM)
+list(APPEND AOS_UI_SRC ${LANG_OUT})
 file(GLOB AOS_APPS_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_apps/*.c)
 
 # Generated font set (tools/gen_fonts.py). Same sources as the board, so the
@@ -209,6 +219,7 @@ target_include_directories(amoledos_sim PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_ui/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_ui
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_apps/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_fonts/include
     ${SDL2_INCLUDE_DIRS}

@@ -3,7 +3,9 @@
 Served by `esp_http_server` on port 80 whenever the board is on a network or
 its own setup access point is up. The system's pages are embedded in the
 binary, in `components/aos_web/`: one HTML file per page, one shared
-stylesheet and one shared script, and `aos_web.c` with the handlers. The
+stylesheet and one shared script, and `aos_web.c` with the handlers. They are
+gzipped when the firmware is built (`tools/gz.py`) and sent like that; a
+client that does not accept gzip (plain `curl`) gets them opened. The
 pages of the card's apps (Weather, Radio, Maps...) are not: each comes with
 its app, from the card - see "The apps' own pages" below.
 

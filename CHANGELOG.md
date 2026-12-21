@@ -25,6 +25,14 @@ Newest first. Versions are git tags; what is above the latest tag is on
   notifications aloud** as they arrive, never in do-not-disturb.
   Card apps and watchfaces keep the grey they were built with
   (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
+- **A faster start, and a smaller firmware.** From power-on to everything
+  ready, 6.7 s become 4.5 s (measured on the watch). Every boot since the first
+  version ran a benchmark of the screen (1.7 s) that only wrote to the log:
+  it is now behind `AOS_BOOT_BENCH`. `lua.so` and `python.so` are opened once
+  and not twice (about 0.4 s). The portal's pages are gzipped at build time,
+  which is also what travels to the browser (`tools/gz.py`), and the
+  languages inside the firmware are compressed (`tools/pack_lang.py`): 344 KB
+  of flash back.
 - **Languages and voices in the Store**: a new *System* category with
   French, Italian and Portuguese, each whole in one download (the system,
   every app and watchface, the portal), and the five voices, from

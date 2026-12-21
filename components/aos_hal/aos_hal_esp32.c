@@ -6657,8 +6657,8 @@ static void housekeeping_task(void *arg)
  * -------------------------------------------------------------------------- */
 
 /* Flush buffer. It is changed one variable at a time while watching
- * bench_full_refresh(), which measures a full-screen refresh at startup
- * without depending on any app. History measured on this board:
+ * bench_full_refresh() (AOS_BOOT_BENCH, off), which measures a full-screen
+ * refresh at startup without depending on any app. History measured on this board:
  *
  *   20 rows, single, psram     rectangle 25.5 ms   canvas 46.2 ms
  *   20 rows, single, internal  rectangle 25.5 ms   canvas 46.2 ms
@@ -6742,6 +6742,14 @@ static void perf_hook(lv_event_t *e)
     }
 }
 
+/* The two benches below ran at every boot until v0.25.0 and cost it 1.7 s.
+ * They are for whoever changes the flush buffer or LVGL's copy: build with
+ * -DAOS_BOOT_BENCH=1 (an EXTRA_CFLAGS, or this line) and read the log. */
+#ifndef AOS_BOOT_BENCH
+#define AOS_BOOT_BENCH 0
+#endif
+
+#if AOS_BOOT_BENCH
 /* --------------------------------------------------------------------------
  * What moving a screen costs
  *
@@ -6923,6 +6931,7 @@ static void bench_full_refresh(void)
              AOS_DRAW_DOUBLE ? "double" : "single",
              (int)(AOS_LCD_PCLK_HZ / 1000000));
 }
+#endif /* AOS_BOOT_BENCH */
 
 static void perf_hook_install(lv_display_t *display)
 {
@@ -7370,8 +7379,10 @@ bool aos_hal_init(void)
     }
     bsp_display_brightness_set(s_brightness);
     perf_hook_install(s_display);
+#if AOS_BOOT_BENCH
     bench_screen_copy();
     bench_full_refresh();
+#endif
     touch_disable_autosleep();
     touch_task_start();
 

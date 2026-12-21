@@ -740,9 +740,19 @@ static struct {
     int64_t reg_us;         /* aos_ui_register_app itself */
 } s_scan_cost;
 
-/* Registers apps of one module, from index 'from' to the end, or only the
- * first when first_only. Returns how many were registered and, in *total,
- * how many the module declares.
+/* A module with several apps (lua.so, python.so) between its two steps: the
+ * first registers its app 0, the second the rest. It stays open in between:
+ * opening it again cost the boot 0.4 s (0.14 s lua.so, 0.25 s python.so,
+ * measured on 2026-12-21). */
+typedef struct {
+    char     file[64];
+    void    *handle;
+    uint32_t total;
+} module_rest_t;
+
+/* Registers app 0 of a module. Returns whether it was registered. When the
+ * module declares more, it is left open in *rest, and register_rest() has to
+ * be called with it, always: it is who lets the module go.
  *
  * The UI's lock is taken once per batch and not once per app: at boot the
  * UI task is drawing, and every separate lock is a wait for its frame to
@@ -820,74 +830,88 @@ static bool register_one(const char *filename, uint16_t index, const aos_app_des
     return true;
 }
 
-static int register_apps(const char *filename, bool first_only, uint32_t *total)
+static bool register_first(const char *filename, module_rest_t *rest)
 {
-    *total = 0;
+    memset(rest, 0, sizeof *rest);
     if (s_count >= MAX_DYNAPPS) {
         ESP_LOGE(TAG, "%s does not fit: the limit is %d dynamic apps and there are "
                       "already %d. Raise MAX_DYNAPPS or take a .so off the card",
                  filename, MAX_DYNAPPS, s_count);
-        return 0;
+        return false;
     }
 
     int64_t t = esp_timer_get_time();
     void *handle = NULL;
     aos_app_t probe;
     if (!module_open(filename, 0, &handle, &probe)) {
-        return 0;
+        return false;
     }
     s_scan_cost.open_us += esp_timer_get_time() - t;
 
-    /* How many apps this module brings. Only lua.so answers; for everything
-     * else the symbol is absent and the answer is one. The module stays open
-     * for the whole loop: the alternative is a dlopen per app, and lua.so is
-     * 144 KB. */
+    /* How many apps this module brings. Only lua.so and python.so answer; for
+     * everything else the symbol is absent and the answer is one. */
     uint32_t (*count_fn)(void) = dlsym(handle, "aos_app_count");
-    bool (*init_at_fn)(aos_app_t *app, uint32_t index) =
-        dlsym(handle, "aos_app_init_at");
-    uint32_t n = (count_fn && init_at_fn) ? count_fn() : 1;
-    if (n < 1) {
-        n = 1;
-    }
-    *total = n;
+    uint32_t n = (count_fn && dlsym(handle, "aos_app_init_at")) ? count_fn() : 1;
 
-    uint32_t from = first_only ? 0 : 1;
-    uint32_t to   = first_only ? 1 : n;
+    bool locked = false;
+    int in_batch = 0;
+    bool ok = register_one(filename, 0, &probe.desc, NULL, 0, &locked, &in_batch);
+    if (locked) {
+        aos_hal_unlock();
+    }
+    if (ok) {
+        ESP_LOGI(TAG, "registered %s: 1 app%s", filename, n > 1 ? " (more later)" : "");
+    }
+    if (ok && n > 1) {
+        snprintf(rest->file, sizeof rest->file, "%s", filename);
+        rest->handle = handle;
+        rest->total = n;
+        return true;
+    }
+    /* descriptor read, the code goes away: it comes back in when it is opened
+     * (unless one of its apps is open: lua.so loaded again after boot, say) */
+    module_release(handle, NULL);
+    return ok;
+}
+
+/* The apps 1 to the end of a module register_first() left open, and the
+ * module's release. */
+static void register_rest(module_rest_t *rest)
+{
+    if (!rest->handle) {
+        return;
+    }
+    bool (*init_at_fn)(aos_app_t *app, uint32_t index) =
+        dlsym(rest->handle, "aos_app_init_at");
     int registered = 0;
     bool locked = false;
     int in_batch = 0;
 
-    for (uint32_t i = from; i < to; i++) {
+    for (uint32_t i = 1; init_at_fn && i < rest->total; i++) {
         if (s_count >= MAX_DYNAPPS) {
             ESP_LOGE(TAG, "%s app %u does not fit: the limit is %d",
-                     filename, (unsigned)i, MAX_DYNAPPS);
+                     rest->file, (unsigned)i, MAX_DYNAPPS);
             break;
         }
-        if (i > 0) {
-            memset(&probe, 0, sizeof(probe));
-            if (!init_at_fn(&probe, i)) {
-                ESP_LOGE(TAG, "%s failed to describe app %u", filename, (unsigned)i);
-                continue;
-            }
-        }
-
-        if (!register_one(filename, (uint16_t)i, &probe.desc, NULL, 0, &locked, &in_batch)) {
+        aos_app_t probe;
+        memset(&probe, 0, sizeof(probe));
+        if (!init_at_fn(&probe, i)) {
+            ESP_LOGE(TAG, "%s failed to describe app %u", rest->file, (unsigned)i);
             continue;
         }
-        registered++;
+        if (register_one(rest->file, (uint16_t)i, &probe.desc, NULL, 0, &locked, &in_batch)) {
+            registered++;
+        }
     }
     if (locked) {
         aos_hal_unlock();
     }
     if (registered) {
-        ESP_LOGI(TAG, "registered %s: %d app%s%s", filename, registered,
-                 registered == 1 ? "" : "s", first_only && n > 1 ? " (more later)" : "");
+        ESP_LOGI(TAG, "registered %s: %d more app%s", rest->file, registered,
+                 registered == 1 ? "" : "s");
     }
-
-    /* descriptors read, the code goes away: it comes back in when it is opened
-     * (unless one of its apps is open: lua.so loaded again after boot, say) */
-    module_release(handle, NULL);
-    return registered;
+    module_release(rest->handle, NULL);
+    rest->handle = NULL;
 }
 
 bool aos_dynapp_load(const char *filename)
@@ -897,13 +921,11 @@ bool aos_dynapp_load(const char *filename)
     }
     /* One module arriving after boot: all of its apps, in the same two steps
      * as the scan. */
-    uint32_t total = 0;
-    if (register_apps(filename, true, &total) == 0) {
+    module_rest_t rest;
+    if (!register_first(filename, &rest)) {
         return false;
     }
-    if (total > 1) {
-        register_apps(filename, false, &total);
-    }
+    register_rest(&rest);
     return true;
 }
 
@@ -1215,7 +1237,7 @@ int aos_dynapp_scan(void)
     s_resolve_calls = 0;
     int64_t t0 = esp_timer_get_time();
     enum { DEFERRED_MAX = 8 };
-    char deferred[DEFERRED_MAX][64];
+    module_rest_t deferred[DEFERRED_MAX];
     int n_deferred = 0;
 
     int loaded = 0;
@@ -1240,15 +1262,16 @@ int aos_dynapp_scan(void)
             cache_keep(hit);
             continue;
         }
-        uint32_t total = 0;
+        module_rest_t rest;
         int before = s_count;
-        if (register_apps(item->d_name, true, &total) > 0) {
+        if (register_first(item->d_name, &rest)) {
             loaded++;
             opened++;
-            if (total > 1 && n_deferred < DEFERRED_MAX) {
-                snprintf(deferred[n_deferred++], sizeof(deferred[0]), "%s", item->d_name);
-            }
-            if (total == 1 && size && s_count == before + 1) {
+            if (rest.handle && n_deferred < DEFERRED_MAX) {
+                deferred[n_deferred++] = rest;
+            } else if (rest.handle) {
+                register_rest(&rest);       /* no room to wait: now */
+            } else if (size && s_count == before + 1) {
                 cache_note(item->d_name, size, mtime, &s_apps[before]);
             }
         }
@@ -1279,8 +1302,7 @@ int aos_dynapp_scan(void)
     int64_t t1 = esp_timer_get_time();
 
     for (int i = 0; i < n_deferred; i++) {
-        uint32_t total = 0;
-        register_apps(deferred[i], false, &total);
+        register_rest(&deferred[i]);
     }
     int64_t t2 = esp_timer_get_time();
 
