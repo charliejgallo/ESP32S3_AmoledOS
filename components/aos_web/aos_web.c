@@ -4081,6 +4081,48 @@ esp_err_t aos_player_handler(httpd_req_t *req);     /* aos_player_api.c */
 esp_err_t aos_radio_get_handler(httpd_req_t *req);
 esp_err_t aos_radio_set_handler(httpd_req_t *req);
 
+/* GET/POST /api/say (v0.25.0, aos_tts.c): speech. GET says whether it is
+ * talking and which voices are on the card; POST text=...&lang=es says it
+ * (lang optional: the watch's language), stop=1 cuts it.
+ *
+ *   curl -d "text=Son las diez y cuarto&lang=es" http://charlie.local/api/say
+ */
+static esp_err_t say_handler(httpd_req_t *req)
+{
+    if (req->method == HTTP_POST) {
+        char body[512] = "", text[448] = "", lang[8] = "", stop[4] = "";
+        if (!leer_cuerpo(req, body, sizeof(body))) {
+            return ESP_FAIL;
+        }
+        httpd_query_key_value(body, "text", text, sizeof(text));
+        httpd_query_key_value(body, "lang", lang, sizeof(lang));
+        httpd_query_key_value(body, "stop", stop, sizeof(stop));
+        url_decode(text);
+        url_decode(lang);
+        if (stop[0] == '1') {
+            aos_hal_say_stop();
+        } else if (!text[0] || !aos_hal_say_lang(text, lang[0] ? lang : NULL)) {
+            httpd_resp_set_status(req, "409 Conflict");
+            httpd_resp_set_type(req, "application/json");
+            return httpd_resp_sendstr(req, "{\"ok\":false,\"error\":\"no voice for that language on the card\"}");
+        }
+    }
+    static const char *const CODES[] = { "es-ES", "en-US", "en-GB", "de-DE", "fr-FR", "it-IT" };
+    char out[160];
+    int n = snprintf(out, sizeof(out), "{\"ok\":true,\"busy\":%s,\"voices\":[",
+                     aos_hal_say_busy() ? "true" : "false");
+    bool first = true;
+    for (size_t i = 0; i < sizeof(CODES) / sizeof(CODES[0]); i++) {
+        if (aos_hal_say_has(CODES[i])) {
+            n += snprintf(out + n, sizeof(out) - n, "%s\"%s\"", first ? "" : ",", CODES[i]);
+            first = false;
+        }
+    }
+    snprintf(out + n, sizeof(out) - n, "]}");
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, out);
+}
+
 static const httpd_uri_t ROUTES[] = {
         { .uri = "/",            .method = HTTP_GET,  .handler = inicio_page_handler },
         { .uri = "/archivos",    .method = HTTP_GET,  .handler = page_handler },
@@ -4136,6 +4178,8 @@ static const httpd_uri_t ROUTES[] = {
         { .uri = "/wifi",        .method = HTTP_GET,  .handler = wifi_page_handler },
         { .uri = "/api/scan",    .method = HTTP_GET,  .handler = scan_handler },
         { .uri = "/api/wifi",    .method = HTTP_POST, .handler = wifi_set_handler },
+        { .uri = "/api/say",     .method = HTTP_GET,  .handler = say_handler },
+        { .uri = "/api/say",     .method = HTTP_POST, .handler = say_handler },
         { .uri = "/ap",          .method = HTTP_GET,  .handler = ap_page_handler },
         { .uri = "/api/ap",      .method = HTTP_GET,  .handler = ap_get_handler },
         { .uri = "/api/ap",      .method = HTTP_POST, .handler = ap_set_handler },

@@ -605,6 +605,26 @@ bool aos_hal_spk_is_open(void);
 void aos_hal_spk_close(void);
 
 /* --------------------------------------------------------------------------
+ * Speech (v0.25.0, aos_tts.c: PicoTTS, from P4OS)
+ *
+ * The watch says a text out loud. The voices are files on the card, in
+ * /tts (two a language: es-ES, en-US or en-GB, de-DE, fr-FR, it-IT; there is
+ * no Portuguese one), loaded into PSRAM when it first speaks and let go
+ * after 30 s of quiet (about 2 MB while it talks, none after).
+ * aos_hal_say() speaks in the system's language; aos_hal_say_lang() in "es",
+ * "en"... or a full "es-ES". Both queue the text and return at once: false
+ * if there is no voice for that language on the card. Markdown's marks and
+ * emoji are left out. It takes the streaming speaker while it talks and only
+ * if nobody has it (an app that holds it keeps it: nothing is said).
+ * aos_hal_say_stop() drops what is queued and cuts what is being said.
+ * -------------------------------------------------------------------------- */
+bool aos_hal_say(const char *text);
+bool aos_hal_say_lang(const char *text, const char *lang);
+void aos_hal_say_stop(void);
+bool aos_hal_say_busy(void);
+bool aos_hal_say_has(const char *lang);
+
+/* --------------------------------------------------------------------------
  * Raw microphone
  *
  * PCM samples straight out of the ES8311, recording nothing. Needed by

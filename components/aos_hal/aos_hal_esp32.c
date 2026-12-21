@@ -7350,6 +7350,11 @@ bool aos_hal_init(void)
     }
     ESP_LOGI(TAG, "audio: init=%s speaker=%p mic=%p volume=%d",
              esp_err_to_name(audio_ret), s_speaker, s_mic, s_volume);
+    /* The music-mix setting is read from NVS the first time a speaker opens
+     * and kept. Read it here, from the boot's own stack: the speech task
+     * (aos_tts.c) has its stack in PSRAM, and a flash read from there trips
+     * the cache assert (2026-12-21, the first "Son las diez y cuarto"). */
+    (void)aos_hal_player_mix();
 
     /* The recordings folder has to exist before anybody records: fopen() does
      * not create directories. */

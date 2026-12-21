@@ -3,6 +3,15 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Not released yet
+
+- **The watch speaks.** `aos_hal_say()` with PicoTTS (SVOX Pico, Apache-2.0,
+  from P4OS) and voices on the card's `tts/` (Spanish, English, German,
+  French, Italian; no Portuguese voice). On the S3 the engine makes speech
+  in 60–63 % of its length; the first word loads the voice (2–3.5 s), about
+  2 MB of PSRAM while it talks and none after 30 s of quiet. `/api/say` in
+  the portal. The firmware grows 162 KB.
+
 ## v0.24.0 — 2026-12-21
 
 **Seven apps, six watchfaces, and sharing your Wi-Fi.** A space shooter you

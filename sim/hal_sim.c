@@ -599,6 +599,24 @@ bool aos_hal_usb_card_away(void) { return s_usb_mode == AOS_HAL_USB_DISK; }
 bool aos_hal_mdns_add_netif(void *esp_netif) { (void)esp_netif; return false; }
 void aos_hal_mdns_remove_netif(void *esp_netif) { (void)esp_netif; }
 
+/* Speech (aos_tts.c on the board): the simulator has no PicoTTS, so it
+ * prints what the watch would say, and pretends to the three voices a
+ * card usually brings. */
+bool aos_hal_say_has(const char *lang)
+{
+    return lang && (!strncmp(lang, "es", 2) || !strncmp(lang, "en", 2) || !strncmp(lang, "de", 2));
+}
+bool aos_hal_say_lang(const char *text, const char *lang)
+{
+    if (!text || !text[0]) return false;
+    printf("[say %s] %s\n", lang && lang[0] ? lang : "sys", text);
+    fflush(stdout);
+    return true;
+}
+bool aos_hal_say(const char *text) { return aos_hal_say_lang(text, NULL); }
+void aos_hal_say_stop(void) { }
+bool aos_hal_say_busy(void) { return false; }
+
 bool aos_hal_sd_release(void) { return false; }   /* nothing to lend in the simulator */
 bool aos_hal_sd_reclaim(void) { return true; }
 void aos_hal_sd_mark_mounted(bool mounted) { (void)mounted; }
