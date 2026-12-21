@@ -1302,10 +1302,23 @@ static void handle_gesture(lv_dir_t dir)
  * the release (so the screen stops receiving the finger) and a stroke to the
  * right is "back", which closes the very screen doing the measuring. */
 static bool s_gesture_block;
+static uint64_t s_gesture_unblock_ms;   /* when the last block was let go */
 
 void aos_ui_block_gestures(bool block)
 {
+    if (s_gesture_block && !block) {
+        s_gesture_unblock_ms = aos_hal_uptime_ms();
+    }
     s_gesture_block = block;
+}
+
+/* The touch chip's own swipe (aos_ui_tick) is reported at the release,
+ * which is just when a face that blocked gestures for its finger lets the
+ * block go: one arriving that close after it was the blocked finger's
+ * (2026-12-21, the Basquet face's throw opened the launcher). */
+static bool gestures_blocked_now(void)
+{
+    return s_gesture_block || aos_hal_uptime_ms() - s_gesture_unblock_ms < 400;
 }
 
 static void gesture_cb(lv_event_t *event)
@@ -1761,6 +1774,8 @@ void aos_ui_tick(void)
             s_app_gesture = chip;
             aos_hal_activity();
         }
+    } else if (chip != AOS_TOUCH_GESTURE_NONE && gestures_blocked_now()) {
+        /* read and dropped: the finger was a face's or an app's own */
     } else {
         switch (chip) {
         case AOS_TOUCH_GESTURE_UP:    handle_gesture(LV_DIR_TOP);    break;
