@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Forty-three watchfaces — thirty-six of
+368x448 AMOLED you can hold in your hand. Forty-six watchfaces — thirty-nine of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, seventy-one more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are thirty-six, most of them moved by the accelerometer.
+without a card. There are thirty-nine, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -254,6 +254,21 @@ on the board: 0 % at rest, about half the time only while the pieces fall.
 |---|---|---|
 | <img src="docs/img/face-lcd.png" width="110"> | <img src="docs/img/face-navidad.png" width="110"> | <img src="docs/img/face-bloques.png" width="110"> |
 | [lcd retro](faces/face_lcd/README.md) | [navidad](faces/face_navidad/README.md) | [bloques](faces/face_bloques/README.md) |
+
+**And three more for v0.24.0.** **Infográfica**, the time with six
+complications round it: the weather, the watch's and the iPhone's batteries,
+the steps, the next alarm, the notifications, the Moon or the seconds, each
+chosen on its page. **Terminal**, a console that types the time and the
+watch's state as commands, in phosphor green, amber, white or blue. **Arte
+generativo**, the time over figures that draw themselves: spirographs,
+Lissajous curves from the time, a dive into the Mandelbrot set, a fractal
+tree or threads on a field of noise. Measured on the board: Infográfica and
+Terminal 0 % of the time, Arte generativo 2–5 %.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/face-info.png" width="110"> | <img src="docs/img/face-terminal.png" width="110"> | <img src="docs/img/face-generativo.png" width="110"> |
+| [infográfica](faces/face_info/README.md) | [terminal](faces/face_terminal/README.md) | [arte generativo](faces/face_generativo/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.

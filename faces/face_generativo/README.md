@@ -163,14 +163,3 @@ mounts it again); whether the thin lines read on the panel and the halo keeps
 the time legible over the brightest fractal.
 
 `face_generativo.so`: 20 KB, face ABI 1, 63 symbols.
-
-## For the general README
-
-A row for the faces' table:
-
-> **Generative art** (`face.generativo`): the time over figures that draw
-> themselves and change as it goes: spirographs, Lissajous curves that come
-> from the time, a slow dive into the Mandelbrot set, a growing fractal tree
-> or threads of colour on a field of noise, or all of them in turn. A new
-> drawing every 30 s to 10 min, or with a tap. Style, seven palettes or
-> changing by itself, speed and renewal on its page, `/face_generativo`.

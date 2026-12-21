@@ -29,6 +29,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
   slides as the watch tilts, with the countdown to Christmas and New Year.
 - **Bloques**, a watchface: the time built of falling pieces that rebuild
   the digits that change every minute.
+- **Three more watchfaces:** Infográfica (six complications round the time),
+  Terminal (a console that types the time and the watch's state) and Arte
+  generativo (spirographs, Lissajous curves, fractals and flow fields).
 
 ## v0.23.1 — 2026-12-20
 

@@ -142,9 +142,3 @@ taking it; the dimmed look; the console scrolling for over a minute.
 
 Not installed yet: the frame rate, `face_busy` and the internal heap are
 for the firmware session to measure on the watch.
-
-## For the general README
-
-A row for the faces' table:
-
-| **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top with the time large; below, every few seconds a command is typed letter by letter at `<watch>@amoledos:~$` and its output appears: the battery as an ASCII bar, the steps, the uptime, the weather of Clima's place, the notifications by app, the date. Phosphor green, amber, white or blue, scan lines and glow, the commands and their order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only when a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](faces/face_terminal/README.md)). |

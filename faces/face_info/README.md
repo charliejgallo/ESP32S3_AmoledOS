@@ -136,9 +136,3 @@ Both are `getenv()`, which is NULL on the board. Without them the simulator
 gives real figures: the weather from Open-Meteo for `clima_lat`/`clima_lon`
 in its `prefs.txt`, an alarm set there (`alarm0`), the simulated iPhone,
 `n` for a notification.
-
-## For the general README
-
-A row for the watchfaces' table:
-
-| **Infographic** (`face.info`) | the time with six complications round it: the weather, the watch's and the iPhone's batteries, the steps, the next alarm, the notifications, the Moon or the seconds | Four round gauges in the corners and two wide places between them; what goes where, one colour per kind or one for all, the background and a ring of seconds on its page, `/face_info`. Nearly still: the figures are read every few seconds, the weather every half hour, and only what changed is drawn. Dimmed, the time and the two middle places in grey ([its README](faces/face_info/README.md)). |
