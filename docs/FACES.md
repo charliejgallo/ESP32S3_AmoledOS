@@ -64,6 +64,7 @@ in `faces/face_hello`.
 | **Sky tonight** (`face.cielo`) | the real sky over the watch's place right now, with the time | 840 stars from the Yale Bright Star Catalogue with their brightness and colour, the constellations' lines and names, Mercury, Venus, Mars, Jupiter and Saturn, and the Moon lit from where the Sun is, each where it really is, worked out on the watch from the clock and the Clima app's place with no network (within 0.03 degree of JPL Horizons). The watch has no compass, so it takes you to face the equator; **the tilt is the view**: upright the horizon ahead, flat the zenith, lower an edge to look that way; **a tap on a half** turns 45 degrees that way, kept in the NVS. By day a blue sky with the Sun, at dusk the brightest stars first; the ground hides what is set and carries the cardinal points. Drawn at full resolution into one buffer in PSRAM, only when the view moves or the minute turns, at most 12 frames a second. Lines, names, planets, the colours (the stars' own, white, or all red for the dark) and the field (100 or 150 degrees) on its page, `/face_cielo`. Dimmed, the time in grey and the brightest stars as faint points ([its README](../faces/face_cielo/README.md)). |
 | **World** (`face.mundo`) | a map of the world with the day and the night on it, the time above, two other cities' under it | The night is drawn where it really is: the Sun worked out from the clock with no network (the Moon face's code) and every pixel's Sun height, so the line curves with the season, with a soft twilight and the city lights coming on along it; a small sun where it is overhead, and **your city**, the Clima app's place, a ring at the map's centre (none without a place, and then centred on Greenwich). **The two other cities** are dots in their colours, and under the map their time and how far from yours ("+4 h", "tomorrow"): each carries its own POSIX TZ rule from the page, summer time included, and the watch's time zone is never touched. The coasts, the land's colours and the lights are Natural Earth's (public domain), 45 KB in the `.so`. Realistic, minimal (a grid of dots) or neon, the sea's, the land's, the lights' and your ring's colours, the centre and the cities (70 on a list, or any with its rule) on its page, `/face_mundo`. Redrawn once a minute, no frames. Dimmed, no map, the times in grey ([its README](../faces/face_mundo/README.md)). |
 | **Touch glow** (`face.glow`) | the time alone on black, and neon traces wherever a finger touches or drags | **Touch or drag a finger** and a neon trace lights under it, a white-hot core in a soft halo, that fades by itself like a mark a UV lamp leaves on photoreactive paper: quickly at first, then lingering dim until only the time is left. A stroke that sets off sideways is the face's at once; one that sets off up or down waits 120 ms, so the launcher and the control centre still open with a quick swipe; a finger held still is the picker. The neon (green, cyan, blue, violet, magenta, red, orange, or a rainbow that turns with time), the width and how long a trace lasts (5 s to 5 min) on its page, `/face_glow`; up to 25 frames a second while something glows, nothing at all once it is black. Dimmed, the time in grey ([its README](../faces/face_glow/README.md)). |
+| **Terminal** (`face.terminal`) | a console that types the time and the watch's state as commands | The output of `date` stays at the top, the time large in JetBrains Mono; below, a terminal of nine rows where every few seconds a command is **typed letter by letter** at `<watch>@amoledos:~$` and its output appears: `battery` (an ASCII bar, charging, volts, temperature), `steps` (against the goal), `uptime`, `weather` (Clima's place, from Open-Meteo, at most every 30 minutes and only lit), `notif` (how many, by app) and `date`. The rows scroll up, the cursor blinks. The phosphor (green, amber, white, blue), scan lines and glow, which commands and in what order, the prompt's name and 12 hours on its page, `/face_terminal`. Drawn only where a letter is typed or the cursor blinks. Dimmed, the prompt and the time ([its README](../faces/face_terminal/README.md)). |
 
 ### Home's list
 
@@ -251,6 +252,24 @@ It keeps nothing else: what glows is cleared when the screen dims. The glow
 is a phase per half-resolution cell on one afterglow curve, in PSRAM; the
 fade walks only the rows' lit spans and shows only the rows that changed,
 so a black screen draws nothing.
+
+### Terminal's file, and what it reads
+
+<img src="img/face-terminal-colores.png" width="760" alt="Terminal: green, amber, white and blue phosphor">
+
+Terminal's settings are `face_terminal.cfg` beside the face, `key=value`
+lines written by its page: `color` (`verde`, `ambar`, `blanco`, `azul`),
+`barrido` and `brillo` (`1` or `0`: the scan lines and the glow), `h12`,
+`comandos` (the commands typed, in order: `date`, `battery`, `steps`,
+`uptime`, `weather`, `notif`) and `nombre` (the prompt's user, or a whole
+`user@host`; empty for the watch's name); the face reads it when it is made,
+when the screen lights and every 10 s while it is lit. Each command reads
+its data when it runs, never by polling. The weather is the Clima app's
+place asked of Open-Meteo, lit only and at most every 30 minutes, and the
+last answer is kept in the preference `term_wx`. It has no buffer of its
+own: one LVGL object drawn by hand, and only the row a letter was typed in,
+the cursor's cell or the time's box is redrawn. The font, JetBrains Mono
+(SIL OFL 1.1), rides in the `.so`.
 
 ## Choosing one
 
