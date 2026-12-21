@@ -58,7 +58,12 @@ static const uint8_t PQ_ICON[] = {
     AIC_ROT(450),
     AIC_RECT(AIC_CENTER, 0, -10, 58, 44, 16, AIC_C_LIT(0xFFC93C), 255),       /* bubble */
     AIC_INTO,
-    AIC_TEXT(AIC_FONT_TITLE, 1), '?',
+    /* the question mark, in shapes so it grows with the icon: a hook from
+     * nine o'clock over the top down to six, a stem and a dot */
+    AIC_ARC(AIC_CENTER, 0, -7, 20, 0, 6, 0, 360, 180, 90, 0,
+            AIC_C_LIT(0x3A1C7A), 0, AIC_C_LIT(0x3A1C7A), 255),
+    AIC_RECT(AIC_CENTER, 0, 7, 6, 8, 2, AIC_C_LIT(0x3A1C7A), 255),
+    AIC_RECT(AIC_CENTER, 0, 16, 7, 7, AIC_CIRCLE, AIC_C_LIT(0x3A1C7A), 255),
     AIC_OUT,
     AIC_RECT(AIC_CENTER, -21, 26, 12, 8, 2, AIC_C_LIT(0x3D7FF0), 255),
     AIC_RECT(AIC_CENTER, -7, 26, 12, 8, 2, AIC_C_LIT(0x2CC28A), 255),
