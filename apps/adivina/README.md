@@ -222,7 +222,3 @@ the turn at the start, every nod with its angle, and the score at the end.
   heap with the app open: everything big is in PSRAM.
 - The voice: "¡Bien!" fast enough after a nod, with the voice prepared in the
   countdown.
-
-## For the general README
-
-| <img src="docs/img/app-adivina.png" width="200"><br>**Adiviná quién soy** — a party game with one watch: hold it to your forehead, screen out, and the others make you guess the word with mime or clues. Nod when you get it and the screen turns green; tilt your head back to pass. | <img src="docs/img/app-adivina-girada.png" width="200"><br>Eight categories with 60 words each written for the game in six languages, rounds of 30, 60 or 90 s, one to eight players taking turns with their totals and a winner at the end. | <img src="docs/img/app-adivina-resultado.png" width="200"><br>The nod is the pitch of the glass against the start of the round, so it reads the same however the watch is held, and the word is turned by quarter turns from gravity so the others always read it upright. More in [apps/adivina/README.md](apps/adivina/README.md). |

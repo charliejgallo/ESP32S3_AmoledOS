@@ -1,9 +1,9 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Fifty watchfaces — forty-three of
+368x448 AMOLED you can hold in your hand. Fifty-one watchfaces — forty-four of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, seventy-three more loaded from the microSD
+accelerometer — twenty built-in apps, seventy-six more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
 file on the card is an app too, two emulators, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are forty-three, most of them moved by the accelerometer.
+without a card. There are forty-four, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -345,9 +345,12 @@ credentials, so the watch brings up its own access point and serves the form
 itself. The screen shows the password in a large font and a QR code that
 Android and iOS read from the camera out of the box.
 
-**Three languages**, switchable on the device, with the packs on the microSD.
-Spanish is the source language; English and German ship inside the binary.
-There is also a pseudolocalisation pack for stress-testing layouts.
+**Six languages**, switchable on the device. Spanish is the source language;
+English and German ship inside the binary; French, Italian and Brazilian
+Portuguese (v0.25.0) are installed from the Store, the watch, its apps and the
+portal in one go. These three were not reviewed by native speakers:
+corrections are welcome. There is also a pseudolocalisation pack for
+stress-testing layouts.
 
 | Español | English | Deutsch |
 |---|---|---|
@@ -682,6 +685,9 @@ own idea.
 | <img src="docs/img/app-notas.png" width="200"><br>**Notas** — notes and lists on the wrist. The menu shows each with how many items are left, and the last one opened comes first. | <img src="docs/img/app-notas-lista.png" width="200"><br>A touch ticks an item and another unticks it; *Limpiar tachados* deletes the ticked ones. The watch changes only the bytes of what it ticks in `data/notas.txt`, a Markdown file you can also edit by hand. | <img src="docs/img/app-notas-nota.png" width="200"><br>Everything is written in the page `/notas`, made for the phone: paste a whole list and each line is an item, drag to reorder. Watch and page each apply their change to the file as it is at that moment, so neither undoes the other. More in [apps/notas/README.md](apps/notas/README.md). |
 | <img src="docs/img/app-generala.png" width="200"><br>**Generala** — the five-dice game with Argentine rules, solo, against the watch or 2 to 4 passing it around. Shake the watch to roll; tap the dice to keep them in the tray. | <img src="docs/img/app-generala-planilla.png" width="200"><br>The sheet shows what the dice would score in every open box; a served generala wins on the spot. | <img src="docs/img/app-generala-final.png" width="200"><br>The dice are cubes drawn by code in any orientation, so they tumble and bounce onto the cloth. More in [apps/generala/README.md](apps/generala/README.md). |
 | <img src="docs/img/app-criaturas.png" width="200"><br>**Criaturas** — a sanctuary of mythical creatures on a floating island that keeps producing essence while the watch sleeps: ten species from the phoenix to the yeti, eggs that hatch with the app closed, and creatures that evolve from a hatchling in its shell to an ascended form. On opening, "Mientras no estabas": what it made since the last visit, up to twelve hours. | <img src="docs/img/app-criaturas-bestiario.png" width="200"><br>Two adults of different elements cross into a rare one: the body of the first in the colours of the second. Ten bodies by ten elements are the bestiary, 10 pure and 90 rare. Duel, Flight (tilting the watch, in the hand or on the wrist) and Runes are short games with a creature that pay in essence. | <img src="docs/img/app-criaturas-ficha.png" width="200"><br>The creatures are 3D, built and rendered by Python scripts in Blender as Monster Hop's are, in four forms of four idle frames each. The pack keeps each pixel's shading and region, and the watch colours them, so any body takes any element's colours. More in [apps/criaturas/README.md](apps/criaturas/README.md). |
+| <img src="docs/img/app-preguntas.png" width="200"><br>**Preguntas** — trivia in the watch's language: a question, four big answers to tap, and the right one shown when you miss. Seven categories with a colour each, and a bit of everything. | <img src="docs/img/app-preguntas-menu.png" width="200"><br>Rápido (ten questions, points for speed), Contrarreloj (as many as you can in 60 s) and Racha (until the first miss), each with its record. With "read aloud" on, the watch reads the question with its new voice. | <img src="docs/img/app-preguntas-final.png" width="200"><br>303 questions written for the app in Spanish, English, German, French, Italian and Portuguese, nothing that depends on the year; no question twice in a game, and one already seen waits for the rest of its category. More in [apps/preguntas/README.md](apps/preguntas/README.md). |
+| <img src="docs/img/app-ritmo.png" width="200"><br>**Ritmo** — a rhythm game in neon: notes come down four lanes to the beat and are tapped as they cross the line, Perfect, Good, Early or Late. Long notes to hold, doubles for two fingers, combos and records. | <img src="docs/img/app-ritmo-juego.png" width="200"><br>Five songs of its own, from 96 to 160 BPM, synthesised on the watch, each in easy, normal and hard; the note maps come out of the songs themselves, so a note is always on its sound. | <img src="docs/img/app-ritmo-calibrar.png" width="200"><br>The notes keep the sound's time, not a timer's, and a calibration (tap along to clicks) takes off the speaker's delay. More in [apps/ritmo/README.md](apps/ritmo/README.md). |
+| <img src="docs/img/app-adivina.png" width="200"><br>**Adiviná quién soy** — a party game with one watch: hold it to your forehead, screen out, and the others make you guess the word with mime or clues. Nod when you get it and the screen turns green; tilt your head back to pass. | <img src="docs/img/app-adivina-girada.png" width="200"><br>Eight categories with 60 words each written for the game in six languages, rounds of 30, 60 or 90 s, one to eight players taking turns with their totals and a winner at the end. | <img src="docs/img/app-adivina-resultado.png" width="200"><br>The nod is the pitch of the glass against the start of the round, so it reads the same however the watch is held, and the word is turned by quarter turns from gravity so the others always read it upright. More in [apps/adivina/README.md](apps/adivina/README.md). |
 
 #### New in v0.22.0
 

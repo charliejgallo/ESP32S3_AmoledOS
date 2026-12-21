@@ -220,9 +220,3 @@ touch chip reports swipes itself, and in this firmware that path
 finger (the chip's sample rate decides the release speed), on the wrist and
 in the hand; whether 5 degrees and 6 s are right for the tilt; the crowd's
 loudness and the commentator's voice.
-
-## For the general README
-
-A row for the faces' table:
-
-| **Basketball** (`face.basquet`) | A hoop seen from the front and the time on the arena's scoreboard, the hours the home side's points and the minutes the visitors'. Swipe up from the ball to shoot: it flies, bounces off the board and the rim, and in a basket the scoreboard shouts it with the crowd and the commentator. The teams' colours, an arena or a street court, the difficulty, sound and commentator on its page. |

@@ -100,45 +100,13 @@ const TR = {
             "GitHub, checks every file and puts it in its place.",
     buscar: "Search", refrescar: "Check for new ones", cargando: "Loading…",
     nota: "A new app shows in the menu after the watch restarts: the card's apps and the watchfaces " +
-          "are loaded at boot. What each app saved (records, settings) stays when it is updated."
-  },
-  de: {
-    titulo: "Store",
-    bajada: "Die Apps und Zifferblätter der neuesten veröffentlichten Version. Die Uhr lädt sie von " +
-            "GitHub, prüft jede Datei und legt sie an ihren Platz.",
-    buscar: "Suchen", refrescar: "Nach Neuem suchen", cargando: "Lädt…",
-    nota: "Eine neue App erscheint im Menü nach einem Neustart der Uhr: die Apps der Karte und die " +
-          "Zifferblätter werden beim Start geladen. Was eine App gespeichert hat (Rekorde, Einstellungen), " +
-          "bleibt beim Aktualisieren erhalten."
-  }
-};
-/* What the page says from script, in the three languages. */
-const TX = {
-  es: {
-    todas: "Todas", instaladas: "Instaladas", actualizar: "Con actualización",
-    instalar: "Instalar", actualizarla: "Actualizar", instalada: "Instalada", mano: "Copiada a mano",
-    quitar: "Quitar", cerrar: "Cerrar", conf_quitar: "¿Quitar %s del reloj? Lo que guardó la app queda.",
-    bajando: "Bajando %s: %s de %s", verificando: "Revisando los archivos copiados a mano…",
-    catalogo: "Catálogo de %s · %s", sin_catalogo: "El reloj todavía no bajó el catálogo.",
-    bajando_cat: "Bajando el catálogo…", reiniciar_txt: "Hay apps o esferas nuevas: se cargan cuando el reloj arranca.",
-    reiniciar: "Reiniciar el reloj", reiniciando: "Reiniciando…",
-    todas_upd: "Actualizar todas (%d)", cola: "en la cola",
-    mano_txt: "%d apps están copiadas a mano: el reloj no sabe si son las del catálogo.",
-    verificar: "Revisarlas", verificado: "Revisadas: %d de %d son las del catálogo.",
-    abi: "Esta tienda es para otra versión del firmware (apps ABI %s, el reloj %s): actualizá el reloj primero, en Ajustes → Actualizar.",
-    sin_tarjeta: "El reloj no tiene tarjeta: la tienda guarda ahí las apps.",
-    fuente: "Fuente de prueba: %s",
-    fallo: "No se pudo: %s", sin_lugar: "No hay lugar en la memoria del reloj para más esferas: quitá alguna que no uses (cada una tiene Quitar en su ficha). %s", hecho: "%s quedó instalada.", sin_red: "El reloj no contesta",
-    archivos: "Archivos", tamano: "%s", nada: "Nada con ese filtro.", esfera: "Esfera",
-    no_publicado: "La última versión publicada todavía no trae tienda (llega con v0.18.0)."
-  },
-  en: {
+          "are loaded at boot. What each app saved (records, settings) stays when it is updated.",
     todas: "All", instaladas: "Installed", actualizar: "Updates",
     instalar: "Install", actualizarla: "Update", instalada: "Installed", mano: "Copied by hand",
     quitar: "Remove", cerrar: "Close", conf_quitar: "Remove %s from the watch? What the app saved stays.",
     bajando: "Downloading %s: %s of %s", verificando: "Looking at the files copied by hand…",
     catalogo: "Catalogue of %s · %s", sin_catalogo: "The watch has not downloaded the catalogue yet.",
-    bajando_cat: "Downloading the catalogue…", reiniciar_txt: "There are new apps or watchfaces: they load when the watch starts.",
+    bajando_cat: "Downloading the catalogue…", reiniciar_txt: "There are new apps, watchfaces or a language: they load when the watch starts.",
     reiniciar: "Restart the watch", reiniciando: "Restarting…",
     todas_upd: "Update all (%d)", cola: "queued",
     mano_txt: "%d apps were copied by hand: the watch does not know whether they are the catalogue's.",
@@ -151,12 +119,19 @@ const TX = {
     no_publicado: "The latest published version has no store yet (it comes with v0.18.0)."
   },
   de: {
+    titulo: "Store",
+    bajada: "Die Apps und Zifferblätter der neuesten veröffentlichten Version. Die Uhr lädt sie von " +
+            "GitHub, prüft jede Datei und legt sie an ihren Platz.",
+    buscar: "Suchen", refrescar: "Nach Neuem suchen", cargando: "Lädt…",
+    nota: "Eine neue App erscheint im Menü nach einem Neustart der Uhr: die Apps der Karte und die " +
+          "Zifferblätter werden beim Start geladen. Was eine App gespeichert hat (Rekorde, Einstellungen), " +
+          "bleibt beim Aktualisieren erhalten.",
     todas: "Alle", instaladas: "Installiert", actualizar: "Updates",
     instalar: "Installieren", actualizarla: "Aktualisieren", instalada: "Installiert", mano: "Von Hand kopiert",
     quitar: "Entfernen", cerrar: "Schließen", conf_quitar: "%s von der Uhr entfernen? Was die App gespeichert hat, bleibt.",
     bajando: "Lade %s: %s von %s", verificando: "Prüfe die von Hand kopierten Dateien…",
     catalogo: "Katalog von %s · %s", sin_catalogo: "Die Uhr hat den Katalog noch nicht geladen.",
-    bajando_cat: "Lade den Katalog…", reiniciar_txt: "Es gibt neue Apps oder Zifferblätter: sie werden beim Start der Uhr geladen.",
+    bajando_cat: "Lade den Katalog…", reiniciar_txt: "Es gibt neue Apps, Zifferblätter oder eine neue Sprache: sie werden beim Start der Uhr geladen.",
     reiniciar: "Uhr neu starten", reiniciando: "Startet neu…",
     todas_upd: "Alle aktualisieren (%d)", cola: "in der Warteschlange",
     mano_txt: "%d Apps wurden von Hand kopiert: die Uhr weiß nicht, ob es die des Katalogs sind.",
@@ -169,8 +144,28 @@ const TX = {
     no_publicado: "Die neueste Version hat noch keinen Store (er kommt mit v0.18.0)."
   }
 };
+/* What the page says from script, in Spanish; the other languages are in TR
+   and, fr/it/pt, in the card's lang/<xx>/web/tienda.json. */
+const ES = {
+    todas: "Todas", instaladas: "Instaladas", actualizar: "Con actualización",
+    instalar: "Instalar", actualizarla: "Actualizar", instalada: "Instalada", mano: "Copiada a mano",
+    quitar: "Quitar", cerrar: "Cerrar", conf_quitar: "¿Quitar %s del reloj? Lo que guardó la app queda.",
+    bajando: "Bajando %s: %s de %s", verificando: "Revisando los archivos copiados a mano…",
+    catalogo: "Catálogo de %s · %s", sin_catalogo: "El reloj todavía no bajó el catálogo.",
+    bajando_cat: "Bajando el catálogo…", reiniciar_txt: "Hay apps, esferas o un idioma nuevos: se cargan cuando el reloj arranca.",
+    reiniciar: "Reiniciar el reloj", reiniciando: "Reiniciando…",
+    todas_upd: "Actualizar todas (%d)", cola: "en la cola",
+    mano_txt: "%d apps están copiadas a mano: el reloj no sabe si son las del catálogo.",
+    verificar: "Revisarlas", verificado: "Revisadas: %d de %d son las del catálogo.",
+    abi: "Esta tienda es para otra versión del firmware (apps ABI %s, el reloj %s): actualizá el reloj primero, en Ajustes → Actualizar.",
+    sin_tarjeta: "El reloj no tiene tarjeta: la tienda guarda ahí las apps.",
+    fuente: "Fuente de prueba: %s",
+    fallo: "No se pudo: %s", sin_lugar: "No hay lugar en la memoria del reloj para más esferas: quitá alguna que no uses (cada una tiene Quitar en su ficha). %s", hecho: "%s quedó instalada.", sin_red: "El reloj no contesta",
+    archivos: "Archivos", tamano: "%s", nada: "Nada con ese filtro.", esfera: "Esfera",
+    no_publicado: "La última versión publicada todavía no trae tienda (llega con v0.18.0)."
+};
 function tx(k, ...a) {
-  let s = (TX[aos.idioma()] || TX.es)[k] || TX.es[k] || k;
+  let s = aos.idioma() === "es" ? ES[k] || k : aos.t(k);
   for (const v of a) s = s.replace(/%[sd]/, v);
   return s;
 }
@@ -414,30 +409,14 @@ async function catalogo() {
     cat.cats = cat.cats.concat([cat.system.cat]);
     cat.items = cat.items.concat(cat.system.items);
   }
-  for (const it of cat.items) it.base = it.files;
 }
-
-/* An item's pieces on this watch: its own and, of the languages that travel
-   only on the card, those of the ones installed. */
-function armarPiezas() {
-  for (const it of cat.items) {
-    it.files = it.base.concat(Object.keys(it.langs || {}).filter(c => {
-      const l = look["lang/" + c + "/_sistema.lang"];
-      return l && l.size >= 0;
-    }).map(c => it.langs[c]));
-    it.size = it.files.reduce((n, f) => n + f.size, 0);
-  }
-}
-
-/* Every piece it could have put, whatever the languages now: to take it off. */
-function todasLasPiezas(it) { return it.base.concat(Object.values(it.langs || {})); }
 
 /* What the watch has of every piece. A look that fails keeps the last one:
    an empty answer would show everything as not installed. */
 async function mirar() {
   if (!cat) { look = {}; return; }
   const dests = [];
-  for (const it of cat.items) for (const f of todasLasPiezas(it)) dests.push(f.dest);
+  for (const it of cat.items) for (const f of it.files) dests.push(f.dest);
   try {
     const r = await fetch("/api/store/look", { method: "POST", body: dests.join("\n") });
     if (!r.ok) return;
@@ -448,7 +427,7 @@ async function mirar() {
     }
     /* a place this firmware does not know is left out of the answer: that
        piece counts as absent, the rest stand (a cut answer throws above) */
-    if (Object.keys(nuevo).length) { look = nuevo; armarPiezas(); }
+    if (Object.keys(nuevo).length) look = nuevo;
   } catch (e) { /* the next one */ }
 }
 
@@ -496,7 +475,7 @@ async function quitar(it) {
       await fetch("/api/esferas/quitar", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
                                            body: "id=" + encodeURIComponent(it.id) });
     }
-    await enviar("/api/store/remove", todasLasPiezas(it).map(f => f.dest));
+    await enviar("/api/store/remove", it.files.map(f => f.dest));
     $("ficha").close();
     await estado(); await mirar(); pintar();
   } catch (e) { aos.brindis(tx("fallo", e.message)); }

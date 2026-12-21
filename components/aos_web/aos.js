@@ -662,7 +662,7 @@
      adentro de las paginas: el reloj sirve /lang/<xx>/web/<pagina>.json, y
      _portal.json trae lo de este archivo (NAV). La pagina se llama como su
      HTML: "/" es inicio, "/clima" es clima. Lo que falte queda en espanol. */
-  function cargarDeTarjeta(c) {
+  function cargarDeTarjeta(c, propio, respaldo) {
     var pag = location.pathname.replace(/^\//, "").replace(/\.html$/, "") || "inicio";
     function json(n) {
       return fetch("/lang/" + c + "/web/" + n + ".json")
@@ -670,8 +670,10 @@
         .catch(function () { return {}; });
     }
     return Promise.all([json("_portal"), json(pag)]).then(function (dos) {
-      NAV[c] = dos[0];
-      dic = dos[1];
+      /* lo que le falte a un idioma de la tarjeta (un texto mas nuevo que su
+         paquete) sale en ingles, y no en espanol en el medio del frances */
+      NAV[c] = Object.assign({}, NAV.en, dos[0]);
+      dic = Object.assign({}, respaldo, dos[1], propio);
       document.documentElement.lang = c;
       aplicar();
     });
@@ -686,8 +688,9 @@
       .then(function (d) {
         codigo = d.actual || "es";
         try { sessionStorage.setItem("aos_idioma", codigo); } catch (e) {}
-        if (!(paginaTR && paginaTR[codigo]) && !NAV[codigo] && /^[a-z]{2}$/.test(codigo)) {
-          return cargarDeTarjeta(codigo);
+        /* aunque la pagina traiga el idioma adentro, el menu esta en la tarjeta */
+        if (codigo !== "es" && !NAV[codigo] && /^[a-z]{2}$/.test(codigo)) {
+          return cargarDeTarjeta(codigo, paginaTR && paginaTR[codigo], paginaTR && paginaTR.en);
         }
         if (paginaTR && paginaTR[codigo]) {
           dic = paginaTR[codigo];

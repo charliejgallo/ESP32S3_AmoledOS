@@ -120,14 +120,22 @@ card, in its own **System** category (`store/system.json`):
 
 | | What it brings | Where it goes |
 |---|---|---|
-| **French, Italian, Portuguese** | the system's catalogue, `meta.txt` and the portal pages' texts | `lang/<xx>/_sistema.lang`, `lang/<xx>/meta.txt`, `lang/<xx>/web/<page>.json` |
+| **French, Italian, Portuguese** | the whole language in one file: the system's catalogue, every app's and watchface's, `meta.txt` and the portal pages' texts | `lang/<xx>/_pack.bin`, which the watch takes apart into `lang/<xx>/` |
 | **The voices** (Spanish, English, German, French, Italian) | PicoTTS's two files of the language (Apache-2.0) | `tts/<xx-XX>_ta.bin`, `tts/<xx-XX>_<speaker>_sg.bin` |
 
-Each app's own translation into these languages is listed apart in its item
-(`"langs"`, by code), and the page adds it to the item's pieces only on a
-watch that has the language: after a language is installed, **Update all**
-brings the apps' catalogues in it, and a watch in Spanish, English or German
-downloads nothing more than before. A language asks for the restart, as a new `.so` does (the
+The pack is `AOSLANG1`, then `<name>⇥<size>` and the bytes of each file, then
+`end`; `aos_store.c`'s `lang_pack_walk()` checks every name as if it had been
+asked for alone. It stays on the card: its receipt says which one is
+installed, and its list what **Remove** takes away. It is one file because
+**a GitHub release holds 1000 assets at most**, and v0.25.0 with the three
+languages file by file had 1008; `gen_store.py` stops past 980.
+
+An app installed from the Store brings its catalogue in English and German;
+its *name* in the launcher comes from the system's catalogue, the one in the
+binary where the card has none or an older one. So before a release:
+`python3 tools/gen_lang.py embed-names en de`.
+
+A language asks for the restart, as a new `.so` does (the
 languages are found at boot); a voice is used at once. `aos_store.c`'s
 `dest_path()` accepts exactly those places and names, nothing else of the
 card.
@@ -142,10 +150,7 @@ not among `"items"`. The page of v0.24.0 and before throws the watch's whole
 answer away when it leaves a piece out, which it does with places it does not
 know (`tts/`, `lang/<xx>/web/`): with them among the items it would show every
 app as not installed. **Anything new that goes in a new place has to be added
-this way**, and so does anything a watch may not want.
-
-With three more languages a release has about 940 pieces to upload instead of
-400.
+this way**.
 
 ## Trying it without publishing
 

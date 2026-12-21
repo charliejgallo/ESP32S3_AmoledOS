@@ -58,6 +58,9 @@ def sha256(path):
     return h.hexdigest()
 
 
+ASSETS_MAX = 980        # GitHub: 1000 a release; the firmware and the zips are about a dozen
+
+
 def abi_version():
     with open(os.path.join(REPO, "components/aos_ui/include/aos_app.h"), encoding="utf-8") as f:
         return int(re.search(r"#define\s+AOS_ABI_VERSION\s+(\d+)", f.read()).group(1))
@@ -123,21 +126,31 @@ def main():
         return {"dest": dest, "url": base + asset, "size": os.path.getsize(local), "sha256": sha256(local)}
 
     def langs(item_id):
-        """The item's catalogues: those of every watch (en, de), which go in
-        its "files", and those of the languages installed from the Store, by
-        code, which go in its "langs": the page adds a language's to "files"
-        only on a watch that has the language. A page older than v0.25.0
-        ignores the key, or it would offer an update of everything."""
-        out, extra = [], {}
+        """The item's catalogues in the languages every watch has. Those of
+        the languages that travel only on the card go in the language's pack."""
+        out = []
         for code in sorted(os.listdir(a.lang)):
             p = os.path.join(a.lang, code, item_id + ".lang")
-            if re.match(r"^[a-z]{2}$", code) and os.path.exists(p):
-                f = piece(p, "lang/%s/%s.lang" % (code, item_id), "lang-%s-%s.lang" % (code, item_id))
-                if code in card_only:
-                    extra[code] = f
-                else:
-                    out.append(f)
-        return out, extra
+            if re.match(r"^[a-z]{2}$", code) and code not in card_only and os.path.exists(p):
+                out.append(piece(p, "lang/%s/%s.lang" % (code, item_id), "lang-%s-%s.lang" % (code, item_id)))
+        return out
+
+    def lang_pack(code):
+        """A language in one file, which the watch takes apart
+        (aos_store.c, lang_pack_walk()): meta.txt, every .lang and the portal
+        pages' texts. Sorted, so the same texts give the same hash."""
+        d = os.path.join(a.lang, code)
+        names = ["meta.txt"] + sorted(os.path.basename(p) for p in glob.glob(os.path.join(d, "*.lang")))
+        names += sorted("web/" + os.path.basename(p) for p in glob.glob(os.path.join(d, "web", "*.json")))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "pack")
+            with open(out, "wb") as f:
+                f.write(b"AOSLANG1\n")
+                for n in names:
+                    data = open(os.path.join(d, n), "rb").read()
+                    f.write(("%s\t%d\n" % (n, len(data))).encode() + data)
+                f.write(b"end\n")
+            return piece(out, "lang/%s/_pack.bin" % code, "lang-%s-pack.bin" % code)
 
     def shots(prefix):
         found = sorted(glob.glob(os.path.join(REPO, "docs", "img", prefix + "*.png")))
@@ -163,15 +176,14 @@ def main():
             n = os.path.basename(pak)
             if re.match(r"^[a-z0-9_]+\.pak(\.\d+)?$", n):
                 files.append(piece(pak, "apps/" + n, n))
-        own, extra = langs(e["id"])
-        files += own
+        files += langs(e["id"])
         items.append({
             "kind": "app", "id": e["id"], "file": e["file"], "cat": e["cat"],
             "name": name3(d["name"]), "about": e["about"],
             "icon": base64.b64encode(bytes.fromhex(d["icon"])).decode(),
             "colors": [d["color_a"], d["color_b"]],
             "shots": shots(e["shots"]),
-            "size": sum(f["size"] for f in files), "files": files, "langs": extra,
+            "size": sum(f["size"] for f in files), "files": files,
         })
     for e in src["faces"]:
         so = os.path.join(a.apps, "faces", e["file"] + ".so")
@@ -183,18 +195,16 @@ def main():
         html = os.path.join(a.apps, "faces", e["file"] + ".html")
         if os.path.exists(html):
             files.append(piece(html, "faces/%s.html" % e["file"], e["file"] + ".html"))
-        own, extra = langs(e["id"])
-        files += own
+        files += langs(e["id"])
         items.append({
             "kind": "face", "id": e["id"], "file": e["file"], "cat": "esferas",
             "name": name3(d["name"]), "about": e["about"],
             "shots": shots(e["shots"])[:1],
-            "size": sum(f["size"] for f in files), "files": files, "langs": extra,
+            "size": sum(f["size"] for f in files), "files": files,
         })
 
     # The parts of the system (store/system.json, v0.25.0): the languages that
-    # travel only on the card (their system catalogue, meta.txt and portal
-    # texts; each app's own .lang comes with the app) and the voices. They go
+    # travel only on the card, a pack each, and the voices. They go
     # under a key of their own, "system", and not among "items": the page of
     # v0.24.0 and before asks the watch about every piece of "items" and, if
     # the watch does not know one of the places (tts/, web/), throws the whole
@@ -207,14 +217,7 @@ def main():
             if not os.path.exists(os.path.join(d, "_sistema.lang")):
                 missing.append("%s (no %s/_sistema.lang)" % (e["file"], e["code"]))
                 continue
-            files.append(piece(os.path.join(d, "_sistema.lang"), "lang/%s/_sistema.lang" % e["code"],
-                               "lang-%s-_sistema.lang" % e["code"]))
-            if os.path.exists(os.path.join(d, "meta.txt")):
-                files.append(piece(os.path.join(d, "meta.txt"), "lang/%s/meta.txt" % e["code"],
-                                   "lang-%s-meta.txt" % e["code"]))
-            for j in sorted(glob.glob(os.path.join(d, "web", "*.json"))):
-                n = os.path.basename(j)
-                files.append(piece(j, "lang/%s/web/%s" % (e["code"], n), "lang-%s-web-%s" % (e["code"], n)))
+            files.append(lang_pack(e["code"]))
         else:
             if not a.voices:
                 continue
@@ -246,12 +249,14 @@ def main():
         cat["system"] = {"cat": sysdoc["cat"], "items": system}
     with open(os.path.join(a.out, "amoledos-store.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
-    pieces = [f for i in items + system for f in i["files"]] + [f for i in items for f in i["langs"].values()]
+    pieces = [f for i in items + system for f in i["files"]]
     total = sum(f["size"] for f in pieces)
     print("%s: %d apps, %d watchfaces, %d parts of the system, %d files, %.1f MB; catalogue %d KB" % (
         a.out, sum(i["kind"] == "app" for i in items), sum(i["kind"] == "face" for i in items),
         len(system), len(pieces), total / 1e6,
         os.path.getsize(os.path.join(a.out, "amoledos-store.json")) // 1024))
+    if len(pieces) > ASSETS_MAX:
+        sys.exit("%d files: a GitHub release takes 1000, the firmware's and the zips included" % len(pieces))
     if missing:
         print("left out: " + ", ".join(missing))
     if loose:

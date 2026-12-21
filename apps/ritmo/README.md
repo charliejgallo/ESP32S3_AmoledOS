@@ -206,13 +206,3 @@ cc -O2 -DRT_HARNESS -I../main rt_harness.c ../main/rt_song.c ../main/rt_songs.c 
   thumb, and a hold not lost to a finger sliding into the next lane.
 - Pause with the side button and with the two bars, resume, restart; leave
   the app mid-song.
-
-## For the general README
-
-A row for the table of games:
-
-```
-| <img src="docs/img/app-ritmo.png" width="200"><br>**Ritmo** — a rhythm game in neon: notes come down four lanes to the beat and are tapped as they cross the line, Perfect, Good, Early or Late. Long notes to hold, doubles for two fingers, combos and records. | <img src="docs/img/app-ritmo-juego.png" width="200"><br>Five songs of its own, from 96 to 160 BPM, synthesised on the watch, each in easy, normal and hard; the note maps come out of the songs themselves, so a note is always on its sound. | <img src="docs/img/app-ritmo-calibrar.png" width="200"><br>The notes keep the sound's time, not a timer's, and a calibration (tap along to clicks) takes off the speaker's delay. More in [apps/ritmo/README.md](apps/ritmo/README.md). |
-```
-
-And in the app's name catalogue: `Ritmo` is `Rhythm` / `Rhythmus`.

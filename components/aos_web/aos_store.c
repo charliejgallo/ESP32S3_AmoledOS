@@ -78,6 +78,7 @@
 #define DEST_MAX        64
 #define BODY_MAX        (96 * 1024)     /* a look asks for every piece of the catalogue */
 #define STACK           8192
+#define LANG_PACK       "_pack.bin"     /* lang/<xx>/_pack.bin: a whole language, see lang_pack_walk() */
 
 #define BIG(n)   heap_caps_calloc(1, (n), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
 
@@ -208,8 +209,8 @@ static bool dest_path(const char *dest, char *out, size_t len, where_t *where)
         /* the parts of the system (v0.25.0, store/system.json): a language
          * that travels only on the card brings its meta.txt and its portal
          * pages' texts, web/<page>.json, next to the catalogues */
-        if (strcmp(n, "meta.txt") == 0) {
-            snprintf(out, len, "%.20s/lang/%.2s/meta.txt", sd, c);
+        if (strcmp(n, "meta.txt") == 0 || strcmp(n, LANG_PACK) == 0) {
+            snprintf(out, len, "%.20s/lang/%.2s/%s", sd, c, n);
             *where = W_CARD;
             return true;
         }
@@ -540,6 +541,98 @@ static bool copy_file(const char *from, const char *to)
     return fclose(b) == 0 && ok;
 }
 
+static void mkdirs_for(const char *path);
+
+/* A language in one file, as tools/gen_store.py writes it: "AOSLANG1\n", then
+ * for each file "<name>\t<size>\n" and its bytes, then "end\n". The names are
+ * relative to lang/<xx>/ (meta.txt, demo.golf.lang, web/wifi.json) and each
+ * has to be a place dest_path() takes. One file and not 180 because a GitHub
+ * release holds 1000 at most, and three languages apart did not fit.
+ *
+ * Puts the files in their places, or with 'erase' takes them away. The pack
+ * stays on the card: its receipt says which one is installed, and its list
+ * what to take away. NULL, or why not. */
+static const char *lang_pack_walk(const char *dest, const char *path, bool erase)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        return "could not read the language's pack";
+    }
+    char *buf = BIG(8192);
+    char line[96], one[DEST_MAX], to[96], part[100];
+    const char *why = NULL;
+    int files = 0;
+    if (!buf) {
+        why = "no memory";
+    } else if (!fgets(line, sizeof line, f) || strcmp(line, "AOSLANG1\n") != 0) {
+        why = "not a language's pack";
+    }
+    while (!why) {
+        if (!fgets(line, sizeof line, f)) {
+            why = "the language's pack is cut short";
+            break;
+        }
+        if (strcmp(line, "end\n") == 0) {
+            break;
+        }
+        char *tab = strchr(line, '\t');
+        char *stop = NULL;
+        unsigned long left = tab ? strtoul(tab + 1, &stop, 10) : 0;
+        where_t where;
+        if (!tab || !stop || *stop != '\n' || left > 512 * 1024) {
+            why = "a broken entry in the language's pack";
+            break;
+        }
+        *tab = 0;
+        if (strcmp(line, LANG_PACK) == 0 ||
+            snprintf(one, sizeof one, "%.8s%s", dest, line) >= (int)sizeof one ||       /* "lang/xx/" */
+            !dest_path(one, to, sizeof to, &where)) {
+            why = "a file the language's pack may not bring";
+            break;
+        }
+        if (erase) {
+            remove(to);
+            if (fseek(f, (long)left, SEEK_CUR) != 0) {
+                why = "the language's pack is cut short";
+            }
+            continue;
+        }
+        if (files++ == 0 || strncmp(line, "web/", 4) == 0) {
+            mkdirs_for(to);
+        }
+        snprintf(part, sizeof part, "%s.p", to);
+        FILE *o = fopen(part, "wb");
+        if (!o) {
+            why = "could not create a file of the language";
+            break;
+        }
+        while (left && !why) {
+            size_t n = fread(buf, 1, left < 8192 ? left : 8192, f);
+            if (!n) {
+                why = "the language's pack is cut short";
+            } else if (fwrite(buf, 1, n, o) != n) {
+                why = "could not write the language (full?)";
+            }
+            left -= n;
+        }
+        if (fclose(o) != 0 && !why) {
+            why = "could not write the language (full?)";
+        }
+        if (!why) {
+            remove(to);
+            if (rename(part, to) != 0) {
+                why = "could not put the language in its place";
+            }
+        }
+        if (why) {
+            remove(part);
+        }
+    }
+    free(buf);
+    fclose(f);
+    return why;
+}
+
 static void mkdirs_for(const char *path)
 {
     char d[96];
@@ -694,6 +787,14 @@ static void job_install(void)
             finish(false, "%s: %s: %s", s_item, p->dest, why);
             return;
         }
+        if (ends(p->dest, "/" LANG_PACK)) {
+            why = lang_pack_walk(p->dest, path, false);
+            if (why) {
+                remove(path);           /* no receipt: it shows as not installed */
+                finish(false, "%s: %s", s_item, why);
+                return;
+            }
+        }
         fetched++;
         bytes += p->size;
         receipt_set(p->dest, p->size, p->sha);
@@ -710,7 +811,7 @@ static void job_install(void)
         }
         /* a new language is found at boot (aos_i18n.c), like a new .so */
         bool lang_new = strncmp(p->dest, "lang/", 5) == 0 &&
-                        (ends(p->dest, "/meta.txt") || ends(p->dest, "/_sistema.lang"));
+                        (ends(p->dest, "/" LANG_PACK) || ends(p->dest, "/_sistema.lang"));
         if (where == W_FLASH || ends(p->dest, ".so") || lang_new) {
             lock();
             s_restart = true;
@@ -1159,8 +1260,13 @@ esp_err_t aos_store_remove_handler(httpd_req_t *req)
         if (!l || l >= DEST_MAX || !dest_path(d, path, sizeof path, &where)) {
             continue;
         }
+        bool pack = ends(d, "/" LANG_PACK);
+        if (pack) {
+            lang_pack_walk(d, path, true);
+        }
         if (remove(path) == 0) {
             removed++;
+            loads |= pack;
             if (where == W_FLASH) {
                 aos_dynapp_faces_changed(strrchr(path, '/') + 1);
             }

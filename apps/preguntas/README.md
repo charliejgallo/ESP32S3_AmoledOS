@@ -177,11 +177,3 @@ In the app's preferences (`<card>/data/preguntas.prefs`):
   still sound after it.
 - In French, Italian or Portuguese once the system has those languages: the
   questions follow the watch's language.
-
-## For the general README
-
-A row for the games table:
-
-```
-| <img src="docs/img/app-preguntas.png" width="200"><br>**Preguntas** — trivia in the watch's language: a question, four big answers to tap, and the right one shown when you miss. Seven categories with a colour each, and a bit of everything. | <img src="docs/img/app-preguntas-menu.png" width="200"><br>Rápido (ten questions, points for speed), Contrarreloj (as many as you can in 60 s) and Racha (until the first miss), each with its record. With "read aloud" on, the watch reads the question with its new voice. | <img src="docs/img/app-preguntas-final.png" width="200"><br>303 questions written for the app in Spanish, English, German, French, Italian and Portuguese, nothing that depends on the year; no question twice in a game, and one already seen waits for the rest of its category. More in [apps/preguntas/README.md](apps/preguntas/README.md). |
-```

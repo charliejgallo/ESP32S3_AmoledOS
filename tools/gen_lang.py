@@ -770,6 +770,33 @@ def cmd_embed(args):
     print("\n  Regenerate aos_symbols.c if the API changes, and rebuild.")
 
 
+def cmd_embed_names(args):
+    """Adds to the embedded _sistema.lang what the pack has and it lacks.
+
+    Those are the names of the card's apps and watchfaces, and they have to be
+    in the binary: the Store brings an app with its own catalogue but not the
+    system's, so on a watch in English an app newer than its card's pack would
+    show its Spanish name in the launcher. `embed` would do it too, and put
+    every app's whole catalogue in the flash with them.
+    """
+    src = open(EMBED_OUT, encoding="utf-8").read()
+    for code in args.codes:
+        head = "static const char blob_%s__sistema_lang[] =\n" % code
+        at = src.find(head)
+        if at < 0:
+            sys.exit("%s has no embedded %s" % (os.path.relpath(EMBED_OUT, REPO), code))
+        end = src.index("    ;\n", at)
+        have = set(re.findall(r'^    "(.*?)\\t', src[at:end], re.M))
+        pack = read_pack(os.path.join(args.out, code, SYSTEM_CATALOG))
+        new = [(k, v) for k, v in pack.items() if c_escape(k) not in have]
+        src = src[:end] + "".join('    "%s\\t%s\\n"\n' % (c_escape(k), c_escape(v)) for k, v in new) + src[end:]
+        src, n = re.subn(r'(\{ "%s", "[^"]*", )\d+' % code, lambda m: m.group(1) + str(len(have) + len(new)), src)
+        assert n == 1, code
+        print("  %s: %d added, %d strings" % (code, len(new), len(have) + len(new)))
+    with open(EMBED_OUT, "w", encoding="utf-8") as fh:
+        fh.write(src)
+
+
 def cmd_unmarked(args):
     """Spanish-looking strings that no marker covers.
 
@@ -870,6 +897,11 @@ def main():
                        help="mete packs adentro del binario (aos_ui/aos_lang_embedded.c)")
     e.add_argument("codes", nargs="+")
     e.set_defaults(func=cmd_embed)
+
+    en = sub.add_parser("embed-names",
+                        help="adds to the embedded system catalogue what the pack has and it lacks (before a release)")
+    en.add_argument("codes", nargs="+")
+    en.set_defaults(func=cmd_embed_names)
 
     u = sub.add_parser("unmarked",
                        help="texto con pinta de interfaz que nadie envolvio")

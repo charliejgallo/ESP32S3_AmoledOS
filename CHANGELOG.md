@@ -26,20 +26,22 @@ Newest first. Versions are git tags; what is above the latest tag is on
   Card apps and watchfaces keep the grey they were built with
   (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
 - **Languages and voices in the Store**: a new *System* category with
-  French, Italian and Portuguese (the system, `meta.txt` and the portal's
-  texts) and the five voices, from `store/system.json`. Tried on the watch
-  from a Store served by the Mac: the French voice installed and spoke, and
-  Italian appeared in the language list after the restart.
+  French, Italian and Portuguese, each whole in one download (the system,
+  every app and watchface, the portal), and the five voices, from
+  `store/system.json`.
+- **Fixed: apps installed from the Store kept their Spanish name in the
+  launcher** on a watch in English or German whose card had no language pack,
+  or an older one: 66 names were missing from the firmware
+  (`gen_lang.py embed-names`).
 - **Fixed: the voice, and any streamed sound, right after a beep**. The tone
   task keeps the speaker for 5 s after its last note and was never asked for
   it, so what came in that time was not heard: the Basquet narrator, a
   notification that beeps and is then read out loud.
 - **Fixed: a message cut in the middle of an emoji** made the voice read past
   the end of its text.
-- **The Store keeps as many receipts as it needs** (400 before, fewer than the
-  pieces of the new catalogue), written once per item. A language's catalogues
-  come only to a watch that has the language, and a watch on v0.24.0 or
-  earlier can read the new catalogue as before.
+- **The Store keeps as many receipts as it needs** (400 before), written once
+  per item, and a watch on v0.24.0 or earlier reads the new catalogue as
+  before.
 - **The 12-hour clock**: Settings → Time → *12-hour clock* writes "9:05"
   with "p. m." where the firmware shows the time (the status bar, the
   built-in faces, Settings, notifications, alarms, world clock) and says it
@@ -53,6 +55,12 @@ Newest first. Versions are git tags; what is above the latest tag is on
   scoreboard that keeps the time), Partidas (a split-flap departures board
   with other cities' time) and Tocadiscos (a turning record, the tonearm as
   the minute hand).
+- **Básquet**, a watchface: swipe up from the ball to shoot at the hoop, with
+  the time on the arena's scoreboard, a crowd and a narrator.
+- **Three games:** Preguntas (trivia, 303 questions in six languages, read
+  out loud if asked), Ritmo (a rhythm game with five songs of its own
+  synthesised on the watch) and Adiviná quién soy (the word on your forehead:
+  nod when you get it, tilt back to pass; 480 words a language).
 
 ## v0.24.0 — 2026-12-21
 

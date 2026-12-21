@@ -150,7 +150,9 @@ const $ = aos.$;
 const tx = (clave) => {
   if (aos.idioma() === "es") return ES[clave] !== undefined ? ES[clave] : clave;
   const l = TR[aos.idioma()];
-  return l && l[clave] !== undefined ? l[clave] : (ES[clave] !== undefined ? ES[clave] : aos.t(clave));
+  if (l && l[clave] !== undefined) return l[clave];
+  const v = aos.t(clave);               /* a language of the card (fr, it, pt) */
+  return v !== clave ? v : ES[clave] !== undefined ? ES[clave] : clave;
 };
 
 const ARCHIVO = "face_terminal.cfg";     /* beside the face, in the flash */
