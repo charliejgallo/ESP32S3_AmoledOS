@@ -141,6 +141,8 @@ typedef struct {
     float      t;                   /* seconds, for the twinkling */
     uint32_t   acc;
     uint32_t   frame_up;            /* uptime of the last frame */
+    uint32_t   log_t0, log_calls, log_drawn, log_ms, log_rows;  /* the log's heartbeat */
+    uint8_t    log_first;           /* the first frames, logged one by one */
     uint32_t   seed;
     int32_t    off_min;             /* NAVIDAD_FECHA, minutes */
     uint32_t   shake_at;            /* NAVIDAD_SACUDIDA */
@@ -1372,6 +1374,7 @@ static void render(nav_t *f)
     }
     draw_flakes(f, w);
     int rows = show_rows(&k->fc, w, d);
+    f->log_rows += (uint32_t)rows;
     memset(d, 0, GH);
     f->full = false;
 #ifdef AOS_SIM_BUILTIN
@@ -1500,16 +1503,49 @@ static float sense(nav_t *f, uint32_t ms)
     return jolt;
 }
 
+static void frame_body(nav_t *f, uint32_t dt_ms);
+
+/* The log says, every 10 s while lit, how many times the host called and how
+ * many of those drew: on the watch the second build (c10aac29) showed
+ * face_fps 0 and an image that did not move, which the simulator never did. */
 static void frame(void *ctx, uint32_t dt_ms)
 {
     nav_t *f = ctx;
-    if (!f || f->k.aod) {
+    uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
+    if (f && f->log_first < 3) {
+        aos_hal_log("navidad", "frame %u: dt %u, aod %d, acc %u", (unsigned)f->log_first,
+                    (unsigned)dt_ms, (int)f->k.aod, (unsigned)f->acc);
+    }
+    if (!f) {
+        return;
+    }
+    f->log_calls++;
+    frame_body(f, dt_ms);
+    uint32_t t1 = (uint32_t)aos_hal_uptime_ms();
+    f->log_ms += t1 - t0;
+    if (f->log_first < 3) {
+        aos_hal_log("navidad", "frame %u done in %u ms", (unsigned)f->log_first, (unsigned)(t1 - t0));
+        f->log_first++;
+    }
+    if (t1 - f->log_t0 >= 10000) {
+        aos_hal_log("navidad", "10 s: %u calls, %u drawn, %u ms inside, %u rows a frame",
+                    (unsigned)f->log_calls, (unsigned)f->log_drawn, (unsigned)f->log_ms,
+                    (unsigned)(f->log_drawn ? f->log_rows / f->log_drawn : 0));
+        f->log_t0 = t1;
+        f->log_calls = f->log_drawn = f->log_ms = f->log_rows = 0;
+    }
+}
+
+static void frame_body(nav_t *f, uint32_t dt_ms)
+{
+    if (f->k.aod) {
         return;
     }
     f->acc += dt_ms;
     if (f->acc < STEP_MS - 10) {
         return;
     }
+    f->log_drawn++;
     uint32_t ms = LV_MIN(f->acc, 200u);
     f->acc = 0;
     float dt = ms / 1000.0f;
@@ -1551,6 +1587,7 @@ static void frame(void *ctx, uint32_t dt_ms)
 
 static void *create(lv_obj_t *root)
 {
+    uint32_t t_create = (uint32_t)aos_hal_uptime_ms();
     nav_t *f = lv_malloc_zeroed(sizeof(nav_t));
     if (!f) {
         return NULL;
@@ -1602,6 +1639,9 @@ static void *create(lv_obj_t *root)
     flakes_fill(f);
     text(f, true);
     render(f);
+    f->log_t0 = (uint32_t)aos_hal_uptime_ms();
+    aos_hal_log("navidad", "made in %u ms (%d grains, frame_ms %d)", (unsigned)(f->log_t0 - t_create),
+                f->grains, STEP_MS);
     return f;
 }
 
@@ -1640,6 +1680,9 @@ static void refresh(void *ctx, const struct tm *now_unused)
 static void set_aod(void *ctx, bool aod)
 {
     nav_t *f = ctx;
+    if (f) {
+        aos_hal_log("navidad", "set_aod %d (was %d)", (int)aod, (int)f->k.aod);
+    }
     if (!f || f->k.aod == aod) {
         return;
     }
