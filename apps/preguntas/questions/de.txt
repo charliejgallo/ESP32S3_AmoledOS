@@ -1,0 +1,303 @@
+geo|Was ist die Hauptstadt Australiens?|Canberra|Sydney|Melbourne|Perth
+geo|Was ist die Hauptstadt Kanadas?|Ottawa|Toronto|Montreal|Vancouver
+geo|Welcher Fluss fließt durch Bagdad?|Tigris|Euphrat|Jordan|Indus
+geo|Was ist die Hauptstadt Kenias?|Nairobi|Mombasa|Kampala|Dodoma
+geo|Was ist die Hauptstadt Marokkos?|Rabat|Casablanca|Marrakesch|Fès
+geo|In welchem Land liegt der Kilimandscharo?|Tansania|Kenia|Uganda|Äthiopien
+geo|Welche Meerenge trennt Spanien von Marokko?|Straße von Gibraltar|Bosporus|Straße von Hormus|Dardanellen
+geo|Welches Land hat eine weiße Flagge mit einem roten Kreis in der Mitte?|Japan|Südkorea|China|Vietnam
+geo|Was ist die Hauptstadt Ecuadors?|Quito|Guayaquil|Cuenca|Caracas
+geo|Welches Meer trennt die Arabische Halbinsel von Afrika?|Rotes Meer|Schwarzes Meer|Kaspisches Meer|Ägäisches Meer
+geo|Was ist die Hauptstadt der Türkei?|Ankara|Istanbul|Izmir|Antalya
+geo|Welcher Fluss fließt durch Budapest?|Donau|Rhein|Elbe|Weichsel
+geo|In welchem Gebirge liegt der Aconcagua?|Anden|Rocky Mountains|Alpen|Himalaya
+geo|Was ist die Hauptstadt Nigerias?|Abuja|Lagos|Accra|Dakar
+geo|In welchem Land liegt Machu Picchu?|Peru|Bolivien|Ecuador|Chile
+geo|In welchem Ozean liegen die Malediven?|Indischer Ozean|Pazifischer Ozean|Atlantischer Ozean|Arktischer Ozean
+geo|Was ist die Hauptstadt Neuseelands?|Wellington|Auckland|Christchurch|Hamilton
+geo|Welches Land hat eine Zeder in der Mitte seiner Flagge?|Libanon|Zypern|Syrien|Irak
+geo|Welcher Fluss fließt durch Paris?|Seine|Loire|Rhône|Garonne
+geo|Was ist die Hauptstadt Vietnams?|Hanoi|Ho-Chi-Minh-Stadt|Da Nang|Hue
+geo|In welchem Land liegt der größte Teil der Atacama-Wüste?|Chile|Peru|Mexiko|Argentinien
+geo|In welchem Land liegt die Stadt Timbuktu?|Mali|Niger|Tschad|Senegal
+geo|Welche zwei Länder teilen sich den Titicacasee?|Peru und Bolivien|Chile und Bolivien|Peru und Ecuador|Argentinien und Chile
+geo|Antananarivo ist die Hauptstadt welches Landes?|Madagaskar|Mosambik|Malawi|Mauritius
+geo|Welche Meerenge trennt Asien von Nordamerika?|Beringstraße|Magellanstraße|Straße von Malakka|Straße von Messina
+geo|Was ist die Hauptstadt Kolumbiens?|Bogotá|Medellín|Cali|Cartagena
+geo|Auf welcher japanischen Insel steht der Fuji?|Honshu|Hokkaido|Kyushu|Shikoku
+geo|In welcher Stadt sitzen Regierung und Parlament der Schweiz?|Bern|Zürich|Genf|Basel
+geo|In welchen Ozean mündet der Amazonas?|Atlantischer Ozean|Pazifischer Ozean|Indischer Ozean|Arktischer Ozean
+geo|Welches Land teilt sich die Wüste Gobi mit der Mongolei?|China|Russland|Kasachstan|Indien
+geo|Welches Land hat eine hellblau-weiße Flagge mit einer Sonne in der Mitte?|Argentinien|Uruguay|Honduras|Nicaragua
+geo|Welches asiatische Land hat einen Drachen auf seiner Flagge?|Bhutan|Nepal|Mongolei|Laos
+geo|In welches Meer mündet die Wolga?|Kaspisches Meer|Schwarzes Meer|Ostsee|Weißes Meer
+geo|Welches Gebirge zieht sich von Nord nach Süd durch Russland und markiert die Grenze von Europa und Asien?|Ural|Karpaten|Altai|Alpen
+geo|Was ist die Hauptstadt Äthiopiens?|Addis Abeba|Asmara|Mogadischu|Khartum
+geo|In welchem Land liegt die antike Stadt Petra?|Jordanien|Ägypten|Libanon|Syrien
+geo|Welches Land teilt sich die Victoriafälle mit Sambia?|Simbabwe|Botswana|Mosambik|Angola
+geo|In welchem Land steht der Tempel Angkor Wat?|Kambodscha|Thailand|Laos|Myanmar
+geo|Welcher Kanal verbindet das Mittelmeer mit dem Roten Meer?|Suezkanal|Panamakanal|Nord-Ostsee-Kanal|Kanal von Korinth
+geo|Was ist die Hauptstadt Pakistans?|Islamabad|Karachi|Lahore|Kabul
+geo|Mit welchem Land teilt sich Argentinien den Río de la Plata?|Uruguay|Paraguay|Brasilien|Chile
+geo|Welches Land zeigt auf seiner Flagge eine blaue Kugel mit Sternen in einer gelben Raute?|Brasilien|Portugal|Jamaika|Bolivien
+geo|Welches Gebirge trennt Frankreich von Spanien?|Pyrenäen|Alpen|Apennin|Karpaten
+his|In welchem Jahr erreichte Kolumbus zum ersten Mal Amerika?|1492|1488|1498|1504
+his|Wer war der erste Kaiser des geeinten China?|Qin Shi Huang|Puyi|Yongle|Kangxi
+his|Welcher spanische Konquistador brachte das Aztekenreich zu Fall?|Hernán Cortés|Francisco Pizarro|Pedro de Valdivia|Diego de Almagro
+his|Wer führte die Expedition, die 1519 aufbrach und als erste die Welt umsegelte?|Ferdinand Magellan|Francis Drake|James Cook|Amerigo Vespucci
+his|Welcher portugiesische Seefahrer öffnete den Seeweg nach Indien um Afrika herum?|Vasco da Gama|Bartolomeu Dias|Pedro Álvares Cabral|Heinrich der Seefahrer
+his|In welchem Jahr begann mit dem Sturm auf die Bastille die Französische Revolution?|1789|1769|1799|1804
+his|Welche Stadt war durch die Mauer geteilt, die 1989 fiel?|Berlin|Wien|Prag|Warschau
+his|Welches Weltwunder der Antike stand in Alexandria?|Der Leuchtturm|Der Koloss|Die Hängenden Gärten|Das Mausoleum
+his|Wer überquerte mit Elefanten die Alpen, um Rom anzugreifen?|Hannibal|Hamilkar|Scipio|Pyrrhus
+his|Welche Zivilisation erbaute die Stadt Chichén Itzá?|Maya|Azteken|Inka|Olmeken
+his|Wer war der erste Mensch im Weltraum?|Juri Gagarin|Alan Shepard|John Glenn|Alexei Leonow
+his|Welcher preußische Staatsmann führte 1871 die Einigung Deutschlands herbei?|Bismarck|Metternich|Hindenburg|Stresemann
+his|Wer führte 1930 den Salzmarsch in Indien an?|Mahatma Gandhi|Jawaharlal Nehru|Muhammad Ali Jinnah|Subhas Chandra Bose
+his|In welchem Jahr wurde Nelson Mandela Präsident Südafrikas?|1994|1990|1986|1999
+his|Welcher Befreier gab Bolivien seinen Namen?|Simón Bolívar|José de San Martín|Antonio José de Sucre|Bernardo O'Higgins
+his|Welcher General überquerte 1817 mit seinem Heer die Anden, um Chile zu befreien?|José de San Martín|Simón Bolívar|Antonio José de Sucre|José Artigas
+his|Über welches Reich herrschte Süleyman der Prächtige?|Osmanisches Reich|Perserreich|Mogulreich|Byzantinisches Reich
+his|Welcher Mogulkaiser ließ das Taj Mahal errichten?|Shah Jahan|Akbar|Babur|Aurangzeb
+his|Was war die Hauptstadt des Byzantinischen Reiches?|Konstantinopel|Rom|Athen|Antiochia
+his|Wer gründete das Mongolische Reich?|Dschingis Khan|Kublai Khan|Timur|Attila
+his|Das fast unberührte Grab welches Pharaos wurde 1922 entdeckt?|Tutanchamun|Ramses II.|Cheops|Echnaton
+his|Wer erreichte 1911 als Erster den Südpol?|Roald Amundsen|Robert F. Scott|Ernest Shackleton|Robert Peary
+his|Wer regierte England, als 1588 die spanische Armada besiegt wurde?|Elisabeth I.|Maria I.|Victoria|Heinrich VIII.
+his|In welchem Jahr erklärten die Vereinigten Staaten ihre Unabhängigkeit?|1776|1783|1765|1791
+his|Welche römische Stadt begrub der Vesuv im Jahr 79?|Pompeji|Ostia|Ravenna|Syrakus
+his|Auf welcher Insel starb Napoleon im Exil?|St. Helena|Elba|Korsika|Sardinien
+his|Welches westafrikanische Reich regierte Mansa Musa?|Mali|Songhai|Ghana|Kanem-Bornu
+his|In welcher Schlacht besiegte Äthiopien 1896 Italien?|Adua|Isandlwana|Omdurman|El Alamein
+his|Wer war der erste römische Kaiser?|Augustus|Julius Caesar|Nero|Trajan
+his|Unter welcher Dynastie entstand der Großteil der heute sichtbaren Chinesischen Mauer?|Ming|Qin|Han|Tang
+his|Welchen Titel trugen Japans oberste Militärherrscher über Jahrhunderte?|Shogun|Daimyo|Samurai|Mikado
+his|Welche Schrift half der Stein von Rosette zu entziffern?|Hieroglyphen|Keilschrift|Linear B|Runen
+his|Welcher nordische Seefahrer erreichte um das Jahr 1000 Nordamerika?|Leif Eriksson|Erik der Rote|Harald Hardrada|Ragnar Lodbrok
+his|In welchem Jahr fand die russische Oktoberrevolution statt?|1917|1905|1912|1921
+his|Wie hieß das Netz von Landwegen zwischen China und dem Mittelmeer?|Seidenstraße|Gewürzroute|Bernsteinstraße|Weihrauchstraße
+his|In welchem Jahr wurde Haiti unabhängig?|1804|1791|1810|1821
+his|Welcher König schuf Anfang des 19. Jahrhunderts das mächtige Zulureich?|Shaka|Cetshwayo|Moshoeshoe|Menelik II.
+his|Welchen Inka-Herrscher nahm Pizarro 1532 in Cajamarca gefangen?|Atahualpa|Huáscar|Pachacútec|Manco Cápac
+his|In welchem Krieg kämpfte Jeanne d'Arc?|Hundertjähriger Krieg|Dreißigjähriger Krieg|Rosenkriege|Siebenjähriger Krieg
+his|Welcher Vertrag von 1919 beendete den Krieg zwischen den Alliierten und Deutschland?|Versailles|Westfalen|Utrecht|Brest-Litowsk
+his|Mit welchem Land teilte Spanien 1494 im Vertrag von Tordesillas neu entdeckte Länder auf?|Portugal|Frankreich|England|Venedig
+his|In welchem Land fand 1868 die Meiji-Restauration statt?|Japan|China|Korea|Vietnam
+his|Wer gründete die ägyptische Stadt Alexandria?|Alexander der Große|Ptolemaios I.|Philipp II.|Ramses II.
+sci|Welches chemische Symbol hat Gold?|Au|Ag|Ge|Gd
+sci|Titan ist der größte Mond welches Planeten?|Saturn|Jupiter|Uranus|Neptun
+sci|Was ist die SI-Einheit des elektrischen Widerstands?|Ohm|Volt|Ampere|Watt
+sci|Wie viele Protonen hat der Kern eines Kohlenstoffatoms?|6|12|8|4
+sci|Bei welcher Temperatur in Fahrenheit siedet Wasser auf Meereshöhe?|212 °F|180 °F|100 °F|200 °F
+sci|Wer entdeckte 1928 das Penicillin?|Alexander Fleming|Louis Pasteur|Robert Koch|Joseph Lister
+sci|Welchen Wert hat Pi, auf zwei Nachkommastellen gerundet?|3,14|3,16|3,12|3,41
+sci|Wer formulierte die allgemeine Relativitätstheorie?|Albert Einstein|Max Planck|Niels Bohr|Isaac Newton
+sci|Welches Gas macht den größten Teil der Erdatmosphäre aus?|Stickstoff|Sauerstoff|Kohlendioxid|Argon
+sci|Mit welcher Einheit misst man die Frequenz?|Hertz|Pascal|Joule|Tesla
+sci|Wer war die erste Frau, die einen Nobelpreis erhielt?|Marie Curie|Rosalind Franklin|Lise Meitner|Ada Lovelace
+sci|Welches Metall ist bei Raumtemperatur flüssig?|Quecksilber|Blei|Zinn|Aluminium
+sci|Welcher Temperatur in Grad Celsius entspricht etwa der absolute Nullpunkt?|-273 °C|-173 °C|-373 °C|-73 °C
+sci|Welcher Chemiker stellte 1869 sein Periodensystem der Elemente vor?|Dmitri Mendelejew|Antoine Lavoisier|John Dalton|Ernest Rutherford
+sci|Wie lautet die chemische Formel von Kochsalz?|NaCl|KCl|NaOH|CaCl2
+sci|Wer entdeckte 1610 die vier größten Monde des Jupiter?|Galileo Galilei|Nikolaus Kopernikus|Johannes Kepler|Tycho Brahe
+sci|Welches Mineral hat auf der Härteskala nach Mohs den Wert 10?|Diamant|Quarz|Topas|Korund
+sci|Wie hoch ist ungefähr die Lichtgeschwindigkeit im Vakuum?|300.000 km/s|30.000 km/s|3.000 km/s|3.000.000 km/s
+sci|Welcher Planet rotiert fast auf der Seite liegend, mit rund 98 Grad Achsneigung?|Uranus|Neptun|Saturn|Venus
+sci|Welches chemische Element ist im Universum am häufigsten?|Wasserstoff|Helium|Sauerstoff|Kohlenstoff
+sci|Welches ist die kleinste Primzahl?|2|1|3|5
+sci|Wie heißt die Galaxie, in der sich unser Sonnensystem befindet?|Milchstraße|Andromeda|Triangulum|Sombrero
+sci|Welches Sternsystem ist der Sonne am nächsten?|Alpha Centauri|Sirius|Rigel|Aldebaran
+sci|Wie lange braucht das Sonnenlicht ungefähr bis zur Erde?|8 Minuten|8 Sekunden|8 Stunden|80 Minuten
+sci|Welcher griechische Gelehrte soll in der Badewanne "Heureka!" gerufen haben?|Archimedes|Euklid|Pythagoras|Thales
+sci|Welchen pH-Wert hat reines Wasser bei 25 °C?|7|0|14|1
+sci|Welches Edelgas lässt klassische Leuchtreklamen rotorange leuchten?|Neon|Argon|Xenon|Krypton
+sci|Wer entdeckte 1895 die sogenannten X-Strahlen?|Wilhelm Röntgen|Henri Becquerel|Max Planck|Ernest Rutherford
+sci|Auf welchem Planeten tobt ein Riesensturm namens Großer Roter Fleck?|Jupiter|Saturn|Neptun|Mars
+sci|Welche Zahl schreibt man in römischen Ziffern als XL?|40|60|90|110
+sci|Was ergibt 2 hoch 10?|1024|1000|2048|512
+sci|Auf welchem Planeten liegt der riesige Vulkan Olympus Mons?|Mars|Venus|Merkur|Jupiter
+sci|Welche Farbe nimmt blaues Lackmuspapier in einer Säure an?|Rot|Grün|Gelb|Schwarz
+sci|Welcher berühmte Komet kehrt etwa alle 76 Jahre zurück?|Halley|Hale-Bopp|Encke|Hyakutake
+sci|Welcher Planet hat die heißeste Oberfläche im Sonnensystem?|Venus|Merkur|Mars|Erde
+sci|Welche Zahl folgt in der Reihe 1, 1, 2, 3, 5, 8...?|13|11|12|16
+sci|Welcher indische Mathematiker gibt zusammen mit Hardy der Zahl 1729 ihren Namen?|Srinivasa Ramanujan|Aryabhata|Brahmagupta|Bhaskara
+sci|Vom Namen welches persischen Mathematikers stammt das Wort "Algorithmus"?|Al-Chwarizmi|Omar Chayyam|Avicenna|Al-Biruni
+sci|Welcher griechische Gelehrte berechnete um 240 v. Chr. den Erdumfang?|Eratosthenes|Archimedes|Ptolemäus|Aristoteles
+sci|Wer stellte 1609 fest, dass sich die Planeten auf Ellipsenbahnen bewegen?|Johannes Kepler|Galileo Galilei|Isaac Newton|Nikolaus Kopernikus
+sci|Welcher Physiker formulierte 1927 die Unschärferelation?|Werner Heisenberg|Erwin Schrödinger|Paul Dirac|Max Born
+sci|Wessen Buch von 1543 rückte die Sonne statt der Erde in den Mittelpunkt des Universums?|Nikolaus Kopernikus|Ptolemäus|Galileo Galilei|Johannes Kepler
+sci|Welcher ist der hellste Stern am Nachthimmel?|Sirius|Polarstern|Wega|Beteigeuze
+tec|Wer erfand 1989 das World Wide Web?|Tim Berners-Lee|Vint Cerf|Bill Gates|Steve Jobs
+tec|In welchem Jahr landete Apollo 11 auf dem Mond?|1969|1967|1971|1965
+tec|Welcher Code aus Punkten und Strichen wurde beim Telegrafen verwendet?|Morsecode|Brailleschrift|ASCII|Strichcode
+tec|Wie hieß der erste künstliche Satellit, gestartet 1957?|Sputnik 1|Explorer 1|Vanguard 1|Telstar 1
+tec|Welches Zahlensystem hat die Basis 16?|Hexadezimal|Binär|Oktal|Dezimal
+tec|Welches Unternehmen brachte 2007 das erste iPhone heraus?|Apple|Nokia|Samsung|Motorola
+tec|In welchem Land fuhr 1964 erstmals der Hochgeschwindigkeitszug Shinkansen?|Japan|China|Südkorea|Frankreich
+tec|Welche Programmiersprache ist nach einer britischen Komikertruppe benannt?|Python|Ruby|Java|Perl
+tec|Welcher britische Mathematiker schlug 1950 einen Test vor, ob eine Maschine denken kann?|Alan Turing|Charles Babbage|John von Neumann|Claude Shannon
+tec|Welche Energie wandelt eine Windkraftanlage in Strom um?|Windenergie|Sonnenenergie|Erdwärme|Gezeitenenergie
+tec|Worauf stützt sich das GPS zur Positionsbestimmung?|Satelliten|Mobilfunkmasten|Radarstationen|Magnetkompasse
+tec|Welches Überschall-Passagierflugzeug bauten Großbritannien und Frankreich gemeinsam?|Concorde|Tupolew Tu-144|Boeing 707|Caravelle
+tec|Welches Weltraumteleskop wurde 1990 gestartet?|Hubble|James Webb|Kepler|Spitzer
+tec|Welche Raumsonden tragen eine goldene Schallplatte mit Klängen und Bildern der Erde?|Voyager|Pioneer|Viking|Mariner
+tec|Welcher NASA-Rover landete 2012 auf dem Mars?|Curiosity|Perseverance|Spirit|Sojourner
+tec|Was sind QWERTY und AZERTY?|Tastaturbelegungen|Strichcodetypen|Batterietypen|Bildformate
+tec|Wer erfand 1867 das Dynamit?|Alfred Nobel|Thomas Edison|James Watt|Rudolf Diesel
+tec|Welcher italienische Physiker baute um 1800 die erste elektrische Batterie?|Alessandro Volta|Luigi Galvani|Enrico Fermi|Guglielmo Marconi
+tec|Welcher schottische Ingenieur verbesserte die Dampfmaschine mit einem separaten Kondensator?|James Watt|George Stephenson|Thomas Newcomen|Robert Fulton
+tec|Welche Dezimalzahl entspricht der Binärzahl 101?|5|3|6|7
+tec|Welches Ford-Auto wurde als erstes am Fließband gebaut?|Modell T|Modell A|Mustang|Thunderbird
+tec|Mit welchem Land verbindet der Eurotunnel das Vereinigte Königreich?|Frankreich|Belgien|Niederlande|Irland
+tec|Was führte Johannes Gutenberg um 1450 in Europa ein?|Den Buchdruck|Das Fernrohr|Die Pendeluhr|Das Mikroskop
+tec|Wer war 1963 die erste Frau im Weltraum?|Valentina Tereschkowa|Sally Ride|Swetlana Sawizkaja|Mae Jemison
+tec|Welchem Land gelang 2019 die erste weiche Landung auf der Rückseite des Mondes?|China|USA|Russland|Indien
+tec|Aus welchem Land stammt Chandrayaan-3, 2023 nahe dem Südpol des Mondes gelandet?|Indien|China|Japan|Israel
+tec|Welche Programmiersprache entwickelte James Gosling bei Sun Microsystems?|Java|C++|Python|JavaScript
+tec|Wer schuf 1991 den Linux-Kernel?|Linus Torvalds|Richard Stallman|Dennis Ritchie|Ken Thompson
+tec|Welche japanische Firma brachte 1979 den tragbaren Walkman auf den Markt?|Sony|Panasonic|Toshiba|Sharp
+tec|Welches Unternehmen entwickelte die Handheld-Konsole Game Boy?|Nintendo|Sega|Sony|Atari
+tec|In welchem Land entstand 1984 das Videospiel Tetris?|Sowjetunion|Japan|USA|Ungarn
+tec|Welche berühmte Hängebrücke wurde 1937 in San Francisco eröffnet?|Golden Gate|Brooklyn|Tower Bridge|Harbour Bridge
+tec|An welchem Fluss wurde Chinas Drei-Schluchten-Damm gebaut?|Jangtse|Gelber Fluss|Mekong|Perlfluss
+tec|Welchen großen Staudamm am Paraná teilen sich Brasilien und Paraguay?|Itaipú|Yacyretá|Tucuruí|Belo Monte
+tec|Welches Verkehrsflugzeug trägt den Spitznamen "Jumbo-Jet"?|Boeing 747|Boeing 737|Airbus A320|DC-10
+tec|Wie hieß die Hündin, die 1957 als erstes Tier die Erde umkreiste?|Laika|Belka|Strelka|Muschka
+tec|Welche Brüder bauten den Heißluftballon des ersten bemannten Flugs, 1783 in Paris?|Montgolfier|Wright|Lumière|Pathé
+tec|Welche zählt zu den vier großen Erfindungen des alten China?|Der Kompass|Das Fernrohr|Die Dampfmaschine|Das Mikroskop
+tec|Wer startete 1926 die erste Flüssigkeitsrakete?|Robert Goddard|Wernher von Braun|Konstantin Ziolkowski|Sergei Koroljow
+tec|Welche Rakete brachte die Apollo-Astronauten zum Mond?|Saturn V|Ariane 5|Sojus|Falcon 9
+tec|Was misst eine Kilowattstunde?|Energie|Leistung|Spannung|Stromstärke
+tec|Welche Stadt eröffnete 1863 die erste U-Bahn der Welt?|London|Paris|New York|Budapest
+tec|In welcher Farbe ist die "Black Box" eines Flugzeugs tatsächlich lackiert?|Orange|Schwarz|Rot|Gelb
+dep|Wie viele Spieler pro Team stehen beim Volleyball auf dem Feld?|6|5|7|8
+dep|Welches Land gewann 1930 die erste Fußball-Weltmeisterschaft?|Uruguay|Argentinien|Brasilien|Italien
+dep|In welcher Stadt fanden 1896 die ersten Olympischen Spiele der Neuzeit statt?|Athen|Paris|London|Rom
+dep|Welches Land richtete die Fußball-WM 1970 aus?|Mexiko|Brasilien|Spanien|Chile
+dep|Wie viele Ringe zeigt die olympische Flagge?|5|4|6|7
+dep|In welcher Sportart schlägt man einen gefiederten Ball mit Schlägern übers Netz?|Badminton|Squash|Tennis|Tischtennis
+dep|Wie viele Löcher umfasst eine normale Runde Golf?|18|9|12|24
+dep|Wie lang ist ein Marathon?|42,195 km|40 km|41,5 km|45 km
+dep|In welchem Land entstand Judo?|Japan|China|Korea|Thailand
+dep|Wer erfand 1891 den Basketball?|James Naismith|Walter Camp|Abner Doubleday|William Morgan
+dep|Welche Mannschaft gewann die Fußball-WM 2010?|Spanien|Niederlande|Deutschland|Brasilien
+dep|Welches Land gewann 1998 die Fußball-WM im eigenen Land?|Frankreich|Brasilien|Italien|Deutschland
+dep|Welche Stadt richtete 1964 die ersten Olympischen Spiele in Asien aus?|Tokio|Seoul|Peking|Osaka
+dep|Bei welchen Olympischen Spielen gewann Jesse Owens vier Goldmedaillen?|Berlin 1936|Los Angeles 1932|London 1948|Amsterdam 1928
+dep|Welche Turnerin erhielt 1976 die erste glatte 10 der olympischen Geschichte?|Nadia Comaneci|Olga Korbut|Larissa Latynina|Vera Caslavska
+dep|Wie viele Spieler pro Mannschaft stehen bei einem Fußballspiel auf dem Platz?|11|10|12|9
+dep|Wie viele Spieler hat eine Rugby-Union-Mannschaft auf dem Feld?|15|11|12|18
+dep|Aus wie vielen gültigen Würfen besteht beim Cricket ein Over?|6|4|8|10
+dep|In welchem Jahr wurde die erste Tour de France gefahren?|1903|1896|1911|1923
+dep|Buzkaschi, ein Reitersport, ist der Nationalsport welches Landes?|Afghanistan|Mongolei|Türkei|Ägypten
+dep|In welchem Land entstand Capoeira, eine Mischung aus Kampfkunst und Tanz?|Brasilien|Kuba|Kolumbien|Portugal
+dep|Hurling ist ein traditioneller Sport welches Landes?|Irland|Schottland|Wales|Island
+dep|Auf welchem Belag wird das Turnier von Wimbledon gespielt?|Rasen|Sand|Hartplatz|Teppich
+dep|Wie viele Punkte zählt ein Touchdown im American Football?|6|7|3|5
+dep|Wer gewann bei den Olympischen Spielen 2008 in Peking acht Goldmedaillen?|Michael Phelps|Mark Spitz|Ryan Lochte|Ian Thorpe
+dep|Welcher äthiopische Läufer gewann 1960 barfuß den olympischen Marathon?|Abebe Bikila|Haile Gebrselassie|Mamo Wolde|Kenenisa Bekele
+dep|Welcher Boxer wurde unter dem Namen Cassius Clay geboren?|Muhammad Ali|Joe Frazier|Sonny Liston|George Foreman
+dep|Wie viele Weltmeistertitel gewann Pelé als Spieler?|3|2|4|1
+dep|Welches Land gewann 1987 die erste Rugby-Weltmeisterschaft?|Neuseeland|Australien|Frankreich|Südafrika
+dep|Welcher Ort war 1924 Gastgeber der ersten Olympischen Winterspiele?|Chamonix|St. Moritz|Oslo|Lake Placid
+dep|Welches Team gewann 1975 die erste Cricket-Weltmeisterschaft?|Westindien|England|Australien|Indien
+dep|Wo wird vor allen Olympischen Spielen das olympische Feuer entzündet?|Olympia|Athen|Sparta|Delphi
+dep|Gegen welches Team erzielte Maradona 1986 das Tor mit der "Hand Gottes"?|England|Deutschland|Belgien|Italien
+dep|In welcher Höhe über dem Boden hängt ein Basketballkorb?|3,05 m|2,75 m|3,25 m|3,50 m
+dep|In welchem Jahr fanden erstmals Olympische Spiele in Südamerika statt?|2016|2012|2008|2020
+dep|Wo ist Sepak Takraw zu Hause, eine Art Volleyball mit den Füßen?|Südostasien|Südamerika|Westafrika|Osteuropa
+dep|Welche Kampfkunst trägt einen Namen, der "leere Hand" bedeutet?|Karate|Judo|Aikido|Kendo
+dep|Wer lief 1954 als Erster eine Meile in unter vier Minuten?|Roger Bannister|John Landy|Paavo Nurmi|Herb Elliott
+dep|Für welches Land startete Emil Zátopek, der 1952 drei olympische Goldmedaillen gewann?|Tschechoslowakei|Polen|Ungarn|Jugoslawien
+dep|Wen besiegte Bobby Fischer 1972 im Kampf um den Schach-WM-Titel?|Boris Spasski|Anatoli Karpow|Garri Kasparow|Michail Tal
+dep|In welchem Jahr gewann Brasilien seinen ersten Fußball-WM-Titel?|1958|1962|1950|1970
+dep|Wie viele Spieler hat eine Polomannschaft auf dem Feld?|4|5|6|3
+dep|Zwischen England und welchem Land wird die Cricket-Serie "The Ashes" ausgetragen?|Australien|Indien|Neuseeland|Südafrika
+art|Wer malte "Die Sternennacht"?|Vincent van Gogh|Claude Monet|Paul Gauguin|Paul Cézanne
+art|Welcher Bildhauer schuf "Der Denker"?|Auguste Rodin|Michelangelo|Donatello|Bernini
+art|Wer schrieb "Hundert Jahre Einsamkeit"?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Jorge Luis Borges
+art|Welcher Komponist schrieb "Die vier Jahreszeiten"?|Vivaldi|Bach|Händel|Mozart
+art|Wie viele Sinfonien vollendete Beethoven?|9|7|12|5
+art|Welcher griechische Gott entspricht dem römischen Mars?|Ares|Hermes|Apollon|Hades
+art|Wie heißt in der nordischen Mythologie Thors Hammer?|Mjölnir|Gungnir|Draupnir|Gjallarhorn
+art|Wer führte Regie bei dem Film "Psycho" (1960)?|Alfred Hitchcock|Orson Welles|Billy Wilder|Stanley Kubrick
+art|In welcher indischen Stadt steht das Taj Mahal?|Agra|Delhi|Jaipur|Mumbai
+art|Welcher Architekt entwarf die Sagrada Família in Barcelona?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer
+art|Shakespeares Hamlet ist Prinz welches Landes?|Dänemark|Norwegen|Schweden|Schottland
+art|Wer schrieb die "Göttliche Komödie"?|Dante Alighieri|Petrarca|Boccaccio|Vergil
+art|Welches Instrument hat in seiner Standardform 88 Tasten?|Klavier|Orgel|Cembalo|Akkordeon
+art|Wer malte "Die Beständigkeit der Erinnerung" mit den zerfließenden Uhren?|Salvador Dalí|René Magritte|Joan Miró|Max Ernst
+art|Wer malte "Der Schrei"?|Edvard Munch|Gustav Klimt|Egon Schiele|Wassily Kandinsky
+art|Wer schrieb "Krieg und Frieden"?|Leo Tolstoi|Fjodor Dostojewski|Iwan Turgenew|Nikolai Gogol
+art|Welcher japanische Regisseur drehte "Die sieben Samurai" (1954)?|Akira Kurosawa|Yasujiro Ozu|Kenji Mizoguchi|Hayao Miyazaki
+art|Wer komponierte das Ballett "Schwanensee"?|Tschaikowski|Strawinsky|Prokofjew|Rimski-Korsakow
+art|Welche Kultur erbaute Machu Picchu?|Die Inka|Die Azteken|Die Maya|Die Olmeken
+art|In welchem Land steht der große buddhistische Tempel Borobudur?|Indonesien|Thailand|Kambodscha|Myanmar
+art|Welcher ägyptische Gott wurde mit einem Schakalkopf dargestellt?|Anubis|Horus|Ra|Thot
+art|Wer stürzte im griechischen Mythos ab, weil er mit Flügeln aus Wachs der Sonne zu nahe kam?|Ikarus|Dädalus|Perseus|Theseus
+art|Wer schrieb den Roman "1984"?|George Orwell|Aldous Huxley|Ray Bradbury|H. G. Wells
+art|Welcher Komponist schrieb die Oper "Die Zauberflöte"?|Mozart|Haydn|Schubert|Wagner
+art|Mit welcher Region Spaniens wird der Flamenco vor allem verbunden?|Andalusien|Katalonien|Galicien|Baskenland
+art|Welcher mexikanische Wandmaler war mit Frida Kahlo verheiratet?|Diego Rivera|José Clemente Orozco|David Alfaro Siqueiros|Rufino Tamayo
+art|In welchem Museum hängt die "Mona Lisa"?|Louvre|Prado|Uffizien|Eremitage
+art|Welcher Pop-Art-Künstler malte die Suppendosen von Campbell's?|Andy Warhol|Roy Lichtenstein|Keith Haring|Jackson Pollock
+art|Welcher niederländische Maler schuf "Das Mädchen mit dem Perlenohrring"?|Johannes Vermeer|Rembrandt|Frans Hals|Jan Steen
+art|In welcher Stadt steht das von Jørn Utzon entworfene Opernhaus?|Sydney|Melbourne|Auckland|Kopenhagen
+art|Welches indische Epos erzählt, wie Rama Sita rettet?|Ramayana|Mahabharata|Bhagavad Gita|Rigveda
+art|Welcher nigerianische Schriftsteller erhielt 1986 den Literaturnobelpreis?|Wole Soyinka|Chinua Achebe|Ben Okri|Chimamanda Adichie
+art|Wer malte "Die Geburt der Venus"?|Sandro Botticelli|Tizian|Raffael|Caravaggio
+art|In welcher spanischen Stadt steht der Palast der Alhambra?|Granada|Sevilla|Córdoba|Toledo
+art|Wer komponierte 1928 den "Boléro"?|Maurice Ravel|Claude Debussy|Erik Satie|Camille Saint-Saëns
+art|In welcher Stadt steht die Hagia Sophia, erbaut unter Kaiser Justinian?|Istanbul|Athen|Rom|Kairo
+art|Wer führte Regie und spielte die Hauptrolle in "Moderne Zeiten" (1936)?|Charlie Chaplin|Buster Keaton|Harold Lloyd|Stan Laurel
+art|Wer malte "Las Meninas"?|Velázquez|Goya|El Greco|Murillo
+art|Wer ließ im griechischen Mythos alle Übel in die Welt, indem sie ein verbotenes Gefäß öffnete?|Pandora|Persephone|Medusa|Ariadne
+art|Wie heißt die japanische Kunst des Papierfaltens?|Origami|Ikebana|Bonsai|Haiku
+art|In welcher Stadt befindet sich Leonardo da Vincis "Abendmahl"?|Mailand|Florenz|Rom|Venedig
+art|Aus welchem Land stammt das traditionelle Instrument Didgeridoo?|Australien|Neuseeland|Papua-Neuguinea|Indonesien
+art|Welcher Held des Trojanischen Krieges war nur an der Ferse verwundbar?|Achilles|Hektor|Odysseus|Ajax
+nat|Wie viele Herzen hat ein Oktopus?|3|1|2|4
+nat|Welches ist das größte heute lebende Tier der Erde?|Blauwal|Afrikanischer Elefant|Walhai|Pottwal
+nat|Welches ist das schnellste Landtier?|Gepard|Löwe|Pferd|Gazelle
+nat|Welches dieser Säugetiere legt Eier?|Schnabeltier|Otter|Gürteltier|Biber
+nat|Welches Säugetier kann als einziges wirklich fliegen?|Fledermaus|Gleithörnchen|Kurzkopfgleitbeutler|Riesengleiter
+nat|Wovon ernährt sich der Große Panda fast ausschließlich?|Bambus|Eukalyptus|Fisch|Obst
+nat|In welchem Land lebt der Komodowaran in freier Wildbahn?|Indonesien|Philippinen|Malaysia|Thailand
+nat|Welche Farbe hat die Haut des Eisbären unter dem Fell?|Schwarz|Weiß|Rosa|Grau
+nat|Wie viele Wirbel hat der Hals einer Giraffe?|7|12|18|25
+nat|Aus welchem Land stammt der Axolotl?|Mexiko|Peru|Japan|Kolumbien
+nat|Welcher ist der größte Vogel der Welt?|Strauß|Emu|Andenkondor|Kasuar
+nat|Welcher Vogel kann rückwärts fliegen?|Kolibri|Schwalbe|Eisvogel|Spatz
+nat|Welcher flugunfähige Vogel ist ein Nationalsymbol Neuseelands?|Kiwi|Emu|Nandu|Kasuar
+nat|Welcher flugunfähige Vogel lebte nur auf Mauritius und starb im 17. Jahrhundert aus?|Dodo|Moa|Riesenalk|Elefantenvogel
+nat|Wie heißt das Stadium zwischen Raupe und fertigem Schmetterling?|Puppe|Larve|Imago|Embryo
+nat|Wer legt in einer Ameisenkolonie die meisten Eier?|Die Königin|Die Arbeiterinnen|Die Soldaten|Die Männchen
+nat|Welches Insekt überträgt Malaria?|Stechmücke|Tsetsefliege|Floh|Bettwanze
+nat|Wo überwintern Millionen Monarchfalter aus dem Osten Nordamerikas?|Mexiko|Brasilien|Kuba|Kolumbien
+nat|Welcher Dinosaurier hatte drei Hörner am Kopf?|Triceratops|Stegosaurus|Velociraptor|Brachiosaurus
+nat|In welchem Erdzeitalter lebte der Tyrannosaurus rex?|Kreide|Jura|Trias|Perm
+nat|Welcher Krater in Mexiko wird mit dem Aussterben der Dinosaurier verbunden?|Chicxulub|Barringer|Vredefort|Popigai
+nat|Welche heutigen Tiere stammen von den Dinosauriern ab?|Vögel|Krokodile|Eidechsen|Schildkröten
+nat|Welches Gas nehmen Pflanzen für die Fotosynthese aus der Luft auf?|Kohlendioxid|Sauerstoff|Stickstoff|Wasserstoff
+nat|Welches Pigment gibt Blättern ihre grüne Farbe?|Chlorophyll|Carotin|Melanin|Anthocyan
+nat|Welche fleischfressende Pflanze klappt ihre Blätter zu, um Insekten zu fangen?|Venusfliegenfalle|Sonnentau|Kannenpflanze|Wasserschlauch
+nat|In welchem Teil speichert ein Kaktus vor allem Wasser?|Stamm|Wurzeln|Stacheln|Blüten
+nat|Wie heißt das unterirdische Fadengeflecht eines Pilzes?|Myzel|Spore|Rhizom|Flechte
+nat|Welche Bäume wachsen im Salzwasser tropischer Küsten?|Mangroven|Zypressen|Weiden|Birken
+nat|Welches ist das größte Organ des menschlichen Körpers?|Haut|Leber|Gehirn|Lunge
+nat|Wie viele Knochen hat der Körper eines erwachsenen Menschen?|206|186|226|256
+nat|Welcher Bestandteil des Blutes transportiert hauptsächlich Sauerstoff?|Rote Blutkörperchen|Weiße Blutkörperchen|Blutplättchen|Blutplasma
+nat|Wo befindet sich der kleinste Knochen des menschlichen Körpers?|Im Ohr|In der Nase|In der Hand|Im Fuß
+nat|Wie viele Vorhöfe und Kammern hat das menschliche Herz insgesamt?|4|2|3|6
+nat|Welches Organ produziert Insulin?|Bauchspeicheldrüse|Leber|Niere|Milz
+nat|Welches ist der längste Knochen des menschlichen Körpers?|Oberschenkelknochen|Schienbein|Oberarmknochen|Wadenbein
+nat|Welches Vitamin bildet die Haut mithilfe von Sonnenlicht?|Vitamin D|Vitamin C|Vitamin A|Vitamin B12
+nat|Mit welcher Skala wird die Stärke von Tornados eingestuft?|Fujita|Richter|Mercalli|Saffir-Simpson
+nat|Wie nennt man einen Hurrikan im Nordwestpazifik?|Taifun|Monsun|Tornado|Blizzard
+nat|Welches Gas in der Stratosphäre filtert einen Großteil der UV-Strahlung der Sonne?|Ozon|Stickstoff|Argon|Helium
+nat|Wie heißt die periodische Erwärmung des tropischen Pazifiks, die das Weltwetter stört?|El Niño|La Niña|Monsun|Golfstrom
+nat|Welche Wolkenart bringt Gewitter hervor?|Cumulonimbus|Cirrus|Stratus|Altocumulus
+nat|Welcher ist der größte Fisch der Welt?|Walhai|Weißer Hai|Riesenmanta|Roter Thun
+nat|Welche kalte Meeresströmung fließt an den Küsten Chiles und Perus entlang?|Humboldtstrom|Kuroshio|Agulhasstrom|Labradorstrom
+nat|In welchem Ozean liegt der Marianengraben?|Pazifik|Atlantik|Indischer Ozean|Nordpolarmeer
+nat|Zwischen den Tentakeln welches Tieres lebt der Clownfisch?|Seeanemone|Qualle|Krake|Kalmar

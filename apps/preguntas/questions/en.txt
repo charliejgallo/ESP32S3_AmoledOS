@@ -1,0 +1,303 @@
+geo|What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth
+geo|What is the capital of Canada?|Ottawa|Toronto|Montreal|Vancouver
+geo|Which river flows through the city of Baghdad?|Tigris|Euphrates|Jordan|Indus
+geo|What is the capital of Kenya?|Nairobi|Mombasa|Kampala|Dodoma
+geo|What is the capital of Morocco?|Rabat|Casablanca|Marrakesh|Fez
+geo|In which country is Mount Kilimanjaro?|Tanzania|Kenya|Uganda|Ethiopia
+geo|Which strait separates Spain from Morocco?|Gibraltar|Bosporus|Hormuz|Dardanelles
+geo|Which country's flag is white with a red circle in the center?|Japan|South Korea|China|Vietnam
+geo|What is the capital of Ecuador?|Quito|Guayaquil|Cuenca|Caracas
+geo|Which sea separates the Arabian Peninsula from Africa?|Red Sea|Black Sea|Caspian Sea|Aegean Sea
+geo|What is the capital of Turkey?|Ankara|Istanbul|Izmir|Antalya
+geo|Which river flows through Budapest?|Danube|Rhine|Elbe|Vistula
+geo|In which mountain range is Aconcagua?|Andes|Rocky Mountains|Alps|Himalayas
+geo|What is the capital of Nigeria?|Abuja|Lagos|Accra|Dakar
+geo|In which country is Machu Picchu?|Peru|Bolivia|Ecuador|Chile
+geo|In which ocean are the Maldives?|Indian|Pacific|Atlantic|Arctic
+geo|What is the capital of New Zealand?|Wellington|Auckland|Christchurch|Hamilton
+geo|Which country has a cedar tree in the middle of its flag?|Lebanon|Cyprus|Syria|Iraq
+geo|Which river flows through Paris?|Seine|Loire|Rhône|Garonne
+geo|What is the capital of Vietnam?|Hanoi|Ho Chi Minh City|Da Nang|Hue
+geo|Most of the Atacama Desert lies in which country?|Chile|Peru|Mexico|Argentina
+geo|In which country is the city of Timbuktu?|Mali|Niger|Chad|Senegal
+geo|Lake Titicaca is shared by which two countries?|Peru and Bolivia|Chile and Bolivia|Peru and Ecuador|Argentina and Chile
+geo|Antananarivo is the capital of which country?|Madagascar|Mozambique|Malawi|Mauritius
+geo|Which strait separates Asia from North America?|Bering|Magellan|Malacca|Messina
+geo|What is the capital of Colombia?|Bogotá|Medellín|Cali|Cartagena
+geo|On which Japanese island does Mount Fuji stand?|Honshu|Hokkaido|Kyushu|Shikoku
+geo|In which city do Switzerland's government and parliament sit?|Bern|Zurich|Geneva|Basel
+geo|Into which ocean does the Amazon River flow?|Atlantic|Pacific|Indian|Arctic
+geo|Which country shares the Gobi Desert with Mongolia?|China|Russia|Kazakhstan|India
+geo|Which country's flag is light blue and white with a sun in the center?|Argentina|Uruguay|Honduras|Nicaragua
+geo|Which Asian country has a dragon on its flag?|Bhutan|Nepal|Mongolia|Laos
+geo|Into which sea does the Volga River flow?|Caspian Sea|Black Sea|Baltic Sea|White Sea
+geo|Which mountain range runs north to south through Russia and marks the edge of Europe and Asia?|Urals|Carpathians|Altai|Alps
+geo|What is the capital of Ethiopia?|Addis Ababa|Asmara|Mogadishu|Khartoum
+geo|In which country is the ancient city of Petra?|Jordan|Egypt|Lebanon|Syria
+geo|Which country shares Victoria Falls with Zambia?|Zimbabwe|Botswana|Mozambique|Angola
+geo|In which country is the temple of Angkor Wat?|Cambodia|Thailand|Laos|Myanmar
+geo|Which canal links the Mediterranean Sea with the Red Sea?|Suez Canal|Panama Canal|Kiel Canal|Corinth Canal
+geo|What is the capital of Pakistan?|Islamabad|Karachi|Lahore|Kabul
+geo|With which country does Argentina share the Río de la Plata?|Uruguay|Paraguay|Brazil|Chile
+geo|Which country's flag has a blue globe with stars inside a yellow diamond?|Brazil|Portugal|Jamaica|Bolivia
+geo|Which mountain range separates France from Spain?|Pyrenees|Alps|Apennines|Carpathians
+his|In which year did Columbus first reach the Americas?|1492|1488|1498|1504
+his|Who was the first emperor of a unified China?|Qin Shi Huang|Puyi|Yongle|Kangxi
+his|Which Spanish conquistador brought down the Aztec Empire?|Hernán Cortés|Francisco Pizarro|Pedro de Valdivia|Diego de Almagro
+his|Who led the expedition that set out in 1519 and made the first voyage around the world?|Ferdinand Magellan|Francis Drake|James Cook|Amerigo Vespucci
+his|Which Portuguese navigator opened the sea route to India around Africa?|Vasco da Gama|Bartolomeu Dias|Pedro Álvares Cabral|Henry the Navigator
+his|In which year did the French Revolution begin with the storming of the Bastille?|1789|1769|1799|1804
+his|Which city was divided by the wall that fell in 1989?|Berlin|Vienna|Prague|Warsaw
+his|Which wonder of the ancient world stood in Alexandria?|The Lighthouse|The Colossus|The Hanging Gardens|The Mausoleum
+his|Who crossed the Alps with elephants to attack Rome?|Hannibal|Hamilcar|Scipio|Pyrrhus
+his|Which civilization built the city of Chichén Itzá?|Maya|Aztec|Inca|Olmec
+his|Who was the first human to travel into space?|Yuri Gagarin|Alan Shepard|John Glenn|Alexei Leonov
+his|Which Prussian statesman led the unification of Germany in 1871?|Bismarck|Metternich|Hindenburg|Stresemann
+his|Who led the Salt March in India in 1930?|Mahatma Gandhi|Jawaharlal Nehru|Muhammad Ali Jinnah|Subhas Chandra Bose
+his|In which year did Nelson Mandela become president of South Africa?|1994|1990|1986|1999
+his|Which liberator gave his name to Bolivia?|Simón Bolívar|José de San Martín|Antonio José de Sucre|Bernardo O'Higgins
+his|Which general crossed the Andes with his army in 1817 to free Chile?|José de San Martín|Simón Bolívar|Antonio José de Sucre|José Artigas
+his|Which empire did Suleiman the Magnificent rule?|Ottoman|Persian|Mughal|Byzantine
+his|Which Mughal emperor had the Taj Mahal built?|Shah Jahan|Akbar|Babur|Aurangzeb
+his|What was the capital of the Byzantine Empire?|Constantinople|Rome|Athens|Antioch
+his|Who founded the Mongol Empire?|Genghis Khan|Kublai Khan|Tamerlane|Attila
+his|Which pharaoh's nearly intact tomb was discovered in 1922?|Tutankhamun|Ramesses II|Khufu|Akhenaten
+his|Who was the first to reach the South Pole, in 1911?|Roald Amundsen|Robert F. Scott|Ernest Shackleton|Robert Peary
+his|Who reigned in England when the Spanish Armada was defeated in 1588?|Elizabeth I|Mary I|Victoria|Henry VIII
+his|In which year did the United States declare its independence?|1776|1783|1765|1791
+his|Which Roman city did Vesuvius bury in AD 79?|Pompeii|Ostia|Ravenna|Syracuse
+his|On which island did Napoleon die in exile?|Saint Helena|Elba|Corsica|Sardinia
+his|Which West African empire did Mansa Musa rule?|Mali|Songhai|Ghana|Kanem-Bornu
+his|At which battle in 1896 did Ethiopia defeat Italy?|Adwa|Isandlwana|Omdurman|El Alamein
+his|Who was the first Roman emperor?|Augustus|Julius Caesar|Nero|Trajan
+his|Under which dynasty was most of the Great Wall we see today built?|Ming|Qin|Han|Tang
+his|What title did Japan's supreme military rulers hold for centuries?|Shogun|Daimyo|Samurai|Mikado
+his|Which script did the Rosetta Stone help to decipher?|Hieroglyphs|Cuneiform|Linear B|Runes
+his|Which Norse seafarer reached North America around the year 1000?|Leif Erikson|Erik the Red|Harald Hardrada|Ragnar Lodbrok
+his|In which year did the October Revolution take place in Russia?|1917|1905|1912|1921
+his|What was the network of land routes between China and the Mediterranean called?|Silk Road|Spice Route|Amber Road|Incense Route
+his|In which year did Haiti become independent?|1804|1791|1810|1821
+his|Which king forged the powerful Zulu kingdom in the early 19th century?|Shaka|Cetshwayo|Moshoeshoe|Menelik II
+his|Which Inca emperor was captured by Pizarro at Cajamarca in 1532?|Atahualpa|Huáscar|Pachacuti|Manco Cápac
+his|In which war did Joan of Arc fight?|Hundred Years' War|Thirty Years' War|Wars of the Roses|Seven Years' War
+his|Which 1919 treaty ended the war between the Allies and Germany?|Versailles|Westphalia|Utrecht|Brest-Litovsk
+his|With which country did Spain divide newly found lands in the 1494 Treaty of Tordesillas?|Portugal|France|England|Venice
+his|In which country did the Meiji Restoration of 1868 take place?|Japan|China|Korea|Vietnam
+his|Who founded the Egyptian city of Alexandria?|Alexander the Great|Ptolemy I|Philip II|Ramesses II
+sci|What is the chemical symbol for gold?|Au|Ag|Ge|Gd
+sci|Titan is the largest moon of which planet?|Saturn|Jupiter|Uranus|Neptune
+sci|What is the SI unit of electrical resistance?|Ohm|Volt|Ampere|Watt
+sci|How many protons are in the nucleus of a carbon atom?|6|12|8|4
+sci|At sea level, at what temperature in Fahrenheit does water boil?|212 °F|180 °F|100 °F|200 °F
+sci|Who discovered penicillin in 1928?|Alexander Fleming|Louis Pasteur|Robert Koch|Joseph Lister
+sci|What is the value of pi rounded to two decimal places?|3.14|3.16|3.12|3.41
+sci|Who formulated the theory of general relativity?|Albert Einstein|Max Planck|Niels Bohr|Isaac Newton
+sci|Which gas makes up most of Earth's atmosphere?|Nitrogen|Oxygen|Carbon dioxide|Argon
+sci|Which unit is used to measure frequency?|Hertz|Pascal|Joule|Tesla
+sci|Who was the first woman to win a Nobel Prize?|Marie Curie|Rosalind Franklin|Lise Meitner|Ada Lovelace
+sci|Which metal is liquid at room temperature?|Mercury|Lead|Tin|Aluminum
+sci|Roughly what temperature in degrees Celsius is absolute zero?|-273 °C|-173 °C|-373 °C|-73 °C
+sci|Which chemist presented his periodic table of the elements in 1869?|Dmitri Mendeleev|Antoine Lavoisier|John Dalton|Ernest Rutherford
+sci|What is the chemical formula of table salt?|NaCl|KCl|NaOH|CaCl2
+sci|Who discovered Jupiter's four largest moons in 1610?|Galileo Galilei|Nicolaus Copernicus|Johannes Kepler|Tycho Brahe
+sci|Which mineral is rated 10 on the Mohs hardness scale?|Diamond|Quartz|Topaz|Corundum
+sci|What is the approximate speed of light in a vacuum?|300,000 km/s|30,000 km/s|3,000 km/s|3,000,000 km/s
+sci|Which planet spins almost on its side, its axis tilted about 98 degrees?|Uranus|Neptune|Saturn|Venus
+sci|What is the most abundant chemical element in the universe?|Hydrogen|Helium|Oxygen|Carbon
+sci|What is the smallest prime number?|2|1|3|5
+sci|What is the name of the galaxy that contains the Solar System?|Milky Way|Andromeda|Triangulum|Sombrero
+sci|Which star system is the closest to the Sun?|Alpha Centauri|Sirius|Rigel|Aldebaran
+sci|Roughly how long does sunlight take to reach Earth?|8 minutes|8 seconds|8 hours|80 minutes
+sci|Which Greek scholar is said to have shouted "Eureka!" in his bath?|Archimedes|Euclid|Pythagoras|Thales
+sci|What is the pH of pure water at 25 °C?|7|0|14|1
+sci|Which noble gas gives classic glowing signs their red-orange light?|Neon|Argon|Xenon|Krypton
+sci|Who discovered X-rays in 1895?|Wilhelm Röntgen|Henri Becquerel|Max Planck|Ernest Rutherford
+sci|Which planet has a giant storm called the Great Red Spot?|Jupiter|Saturn|Neptune|Mars
+sci|Which number is written as XL in Roman numerals?|40|60|90|110
+sci|What is 2 to the power of 10?|1024|1000|2048|512
+sci|On which planet is the giant volcano Olympus Mons?|Mars|Venus|Mercury|Jupiter
+sci|What color does blue litmus paper turn in an acid?|Red|Green|Yellow|Black
+sci|Which famous comet returns roughly every 76 years?|Halley|Hale-Bopp|Encke|Hyakutake
+sci|Which planet has the hottest surface in the Solar System?|Venus|Mercury|Mars|Earth
+sci|Which number comes next in the series 1, 1, 2, 3, 5, 8...?|13|11|12|16
+sci|Along with Hardy, which Indian mathematician gives his name to the number 1729?|Srinivasa Ramanujan|Aryabhata|Brahmagupta|Bhaskara
+sci|The word "algorithm" comes from the name of which Persian mathematician?|Al-Khwarizmi|Omar Khayyam|Avicenna|Al-Biruni
+sci|Which Greek scholar calculated Earth's circumference around 240 BC?|Eratosthenes|Archimedes|Ptolemy|Aristotle
+sci|Who stated in 1609 that the planets move in elliptical orbits?|Johannes Kepler|Galileo Galilei|Isaac Newton|Nicolaus Copernicus
+sci|Which physicist formulated the uncertainty principle in 1927?|Werner Heisenberg|Erwin Schrödinger|Paul Dirac|Max Born
+sci|Whose 1543 book placed the Sun, not the Earth, at the center of the universe?|Nicolaus Copernicus|Ptolemy|Galileo Galilei|Johannes Kepler
+sci|What is the brightest star in the night sky?|Sirius|Polaris|Vega|Betelgeuse
+tec|Who invented the World Wide Web in 1989?|Tim Berners-Lee|Vint Cerf|Bill Gates|Steve Jobs
+tec|In which year did Apollo 11 land on the Moon?|1969|1967|1971|1965
+tec|Which code of dots and dashes was used on the telegraph?|Morse code|Braille|ASCII|Barcode
+tec|What was the name of the first artificial satellite, launched in 1957?|Sputnik 1|Explorer 1|Vanguard 1|Telstar 1
+tec|Which number system uses base 16?|Hexadecimal|Binary|Octal|Decimal
+tec|Which company launched the first iPhone in 2007?|Apple|Nokia|Samsung|Motorola
+tec|In which country did the Shinkansen bullet train start running in 1964?|Japan|China|South Korea|France
+tec|Which programming language is named after a British comedy group?|Python|Ruby|Java|Perl
+tec|Which British mathematician proposed a test in 1950 of whether a machine can think?|Alan Turing|Charles Babbage|John von Neumann|Claude Shannon
+tec|What kind of energy does a wind turbine turn into electricity?|Wind energy|Solar energy|Geothermal energy|Tidal energy
+tec|What does the GPS system rely on to determine position?|Satellites|Cell towers|Radar stations|Magnetic compasses
+tec|Which supersonic airliner was built jointly by the UK and France?|Concorde|Tupolev Tu-144|Boeing 707|Caravelle
+tec|Which space telescope was launched in 1990?|Hubble|James Webb|Kepler|Spitzer
+tec|Which space probes carry a golden record with sounds and images of Earth?|Voyager|Pioneer|Viking|Mariner
+tec|Which NASA rover landed on Mars in 2012?|Curiosity|Perseverance|Spirit|Sojourner
+tec|What are QWERTY and AZERTY?|Keyboard layouts|Barcode types|Battery types|Image formats
+tec|Who invented dynamite in 1867?|Alfred Nobel|Thomas Edison|James Watt|Rudolf Diesel
+tec|Which Italian physicist built the first electric battery around 1800?|Alessandro Volta|Luigi Galvani|Enrico Fermi|Guglielmo Marconi
+tec|Which Scottish engineer improved the steam engine with a separate condenser?|James Watt|George Stephenson|Thomas Newcomen|Robert Fulton
+tec|What is the binary number 101 in decimal?|5|3|6|7
+tec|Which Ford car was the first built on a moving assembly line?|Model T|Model A|Mustang|Thunderbird
+tec|The Channel Tunnel links the United Kingdom with which country?|France|Belgium|Netherlands|Ireland
+tec|What did Johannes Gutenberg introduce to Europe around 1450?|The printing press|The telescope|The pendulum clock|The microscope
+tec|Who was the first woman to travel into space, in 1963?|Valentina Tereshkova|Sally Ride|Svetlana Savitskaya|Mae Jemison
+tec|Which country made the first soft landing on the far side of the Moon, in 2019?|China|United States|Russia|India
+tec|Chandrayaan-3, which landed near the Moon's south pole in 2023, is from which country?|India|China|Japan|Israel
+tec|Which programming language did James Gosling create at Sun Microsystems?|Java|C++|Python|JavaScript
+tec|Who created the Linux kernel in 1991?|Linus Torvalds|Richard Stallman|Dennis Ritchie|Ken Thompson
+tec|Which Japanese company launched the Walkman portable player in 1979?|Sony|Panasonic|Toshiba|Sharp
+tec|Which company created the Game Boy handheld console?|Nintendo|Sega|Sony|Atari
+tec|In which country was the video game Tetris created in 1984?|Soviet Union|Japan|United States|Hungary
+tec|Which famous suspension bridge opened in San Francisco in 1937?|Golden Gate|Brooklyn|Tower Bridge|Harbour Bridge
+tec|On which river was China's Three Gorges Dam built?|Yangtze|Yellow River|Mekong|Pearl River
+tec|Which major dam on the Paraná River is shared by Brazil and Paraguay?|Itaipu|Yacyretá|Tucuruí|Belo Monte
+tec|Which airliner is nicknamed the "Jumbo Jet"?|Boeing 747|Boeing 737|Airbus A320|DC-10
+tec|What was the name of the dog that in 1957 became the first animal to orbit Earth?|Laika|Belka|Strelka|Mushka
+tec|Which brothers built the hot-air balloon of the first crewed flight, in Paris in 1783?|Montgolfier|Wright|Lumière|Pathé
+tec|Which of these is one of the Four Great Inventions of ancient China?|The compass|The telescope|The steam engine|The microscope
+tec|Who launched the first liquid-fueled rocket in 1926?|Robert Goddard|Wernher von Braun|Konstantin Tsiolkovsky|Sergei Korolev
+tec|Which rocket sent the Apollo astronauts to the Moon?|Saturn V|Ariane 5|Soyuz|Falcon 9
+tec|What does a kilowatt-hour measure?|Energy|Power|Voltage|Current
+tec|Which city opened the world's first underground railway in 1863?|London|Paris|New York|Budapest
+tec|What color is an airplane's "black box" actually painted?|Orange|Black|Red|Yellow
+dep|How many players per team are on the court in volleyball?|6|5|7|8
+dep|Which country won the first football World Cup, in 1930?|Uruguay|Argentina|Brazil|Italy
+dep|In which city were the first modern Olympic Games held, in 1896?|Athens|Paris|London|Rome
+dep|Which country hosted the 1970 football World Cup?|Mexico|Brazil|Spain|Chile
+dep|How many rings are on the Olympic flag?|5|4|6|7
+dep|In which sport do players hit a feathered shuttlecock with rackets?|Badminton|Squash|Tennis|Table tennis
+dep|How many holes are played in a standard round of golf?|18|9|12|24
+dep|How long is a marathon?|42.195 km|40 km|41.5 km|45 km
+dep|In which country did judo originate?|Japan|China|Korea|Thailand
+dep|Who invented basketball in 1891?|James Naismith|Walter Camp|Abner Doubleday|William Morgan
+dep|Which team won the 2010 football World Cup?|Spain|Netherlands|Germany|Brazil
+dep|Which country won the 1998 football World Cup on home soil?|France|Brazil|Italy|Germany
+dep|Which city hosted the first Olympic Games held in Asia, in 1964?|Tokyo|Seoul|Beijing|Osaka
+dep|At which Olympics did Jesse Owens win four gold medals?|Berlin 1936|Los Angeles 1932|London 1948|Amsterdam 1928
+dep|Which gymnast scored the first perfect 10 in Olympic history, in 1976?|Nadia Comaneci|Olga Korbut|Larisa Latynina|Vera Caslavska
+dep|How many players per team are on the pitch in a football match?|11|10|12|9
+dep|How many players does a rugby union team have on the field?|15|11|12|18
+dep|In cricket, how many legal deliveries make up an over?|6|4|8|10
+dep|In which year was the first Tour de France raced?|1903|1896|1911|1923
+dep|Buzkashi, played on horseback, is the national sport of which country?|Afghanistan|Mongolia|Turkey|Egypt
+dep|Capoeira, a blend of martial art and dance, was born in which country?|Brazil|Cuba|Colombia|Portugal
+dep|Hurling is a traditional sport of which country?|Ireland|Scotland|Wales|Iceland
+dep|On which surface is the Wimbledon tournament played?|Grass|Clay|Hard court|Carpet
+dep|How many points is a touchdown worth in American football?|6|7|3|5
+dep|Who won eight gold medals at the 2008 Beijing Olympics?|Michael Phelps|Mark Spitz|Ryan Lochte|Ian Thorpe
+dep|Which Ethiopian runner won the 1960 Olympic marathon barefoot?|Abebe Bikila|Haile Gebrselassie|Mamo Wolde|Kenenisa Bekele
+dep|Which boxer was born with the name Cassius Clay?|Muhammad Ali|Joe Frazier|Sonny Liston|George Foreman
+dep|How many World Cups did Pelé win as a player?|3|2|4|1
+dep|Which country won the first Rugby World Cup, in 1987?|New Zealand|Australia|France|South Africa
+dep|Which town hosted the first Winter Olympics, in 1924?|Chamonix|St. Moritz|Oslo|Lake Placid
+dep|Which team won the first Cricket World Cup, in 1975?|West Indies|England|Australia|India
+dep|Where is the Olympic flame lit before each edition of the Games?|Olympia|Athens|Sparta|Delphi
+dep|Against which team did Maradona score the "Hand of God" goal in 1986?|England|Germany|Belgium|Italy
+dep|How high above the floor is a basketball hoop?|3.05 m|2.75 m|3.25 m|3.50 m
+dep|In which year were the Olympic Games first held in South America?|2016|2012|2008|2020
+dep|Sepak takraw, a kind of volleyball played with the feet, is typical of which region?|Southeast Asia|South America|West Africa|Eastern Europe
+dep|Which martial art has a name meaning "empty hand"?|Karate|Judo|Aikido|Kendo
+dep|Who was the first person to run a mile in under four minutes, in 1954?|Roger Bannister|John Landy|Paavo Nurmi|Herb Elliott
+dep|Emil Zátopek, who won three Olympic golds in 1952, ran for which country?|Czechoslovakia|Poland|Hungary|Yugoslavia
+dep|Whom did Bobby Fischer beat for the world chess title in 1972?|Boris Spassky|Anatoly Karpov|Garry Kasparov|Mikhail Tal
+dep|In which year did Brazil win its first football World Cup?|1958|1962|1950|1970
+dep|How many players does a polo team have on the field?|4|5|6|3
+dep|The Ashes cricket series is played between England and which country?|Australia|India|New Zealand|South Africa
+art|Who painted "The Starry Night"?|Vincent van Gogh|Claude Monet|Paul Gauguin|Paul Cézanne
+art|Which sculptor created "The Thinker"?|Auguste Rodin|Michelangelo|Donatello|Bernini
+art|Who wrote "One Hundred Years of Solitude"?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Jorge Luis Borges
+art|Which composer wrote "The Four Seasons"?|Vivaldi|Bach|Handel|Mozart
+art|How many symphonies did Beethoven complete?|9|7|12|5
+art|Which Greek god is the counterpart of the Roman Mars?|Ares|Hermes|Apollo|Hades
+art|In Norse mythology, what is the name of Thor's hammer?|Mjölnir|Gungnir|Draupnir|Gjallarhorn
+art|Who directed the film "Psycho" (1960)?|Alfred Hitchcock|Orson Welles|Billy Wilder|Stanley Kubrick
+art|In which Indian city is the Taj Mahal?|Agra|Delhi|Jaipur|Mumbai
+art|Which architect designed the Sagrada Família in Barcelona?|Antoni Gaudí|Le Corbusier|Santiago Calatrava|Oscar Niemeyer
+art|Shakespeare's Hamlet is a prince of which country?|Denmark|Norway|Sweden|Scotland
+art|Who wrote "The Divine Comedy"?|Dante Alighieri|Petrarch|Boccaccio|Virgil
+art|Which instrument has 88 keys in its standard form?|Piano|Organ|Harpsichord|Accordion
+art|Who painted "The Persistence of Memory", with its melting clocks?|Salvador Dalí|René Magritte|Joan Miró|Max Ernst
+art|Who painted "The Scream"?|Edvard Munch|Gustav Klimt|Egon Schiele|Wassily Kandinsky
+art|Who wrote "War and Peace"?|Leo Tolstoy|Fyodor Dostoevsky|Ivan Turgenev|Nikolai Gogol
+art|Which Japanese director made "Seven Samurai" (1954)?|Akira Kurosawa|Yasujiro Ozu|Kenji Mizoguchi|Hayao Miyazaki
+art|Who composed the ballet "Swan Lake"?|Tchaikovsky|Stravinsky|Prokofiev|Rimsky-Korsakov
+art|Which civilization built Machu Picchu?|The Incas|The Aztecs|The Maya|The Olmecs
+art|In which country is the great Buddhist temple of Borobudur?|Indonesia|Thailand|Cambodia|Myanmar
+art|Which Egyptian god was shown with the head of a jackal?|Anubis|Horus|Ra|Thoth
+art|In Greek myth, who fell after flying too close to the sun on wings of wax?|Icarus|Daedalus|Perseus|Theseus
+art|Who wrote the novel "1984"?|George Orwell|Aldous Huxley|Ray Bradbury|H. G. Wells
+art|Which composer wrote the opera "The Magic Flute"?|Mozart|Haydn|Schubert|Wagner
+art|Flamenco is above all linked to which region of Spain?|Andalusia|Catalonia|Galicia|Basque Country
+art|Which Mexican muralist was married to Frida Kahlo?|Diego Rivera|José Clemente Orozco|David Alfaro Siqueiros|Rufino Tamayo
+art|In which museum does the "Mona Lisa" hang?|The Louvre|The Prado|The Uffizi|The Hermitage
+art|Which pop artist painted Campbell's soup cans?|Andy Warhol|Roy Lichtenstein|Keith Haring|Jackson Pollock
+art|Which Dutch painter painted "Girl with a Pearl Earring"?|Johannes Vermeer|Rembrandt|Frans Hals|Jan Steen
+art|In which city is the opera house designed by Jørn Utzon?|Sydney|Melbourne|Auckland|Copenhagen
+art|Which Indian epic tells how Rama rescues Sita?|Ramayana|Mahabharata|Bhagavad Gita|Rigveda
+art|Which Nigerian writer won the Nobel Prize in Literature in 1986?|Wole Soyinka|Chinua Achebe|Ben Okri|Chimamanda Adichie
+art|Who painted "The Birth of Venus"?|Sandro Botticelli|Titian|Raphael|Caravaggio
+art|In which Spanish city is the Alhambra palace?|Granada|Seville|Córdoba|Toledo
+art|Who composed the "Boléro" of 1928?|Maurice Ravel|Claude Debussy|Erik Satie|Camille Saint-Saëns
+art|In which city is Hagia Sophia, built under Emperor Justinian?|Istanbul|Athens|Rome|Cairo
+art|Who directed and starred in "Modern Times" (1936)?|Charlie Chaplin|Buster Keaton|Harold Lloyd|Stan Laurel
+art|Who painted "Las Meninas"?|Velázquez|Goya|El Greco|Murillo
+art|In Greek myth, who let all evils loose on the world by opening a forbidden jar?|Pandora|Persephone|Medusa|Ariadne
+art|What is the Japanese art of folding paper called?|Origami|Ikebana|Bonsai|Haiku
+art|In which city is Leonardo da Vinci's "The Last Supper"?|Milan|Florence|Rome|Venice
+art|The didgeridoo is a traditional instrument from which country?|Australia|New Zealand|Papua New Guinea|Indonesia
+art|Which hero of the Trojan War could only be wounded in the heel?|Achilles|Hector|Odysseus|Ajax
+nat|How many hearts does an octopus have?|3|1|2|4
+nat|What is the largest animal living on Earth today?|Blue whale|African elephant|Whale shark|Sperm whale
+nat|What is the fastest land animal?|Cheetah|Lion|Horse|Gazelle
+nat|Which of these mammals lays eggs?|Platypus|Otter|Armadillo|Beaver
+nat|Which is the only mammal capable of true flight?|Bat|Flying squirrel|Sugar glider|Colugo
+nat|What does the giant panda eat almost exclusively?|Bamboo|Eucalyptus|Fish|Fruit
+nat|In which country does the Komodo dragon live in the wild?|Indonesia|Philippines|Malaysia|Thailand
+nat|What colour is a polar bear's skin under its fur?|Black|White|Pink|Grey
+nat|How many vertebrae are in a giraffe's neck?|7|12|18|25
+nat|Which country is the axolotl native to?|Mexico|Peru|Japan|Colombia
+nat|What is the largest bird in the world?|Ostrich|Emu|Andean condor|Cassowary
+nat|Which bird can fly backwards?|Hummingbird|Swallow|Kingfisher|Sparrow
+nat|Which flightless bird is a national symbol of New Zealand?|Kiwi|Emu|Rhea|Cassowary
+nat|Which flightless bird lived only on Mauritius and died out in the 17th century?|Dodo|Moa|Great auk|Elephant bird
+nat|What is the stage between caterpillar and adult butterfly called?|Chrysalis|Larva|Imago|Embryo
+nat|In an ant colony, who lays most of the eggs?|The queen|The workers|The soldiers|The males
+nat|Which insect transmits malaria?|Mosquito|Tsetse fly|Flea|Bedbug
+nat|Where do millions of monarch butterflies from eastern North America spend the winter?|Mexico|Brazil|Cuba|Colombia
+nat|Which dinosaur had three horns on its head?|Triceratops|Stegosaurus|Velociraptor|Brachiosaurus
+nat|In which period did Tyrannosaurus rex live?|Cretaceous|Jurassic|Triassic|Permian
+nat|Which crater in Mexico is linked to the extinction of the dinosaurs?|Chicxulub|Barringer|Vredefort|Popigai
+nat|Which living animals are descendants of the dinosaurs?|Birds|Crocodiles|Lizards|Turtles
+nat|Which gas do plants take from the air for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen
+nat|Which pigment gives leaves their green colour?|Chlorophyll|Carotene|Melanin|Anthocyanin
+nat|Which carnivorous plant snaps its leaves shut to trap insects?|Venus flytrap|Sundew|Pitcher plant|Bladderwort
+nat|In which part does a cactus mainly store water?|Stem|Roots|Spines|Flowers
+nat|What is the underground network of threads of a fungus called?|Mycelium|Spore|Rhizome|Lichen
+nat|Which trees grow in the salty water of tropical coasts?|Mangroves|Cypresses|Willows|Birches
+nat|What is the largest organ of the human body?|Skin|Liver|Brain|Lungs
+nat|How many bones are in the adult human body?|206|186|226|256
+nat|Which part of the blood mainly carries oxygen?|Red blood cells|White blood cells|Platelets|Plasma
+nat|Where is the smallest bone in the human body?|In the ear|In the nose|In the hand|In the foot
+nat|How many chambers does the human heart have?|4|2|3|6
+nat|Which organ produces insulin?|Pancreas|Liver|Kidney|Spleen
+nat|What is the longest bone in the human body?|Femur|Tibia|Humerus|Fibula
+nat|Which vitamin does the skin make when exposed to sunlight?|Vitamin D|Vitamin C|Vitamin A|Vitamin B12
+nat|Which scale rates the strength of tornadoes?|Fujita|Richter|Mercalli|Saffir-Simpson
+nat|What is a hurricane called in the northwestern Pacific Ocean?|Typhoon|Monsoon|Tornado|Blizzard
+nat|Which gas in the stratosphere filters much of the Sun's ultraviolet light?|Ozone|Nitrogen|Argon|Helium
+nat|What is the periodic warming of the tropical Pacific that disrupts world weather called?|El Niño|La Niña|Monsoon|Gulf Stream
+nat|Which type of cloud produces thunderstorms?|Cumulonimbus|Cirrus|Stratus|Altocumulus
+nat|What is the largest fish in the world?|Whale shark|Great white shark|Giant manta ray|Bluefin tuna
+nat|Which cold ocean current flows along the coasts of Chile and Peru?|Humboldt Current|Kuroshio Current|Agulhas Current|Labrador Current
+nat|In which ocean is the Mariana Trench?|Pacific|Atlantic|Indian|Arctic
+nat|Among the tentacles of which animal does the clownfish live?|Sea anemone|Jellyfish|Octopus|Squid
