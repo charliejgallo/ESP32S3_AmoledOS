@@ -28,8 +28,9 @@ groove holds, at the finger's speed.
 - **The label**: the ring printed round it (`AMOLEDOS RECORDS · 33 1/3 RPM
   · STEREO`) turns with the record; its middle, with the time and the date
   (`MON 21 DEC`), stays still so they can be read.
-- **The platter**: aluminium, with the two rows of strobe dots on its rim
-  that turn with it.
+- **The platter**: aluminium, with the two rows of strobe dots on its rim.
+  They stand still, as they do under a turntable's strobe lamp at the right
+  speed (and at 8 frames a second turning dots would only alias).
 - **The tonearm**: a counterweight, a chrome tube, the headshell lying
   along the groove under the stylus, its cartridge and finger lift, all
   with their shadow on the record and the plinth. Its base, its rest, a
@@ -41,7 +42,7 @@ groove holds, at the finger's speed.
 
 | | The record | The tonearm | The label |
 | --- | --- | --- | --- |
-| No music | 4 rpm | the minutes | the time and the date |
+| No music | 4 rpm for 20 s after the screen lights or a touch, then it coasts to a stop | the minutes | the time and the date |
 | Music playing | 10 rpm | the song's position (or the minutes, from the page) | the time and the song's title, in two lines |
 | Music paused | slows to a stop | stays where the song was | the title and *Paused* |
 | A finger on it | held, turned by the finger | | |
@@ -118,16 +119,33 @@ tens of milliseconds a frame on the S3.
   small picture of its own, made again when the minute or the song changes.
 - **The tonearm and its shadow** are a layer of their own (alpha, shadow,
   colour), rasterised as shaded capsules and drawn again only when the arm
-  moves: every five seconds or so as a minute hand, every frame while it
-  glides back at the hour.
-- **A frame** composes the rows of the platter from those (and the rows of
-  the arm if it moved) and pushes them, about 320 rows. Without music the
-  record is drawn 8 times a second, with music 10, under the finger every
-  frame (15 a second: `frame_ms` is 66). Paused, nothing is drawn, and
-  `frame()` returns at once.
+  moves a pixel at the stylus, and every frame while it glides back at the
+  hour.
+- **Only what the turn changes is drawn.** Most of the platter looks the
+  same at any turn: the grooves outside the sheen's narrow core (their
+  modulation is in their gloss, not their colour), the label's paper, the
+  dead wax, the rim. When the texture or the palette changes, the face
+  finds the pixels that do change: a row whose colours differ round the
+  turn (the label's printed ring, the etching, every row of the picture
+  disc), or one that differs only in gloss where the sheen's core makes
+  that visible. About **18 000 of the platter's 80 000 pixels** with black
+  or red vinyl; all 57 000 of the record on the picture disc. Each turn
+  draws only those, and pushes only their windows: per strip of 20 rows,
+  from the first to the last column that changed, at even columns.
+- **8 frames a second** (`frame_ms` is 125), the picture disc 4 (8 under
+  the finger). Without music the record turns for 20 s after the screen
+  lights or a touch and then coasts to a stop; stopped or paused nothing is
+  drawn and `frame()` returns at once. The arm is drawn again when it has
+  moved a pixel at the stylus (every 27 s as a minute hand, every second or
+  two on a song), with the rows under it.
 - Everything in PSRAM: the canvas and the plinth 330 KB each, the pixel
-  table 417 KB, the texture 104 KB, the arm's layer 250 KB, the label 27 KB,
-  the strips 29 KB: about 1.5 MB.
+  table 417 KB, the texture 104 KB, the arm's layer 250 KB, the list of the
+  turning pixels 70 KB (220 KB on the picture disc), the label 27 KB, the
+  strips 29 KB: about 1.6 MB.
+
+The first version composed and pushed the whole platter, about 320 rows,
+every frame at up to 15 frames a second: on the watch 12-13 fps with
+`face_busy` at 51-53 %.
 
 **Dimmed**: black, the record's and the label's edges as two faint rings,
 the arm as a faint line where the minutes put it, and the time and the date
@@ -176,7 +194,7 @@ Checked there:
   it, and its sketch follows the choices.
 
 On the Mac (its times say nothing about the board): `create()` 2 to 7 ms,
-a frame of the platter (about 320 rows) about 1 ms.
+a turn (the 18 000 turning pixels) about 80 µs.
 
 ## On the watch
 

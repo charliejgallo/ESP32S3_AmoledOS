@@ -7,8 +7,10 @@
  * tonearm in the top right corner, on its base, with its rest.
  *
  *   - The record turns slowly, clockwise: 10 rpm while the watch's music
- *     plays, 4 without music, and it stops while the music is paused (not
- *     33 1/3: at the few frames a second it is drawn, faster only strobes).
+ *     plays, and stops while it is paused (not 33 1/3: at the few frames a
+ *     second it is drawn, faster only strobes). Without music it turns at
+ *     4 rpm for 20 s after the screen lights or a touch, then the motor goes
+ *     off and it coasts to a stop.
  *   - The label carries the time and the date; with music, the time and the
  *     song's title.
  *   - The tonearm is the minute hand: the stylus goes from the edge of the
@@ -31,16 +33,22 @@
  *     has, worked out once, its radius and its angle ('pix'), and the record
  *     is a polar texture ('tex', radius x 512 angles): turning it is
  *     reading each pixel's texel at its angle minus the turn. The sheen is
- *     the light's, fixed on the screen and stored per pixel, so the grooves'
- *     shimmer slides through it as the record turns, as on a real one;
+ *     the light's, fixed on the screen, so the grooves' shimmer slides
+ *     through its narrow core as the record turns, as on a real one;
+ *   - most of the platter looks the same at any turn (the grooves outside
+ *     the sheen's core, the label's paper, the rim, whose strobe dots stand
+ *     still as under a strobe lamp): only the pixels that do change ('dyn':
+ *     the label's printed ring, the etching, the grooves in the sheen's
+ *     core; about 18 000 of the platter's 80 000, all of them on the picture
+ *     disc) are drawn again as it turns, and only their windows, a strip of
+ *     rows each, are pushed;
  *   - the middle of the label (the time) does not turn: it is a small
  *     picture of its own ('lab'), made when the minute or the song changes;
  *   - the tonearm and its shadow are a layer of their own ('ov*'), drawn
  *     again only when the arm moves (every few seconds as a minute hand);
- *   - each frame composes the platter's rows from those and pushes them
- *     straight to the panel when nothing is over the face, through LVGL
- *     otherwise. Without music the record is drawn 8 times a second, with
- *     music 10, under the finger 15; paused, nothing is drawn.
+ *   - what changes is pushed straight to the panel when nothing is over the
+ *     face, through LVGL otherwise. The record is drawn 8 times a second
+ *     (the picture disc 4, but 8 under the finger); stopped, nothing is.
  *
  * Dimmed: black, the record's and the label's edges as two faint rings, the
  * arm as a faint line, and the time and the date in grey. Nothing moves.
@@ -88,9 +96,9 @@
 #define STRIP       20                  /* rows the panel takes at a time */
 #define PI_F        3.14159265f
 
-#define FRAME_MS    66                  /* 15 fps at most, under the finger */
-#define IDLE_MS     125                 /* no music: 8 fps */
-#define PLAY_MS     100                 /* music: 10 fps */
+#define FRAME_MS    125                 /* 8 fps at most */
+#define PIC_MS      240                 /* the picture disc turns at 4 fps */
+#define SPIN_MS     20000               /* without music it turns this long, then stops */
 
 /* The platter. The centre is a pixel corner, so the four quadrants (and the
  * eight octants) are mirror images of each other. */
@@ -105,6 +113,8 @@
 #define R_RIM       153.5f              /* the platter's rim begins          */
 #define R_P         160                 /* the platter's edge                */
 #define NA          512                 /* angles round the texture          */
+#define K_RIM       ((int)((R_RIM - R_S) * 2.0f))   /* the first texture row of the rim */
+#define DSTRIPS     ((H + STRIP - 1) / STRIP)
 #define NR          ((R_P - R_S) * 2)   /* texture rows: half pixels         */
 #define BX0         (CX - R_P - 1)
 #define BY0         (CY - R_P - 1)
@@ -140,7 +150,7 @@
 /* The scratch */
 #define SR          16000
 #define TRACK       (SR * 9 / 5)        /* a turn at 33 1/3 rpm: 1.8 s */
-#define SND_LEAD    (SR / 10)           /* what is kept queued: 100 ms */
+#define SND_LEAD    (SR / 5)            /* what is kept queued: 200 ms */
 #define SND_CLOSE   1500                /* ms of quiet before letting go */
 #define ARM_MS      120                 /* a stroke is the face's after this */
 #define ARM_PX      10
@@ -191,6 +201,16 @@ typedef struct {
     int16_t    ox0[OH], ox1[OH];        /* what the layer has, row by row */
     rect_t     ov_box;
     int16_t    sx0[BH], sx1[BH];        /* the platter, row by row */
+    /* The pixels of the platter whose colour depends on the turn ("dyn"):
+     * the label's printed ring, the etching, the grooves inside the narrow
+     * sheen. Everything else on the platter looks the same at any turn and
+     * is drawn only when something over it changes. */
+    uint32_t  *dyn;                     /* by << 9 | bx, in the platter's box, row by row */
+    int        ndyn;
+    int16_t    dx0[DSTRIPS], dx1[DSTRIPS];  /* their columns, per strip of rows */
+    uint8_t    broad_a[NA];             /* the broad sheen by angle */
+    uint8_t    rfr[NR];                 /* the sheen's strength by texture row */
+    uint8_t    growg[NR];               /* the row's mean gloss */
     uint16_t   palc[256];
     uint8_t    palg[256];
     uint16_t   hl;                      /* the sheen's colour */
@@ -211,6 +231,7 @@ typedef struct {
     float      rot;                     /* texture steps, 0..NA */
     int        drawn_rot;
     float      omega;                   /* steps a second */
+    uint32_t   spin_until;              /* without music, it stops after this */
     float      groove;                  /* where the stylus is: samples, 0..TRACK */
     bool       frozen;                  /* TOCA_ROT */
 
@@ -276,6 +297,16 @@ static uint64_t bench_us(void)
 }
 #endif
 
+/* how long the record turns without music (TOCA_SPIN=<ms> in the simulator) */
+static uint32_t spin_ms(void)
+{
+#ifdef AOS_SIM_BUILTIN
+    const char *e = getenv("TOCA_SPIN");
+    if (e) return (uint32_t)atoi(e);
+#endif
+    return SPIN_MS;
+}
+
 static inline uint16_t swap16(uint16_t c)
 {
     return (uint16_t)((c >> 8) | (c << 8));
@@ -338,7 +369,6 @@ static void mark(toca_t *g, rect_t r)
     g->any_dirty = true;
 }
 
-static const rect_t PLATTER = { BX0, BY0, BX0 + BW, BY0 + BH };
 static const rect_t LABEL = { LX0, LY0, LX0 + LS, LY0 + LS };
 static const rect_t SCREEN = { 0, 0, W, H };
 
@@ -599,10 +629,13 @@ static void palette(toca_t *g)
     for (int l = 0; l < 128; l++) {
         float t = l / 127.0f;
         if (c->vin == VIN_NEGRO) {
-            g->palc[l] = lerp565(fc_hex(0x0B0B0D), fc_hex(0x26262B), t * t);
+            /* the colour barely moves with the level (a step at most): the
+             * grooves' modulation shows only in the sheen, so a pixel outside
+             * it looks the same at any turn and is not drawn again */
+            g->palc[l] = lerp565(fc_hex(0x0E0E11), fc_hex(0x121216), t);
             g->palg[l] = (uint8_t)(30 + t * 215);
         } else if (c->vin == VIN_ROJO) {
-            g->palc[l] = lerp565(fc_hex(0x4A0309), fc_hex(0xA41323), t);
+            g->palc[l] = lerp565(fc_hex(0x6E0915), fc_hex(0x720A16), t);
             g->palg[l] = (uint8_t)(40 + t * 200);
         }
     }
@@ -817,16 +850,35 @@ static void build_texture(toca_t *g)
 /* The platter's pixels: radius, angle, sheen, coverage                       */
 /* -------------------------------------------------------------------------- */
 
+static float sheen_rf(float r)
+{
+    /* the sheen's strength across the radius: none on the label, strongest
+     * over the grooves' middle */
+    if (r < R_L) return 0;
+    return 0.55f + 0.45f * sinf(clampf((r - R_L) / (R_REC - R_L), 0, 1) * PI_F);
+}
+
 static void build_pix(toca_t *g)
 {
-    /* the sheen by angle: a bow tie towards the light (top left) and away
-     * from it, narrow and bright, in a broader glow */
+    /* The sheen is a bow tie towards the light (top left) and away from it.
+     * Its narrow, bright core is per pixel and lights each texel by its own
+     * gloss, so the grooves shimmer in it as they turn; its broad glow (and
+     * a little light from the top left) uses the row's mean gloss, the same
+     * at any turn. */
     uint8_t sh_a[256];
     for (int i = 0; i < 256; i++) {
         float a = i * 2.0f * PI_F / 256.0f;
         float c = fabsf(cosf(a - 1.25f * PI_F));
-        float narrow = powf(c, 22.0f), broad = powf(c, 3.0f);
-        sh_a[i] = (uint8_t)clampf((0.95f * narrow + 0.30f * broad) * 255.0f, 0, 255);
+        sh_a[i] = (uint8_t)clampf(0.95f * powf(c, 30.0f) * 255.0f, 0, 255);
+    }
+    for (int i = 0; i < NA; i++) {
+        float a = i * 2.0f * PI_F / NA;
+        float c = cosf(a - 1.25f * PI_F);
+        float broad = 0.30f * powf(fabsf(c), 3.0f) + 0.06f + 0.05f * c;
+        g->broad_a[i] = (uint8_t)clampf(broad * 255.0f, 0, 255);
+    }
+    for (int k = 0; k < NR; k++) {
+        g->rfr[k] = (uint8_t)(sheen_rf(row_r(k)) * 255.0f);
     }
     memset(g->pix, 0, BW * BH * sizeof(uint32_t));
     for (int j = 0; j <= R_P; j++) {
@@ -844,12 +896,7 @@ static void build_pix(toca_t *g)
                 if (k >= NR) k = NR - 1;
                 pr = (uint32_t)(k + 2);
             }
-            /* the sheen's strength across the radius: none on the label,
-             * strongest over the grooves' middle */
-            float rf = 0;
-            if (r >= R_L) {
-                rf = 0.55f + 0.45f * sinf(clampf((r - R_L) / (R_REC - R_L), 0, 1) * PI_F);
-            }
+            float rf = sheen_rf(r);
             /* the eight pixels this one stands for */
             for (int o = 0; o < 8; o++) {
                 float a;
@@ -865,9 +912,7 @@ static void build_pix(toca_t *g)
                 }
                 int pa = (int)(a * NA / (2.0f * PI_F) + 0.5f) & (NA - 1);
                 int si = (int)(a * 256.0f / (2.0f * PI_F)) & 255;
-                /* a soft light from the top left over the whole record */
-                float amb = 0.06f * (-(x - CX) - (y - CY)) / R_P + 0.06f;
-                uint32_t sh = (uint32_t)clampf((sh_a[si] * rf) + amb * 255.0f * (r >= R_L ? 1 : 0), 0, 255);
+                uint32_t sh = (uint32_t)clampf(sh_a[si] * rf, 0, 255);
                 uint32_t cv = (uint32_t)(cov * 127.0f + 0.5f);
                 int bx = x - BX0, by = y - BY0;
                 if (bx < 0 || by < 0 || bx >= BW || by >= BH) continue;
@@ -887,6 +932,72 @@ static void build_pix(toca_t *g)
         g->sx0[y] = (int16_t)(x0 < x1 ? BX0 + x0 : 0);
         g->sx1[y] = (int16_t)(x0 < x1 ? BX0 + x1 : 0);
     }
+}
+
+/* Which pixels of the platter change as the record turns, after the
+ * texture or the palette changed: a row that is the same all round never
+ * does; one whose colours differ always does (the printing, the picture
+ * disc); one that differs only in gloss does where the narrow sheen makes
+ * that difference visible. The rim's strobe dots stand still, as they do
+ * under a turntable's strobe lamp at the right speed (and at 8 frames a
+ * second they would only alias). */
+static void build_dyn(toca_t *g)
+{
+    uint8_t vary[NR], cvar[NR], gspread[NR];
+    for (int k = 0; k < NR; k++) {
+        const uint8_t *row = g->tex + k * NA;
+        int r0 = 255, r1 = 0, g0 = 255, g1 = 0, b0 = 255, b1 = 0, l0 = 255, l1 = 0;
+        uint32_t gsum = 0;
+        bool v = false;
+        for (int a = 0; a < NA; a++) {
+            uint16_t c = g->palc[row[a]];
+            int cr = c >> 11, cg = (c >> 5) & 63, cb = c & 31, gl = g->palg[row[a]];
+            r0 = LV_MIN(r0, cr); r1 = LV_MAX(r1, cr);
+            g0 = LV_MIN(g0, cg); g1 = LV_MAX(g1, cg);
+            b0 = LV_MIN(b0, cb); b1 = LV_MAX(b1, cb);
+            l0 = LV_MIN(l0, gl); l1 = LV_MAX(l1, gl);
+            gsum += (uint32_t)gl;
+            v |= row[a] != row[0];
+        }
+        vary[k] = v && k < K_RIM;
+        cvar[k] = r1 - r0 > 1 || g1 - g0 > 2 || b1 - b0 > 1;
+        gspread[k] = (uint8_t)(l1 - l0);
+        g->growg[k] = (uint8_t)(gsum / NA);
+    }
+    int n = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < DSTRIPS; i++) {
+            g->dx0[i] = W;
+            g->dx1[i] = 0;
+        }
+        n = 0;
+        for (int by = 0; by < BH; by++) {
+            const uint32_t *p = g->pix + by * BW;
+            for (int bx = 0; bx < BW; bx++) {
+                uint32_t v = p[bx], pr = (v >> 9) & 255;
+                if (pr < 2) continue;
+                int k = (int)pr - 2;
+                if (!vary[k]) continue;
+                if (!cvar[k] && ((((v >> 17) & 255) * gspread[k]) >> 8) < 3) continue;
+                if (pass) {
+                    g->dyn[n] = (uint32_t)(by << 9 | bx);
+                    int st = (BY0 + by) / STRIP, x = BX0 + bx;
+                    if (x < g->dx0[st]) g->dx0[st] = (int16_t)x;
+                    if (x + 1 > g->dx1[st]) g->dx1[st] = (int16_t)(x + 1);
+                }
+                n++;
+            }
+        }
+        if (!pass) {
+            free(g->dyn);
+            g->dyn = malloc((size_t)(n ? n : 1) * sizeof(uint32_t));
+            if (!g->dyn) {
+                g->ndyn = 0;
+                return;
+            }
+        }
+    }
+    g->ndyn = n;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1422,13 +1533,45 @@ static rect_t arm_render(toca_t *g, float th)
 /* Composing and showing                                                      */
 /* -------------------------------------------------------------------------- */
 
+/* A platter pixel at turn 'rot' (pr >= 2: on the texture). */
+static inline uint16_t disc_px(const toca_t *g, uint32_t v, uint32_t pr, uint32_t rot)
+{
+    uint32_t k = pr - 2;
+    if ((int)k >= K_RIM) rot = 0;               /* the strobe dots stand still */
+    uint32_t t = g->tex[(k << 9) | ((v - rot) & (NA - 1))];
+    uint16_t c = g->palc[t];
+    uint32_t gl = (((v >> 17) & 255) * g->palg[t] +
+                   ((g->broad_a[v & (NA - 1)] * g->rfr[k]) >> 8) * g->growg[k]) >> 8;
+    if (gl) c = fc_mix(c, g->hl, gl > 255 ? 255 : gl);
+    return c;
+}
+
+/* Draws the pixels that change with the turn into 'big'. */
+static void draw_dyn(toca_t *g)
+{
+    const uint32_t rot = (uint32_t)g->drawn_rot & (NA - 1);
+    const uint32_t *e = g->dyn, *end = g->dyn + g->ndyn;
+    for (; e < end; e++) {
+        int by = (int)(*e >> 9), bx = (int)(*e & 511);
+        uint32_t v = g->pix[by * BW + bx];
+        uint16_t c = disc_px(g, v, (v >> 9) & 255, rot);
+        int x = BX0 + bx, y = BY0 + by;
+        int oy = y - OY0;
+        if (oy < OH && x >= g->ox0[oy] && x < g->ox1[oy]) {
+            int i = oy * OW + (x - OX0);
+            if (g->ovs[i]) c = fc_mix(c, 0, g->ovs[i]);
+            if (g->ova[i]) c = fc_mix(c, g->ovc[i], g->ova[i]);
+        }
+        g->big[y * W + x] = c;
+    }
+}
+
 static void compose(toca_t *g, rect_t r)
 {
     int x0 = LV_MAX(0, r.x0), x1 = LV_MIN(W, r.x1);
     int y0 = LV_MAX(0, r.y0), y1 = LV_MIN(H, r.y1);
     if (x0 >= x1 || y0 >= y1) return;
     const uint32_t rot = (uint32_t)g->drawn_rot & (NA - 1);
-    const uint16_t hl = g->hl;
     for (int y = y0; y < y1; y++) {
         uint16_t *d = g->big + y * W;
         const uint16_t *b = g->bg + y * W;
@@ -1456,13 +1599,7 @@ static void compose(toca_t *g, rect_t r)
                 if (pr == 1 && lab_row) {
                     c = lrow[x];
                 } else {
-                    uint32_t t = g->tex[((pr - 2) << 9) | ((v - rot) & (NA - 1))];
-                    c = g->palc[t];
-                    uint32_t sh = (v >> 17) & 255;
-                    if (sh) {
-                        uint32_t gl = (sh * g->palg[t]) >> 8;
-                        if (gl) c = fc_mix(c, hl, gl);
-                    }
+                    c = disc_px(g, v, pr, rot);
                 }
                 uint32_t cv = v >> 25;
                 if (cv < 127) c = fc_mix(b[x], c, cv * 2 + 1);
@@ -1508,6 +1645,30 @@ static void present(toca_t *g, rect_t r)
     }
     lv_area_t a = { LV_MAX(0, r.x0), y0, LV_MIN(W, r.x1) - 1, y1 - 1 };
     lv_obj_invalidate_area(g->canvas, &a);
+}
+
+/* Pushes the dynamic pixels' windows, a strip of rows each, from x even
+ * to x even (the panel's columns go in pairs). */
+static void present_dyn(toca_t *g)
+{
+    bool blit = !g->no_blit && aos_watchface_can_blit();
+    for (int st = 0; st < DSTRIPS; st++) {
+        if (g->dx1[st] <= g->dx0[st]) continue;
+        int x0 = g->dx0[st] & ~1, x1 = LV_MIN(W, (g->dx1[st] + 1) & ~1);
+        int y0 = st * STRIP, n = LV_MIN(STRIP, H - y0), w = x1 - x0;
+        if (blit) {
+            uint16_t *buf = g->strip[g->flip ^= 1];
+            for (int r = 0; r < n; r++) {
+                const uint16_t *s = g->big + (y0 + r) * W + x0;
+                uint16_t *t = buf + r * w;
+                for (int x = 0; x < w; x++) t[x] = swap16(s[x]);
+            }
+            if (aos_hal_display_blit(x0, y0, w, n, buf)) continue;
+            blit = false;
+        }
+        lv_area_t a = { x0, y0, x1 - 1, y0 + n - 1 };
+        lv_obj_invalidate_area(g->canvas, &a);
+    }
 }
 
 static void flush(toca_t *g)
@@ -1574,6 +1735,9 @@ static void poll_player(toca_t *g)
         memset(&ps, 0, sizeof(ps));
     }
     bool was_playing = g->ps.state == AOS_PLAYER_PLAYING;
+    if (ps.state != g->ps.state) {
+        g->spin_until = up_ms() + spin_ms();
+    }
     g->ps = ps;
     g->ps_ms = up_ms();
     if (was_playing != (ps.state == AOS_PLAYER_PLAYING)) {
@@ -1802,6 +1966,7 @@ static void rebuild(toca_t *g)
 #endif
     palette(g);
     build_texture(g);
+    build_dyn(g);
 #ifdef AOS_SIM_BUILTIN
     uint64_t t1 = bench_us();
 #endif
@@ -1813,8 +1978,8 @@ static void rebuild(toca_t *g)
     g->lab_key[0] = '\0';
 #ifdef AOS_SIM_BUILTIN
     if (g->bench) {
-        printf("[toca] texture %llu us, plinth %llu us, label %llu us\n",
-               (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1),
+        printf("[toca] texture+dyn %llu us (%d turning pixels), plinth %llu us, label %llu us\n",
+               (unsigned long long)(t1 - t0), g->ndyn, (unsigned long long)(t2 - t1),
                (unsigned long long)(bench_us() - t2));
     }
 #endif
@@ -1900,6 +2065,7 @@ static void *create(lv_obj_t *root)
     g->th_init = true;
     arm_render(g, g->th);
     g->omega = music_on(g) ? (g->ps.state == AOS_PLAYER_PLAYING ? OM_PLAY : 0) : OM_IDLE;
+    g->spin_until = up_ms() + spin_ms();
     g->drawn_rot = (int)g->rot;
     compose(g, SCREEN);
     g->any_dirty = false;
@@ -2034,15 +2200,26 @@ static void frame(void *ctx, uint32_t dt_ms)
             g->omega *= 0.5f;           /* held still under the finger */
         }
     } else if (!g->frozen) {
+        /* without music it turns a while after the screen lit or a touch,
+         * then the motor goes off and it coasts to a stop: a turntable with
+         * no record playing does not turn */
+        bool idle_on = (int32_t)(g->spin_until - now) > 0;
         float target = g->ps.state == AOS_PLAYER_PLAYING ? OM_PLAY
-                     : g->ps.state == AOS_PLAYER_PAUSED ? 0 : OM_IDLE;
-        float tau = 0.45f;
+                     : g->ps.state == AOS_PLAYER_PAUSED ? 0 : idle_on ? OM_IDLE : 0;
+        float tau = target == 0 && !g->down ? 1.2f : 0.45f;
         if (g->down) {
             target = 0;                 /* a finger resting on it */
             tau = 0.12f;
         }
         g->omega += (target - g->omega) * minf(1.0f, dt / tau);
-        if (fabsf(g->omega) < 0.05f && target == 0) g->omega = 0;
+        /* below a step every few frames it is stopped: the tail of the
+         * slowing down would keep drawing for seconds for nothing */
+        if (fabsf(g->omega) < 1.5f && target == 0 && g->omega != 0) {
+            g->omega = 0;
+#ifdef AOS_SIM_BUILTIN
+            if (g->bench) printf("[toca] stopped at %u ms\n", (unsigned)(now - g->sim_t0));
+#endif
+        }
         turn(g, g->omega * dt);
     }
     snd_feed(g, dt_ms);
@@ -2052,22 +2229,33 @@ static void frame(void *ctx, uint32_t dt_ms)
     float step = ARM_DEG_S * dt;
     float dth = tgt - g->th;
     g->th += clampf(dth, -step, step);
-    if (fabsf(g->th - g->th_drawn) >= 0.04f) {
+    if (fabsf(g->th - g->th_drawn) >= 0.25f) {     /* a pixel at the stylus */
         mark(g, arm_render(g, g->th));
         g->th_drawn = g->th;
     }
 
-    /* how often the record is drawn: 8 a second without music, 10 with it,
-     * every frame under the finger */
-    uint32_t every = g->down ? 0 : g->ps.state == AOS_PLAYER_PLAYING ? PLAY_MS - 10 : IDLE_MS - 10;
+    /* the turn: every frame (8 a second), the picture disc every other one
+     * unless under the finger; only the pixels that change with it */
+    uint32_t every = g->cfg.vin == VIN_PICTURE && !g->down ? PIC_MS - 20 : 0;
     if ((int)g->rot != g->drawn_rot && now - g->last_draw_ms >= every) {
         g->drawn_rot = (int)g->rot;
-        mark(g, PLATTER);
-    }
-    if (g->any_dirty) {
         g->last_draw_ms = now;
-        flush(g);
+#ifdef AOS_SIM_BUILTIN
+        uint64_t t0 = g->bench ? bench_us() : 0;
+#endif
+        draw_dyn(g);
+        present_dyn(g);
+#ifdef AOS_SIM_BUILTIN
+        if (g->bench) {
+            static int n;
+            if (++n % 16 == 0) {
+                printf("[toca] turn: %d pixels, %llu us\n", g->ndyn,
+                       (unsigned long long)(bench_us() - t0));
+            }
+        }
+#endif
     }
+    flush(g);
 }
 
 static void set_aod(void *ctx, bool aod)
@@ -2093,6 +2281,7 @@ static void set_aod(void *ctx, bool aod)
         arm_render(g, g->th);
         g->th_drawn = g->th;
         g->drawn_rot = (int)g->rot;
+        g->spin_until = up_ms() + spin_ms();      /* the screen lit: it turns a while */
         compose(g, SCREEN);
     }
     g->any_dirty = false;
@@ -2117,6 +2306,7 @@ static bool touch(void *ctx, aos_face_touch_t what, int x, int y)
         g->down = true;
         g->armed = false;
         g->on_label = r < R_L;
+        g->spin_until = now + spin_ms();
         g->down_ms = now;
         g->px0 = (int16_t)x;
         g->py0 = (int16_t)y;
@@ -2227,6 +2417,7 @@ static void destroy(void *ctx)
     free(g->ova);
     free(g->ovs);
     free(g->ovc);
+    free(g->dyn);
     lv_free(g);
 }
 

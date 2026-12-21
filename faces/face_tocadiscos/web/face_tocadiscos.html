@@ -68,8 +68,9 @@
         <label class="td-check"><input type="checkbox" id="sonido">
           <span data-t="l_sonido">Sonido del scratch</span></label>
 
-        <p class="td-nota" data-t="nota">El disco gira a 10 vueltas por minuto con música y a 4 sin ella, y se
-        detiene en pausa: el reloj lo dibuja entre 8 y 15 veces por segundo, y más rápido solo parpadearía.
+        <p class="td-nota" data-t="nota">El disco gira a 10 vueltas por minuto con música y se detiene en pausa;
+        sin música gira a 4 durante 20 s después de encenderse la pantalla o de un toque, y después se para:
+        un tocadiscos sin música no gira. El reloj lo dibuja 8 veces por segundo, y solo lo que cambia.
         El scratch suena por el parlante cuando no hay ninguna canción sonando ni en pausa: lo que tiene el surco bajo la púa, a
         la velocidad de tu dedo, también hacia atrás. Con el aluminio la pantalla enciende muchos más
         píxeles y gasta más batería. Atenuado, quedan los bordes del disco, el brazo y la hora en gris.</p>
@@ -93,7 +94,7 @@ const TR = {
     l_plato: "The turntable", p_madera: "Walnut", p_aluminio: "Aluminium", p_negro: "Matte black",
     l_brazo: "With music, the arm", o_cancion: "follows the song", o_minutos: "keeps marking the minutes",
     l_sonido: "Scratch sound",
-    nota: "The record turns at 10 revolutions a minute with music and 4 without, and stops while paused: the watch draws it 8 to 15 times a second, and any faster it would only flicker. The scratch sounds through the speaker when no song is playing or paused: what the groove holds under the stylus, at your finger's speed, backwards too. With aluminium the screen lights many more pixels and uses more battery. Dimmed, the record's edges, the arm and the time stay, in grey.",
+    nota: "The record turns at 10 revolutions a minute with music and stops while paused; without music it turns at 4 for 20 s after the screen lights or a touch, then stops: a turntable with no music does not turn. The watch draws it 8 times a second, and only what changes. The scratch sounds through the speaker when no song is playing or paused: what the groove holds under the stylus, at your finger's speed, backwards too. With aluminium the screen lights many more pixels and uses more battery. Dimmed, the record's edges, the arm and the time stay, in grey.",
     guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
     fallo: "failed: "
   },
@@ -105,7 +106,7 @@ const TR = {
     l_plato: "Der Plattenspieler", p_madera: "Nussbaum", p_aluminio: "Aluminium", p_negro: "Mattschwarz",
     l_brazo: "Mit Musik", o_cancion: "folgt der Arm dem Lied", o_minutos: "zeigt der Arm weiter die Minuten",
     l_sonido: "Scratch-Klang",
-    nota: "Die Platte dreht sich mit Musik mit 10 Umdrehungen pro Minute, ohne mit 4, und steht in der Pause still: Die Uhr zeichnet sie 8- bis 15-mal pro Sekunde, schneller würde sie nur flimmern. Der Scratch klingt aus dem Lautsprecher, wenn kein Lied läuft oder pausiert ist: was die Rille unter der Nadel hat, in der Geschwindigkeit deines Fingers, auch rückwärts. Mit Aluminium leuchten viel mehr Pixel und der Akku hält kürzer. Gedimmt bleiben die Ränder der Platte, der Arm und die Uhrzeit in Grau.",
+    nota: "Die Platte dreht sich mit Musik mit 10 Umdrehungen pro Minute und steht in der Pause still; ohne Musik dreht sie sich 20 s lang mit 4, nachdem der Bildschirm angeht oder du tippst, und hält dann an: Ein Plattenspieler ohne Musik dreht sich nicht. Die Uhr zeichnet sie 8-mal pro Sekunde, und nur was sich ändert. Der Scratch klingt aus dem Lautsprecher, wenn kein Lied läuft oder pausiert ist: was die Rille unter der Nadel hat, in der Geschwindigkeit deines Fingers, auch rückwärts. Mit Aluminium leuchten viel mehr Pixel und der Akku hält kürzer. Gedimmt bleiben die Ränder der Platte, der Arm und die Uhrzeit in Grau.",
     guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
     fallo: "fehlgeschlagen: "
   }
@@ -273,10 +274,10 @@ function disco() {
   const v = VINILOS[cfg.vinilo];
   ctx.save();
   ctx.translate(CX, CY);
-  /* the strobe dots turn with the platter */
+  /* the strobe dots stand still, as on the face */
   ctx.fillStyle = "#2a2c30";
   for (let i = 0; i < 128; i++) {
-    const a = giro + i * 2 * Math.PI / 128;
+    const a = i * 2 * Math.PI / 128;
     ctx.fillRect(Math.cos(a) * 156 - 1.5, Math.sin(a) * 156 - 1.5, 3, 3);
   }
   ctx.rotate(giro);
