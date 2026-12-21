@@ -1,0 +1,20 @@
+{
+ "titulo": "LCD rétro",
+ "bajada": "Une montre numérique à cristaux liquides des années quatre-vingt : chiffres à sept segments, segments éteints à peine visibles, la lumière verdâtre au toucher et son chronomètre.",
+ "ver_luz": "Voir avec la lumière allumée",
+ "ver_aod": "Voir atténué",
+ "l_color": "Le verre",
+ "l_hora": "L'heure",
+ "o_24": "24 heures",
+ "o_12": "12 heures, avec AM et PM",
+ "c_segundos": "Les secondes, en petit à côté de l'heure",
+ "c_bisel": "Le boîtier imprimé autour (sans lui, le verre remplit l'écran)",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : ",
+ "nota": "Sur la montre, quatre zones servent de boutons : <b>MODE</b> (en bas à gauche) passe de l'heure à la date et au chronomètre ; <b>START/STOP</b> (en bas à droite) le lance et l'arrête ; <b>ADJUST</b> (en haut à droite) le remet à zéro, et en mode heure active ou coupe le bip horaire ; toute autre touche est <b>LIGHT</b>, la lumière pendant trois secondes.",
+ "p_clasico": "Classique",
+ "p_negativo": "Négatif",
+ "p_ambar": "Ambre",
+ "p_azul": "Bleu"
+}

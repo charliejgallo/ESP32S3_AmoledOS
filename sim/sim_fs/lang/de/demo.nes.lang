@@ -1,0 +1,88 @@
+# amoledos-lang 1   es -> de
+# demo.nes.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/nes/main/na_pad.c
+MENÚ	MENÜ
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo abrir el archivo	Datei konnte nicht geöffnet werden
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No es un juego de NES	Kein NES-Spiel
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+El archivo es demasiado grande	Die Datei ist zu groß
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/na_run.c
+#: apps/nes/main/core/nes_core.c
+No hay memoria	Kein Speicher frei
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+Mapper %d no soportado	Mapper %d nicht unterstützt
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo cargar el juego	Spiel konnte nicht geladen werden
+
+#: apps/nes/main/na_pad.c
+Tocá para volver	Tippen für zurück
+
+#: apps/nes/main/na_pad.c
+Sonido: sí	Ton: an
+
+#: apps/nes/main/na_pad.c
+Sonido: no	Ton: aus
+
+#: apps/nes/main/na_pad.c
+Seguir	Weiter
+
+#: apps/nes/main/na_pad.c
+Guardar partida	Spiel speichern
+
+#: apps/nes/main/na_pad.c
+Cargar partida	Spiel laden
+
+#: apps/nes/main/na_pad.c
+Reiniciar	Neu starten
+
+#: apps/nes/main/na_pad.c
+Salir del juego	Spiel beenden
+
+#: apps/nes/main/na_pad.c
+Cargando...	Lädt...
+
+#: apps/nes/main/na_pad.c
+Partida guardada	Spiel gespeichert
+
+#: apps/nes/main/na_pad.c
+No se pudo guardar	Speichern fehlgeschlagen
+
+#: apps/nes/main/na_pad.c
+Partida cargada	Spiel geladen
+
+#: apps/nes/main/na_pad.c
+No se pudo cargar	Laden fehlgeschlagen
+
+#: apps/nes/main/na_pad.c
+Juego reiniciado	Spiel neu gestartet
+
+#: apps/nes/main/nes.c
+No hay juegos	Keine Spiele
+
+#: apps/nes/main/nes.c
+Copiá archivos .nes a la carpeta	Kopiere .nes-Dateien in den Ordner
+
+#: apps/nes/main/nes.c
+1 juego	1 Spiel
+
+#: apps/nes/main/nes.c
+%d juegos	%d Spiele

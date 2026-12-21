@@ -1,0 +1,21 @@
+{
+ "titulo": "Basket",
+ "bajada": "Un canestro visto di fronte, la palla sul parquet e l'ora sul tabellone del palazzetto: le ore sono i punti della squadra di casa e i minuti quelli degli ospiti. Scorri il dito verso l'alto partendo dalla palla per tirare (più lungo e veloce, più in alto), e se entra il tabellone lo grida.",
+ "l_local": "La squadra di casa (il suo colore dipinge l'area)",
+ "l_visita": "Gli ospiti",
+ "l_cancha": "Il campo",
+ "o_interior": "Un palazzetto, con il parquet",
+ "o_calle": "Un campetto di strada, in asfalto, al tramonto",
+ "l_dificultad": "La difficoltà",
+ "o_facil": "Facile: un ferro grande e vicino, e l'orologio aiuta molto",
+ "o_normal": "Normale",
+ "o_dificil": "Difficile: un ferro piccolo e lontano, quasi senza aiuto",
+ "g_sonido": "Suono: il rimbalzo, il ferro e il pubblico a ogni canestro",
+ "g_relator": "Telecronista: l'orologio annuncia il canestro con la sua voce",
+ "nota_relator": "Il telecronista ha bisogno di una voce sulla scheda (/tts, dalla v0.25.0); senza, non dice nulla.",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s, o alla prossima accensione dello schermo",
+ "fallo": "non riuscito: ",
+ "local": "CASA",
+ "visita": "OSPITI"
+}

@@ -1,0 +1,123 @@
+# amoledos-lang 1   es -> de
+# demo.espectros.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Espectros).
+
+#: apps/espectros/main/espectros.c
+Nivel	Level
+
+#: apps/espectros/main/espectros.c
+Oleada	Welle
+
+#: apps/espectros/main/espectros.c
+Atrapá	Fange
+
+#: apps/espectros/main/espectros.c
+¡El grande!	Das Große!
+
+#: apps/espectros/main/espectros.c
+¡Nivel superado!	Level geschafft!
+
+#: apps/espectros/main/espectros.c
+¡Se acabó el tiempo!	Die Zeit ist um!
+
+#: apps/espectros/main/espectros.c
+Se escaparon demasiados	Zu viele entkommen
+
+#: apps/espectros/main/espectros.c
+Mirá alrededor: girá y mové el reloj	Sieh dich um: dreh dich und die Uhr
+
+#: apps/espectros/main/espectros.c
+¡Enganchado! Tocá la pantalla	Erfasst! Tippe auf den Bildschirm
+
+#: apps/espectros/main/espectros.c
+Sostenelo en la mira	Halte es im Visier
+
+#: apps/espectros/main/espectros.c
+Dejá el dedo apoyado	Finger liegen lassen
+
+#: apps/espectros/main/espectros.c
+Quedate quieto	Halt still
+
+#: apps/espectros/main/espectros.c
+¡Es tímido! Seguilo hasta que se canse	Es ist scheu! Folge ihm, bis es müde wird
+
+#: apps/espectros/main/espectros.c
+Recentrado	Neu ausgerichtet
+
+#: apps/espectros/main/espectros.c
+¡Se escapó!	Entkommen!
+
+#: apps/espectros/main/espectros.c
+Récord	Rekord
+
+#: apps/espectros/main/espectros.c
+Sin récord todavía	Noch kein Rekord
+
+#: apps/espectros/main/espectros.c
+atrapados	gefangen
+
+#: apps/espectros/main/espectros.c
+¡Récord nuevo!	Neuer Rekord!
+
+#: apps/espectros/main/espectros.c
+Espectros	Gespenster
+
+#: apps/espectros/main/espectros.c
+Llenando el cielo de fantasmas...	Der Himmel füllt sich mit Gespenstern...
+
+#: apps/espectros/main/espectros.c
+Niveles	Level
+
+#: apps/espectros/main/espectros.c
+Sin fin	Endlos
+
+#: apps/espectros/main/espectros.c
+Parado	Stehend
+
+#: apps/espectros/main/espectros.c
+Sentado	Sitzend
+
+#: apps/espectros/main/espectros.c
+Fácil	Leicht
+
+#: apps/espectros/main/espectros.c
+Normal	Normal
+
+#: apps/espectros/main/espectros.c
+Zumbido	Summen
+
+#: apps/espectros/main/espectros.c
+Silencio	Stumm
+
+#: apps/espectros/main/espectros.c
+Jugar	Spielen
+
+#: apps/espectros/main/espectros.c
+La pantalla es una ventana: girá el cuerpo y mové el reloj para mirar alrededor. Lo que apuntás al empezar es adelante.\n\nLa flecha del borde señala el fantasma más cercano a la mira, aunque esté a tu espalda, y el zumbido sube cuando te acercás.\n\nFácil: con un fantasma en la mira, se engancha; tocá la pantalla en cualquier lado.\nNormal: sostenelo en la mira hasta que se cargue.\n\nTímido: se aleja si lo apuntás; seguilo hasta que se canse. Parpadeante: atrapalo cuando se ve. Violeta: solo aparece si te quedás quieto. El grande, al final de cada nivel, pide sostenerlo más.\n\nSentado: los fantasmas quedan adelante y a los costados.\n\nEl botón recentra la vista; apretado largo, pausa.	Der Bildschirm ist ein Fenster: dreh dich und beweg die Uhr, um dich umzusehen. Wohin sie beim Start zeigt, ist vorne.\n\nDer Pfeil am Rand zeigt auf das Gespenst, das dem Visier am nächsten ist, auch hinter dir, und das Summen steigt, wenn du näher kommst.\n\nLeicht: Ein Gespenst im Visier wird erfasst; tippe irgendwo auf den Bildschirm.\nNormal: Halte es im Visier, bis es aufgeladen ist.\n\nScheu: Es weicht aus, wenn du zielst; folge ihm, bis es müde wird. Blinkend: Fang es, solange es sichtbar ist. Violett: Es erscheint nur, wenn du stillhältst. Das große am Ende jedes Levels musst du länger halten.\n\nSitzend: Die Gespenster bleiben vorne und seitlich.\n\nDie Taste richtet die Ansicht neu aus; lang gedrückt pausiert sie.
+
+#: apps/espectros/main/espectros.c
+Volver	Zurück
+
+#: apps/espectros/main/espectros.c
+Pausa	Pause
+
+#: apps/espectros/main/espectros.c
+Seguir	Weiter
+
+#: apps/espectros/main/espectros.c
+Recentrar	Neu ausrichten
+
+#: apps/espectros/main/espectros.c
+Menú	Menü
+
+#: apps/espectros/main/espectros.c
+puntos	Punkte
+
+#: apps/espectros/main/espectros.c
+Otra vez	Nochmal
+
+#: apps/espectros/main/espectros.c
+No hay memoria para el cielo	Kein Speicher für den Himmel

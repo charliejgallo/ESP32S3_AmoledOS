@@ -1,0 +1,11 @@
+{
+ "titulo": "Olá",
+ "bajada": "A página de exemplo de um app do cartão.",
+ "t_reloj": "O relógio",
+ "encendido": "Ligado há",
+ "bateria": "Bateria",
+ "t_nota": "Uma nota no cartão",
+ "nota_ayuda": "Salva como /sdcard/hola.txt: é assim que uma página e seu app conversam.",
+ "guardar": "Salvar",
+ "guardado": "salvo"
+}

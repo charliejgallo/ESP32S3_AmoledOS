@@ -1,0 +1,117 @@
+# amoledos-lang 1   es -> en
+# aos.pixel.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/pixel/main/pixel.c
+No se pudo guardar	Could not save
+
+#: apps/pixel/main/pixel.c
+no se lee	unreadable
+
+#: apps/pixel/main/pixel.c
+vacío	empty
+
+#: apps/pixel/main/pixel.c
+sin tarjeta: memoria interna	no card: internal memory
+
+#: apps/pixel/main/pixel.c
+No se pudo leer la tarjeta	Could not read the card
+
+#: apps/pixel/main/pixel.c
+Tocá un lienzo para editarlo	Tap a canvas to edit it
+
+#: apps/pixel/main/pixel.c
+Nuevo lienzo	New canvas
+
+#: apps/pixel/main/pixel.c
+Cancelar	Cancel
+
+#: apps/pixel/main/pixel.c
+Lienzo	Canvas
+
+#: apps/pixel/main/pixel.c
+Hace falta más de un cuadro	It takes more than one frame
+
+#: apps/pixel/main/pixel.c
+Lápiz	Pencil
+
+#: apps/pixel/main/pixel.c
+Rellenar	Fill
+
+#: apps/pixel/main/pixel.c
+Tomar color	Pick colour
+
+#: apps/pixel/main/pixel.c
+Velocidad	Speed
+
+#: apps/pixel/main/pixel.c
+¿Seguro? Tocá de nuevo	Sure? Tap again
+
+#: apps/pixel/main/pixel.c
+Borrar lienzo	Delete canvas
+
+#: apps/pixel/main/pixel.c
+Máximo 16 cuadros	16 frames at most
+
+#: apps/pixel/main/pixel.c
+Exportado:	Exported:
+
+#: apps/pixel/main/pixel.c
+No se pudo exportar	Could not export
+
+#: apps/pixel/main/pixel.c
+Reproducir	Play
+
+#: apps/pixel/main/pixel.c
+Duplicar cuadro	Duplicate frame
+
+#: apps/pixel/main/pixel.c
+Cuadro en blanco	Blank frame
+
+#: apps/pixel/main/pixel.c
+Exportar GIF	Export GIF
+
+#: apps/pixel/main/pixel.c
+Exportar PNG	Export PNG
+
+#: apps/pixel/main/pixel.c
+Enviar a %s	Send to %s
+
+#: apps/pixel/main/pixel.c
+Deshacer	Undo
+
+#: apps/pixel/main/pixel.c
+Borrar cuadro	Delete frame
+
+#: apps/pixel/main/pixel.c
+Limpiar cuadro	Clear frame
+
+#: apps/pixel/main/pixel.c
+No se pudo abrir	Could not open
+
+#: apps/pixel/main/pixel.c
+Dibujo de %s en el lienzo %d	Drawing from %s in canvas %d
+
+#: apps/pixel/main/pixel.c
+Llegó al lienzo %d de %s	Landed in canvas %d of %s
+
+#: apps/pixel/main/pixel.c
+%s no tiene lugar	%s has no room
+
+#: apps/pixel/main/pixel.c
+%s no pudo guardarlo	%s could not save it
+
+#: apps/pixel/main/pixel.c
+No se pudo enviar	Could not send
+
+#: apps/pixel/main/pixel.c
+%s no está en Pixel Art	%s is not in Pixel Art
+
+#: apps/pixel/main/pixel.c
+Enviando a %s...	Sending to %s...
+
+#: apps/pixel/main/pixel.c
+Actualizado desde el portal	Updated from the portal

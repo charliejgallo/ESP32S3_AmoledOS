@@ -1,0 +1,13 @@
+{
+ "titulo": "Paysage",
+ "bajada": "Un lieu sous la météo du jour : le ciel est celui de l'heure, et ce qui tombe, les nuages et le vent sont ceux des prévisions. Une touche sur l'écran montre ceux de demain.",
+ "t_donde": "D'où le regarder",
+ "e0": "Vallée",
+ "e0_pie": "Montagnes, collines, une maison et un arbre qui plie au vent. Quand il fait froid, la neige recouvre tout.",
+ "e1": "Ville",
+ "e1_pie": "Les fenêtres et les réverbères s'allument au fil de la journée, la rue brille quand il pleut, la cheminée fume par temps froid et la neige reste sur les toits.",
+ "e2": "Plage",
+ "e2_pie": "La mer prend la couleur du ciel et les vagues grossissent avec le vent. Le parasol ne s'ouvre que par beau temps et le voilier reste au port quand il pleut.",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : visible au prochain allumage de l'écran"
+}

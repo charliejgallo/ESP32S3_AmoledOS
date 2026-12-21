@@ -1,0 +1,36 @@
+# amoledos-lang 1   es -> de
+# aos.metronome.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/metronomo/main/metronomo.c
+Clic	Klick
+
+#: apps/metronomo/main/metronomo.c
+Madera	Holz
+
+#: apps/metronomo/main/metronomo.c
+Bip	Piep
+
+#: apps/metronomo/main/metronomo.c
+El parlante está ocupado	Der Lautsprecher ist belegt
+
+#: apps/metronomo/main/metronomo.c
+Seguí tocando al tempo	Weiter im Takt tippen
+
+#: apps/metronomo/main/metronomo.c
+%d toques: %d BPM	%d Tipper: %d BPM
+
+#: apps/metronomo/main/metronomo.c
+Toque	Tippen
+
+#: apps/metronomo/main/metronomo.c
+Compás	Takt
+
+#: apps/metronomo/main/metronomo.c
+Subdiv.	Unterteil.
+
+#: apps/metronomo/main/metronomo.c
+Sonido	Klang

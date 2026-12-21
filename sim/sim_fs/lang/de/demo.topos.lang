@@ -1,0 +1,78 @@
+# amoledos-lang 1   es -> de
+# demo.topos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/topos/main/topos.c
+Clásico	Klassisch
+
+#: apps/topos/main/topos.c
+Supervivencia	Überleben
+
+#: apps/topos/main/topos.c
+Frenesí	Raserei
+
+#: apps/topos/main/topos.c
+60 segundos	60 Sekunden
+
+#: apps/topos/main/topos.c
+Tres vidas	Drei Leben
+
+#: apps/topos/main/topos.c
+30 segundos a fondo	30 Sekunden Vollgas
+
+#: apps/topos/main/topos.c
+Sonido	Ton
+
+#: apps/topos/main/topos.c
+¡Ya!	Los!
+
+#: apps/topos/main/topos.c
+Nivel	Level
+
+#: apps/topos/main/topos.c
+¡Últimos 10 segundos!	Noch 10 Sekunden!
+
+#: apps/topos/main/topos.c
+¡Tiempo!	Zeit um!
+
+#: apps/topos/main/topos.c
+¡Sin vidas!	Keine Leben mehr!
+
+#: apps/topos/main/topos.c
+¡Nuevo récord!	Neuer Rekord!
+
+#: apps/topos/main/topos.c
+¡Se acabó!	Vorbei!
+
+#: apps/topos/main/topos.c
+Golpes	Treffer
+
+#: apps/topos/main/topos.c
+Mejor racha	Beste Serie
+
+#: apps/topos/main/topos.c
+Récord	Rekord
+
+#: apps/topos/main/topos.c
+Topos	Maulwürfe
+
+#: apps/topos/main/topos.c
+Tocá los topos; los de casco, dos veces. ¡Las bombas no!	Tippe die Maulwürfe an, die mit Helm zweimal. Keine Bomben!
+
+#: apps/topos/main/topos.c
+Pausa	Pause
+
+#: apps/topos/main/topos.c
+Seguir	Weiter
+
+#: apps/topos/main/topos.c
+Menú	Menü
+
+#: apps/topos/main/topos.c
+Salir	Beenden
+
+#: apps/topos/main/topos.c
+Otra vez	Nochmal

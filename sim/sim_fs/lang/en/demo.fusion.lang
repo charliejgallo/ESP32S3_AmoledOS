@@ -1,0 +1,168 @@
+# amoledos-lang 1   es -> en
+# demo.fusion.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/fusion/main/fu_art.c
+Caramelo	Candy
+
+#: apps/fusion/main/fu_art.c
+Neón	Neon
+
+#: apps/fusion/main/fu_save.c
+Primeros pasos	First steps
+
+#: apps/fusion/main/fu_save.c
+Llegá a 128.	Reach 128.
+
+#: apps/fusion/main/fu_save.c
+Buen pulso	Steady hand
+
+#: apps/fusion/main/fu_save.c
+Llegá a 512.	Reach 512.
+
+#: apps/fusion/main/fu_save.c
+Mil y pico	A thousand and more
+
+#: apps/fusion/main/fu_save.c
+Llegá a 1024.	Reach 1024.
+
+#: apps/fusion/main/fu_save.c
+Leyenda	Legend
+
+#: apps/fusion/main/fu_save.c
+Llegá a 2048.	Reach 2048.
+
+#: apps/fusion/main/fu_save.c
+De bolsillo	Pocket size
+
+#: apps/fusion/main/fu_save.c
+En el tablero de 3×3, llegá a 256.	On the 3×3 board, reach 256.
+
+#: apps/fusion/main/fu_save.c
+Sin red	No safety net
+
+#: apps/fusion/main/fu_save.c
+Cumplí una meta sin deshacer.	Reach a goal without undoing.
+
+#: apps/fusion/main/fu_save.c
+Triple	Triple
+
+#: apps/fusion/main/fu_save.c
+Hacé tres fusiones en un solo movimiento.	Make three merges in a single move.
+
+#: apps/fusion/main/fu_save.c
+A contrarreloj	Against the clock
+
+#: apps/fusion/main/fu_save.c
+Sumá 3000 puntos contra reloj.	Score 3000 points in Time attack.
+
+#: apps/fusion/main/fu_save.c
+Entre piedras	Among stones
+
+#: apps/fusion/main/fu_save.c
+Llegá a 512 con bloques.	Reach 512 with stones.
+
+#: apps/fusion/main/fu_save.c
+Maratón	Marathon
+
+#: apps/fusion/main/fu_save.c
+Hacé 500 movimientos en una partida.	Make 500 moves in one game.
+
+#: apps/fusion/main/fu_save.c
+Dos caras	Two faces
+
+#: apps/fusion/main/fu_save.c
+Jugá con los dos temas.	Play with both themes.
+
+#: apps/fusion/main/fu_ui.c
+Clásico	Classic
+
+#: apps/fusion/main/fu_ui.c
+Contra reloj	Time attack
+
+#: apps/fusion/main/fu_ui.c
+Bloques	Stones
+
+#: apps/fusion/main/fu_ui.c
+Juntá fichas iguales hasta la meta. Cada meta da otra más alta y un deshacer más.	Join equal tiles up to the goal. Each goal brings a higher one and one more undo.
+
+#: apps/fusion/main/fu_ui.c
+Dos minutos para sumar lo que puedas. Cada meta da 20 segundos; deshacer cuesta 10.	Two minutes to score all you can. Each goal adds 20 seconds; undoing costs 10.
+
+#: apps/fusion/main/fu_ui.c
+Piedras que no se mueven y cortan las filas. Las fichas frenan contra ellas.	Stones that never move and cut the lines. The tiles stop against them.
+
+#: apps/fusion/main/fu_ui.c
+Logro: %s	Trophy: %s
+
+#: apps/fusion/main/fu_ui.c
+¡Meta %s!	Goal %s!
+
+#: apps/fusion/main/fu_ui.c
++20 segundos. Ahora, %s.	+20 seconds. Now, %s.
+
+#: apps/fusion/main/fu_ui.c
+Ahora, %s. Un deshacer más.	Now, %s. One more undo.
+
+#: apps/fusion/main/fu_ui.c
+%s · meta %s	%s · goal %s
+
+#: apps/fusion/main/fu_ui.c
+Meta %s	Goal %s
+
+#: apps/fusion/main/fu_ui.c
+Pausa	Paused
+
+#: apps/fusion/main/fu_ui.c
+Seguir	Resume
+
+#: apps/fusion/main/fu_ui.c
+Empezar de nuevo	Start over
+
+#: apps/fusion/main/fu_ui.c
+Menú	Menu
+
+#: apps/fusion/main/fu_ui.c
+¡Tiempo!	Time's up!
+
+#: apps/fusion/main/fu_ui.c
+Sin movimientos	No moves left
+
+#: apps/fusion/main/fu_ui.c
+¡Récord nuevo!	New record!
+
+#: apps/fusion/main/fu_ui.c
+Récord: %s	Record: %s
+
+#: apps/fusion/main/fu_ui.c
+Ficha mayor: %s	Highest tile: %s
+
+#: apps/fusion/main/fu_ui.c
+Otra vez	Again
+
+#: apps/fusion/main/fu_ui.c
+Logros %d/%d	Trophies %d/%d
+
+#: apps/fusion/main/fu_ui.c
+Récord %s · ficha %s	Record %s · tile %s
+
+#: apps/fusion/main/fu_ui.c
+Sin récord todavía	No record yet
+
+#: apps/fusion/main/fu_ui.c
+FUSIÓN	FUSION
+
+#: apps/fusion/main/fu_ui.c
+Nueva	New
+
+#: apps/fusion/main/fu_ui.c
+Jugar	Play
+
+#: apps/fusion/main/fu_ui.c
+Logros	Trophies
+
+#: apps/fusion/main/fu_ui.c
+Deslizá para mover las fichas	Swipe to move the tiles

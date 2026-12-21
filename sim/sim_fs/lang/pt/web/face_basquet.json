@@ -1,0 +1,21 @@
+{
+ "titulo": "Basquete",
+ "bajada": "Uma cesta vista de frente, a bola no piso da quadra e a hora no placar do ginásio: as horas são os pontos do time da casa e os minutos os dos visitantes. Deslize o dedo para cima a partir da bola para arremessar (quanto mais longo e rápido, mais alto), e se entrar o placar grita.",
+ "l_local": "O time da casa (a sua cor pinta o garrafão)",
+ "l_visita": "Os visitantes",
+ "l_cancha": "A quadra",
+ "o_interior": "Um ginásio, com piso de madeira",
+ "o_calle": "Uma quadra de rua, de asfalto, ao entardecer",
+ "l_dificultad": "A dificuldade",
+ "o_facil": "Fácil: um aro grande e perto, e o relógio ajuda muito",
+ "o_normal": "Normal",
+ "o_dificil": "Difícil: um aro pequeno e longe, quase sem ajuda",
+ "g_sonido": "Som: o quique, o aro e a torcida a cada cesta",
+ "g_relator": "Narrador: o relógio narra a cesta com a sua voz",
+ "nota_relator": "O narrador precisa de uma voz no cartão (/tts, desde a v0.25.0); sem ela, não diz nada.",
+ "guardar": "Guardar",
+ "guardado": "guardado: o relógio aplica em 10 s, ou quando a tela voltar a acender",
+ "fallo": "falhou: ",
+ "local": "CASA",
+ "visita": "VISITA"
+}

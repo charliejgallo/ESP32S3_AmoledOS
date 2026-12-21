@@ -1,0 +1,18 @@
+{
+ "titulo": "Alarmes",
+ "bajada": "Les mêmes six que l'app Alarmes de la montre. Elles sonnent à cette heure les jours cochés tant qu'elles sont activées ; un changement est enregistré quand tu relâches la commande, et l'app se redessine si elle est ouverte.",
+ "ninguna": "Aucune alarme. Ajoutes-en une.",
+ "b_agregar": "Ajouter une alarme",
+ "lleno": "Les six sont utilisées. Supprimes-en une pour en ajouter une autre.",
+ "nota": "Une alarme sonne 20 bips dans le haut-parleur et allume l'écran, quelle que soit l'app ouverte. Sans aucun jour coché, elle ne peut pas être enregistrée : une alarme qui ne sonne jamais est une erreur.",
+ "alarma": "Alarme %n",
+ "borrar": "supprimer",
+ "guardado": "enregistré",
+ "fallo": "échec : ",
+ "dias": "L,M,M,J,V,S,D",
+ "todos": "tous les jours",
+ "laborables": "en semaine",
+ "finde": "week-end",
+ "confirmar": "Supprimer l'alarme de %s ?",
+ "sin_conexion": "pas de connexion à la montre"
+}

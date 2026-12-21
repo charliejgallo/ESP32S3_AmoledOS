@@ -1,0 +1,195 @@
+# amoledos-lang 1   es -> en
+# demo.mate.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/mate/main/mate.c
+horquilla	fork
+
+#: apps/mate/main/mate.c
+clavada	pin
+
+#: apps/mate/main/mate.c
+enfilada	skewer
+
+#: apps/mate/main/mate.c
+sacrificio	sacrifice
+
+#: apps/mate/main/mate.c
+ataque descubierto	discovered attack
+
+#: apps/mate/main/mate.c
+coronación	promotion
+
+#: apps/mate/main/mate.c
+final	endgame
+
+#: apps/mate/main/mate.c
+mate del pasillo	back-rank mate
+
+#: apps/mate/main/mate.c
+mate de la coz	smothered mate
+
+#: apps/mate/main/mate.c
+desviación	deflection
+
+#: apps/mate/main/mate.c
+atracción	attraction
+
+#: apps/mate/main/mate.c
+pieza colgada	hanging piece
+
+#: apps/mate/main/mate.c
+jaque doble	double check
+
+#: apps/mate/main/mate.c
+captura al paso	en passant
+
+#: apps/mate/main/mate.c
+enroque	castling
+
+#: apps/mate/main/mate.c
+Mate en 1	Mate in 1
+
+#: apps/mate/main/mate.c
+Mate en 2	Mate in 2
+
+#: apps/mate/main/mate.c
+Mate en 3	Mate in 3
+
+#: apps/mate/main/mate.c
+Táctica	Tactics
+
+#: apps/mate/main/mate.c
+Problema del día	Puzzle of the day
+
+#: apps/mate/main/mate.c
+Juegan blancas: la mejor jugada	White to play: the best move
+
+#: apps/mate/main/mate.c
+Juegan negras: la mejor jugada	Black to play: the best move
+
+#: apps/mate/main/mate.c
+Juegan blancas: mate en %d	White to play: mate in %d
+
+#: apps/mate/main/mate.c
+Juegan negras: mate en %d	Black to play: mate in %d
+
+#: apps/mate/main/mate.c
+Dificultad %d	Difficulty %d
+
+#: apps/mate/main/mate.c
+Problema %d de %d · dificultad %d	Puzzle %d of %d · difficulty %d
+
+#: apps/mate/main/mate.c
+¡Mate! Con ayuda	Mate! With help
+
+#: apps/mate/main/mate.c
+Resuelto, con ayuda	Solved, with help
+
+#: apps/mate/main/mate.c
+¡Mate!	Mate!
+
+#: apps/mate/main/mate.c
+¡Resuelto!	Solved!
+
+#: apps/mate/main/mate.c
+Así se resolvía	This was the way
+
+#: apps/mate/main/mate.c
+%s  Racha: %d día	%s  Streak: %d day
+
+#: apps/mate/main/mate.c
+%s  Racha: %d días	%s  Streak: %d days
+
+#: apps/mate/main/mate.c
+Siguiente	Next
+
+#: apps/mate/main/mate.c
+No se pudo leer el problema	Could not read the puzzle
+
+#: apps/mate/main/mate.c
+¡Nivel completo! Vuelve a empezar	Level complete! Starting over
+
+#: apps/mate/main/mate.c
+Bien...	Good...
+
+#: apps/mate/main/mate.c
+No es esa. Probá otra.	Not that one. Try another.
+
+#: apps/mate/main/mate.c
+Mové la pieza azul	Move the blue piece
+
+#: apps/mate/main/mate.c
+Llevala a la casilla azul	Take it to the blue square
+
+#: apps/mate/main/mate.c
+La solución...	The solution...
+
+#: apps/mate/main/mate.c
+Bien. Seguí.	Good. Go on.
+
+#: apps/mate/main/mate.c
+Bien. Ahora, mate en %d	Good. Now, mate in %d
+
+#: apps/mate/main/mate.c
+Sonido: sí	Sound: on
+
+#: apps/mate/main/mate.c
+Sonido: no	Sound: off
+
+#: apps/mate/main/mate.c
+Menú	Menu
+
+#: apps/mate/main/mate.c
+Pausa	Pause
+
+#: apps/mate/main/mate.c
+Seguir	Resume
+
+#: apps/mate/main/mate.c
+Ver la solución	Show the solution
+
+#: apps/mate/main/mate.c
+Saltar	Skip
+
+#: apps/mate/main/mate.c
+Mate en dos	Mate in two
+
+#: apps/mate/main/mate.c
+Problemas de lichess.org (CC0)	Puzzles from lichess.org (CC0)
+
+#: apps/mate/main/mate.c
+Falta mate.pak en la tarjeta	mate.pak is missing from the card
+
+#: apps/mate/main/mate.c
+Resuelto · racha: %d día	Solved · streak: %d day
+
+#: apps/mate/main/mate.c
+Resuelto · racha: %d días	Solved · streak: %d days
+
+#: apps/mate/main/mate.c
+Mate en 2 · racha: %d día	Mate in 2 · streak: %d day
+
+#: apps/mate/main/mate.c
+Mate en 2 · racha: %d días	Mate in 2 · streak: %d days
+
+#: apps/mate/main/mate.c
+Mate en 2 · sin racha	Mate in 2 · no streak
+
+#: apps/mate/main/mate.c
+%d de %d	%d of %d
+
+#: apps/mate/main/mate.c
+%d puntos	%d points
+
+#: apps/mate/main/mate.c
+Mejor racha: %d · táctica: %d de %d	Best streak: %d · tactics: %d of %d
+
+#: apps/mate/main/mate.c
+Pista	Hint
+
+#: apps/mate/main/mate.c
+CATDR	NBRQK

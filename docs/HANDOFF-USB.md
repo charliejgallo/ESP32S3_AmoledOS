@@ -124,7 +124,7 @@ existing `.so` still loads.
 | raw HID reports | not from a script: macOS wants the Input Monitoring permission (`hidapi` opens fail); use `https://hardwaretester.com/gamepad` in a browser for the pad |
 | a portal page in the in-app browser | it only opens localhost: a 20-line `http.server` proxy to the watch's IP (the session's `proxy.py`); local HTML files render as static snapshots, no JavaScript |
 | a panic in an OTG mode | `/api/coredump` (ELF) and `esp-coredump info_corefile --core core.elf --core-format elf build/amoledos.elf`; `/api/usb` `boot_step` says the last breadcrumb before a reset that left no dump; `/api/usb?tusblog=1` is TinyUSB's own log (level 1: asserts) |
-| new strings | `gen_lang.py template en` / `de`, translate in `sim/sim_fs/lang/<code>/_sistema.lang` (gitignored, copied from the main repo), `gen_lang.py embed en de`, and **`install_lang.sh <ip> en de`**: the card's packs beat the embedded ones |
+| new strings | `gen_lang.py template en` / `de`, translate in `sim/sim_fs/lang/<code>/_sistema.lang` (tracked by git since v0.25), `gen_lang.py embed en de`, and **`install_lang.sh <ip> en de`**: the card's packs beat the embedded ones |
 
 ## 6. Ideas that fit what is there
 

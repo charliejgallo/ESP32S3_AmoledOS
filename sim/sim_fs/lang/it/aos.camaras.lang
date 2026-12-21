@@ -1,0 +1,119 @@
+# amoledos-lang 1   es -> it
+# aos.camaras.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/camaras/main/cam_http.c
+#: apps/camaras/main/cam_rtsp.c
+Sin memoria	Senza memoria
+
+#: apps/camaras/main/cam_http.c
+No se encuentra el servidor	Server non trovato
+
+#: apps/camaras/main/cam_http.c
+El servidor no responde	Il server non risponde
+
+#: apps/camaras/main/cam_http.c
+El servidor cortó la conexión	Il server ha chiuso la connessione
+
+#: apps/camaras/main/cam_http.c
+El servidor no contestó	Il server non ha risposto
+
+#: apps/camaras/main/cam_http.c
+#: apps/camaras/main/cam_rtsp.c
+Usuario o contraseña incorrectos	Utente o password errati
+
+#: apps/camaras/main/cam_http.c
+El servidor pide usuario y contraseña	Il server chiede utente e password
+
+#: apps/camaras/main/cam_http.c
+El servidor contestó %d	Il server ha risposto %d
+
+#: apps/camaras/main/cam_http.c
+El servidor dejó de mandar video	Il server ha smesso di inviare video
+
+#: apps/camaras/main/cam_rtsp.c
+No se encuentra la cámara	Telecamera non trovata
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara no responde	La telecamera non risponde
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara pide usuario y contraseña	La telecamera chiede utente e password
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara no contestó	La telecamera non ha risposto
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara contestó %d	La telecamera ha risposto %d
+
+#: apps/camaras/main/cam_rtsp.c
+El reloj no decodifica H.265.\nSólo H.264 Baseline y MJPEG.	L'orologio non decodifica H.265.\nSolo H.264 Baseline e MJPEG.
+
+#: apps/camaras/main/cam_rtsp.c
+El video no es H.264 ni MJPEG	Il video non è né H.264 né MJPEG
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara rechazó el pedido (SETUP %d)	La telecamera ha rifiutato (SETUP %d)
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara no abrió la sesión	La telecamera non ha aperto la sessione
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara rechazó el pedido (PLAY %d)	La telecamera ha rifiutato (PLAY %d)
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara cortó la conexión	La telecamera ha chiuso la connessione
+
+#: apps/camaras/main/cam_rtsp.c
+La cámara dejó de mandar video	La telecamera ha smesso di inviare video
+
+#: apps/camaras/main/cam_view.c
+H.264 %s: el reloj sólo\ndecodifica el perfil Baseline.	H.264 %s: l'orologio decodifica\nsolo il profilo Baseline.
+
+#: apps/camaras/main/cam_view.c
+El decodificador H.264 no abrió	Il decoder H.264 non si è aperto
+
+#: apps/camaras/main/cam_view.c
+%dx%d no entra en\nla memoria del reloj.	%dx%d non entra nella\nmemoria dell'orologio.
+
+#: apps/camaras/main/cam_view.c
+El decodificador JPEG no abrió	Il decodificatore JPEG non si è aperto
+
+#: apps/camaras/main/camaras.c
+La dirección de esta cámara\nno es rtsp:// ni http://	L'indirizzo di questa telecamera\nnon è né rtsp:// né http://
+
+#: apps/camaras/main/camaras.c
+Sin WiFi	No WiFi
+
+#: apps/camaras/main/camaras.c
+Sin memoria para la imagen	Memoria insufficiente per l'immagine
+
+#: apps/camaras/main/camaras.c
+Conectando…	Connessione…
+
+#: apps/camaras/main/camaras.c
+No hay lugar para la tarea de video	Non c'è posto per il task video
+
+#: apps/camaras/main/camaras.c
+Abriendo el video…	Apertura video…
+
+#: apps/camaras/main/camaras.c
+Esperando la imagen…	In attesa dell'immagine…
+
+#: apps/camaras/main/camaras.c
+Este video no se puede ver en el reloj.\nPasá la cámara a H.264 Baseline\no a MJPEG.	L'orologio non può mostrare il video.\nImposta la telecamera su H.264\nBaseline o MJPEG.
+
+#: apps/camaras/main/camaras.c
+Reintentando…	Nuovo tentativo…
+
+#: apps/camaras/main/camaras.c
+Cámaras	Telecamere
+
+#: apps/camaras/main/camaras.c
+Agregá cámaras desde\nel portal del reloj:\n\nhttp://%s/camaras	Aggiungi telecamere dal\nportale dell'orologio:\n\nhttp://%s/camaras
+
+#: apps/camaras/main/camaras.c
+dirección inválida	indirizzo non valido

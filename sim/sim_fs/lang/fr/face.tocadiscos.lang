@@ -1,0 +1,69 @@
+# amoledos-lang 1   es -> fr
+# face.tocadiscos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Domingo	Dimanche
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Lunes	Lundi
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Martes	Mardi
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Miércoles	Mercredi
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Jueves	Jeudi
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Viernes	Vendredi
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Sábado	Samedi
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Enero	Janvier
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Febrero	Février
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Marzo	Mars
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Abril	Avril
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Mayo	Mai
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Junio	Juin
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Julio	Juillet
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Agosto	Août
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Septiembre	Septembre
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Octubre	Octobre
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Noviembre	Novembre
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Diciembre	Décembre
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+En pausa	En pause
+
+#: faces/face_tocadiscos/main/face_tocadiscos.c
+Tocadiscos	Platine vinyle

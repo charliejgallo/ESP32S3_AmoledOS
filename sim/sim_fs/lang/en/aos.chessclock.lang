@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> en
+# aos.chessclock.lang
+
+Bala	Bullet
+Blitz	Blitz
+Rápida	Rapid
+Clásica	Classical
+Con retardo	With delay
+Bronstein	Bronstein
+Juego de mesa	Board game
+Reloj de arena	Hourglass
+Incremento	Increment
+Retardo	Delay
+Por turno	Per turn
+Después de cada jugada se suma el extra.	The extra is added after every move.
+Se devuelve lo que tomó la jugada, hasta el extra.	The move's time comes back, up to the extra.
+El reloj espera el extra antes de descontar.	The clock waits the extra before it counts down.
+Cada turno tiene su tiempo; si se acaba, pasa al otro.	Each turn has its own time; when it runs out, the turn passes.
+Lo que gasta uno se lo suma al otro.	What one spends, the other gains.
+Mío %d	Custom %d
+%d s	%d s
+%d min	%d min
+Sin incremento	No increment
+Tocá y empieza el otro	Tap and the other starts
+Pausa	Paused
+Sin tiempo	Out of time
+Ganás por tiempo	You win on time
+Se acabó el turno	Turn over
+Jugadas: %d	Moves: %d
+Mantené apretado para pausar	Hold to pause
+Sonido: sí	Sound: on
+Sonido: no	Sound: off
+Se acabó el tiempo	Time is up
+Seguir	Resume
+Revancha	Rematch
+Reiniciar	Restart
+Ritmos	Time controls
+Reloj de ajedrez	Chess clock
+Tus ritmos	Yours
+Para elegir	Ready to use
+Tiempo por turno	Time per turn
+Tiempo de cada uno	Time for each
+Extra por jugada	Extra per move
+Modo	Mode
+Usar	Use

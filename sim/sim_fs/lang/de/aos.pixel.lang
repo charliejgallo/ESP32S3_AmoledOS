@@ -1,0 +1,117 @@
+# amoledos-lang 1   es -> de
+# aos.pixel.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/pixel/main/pixel.c
+No se pudo guardar	Speichern fehlgeschlagen
+
+#: apps/pixel/main/pixel.c
+no se lee	nicht lesbar
+
+#: apps/pixel/main/pixel.c
+vacío	leer
+
+#: apps/pixel/main/pixel.c
+sin tarjeta: memoria interna	keine Karte: interner Speicher
+
+#: apps/pixel/main/pixel.c
+No se pudo leer la tarjeta	Karte konnte nicht gelesen werden
+
+#: apps/pixel/main/pixel.c
+Tocá un lienzo para editarlo	Tippe eine Leinwand an, um sie zu bearbeiten
+
+#: apps/pixel/main/pixel.c
+Nuevo lienzo	Neue Leinwand
+
+#: apps/pixel/main/pixel.c
+Cancelar	Abbrechen
+
+#: apps/pixel/main/pixel.c
+Lienzo	Leinwand
+
+#: apps/pixel/main/pixel.c
+Hace falta más de un cuadro	Dafür braucht es mehr als ein Bild
+
+#: apps/pixel/main/pixel.c
+Lápiz	Stift
+
+#: apps/pixel/main/pixel.c
+Rellenar	Füllen
+
+#: apps/pixel/main/pixel.c
+Tomar color	Farbe aufnehmen
+
+#: apps/pixel/main/pixel.c
+Velocidad	Tempo
+
+#: apps/pixel/main/pixel.c
+¿Seguro? Tocá de nuevo	Sicher? Nochmal tippen
+
+#: apps/pixel/main/pixel.c
+Borrar lienzo	Leinwand löschen
+
+#: apps/pixel/main/pixel.c
+Máximo 16 cuadros	Höchstens 16 Bilder
+
+#: apps/pixel/main/pixel.c
+Exportado:	Exportiert:
+
+#: apps/pixel/main/pixel.c
+No se pudo exportar	Export fehlgeschlagen
+
+#: apps/pixel/main/pixel.c
+Reproducir	Abspielen
+
+#: apps/pixel/main/pixel.c
+Duplicar cuadro	Bild duplizieren
+
+#: apps/pixel/main/pixel.c
+Cuadro en blanco	Leeres Bild
+
+#: apps/pixel/main/pixel.c
+Exportar GIF	GIF exportieren
+
+#: apps/pixel/main/pixel.c
+Exportar PNG	PNG exportieren
+
+#: apps/pixel/main/pixel.c
+Enviar a %s	An %s senden
+
+#: apps/pixel/main/pixel.c
+Deshacer	Rückgängig
+
+#: apps/pixel/main/pixel.c
+Borrar cuadro	Bild löschen
+
+#: apps/pixel/main/pixel.c
+Limpiar cuadro	Bild leeren
+
+#: apps/pixel/main/pixel.c
+No se pudo abrir	Öffnen fehlgeschlagen
+
+#: apps/pixel/main/pixel.c
+Dibujo de %s en el lienzo %d	Bild von %s in Leinwand %d
+
+#: apps/pixel/main/pixel.c
+Llegó al lienzo %d de %s	In Leinwand %d von %s angekommen
+
+#: apps/pixel/main/pixel.c
+%s no tiene lugar	%s hat keinen Platz
+
+#: apps/pixel/main/pixel.c
+%s no pudo guardarlo	%s konnte es nicht speichern
+
+#: apps/pixel/main/pixel.c
+No se pudo enviar	Senden fehlgeschlagen
+
+#: apps/pixel/main/pixel.c
+%s no está en Pixel Art	%s ist nicht in Pixel Art
+
+#: apps/pixel/main/pixel.c
+Enviando a %s...	Sende an %s...
+
+#: apps/pixel/main/pixel.c
+Actualizado desde el portal	Vom Portal aktualisiert

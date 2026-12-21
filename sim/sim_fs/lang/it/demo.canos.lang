@@ -1,0 +1,183 @@
+# amoledos-lang 1   es -> it
+# demo.canos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/canos/main/canos.c
+Completar	Completa
+
+#: apps/canos/main/canos.c
+Girar	Ruota
+
+#: apps/canos/main/canos.c
+Difícil	Difficile
+
+#: apps/canos/main/canos.c
+Normal	Normale
+
+#: apps/canos/main/canos.c
+Fácil	Facile
+
+#: apps/canos/main/canos.c
+Tocá los caños para girarlos hasta unir el tanque con el desagüe.	Tocca i tubi per ruotarli finché il serbatoio non raggiunge lo scarico.
+
+#: apps/canos/main/canos.c
+Faltan caños: poné los que ofrece la bandeja, tal como vienen.	Mancano tubi: posa quelli del vassoio, così come arrivano.
+
+#: apps/canos/main/canos.c
+Sin reloj: abrís la llave cuando el recorrido esté listo.	Senza tempo: apri la valvola quando il percorso è pronto.
+
+#: apps/canos/main/canos.c
+Cuando se acaba el tiempo, la llave se abre sola.	Quando il tempo finisce, la valvola si apre da sola.
+
+#: apps/canos/main/canos.c
+Menos tiempo, y el líquido corre más rápido.	Meno tempo, e il liquido scorre più veloce.
+
+#: apps/canos/main/canos.c
+Pasá 5 del anterior	Supera 5 del precedente
+
+#: apps/canos/main/canos.c
+Completá 5 niveles del mundo anterior	Completa 5 livelli del mondo precedente
+
+#: apps/canos/main/canos.c
+Caños	Tubi
+
+#: apps/canos/main/canos.c
+Primero pasá el nivel anterior	Prima supera il livello precedente
+
+#: apps/canos/main/canos.c
+Estrellas: %d de %d	Stelle: %d di %d
+
+#: apps/canos/main/canos.c
+Elegí un caño de la bandeja	Scegli un tubo dal vassoio
+
+#: apps/canos/main/canos.c
+Giros	Rotazioni
+
+#: apps/canos/main/canos.c
+La llave se abre en %d:%02d	La valvola si apre tra %d:%02d
+
+#: apps/canos/main/canos.c
+Poné los caños y abrí la llave	Posa i tubi e apri la valvola
+
+#: apps/canos/main/canos.c
+Girá los caños y abrí la llave	Ruota i tubi e apri la valvola
+
+#: apps/canos/main/canos.c
+Abrir llave	Apri valvola
+
+#: apps/canos/main/canos.c
+Abriendo la llave...	Apertura valvola...
+
+#: apps/canos/main/canos.c
+Corre el líquido: %d caños	Il liquido scorre: %d tubi
+
+#: apps/canos/main/canos.c
+¡Llegó al desagüe!	Arrivato allo scarico!
+
+#: apps/canos/main/canos.c
+¡Fuga!	Perdita!
+
+#: apps/canos/main/canos.c
+Más despacio	Più piano
+
+#: apps/canos/main/canos.c
+Acelerar	Accelera
+
+#: apps/canos/main/canos.c
+Armando la planta...	Costruisco l'impianto...
+
+#: apps/canos/main/canos.c
+Pausa	Pausa
+
+#: apps/canos/main/canos.c
+nivel	liv.
+
+#: apps/canos/main/canos.c
+Seguir	Riprendi
+
+#: apps/canos/main/canos.c
+Otra vez	Ancora
+
+#: apps/canos/main/canos.c
+Niveles	Livelli
+
+#: apps/canos/main/canos.c
+Puntos	Punti
+
+#: apps/canos/main/canos.c
+Récord	Record
+
+#: apps/canos/main/canos.c
+Piezas	Pezzi
+
+#: apps/canos/main/canos.c
+Caños llenos	Tubi pieni
+
+#: apps/canos/main/canos.c
+Menú	Menu
+
+#: apps/canos/main/canos.c
+Siguiente	Avanti
+
+#: apps/canos/main/canos.c
+No hay memoria para el tablero	Memoria insufficiente per il campo
+
+#: apps/canos/main/canos.c
+¡Se abrió la llave!	La valvola si è aperta!
+
+#: apps/canos/main/cn_world.c
+Agua	Acqua
+
+#: apps/canos/main/cn_world.c
+Planta de agua	Acquedotto
+
+#: apps/canos/main/cn_world.c
+¡Se inundó la planta!	L'impianto è allagato!
+
+#: apps/canos/main/cn_world.c
+Combustible	Carburante
+
+#: apps/canos/main/cn_world.c
+Refinería	Raffineria
+
+#: apps/canos/main/cn_world.c
+¡Combustible por todos lados!	Carburante dappertutto!
+
+#: apps/canos/main/cn_world.c
+Ácido	Acido
+
+#: apps/canos/main/cn_world.c
+Laboratorio	Laboratorio
+
+#: apps/canos/main/cn_world.c
+¡El ácido se está comiendo el piso!	L'acido sta corrodendo il pavimento!
+
+#: apps/canos/main/cn_world.c
+Petróleo	Petrolio
+
+#: apps/canos/main/cn_world.c
+Yacimiento	Giacimento
+
+#: apps/canos/main/cn_world.c
+¡Derrame de petróleo!	Fuoriuscita di petrolio!
+
+#: apps/canos/main/cn_world.c
+Lava	Lava
+
+#: apps/canos/main/cn_world.c
+Fundición	Fonderia
+
+#: apps/canos/main/cn_world.c
+¡La lava se escapó del canal!	La lava è uscita dal canale!
+
+#: apps/canos/main/cn_world.c
+Nitrógeno	Azoto
+
+#: apps/canos/main/cn_world.c
+Criogenia	Criogenia
+
+#: apps/canos/main/cn_world.c
+¡Una nube de nitrógeno helado!	Una nube di azoto gelato!

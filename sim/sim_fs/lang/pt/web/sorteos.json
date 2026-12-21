@@ -1,0 +1,19 @@
+{
+ "titulo": "Sorteios",
+ "bajada": "As listas de nomes do app Sorteios. Um nome por linha; no relógio você escolhe a lista com as setas e sorteia um nome com o botão ou sacudindo o relógio.",
+ "vacio": "Nenhuma lista ainda.",
+ "agregar": "Adicionar uma lista",
+ "guardar": "Salvar no relógio",
+ "nota": "Ficam guardadas no cartão como data/sorteos.txt. O app o relê sozinho em poucos segundos, mesmo aberto.",
+ "titulo_ph": "Nome da lista",
+ "nombres_ph": "Um nome por linha",
+ "borrar": "Apagar",
+ "guardado": "Salvo",
+ "nombres": "nomes",
+ "sin_titulo": "Lista",
+ "topes": "Até {l} listas, {n} nomes por lista e {t} no total.",
+ "pasado": "Demais: o relógio só lê os primeiros {n} desta lista.",
+ "total": "Nomes demais no total: o relógio lê os primeiros {t}.",
+ "raros": "Alguns caracteres não vão aparecer no relógio: {c}",
+ "borrar_seguro": "Apagar esta lista?"
+}

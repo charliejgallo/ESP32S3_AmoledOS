@@ -1,0 +1,21 @@
+# amoledos-lang 1   es -> en
+# aos.simon.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/simon/main/simon.c
+mejor  %d	best  %d
+
+#: apps/simon/main/simon.c
+repeti la secuencia	repeat the sequence
+
+#: apps/simon/main/simon.c
+TOCA	TAP
+
+#: apps/simon/main/simon.c
+fallaste en %d   mejor %d	you missed at %d   best %d
+
+#: apps/simon/main/simon.c
+SIMON	SIMON

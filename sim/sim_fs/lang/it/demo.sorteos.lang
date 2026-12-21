@@ -1,0 +1,72 @@
+# amoledos-lang 1   es -> it
+# demo.sorteos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sorteos/main/sorteos.c
+CARA	TESTA
+
+#: apps/sorteos/main/sorteos.c
+CECA	CROCE
+
+#: apps/sorteos/main/sorteos.c
+Todavía no hay listas.	Ancora nessuna lista.
+
+#: apps/sorteos/main/sorteos.c
+Armalas desde el portal:	Creale dal portale:
+
+#: apps/sorteos/main/sorteos.c
+Lista	Lista
+
+#: apps/sorteos/main/sorteos.c
+quedan %d de %d	ne restano %d di %d
+
+#: apps/sorteos/main/sorteos.c
+%d nombre	%d nome
+
+#: apps/sorteos/main/sorteos.c
+%d nombres	%d nomi
+
+#: apps/sorteos/main/sorteos.c
+Sin repetir: sí	Senza ripetere: sì
+
+#: apps/sorteos/main/sorteos.c
+Sin repetir: no	Senza ripetere: no
+
+#: apps/sorteos/main/sorteos.c
+Otra vuelta: vuelven todos	Nuovo giro: tornano tutti
+
+#: apps/sorteos/main/sorteos.c
+o sacudí el reloj	o scuoti l'orologio
+
+#: apps/sorteos/main/sorteos.c
+Cara %d  ·  Ceca %d	Testa %d  ·  Croce %d
+
+#: apps/sorteos/main/sorteos.c
+Salió el %d	È uscito il %d
+
+#: apps/sorteos/main/sorteos.c
+antes:	prima:
+
+#: apps/sorteos/main/sorteos.c
+¡Salieron todos!	Sono usciti tutti!
+
+#: apps/sorteos/main/sorteos.c
+LANZAR	LANCIA
+
+#: apps/sorteos/main/sorteos.c
+GIRAR	GIRA
+
+#: apps/sorteos/main/sorteos.c
+SACAR	ESTRAI
+
+#: apps/sorteos/main/sorteos.c
+Moneda	Moneta
+
+#: apps/sorteos/main/sorteos.c
+Ruleta	Ruota
+
+#: apps/sorteos/main/sorteos.c
+Nombres	Nomi

@@ -1,0 +1,183 @@
+# amoledos-lang 1   es -> de
+# demo.canos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/canos/main/canos.c
+Completar	Ergänzen
+
+#: apps/canos/main/canos.c
+Girar	Drehen
+
+#: apps/canos/main/canos.c
+Difícil	Schwer
+
+#: apps/canos/main/canos.c
+Normal	Normal
+
+#: apps/canos/main/canos.c
+Fácil	Leicht
+
+#: apps/canos/main/canos.c
+Tocá los caños para girarlos hasta unir el tanque con el desagüe.	Tippe die Rohre an, um sie zu drehen, bis Tank und Abfluss verbunden sind.
+
+#: apps/canos/main/canos.c
+Faltan caños: poné los que ofrece la bandeja, tal como vienen.	Es fehlen Rohre: Lege die aus der Ablage, so wie sie sind.
+
+#: apps/canos/main/canos.c
+Sin reloj: abrís la llave cuando el recorrido esté listo.	Ohne Uhr: Du öffnest das Ventil, wenn die Leitung fertig ist.
+
+#: apps/canos/main/canos.c
+Cuando se acaba el tiempo, la llave se abre sola.	Wenn die Zeit abläuft, öffnet sich das Ventil von selbst.
+
+#: apps/canos/main/canos.c
+Menos tiempo, y el líquido corre más rápido.	Weniger Zeit, und die Flüssigkeit fließt schneller.
+
+#: apps/canos/main/canos.c
+Pasá 5 del anterior	5 der vorigen
+
+#: apps/canos/main/canos.c
+Completá 5 niveles del mundo anterior	Schaffe 5 Level der vorigen Welt
+
+#: apps/canos/main/canos.c
+Caños	Rohre
+
+#: apps/canos/main/canos.c
+Primero pasá el nivel anterior	Schaffe zuerst das vorige Level
+
+#: apps/canos/main/canos.c
+Estrellas: %d de %d	Sterne: %d von %d
+
+#: apps/canos/main/canos.c
+Elegí un caño de la bandeja	Wähle ein Rohr aus der Ablage
+
+#: apps/canos/main/canos.c
+Giros	Züge
+
+#: apps/canos/main/canos.c
+La llave se abre en %d:%02d	Das Ventil öffnet in %d:%02d
+
+#: apps/canos/main/canos.c
+Poné los caños y abrí la llave	Lege die Rohre und öffne das Ventil
+
+#: apps/canos/main/canos.c
+Girá los caños y abrí la llave	Drehe die Rohre und öffne das Ventil
+
+#: apps/canos/main/canos.c
+Abrir llave	Ventil öffnen
+
+#: apps/canos/main/canos.c
+Abriendo la llave...	Ventil wird geöffnet...
+
+#: apps/canos/main/canos.c
+Corre el líquido: %d caños	Es fließt: %d Rohre
+
+#: apps/canos/main/canos.c
+¡Llegó al desagüe!	Es ist im Abfluss!
+
+#: apps/canos/main/canos.c
+¡Fuga!	Leck!
+
+#: apps/canos/main/canos.c
+Más despacio	Langsamer
+
+#: apps/canos/main/canos.c
+Acelerar	Schneller
+
+#: apps/canos/main/canos.c
+Armando la planta...	Die Anlage wird gebaut...
+
+#: apps/canos/main/canos.c
+Pausa	Pause
+
+#: apps/canos/main/canos.c
+nivel	Level
+
+#: apps/canos/main/canos.c
+Seguir	Weiter
+
+#: apps/canos/main/canos.c
+Otra vez	Nochmal
+
+#: apps/canos/main/canos.c
+Niveles	Level
+
+#: apps/canos/main/canos.c
+Puntos	Punkte
+
+#: apps/canos/main/canos.c
+Récord	Rekord
+
+#: apps/canos/main/canos.c
+Piezas	Teile
+
+#: apps/canos/main/canos.c
+Caños llenos	Volle Rohre
+
+#: apps/canos/main/canos.c
+Menú	Menü
+
+#: apps/canos/main/canos.c
+Siguiente	Weiter
+
+#: apps/canos/main/canos.c
+No hay memoria para el tablero	Nicht genug Speicher für das Feld
+
+#: apps/canos/main/canos.c
+¡Se abrió la llave!	Das Ventil ist offen!
+
+#: apps/canos/main/cn_world.c
+Agua	Wasser
+
+#: apps/canos/main/cn_world.c
+Planta de agua	Wasserwerk
+
+#: apps/canos/main/cn_world.c
+¡Se inundó la planta!	Das Werk steht unter Wasser!
+
+#: apps/canos/main/cn_world.c
+Combustible	Treibstoff
+
+#: apps/canos/main/cn_world.c
+Refinería	Raffinerie
+
+#: apps/canos/main/cn_world.c
+¡Combustible por todos lados!	Überall Treibstoff!
+
+#: apps/canos/main/cn_world.c
+Ácido	Säure
+
+#: apps/canos/main/cn_world.c
+Laboratorio	Labor
+
+#: apps/canos/main/cn_world.c
+¡El ácido se está comiendo el piso!	Die Säure frisst den Boden an!
+
+#: apps/canos/main/cn_world.c
+Petróleo	Rohöl
+
+#: apps/canos/main/cn_world.c
+Yacimiento	Ölfeld
+
+#: apps/canos/main/cn_world.c
+¡Derrame de petróleo!	Ölpest!
+
+#: apps/canos/main/cn_world.c
+Lava	Lava
+
+#: apps/canos/main/cn_world.c
+Fundición	Gießerei
+
+#: apps/canos/main/cn_world.c
+¡La lava se escapó del canal!	Die Lava ist aus der Rinne entwichen!
+
+#: apps/canos/main/cn_world.c
+Nitrógeno	Stickstoff
+
+#: apps/canos/main/cn_world.c
+Criogenia	Kryotechnik
+
+#: apps/canos/main/cn_world.c
+¡Una nube de nitrógeno helado!	Eine Wolke aus eiskaltem Stickstoff!

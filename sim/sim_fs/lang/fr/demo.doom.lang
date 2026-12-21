@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> fr
+# demo.doom.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/doom/main/doom.c
+FUEGO	FEU
+
+#: apps/doom/main/doom.c
+USAR	ACTION
+
+#: apps/doom/main/doom.c
+MENÚ	MENU
+
+#: apps/doom/main/doom.c
+MAPA	PLAN
+
+#: apps/doom/main/doom.c
+ARMA	ARME
+
+#: apps/doom/main/doom.c
+No hay ningún WAD	Aucun WAD
+
+#: apps/doom/main/doom.c
+Copiá doom1.wad (shareware) o doom.wad a la carpeta	Copie doom1.wad (shareware) ou doom.wad dans le dossier
+
+#: apps/doom/main/doom.c
+Tocá para salir	Touche pour quitter
+
+#: apps/doom/main/doom.c
+Doom se detuvo	Doom s'est arrêté
+
+#: apps/doom/main/doom.c
+Doom ya corrió en este simulador: reinicialo para jugar otra vez	Doom a déjà tourné dans ce simulateur : redémarre-le pour rejouer
+
+#: apps/doom/main/doom.c
+Cargando...	Chargement...
+
+#: apps/doom/main/doom.c
+Doom no pudo arrancar	Doom n'a pas pu démarrer
+
+#: apps/doom/main/doom.c
+Falta memoria	Mémoire insuffisante

@@ -1,0 +1,282 @@
+# amoledos-lang 1   es -> en
+# demo.asteroides.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/asteroides/main/ast_menu.c
+Seguir: sector %d	Continue: sector %d
+
+#: apps/asteroides/main/ast_menu.c
+Campaña nueva	New campaign
+
+#: apps/asteroides/main/ast_menu.c
+Campaña	Campaign
+
+#: apps/asteroides/main/ast_menu.c
+Arcade	Arcade
+
+#: apps/asteroides/main/ast_menu.c
+Ajustes	Settings
+
+#: apps/asteroides/main/ast_menu.c
+Récord del arcade: %d (oleada %d)	Arcade record: %d (wave %d)
+
+#: apps/asteroides/main/ast_menu.c
+Fácil	Easy
+
+#: apps/asteroides/main/ast_menu.c
+Difícil	Hard
+
+#: apps/asteroides/main/ast_menu.c
+Normal	Normal
+
+#: apps/asteroides/main/ast_menu.c
+Dificultad: %s	Difficulty: %s
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/asteroides.c
+Controles: dedo	Controls: finger
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/asteroides.c
+Controles: inclinación	Controls: tilt
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/asteroides.c
+Sonido: sí	Sound: on
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/asteroides.c
+Sonido: no	Sound: off
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/asteroides.c
+Música: sí	Music: on
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/asteroides.c
+Música: no	Music: off
+
+#: apps/asteroides/main/ast_menu.c
+Sacudidas: sí	Screen shake: on
+
+#: apps/asteroides/main/ast_menu.c
+Sacudidas: no	Screen shake: off
+
+#: apps/asteroides/main/ast_menu.c
+La campaña vuelve a empezar	The campaign starts over
+
+#: apps/asteroides/main/ast_menu.c
+Cómo se juega	How to play
+
+#: apps/asteroides/main/ast_menu.c
+Empezar la campaña de cero	Restart the campaign
+
+#: apps/asteroides/main/ast_menu.c
+Volver	Back
+
+#: apps/asteroides/main/ast_menu.c
+Con el dedo: donde lo apoyás nace una palanca. Arrastrá y la nave gira hacia donde apuntás; llevado más allá de la mitad, además empuja. Sin nada que la frene, la nave sigue de largo: para parar hay que darse vuelta y empujar.	With the finger: where you put it down a stick is born. Drag it and the ship turns to where you point; past half way it also thrusts. Nothing slows the ship down, so it keeps drifting: to stop, turn round and thrust.
+
+#: apps/asteroides/main/ast_menu.c
+Con la inclinación: inclinar el reloj a un lado o al otro hace girar la nave, y un dedo en cualquier lugar de la pantalla empuja.	With the tilt: tilting the watch to one side or the other turns the ship, and a finger anywhere on the screen thrusts.
+
+#: apps/asteroides/main/ast_menu.c
+El cañón dispara solo. Dos toques rápidos son el salto, que te lleva a un lugar despejado y tarda en volver a cargarse. El botón redondo de arriba pausa.	The gun fires on its own. Two quick taps are the jump, which takes you to a clear spot and takes a while to charge again. The round button at the top pauses.
+
+#: apps/asteroides/main/ast_menu.c
+Las rocas comunes se parten en dos, las violetas en tres. Las de metal aguantan varios tiros. Las naranjas explotan y se llevan lo que tienen cerca. Las verdes se te pegan: cada una te frena y tres te aplastan; un salto o un escudo te las sacan.	Plain rocks split in two, violet ones in three. Metal ones take several shots. Orange ones blow up and take whatever is near with them. Green ones stick to you: each one slows you down and three crush you; a jump or a shield gets them off.
+
+#: apps/asteroides/main/ast_menu.c
+Los enemigos y las rocas grandes dejan mejoras: disparo triple, escudo, rayo e imán. Los cristales se juntan pasando cerca y en la campaña se gastan en el taller entre sectores.	Enemies and big rocks drop powers: triple shot, shield, beam and magnet. Crystals are picked up by flying near them, and in the campaign they are spent in the workshop between sectors.
+
+#: apps/asteroides/main/ast_menu.c
+La campaña son doce sectores, con un jefe cada cuatro. El arcade son oleadas sin fin y el récord.	The campaign is twelve sectors, with a boss every fourth. The arcade is endless waves and the record.
+
+#: apps/asteroides/main/ast_menu.c
+Motor	Engine
+
+#: apps/asteroides/main/ast_menu.c
+Cañón	Gun
+
+#: apps/asteroides/main/ast_menu.c
+Blindaje	Armour
+
+#: apps/asteroides/main/ast_menu.c
+Salto	Jump
+
+#: apps/asteroides/main/ast_menu.c
+#: apps/asteroides/main/ast_scene.c
+Imán	Magnet
+
+#: apps/asteroides/main/ast_menu.c
+empuja más y llega más rápido	more thrust and a higher top speed
+
+#: apps/asteroides/main/ast_menu.c
+dispara más seguido y más lejos	fires faster and further
+
+#: apps/asteroides/main/ast_menu.c
+cada sector empieza con escudo	every sector starts with a shield
+
+#: apps/asteroides/main/ast_menu.c
+el salto carga antes	the jump recharges sooner
+
+#: apps/asteroides/main/ast_menu.c
+los cristales vienen de más lejos	crystals come from further away
+
+#: apps/asteroides/main/ast_menu.c
+Nave extra (%d)  ·  %d	Extra ship (%d)  ·  %d
+
+#: apps/asteroides/main/ast_menu.c
+completo	full
+
+#: apps/asteroides/main/ast_menu.c
+Cristales: %d	Crystals: %d
+
+#: apps/asteroides/main/ast_menu.c
+Faltan cristales	Not enough crystals
+
+#: apps/asteroides/main/ast_menu.c
+Taller	Workshop
+
+#: apps/asteroides/main/ast_menu.c
+una vida más para lo que queda	one more life for what is left
+
+#: apps/asteroides/main/ast_scene.c
+Aurora	Aurora
+
+#: apps/asteroides/main/ast_scene.c
+Cuarzo	Quartz
+
+#: apps/asteroides/main/ast_scene.c
+Ámbar	Amber
+
+#: apps/asteroides/main/ast_scene.c
+Forja	Forge
+
+#: apps/asteroides/main/ast_scene.c
+Coral	Coral
+
+#: apps/asteroides/main/ast_scene.c
+Índigo	Indigo
+
+#: apps/asteroides/main/ast_scene.c
+Ceniza	Ash
+
+#: apps/asteroides/main/ast_scene.c
+Panal	Honeycomb
+
+#: apps/asteroides/main/ast_scene.c
+Jade	Jade
+
+#: apps/asteroides/main/ast_scene.c
+Magma	Magma
+
+#: apps/asteroides/main/ast_scene.c
+Vacío	Void
+
+#: apps/asteroides/main/ast_scene.c
+Abismo	Abyss
+
+#: apps/asteroides/main/ast_scene.c
+El Coloso	The Colossus
+
+#: apps/asteroides/main/ast_scene.c
+La Colmena	The Hive
+
+#: apps/asteroides/main/ast_scene.c
+La Serpiente	The Serpent
+
+#: apps/asteroides/main/ast_scene.c
+Disparo triple	Triple shot
+
+#: apps/asteroides/main/ast_scene.c
+Escudo	Shield
+
+#: apps/asteroides/main/ast_scene.c
+Rayo	Beam
+
+#: apps/asteroides/main/ast_scene.c
+Una nave más	One more ship
+
+#: apps/asteroides/main/ast_scene.c
+Sector	Sector
+
+#: apps/asteroides/main/ast_scene.c
+Oleada	Wave
+
+#: apps/asteroides/main/ast_scene.c
+Sector limpio	Sector clear
+
+#: apps/asteroides/main/ast_scene.c
+¡Cuidado!	Look out!
+
+#: apps/asteroides/main/ast_scene.c
+#: apps/asteroides/main/asteroides.c
+Sin naves	No ships left
+
+#: apps/asteroides/main/ast_scene.c
+#: apps/asteroides/main/asteroides.c
+¡Campaña completa!	Campaign complete!
+
+#: apps/asteroides/main/ast_scene.c
+Récord	Record
+
+#: apps/asteroides/main/asteroides.c
+Asteroides	Asteroids
+
+#: apps/asteroides/main/asteroides.c
+Pausa	Pause
+
+#: apps/asteroides/main/asteroides.c
+Sector %d, oleada %d de %d  ·  %d puntos	Sector %d, wave %d of %d  ·  %d points
+
+#: apps/asteroides/main/asteroides.c
+Oleada %d  ·  %d puntos	Wave %d  ·  %d points
+
+#: apps/asteroides/main/asteroides.c
+Seguir	Resume
+
+#: apps/asteroides/main/asteroides.c
+Repetir el sector	Restart the sector
+
+#: apps/asteroides/main/asteroides.c
+Empezar de nuevo	Start over
+
+#: apps/asteroides/main/asteroides.c
+Salir al menú	Quit to the menu
+
+#: apps/asteroides/main/asteroides.c
+Al sector %d	On to sector %d
+
+#: apps/asteroides/main/asteroides.c
+Sector %d  ·  %d puntos	Sector %d  ·  %d points
+
+#: apps/asteroides/main/asteroides.c
+Los cristales y las mejoras quedan	Crystals and upgrades are kept
+
+#: apps/asteroides/main/asteroides.c
+Probar el sector otra vez	Try the sector again
+
+#: apps/asteroides/main/asteroides.c
+¡Récord nuevo!	New record!
+
+#: apps/asteroides/main/asteroides.c
+El %d.º mejor	Number %d on the list
+
+#: apps/asteroides/main/asteroides.c
+Otra vez	Again
+
+#: apps/asteroides/main/asteroides.c
+Menú	Menu
+
+#: apps/asteroides/main/asteroides.c
+%d puntos y %d cristales	%d points and %d crystals
+
+#: apps/asteroides/main/asteroides.c
+Los doce sectores, limpios. Ahora, el arcade.	All twelve sectors cleared. Now, the arcade.
+
+#: apps/asteroides/main/asteroides.c
+No hay memoria para el juego	Not enough memory for the game

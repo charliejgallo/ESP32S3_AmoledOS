@@ -1,0 +1,23 @@
+{
+ "titulo": "Lampe à lave",
+ "bajada": "Des bulles de cire qui montent lentement, s'étirent, se fondent les unes dans les autres et redescendent derrière l'heure. Le bain de cire va du côté où la montre penche, et les bulles montent dans l'autre sens. Toucher une bulle la réchauffe et la fait monter.",
+ "l_pares": "Les couleurs",
+ "l_propios": "Ou les tiennes",
+ "c_cera": "La cire",
+ "c_liquido": "Le liquide",
+ "p_violeta": "Orange dans du violet",
+ "p_original": "Rouge dans du jaune, l'original",
+ "p_azul": "Blanc dans du bleu",
+ "p_turquesa": "Rose dans du bleu canard",
+ "p_noche": "Vert dans du bleu nuit",
+ "p_brasa": "Braises dans du noir (consomme le moins)",
+ "nota_claro": "Un liquide clair allume presque tout l'écran AMOLED : écran allumé, il consomme nettement plus qu'un liquide sombre. Atténué, c'est pareil avec n'importe quelle couleur.",
+ "l_velocidad": "La vitesse",
+ "o_lenta": "Lente",
+ "o_normal": "Normale",
+ "o_rapida": "Rapide",
+ "g_fluida": "Plus fluide : 25 images par seconde au lieu de 12 (consomme plus de batterie ; l'activer prend effet à la prochaine apparition du cadran)",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : "
+}

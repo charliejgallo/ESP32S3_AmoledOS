@@ -1,0 +1,111 @@
+# amoledos-lang 1   es -> fr
+# demo.ritmo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Ritmo).
+
+#: apps/ritmo/main/ritmo.c
+%d notas	%d notes
+
+#: apps/ritmo/main/ritmo.c
+Antes %s	Avant %s
+
+#: apps/ritmo/main/ritmo.c
+Bien	Bien
+
+#: apps/ritmo/main/ritmo.c
+Calibración %s	Calibrage %s
+
+#: apps/ritmo/main/ritmo.c
+Calibrar · %s	Calibrer · %s
+
+#: apps/ritmo/main/ritmo.c
+Calibrar	Calibrer
+
+#: apps/ritmo/main/ritmo.c
+Canciones	Morceaux
+
+#: apps/ritmo/main/ritmo.c
+Combo completo	Combo complet
+
+#: apps/ritmo/main/ritmo.c
+Desfase %s	Décalage %s
+
+#: apps/ritmo/main/ritmo.c
+Fácil	Facile
+
+#: apps/ritmo/main/ritmo.c
+Normal	Normal
+
+#: apps/ritmo/main/ritmo.c
+Difícil	Difficile
+
+#: apps/ritmo/main/ritmo.c
+Fallo	Raté
+
+#: apps/ritmo/main/ritmo.c
+Guardar	Enregistrer
+
+#: apps/ritmo/main/ritmo.c
+Listo. Guardalo, o ajustalo de a 5 ms.	Prêt. Enregistre-le, ou ajuste-le par pas de 5 ms.
+
+#: apps/ritmo/main/ritmo.c
+No hay memoria para Ritmo	Pas assez de mémoire pour Rythme
+
+#: apps/ritmo/main/ritmo.c
+No hay memoria para la canción	Pas assez de mémoire pour le morceau
+
+#: apps/ritmo/main/ritmo.c
+Otra vez	Rejouer
+
+#: apps/ritmo/main/ritmo.c
+Pausa	Pause
+
+#: apps/ritmo/main/ritmo.c
+Pocos toques: probá de nuevo	Trop peu de touches : réessaie
+
+#: apps/ritmo/main/ritmo.c
+Precisión %d,%d %%\nCombo máximo %d\nPerfecto %d · Bien %d\nTemprano/Tarde %d · Fallo %d	Précision %d,%d %%\nMeilleur combo %d\nParfait %d · Bien %d\nTôt/Tard %d · Raté %d
+
+#: apps/ritmo/main/ritmo.c
+Reiniciar	Recommencer
+
+#: apps/ritmo/main/ritmo.c
+Repetir	Rejouer
+
+#: apps/ritmo/main/ritmo.c
+Récord %d · %s	Record %d · %s
+
+#: apps/ritmo/main/ritmo.c
+Seguir	Reprendre
+
+#: apps/ritmo/main/ritmo.c
+Sin récord	Pas encore de record
+
+#: apps/ritmo/main/ritmo.c
+Sin sonido: el parlante está ocupado	Pas de son : le haut-parleur est occupé
+
+#: apps/ritmo/main/ritmo.c
+Tarde	Tard
+
+#: apps/ritmo/main/ritmo.c
+Temprano	Tôt
+
+#: apps/ritmo/main/ritmo.c
+Tocá la pantalla al ritmo de los golpes que vas a escuchar.	Touche l'écran au rythme des coups que tu vas entendre.
+
+#: apps/ritmo/main/ritmo.c
+antes	tôt
+
+#: apps/ritmo/main/ritmo.c
+combo	combo
+
+#: apps/ritmo/main/ritmo.c
+después	tard
+
+#: apps/ritmo/main/ritmo.c
+¡Perfecto!	Parfait !
+
+#: apps/ritmo/main/ritmo.c
+¡Récord!	Record !

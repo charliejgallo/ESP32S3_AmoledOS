@@ -1,0 +1,811 @@
+# amoledos-lang 1   es -> en
+# demo.monsterhop.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/monsterhop/main/mh_link.c
+Buscando a	Looking for
+
+#: apps/monsterhop/main/mh_link.c
+está listo. Elige el nivel:	is ready. Pick the level:
+
+#: apps/monsterhop/main/mh_link.c
+elige el nivel...	is picking the level...
+
+#: apps/monsterhop/main/mh_link.c
+El enlace no arrancó	The link did not start
+
+#: apps/monsterhop/main/mh_link.c
+Preparando la carrera...	Getting the race ready...
+
+#: apps/monsterhop/main/mh_link.c
+El otro reloj tiene otra versión de Monster Hop.	The other watch has another version of Monster Hop.
+
+#: apps/monsterhop/main/mh_link.c
+Actualiza los dos para jugar juntos.	Update both to play together.
+
+#: apps/monsterhop/main/mh_link.c
+%s salió de la carrera	%s left the race
+
+#: apps/monsterhop/main/mh_link.c
+Sin señal de %s	No signal from %s
+
+#: apps/monsterhop/main/mh_link.c
+Esperando a	Waiting for
+
+#: apps/monsterhop/main/mh_prog.c
+Primer paso	First Step
+
+#: apps/monsterhop/main/mh_prog.c
+Sin un rasguño	Not a Scratch
+
+#: apps/monsterhop/main/mh_prog.c
+Valiente	Brave
+
+#: apps/monsterhop/main/mh_prog.c
+Rey del Pueblo Zombi	King of Zombie Town
+
+#: apps/monsterhop/main/mh_prog.c
+Señor del Castillo	Lord of the Castle
+
+#: apps/monsterhop/main/mh_prog.c
+Sultán del Desierto	Sultan of the Desert
+
+#: apps/monsterhop/main/mh_prog.c
+Guardián del Bosque	Keeper of the Forest
+
+#: apps/monsterhop/main/mh_prog.c
+Cazador de jefes	Boss Hunter
+
+#: apps/monsterhop/main/mh_prog.c
+Álbum completo	Full Album
+
+#: apps/monsterhop/main/mh_prog.c
+Llavero	Key Ring
+
+#: apps/monsterhop/main/mh_prog.c
+Saltarín	Hopper
+
+#: apps/monsterhop/main/mh_prog.c
+A la moda	In Style
+
+#: apps/monsterhop/main/mh_prog.c
+Mejor amigo	Best Friend
+
+#: apps/monsterhop/main/mh_prog.c
+Todas las estrellas	Every Star
+
+#: apps/monsterhop/main/mh_prog.c
+Domador del Valle	Valley Tamer
+
+#: apps/monsterhop/main/mh_prog.c
+Capitán de la Bahía	Captain of the Bay
+
+#: apps/monsterhop/main/mh_prog.c
+Termina un nivel	Finish a level
+
+#: apps/monsterhop/main/mh_prog.c
+Termina un nivel sin perder una vida	Finish a level without losing a life
+
+#: apps/monsterhop/main/mh_prog.c
+Termina un nivel en Difícil	Finish a level on Hard
+
+#: apps/monsterhop/main/mh_prog.c
+Tres estrellas en todo el Pueblo Zombi	Three stars all over Zombie Town
+
+#: apps/monsterhop/main/mh_prog.c
+Tres estrellas en todo el Castillo Vampiro	Three stars all over Vampire Castle
+
+#: apps/monsterhop/main/mh_prog.c
+Tres estrellas en todo el Desierto de las Momias	Three stars all over Mummy Desert
+
+#: apps/monsterhop/main/mh_prog.c
+Tres estrellas en todo el Bosque Lobizón	Three stars all over Werewolf Forest
+
+#: apps/monsterhop/main/mh_prog.c
+Gana en todas las guaridas	Win in every lair
+
+#: apps/monsterhop/main/mh_prog.c
+Encuentra las %d figuritas	Find all %d stickers
+
+#: apps/monsterhop/main/mh_prog.c
+Junta 100 llaves	Collect 100 keys
+
+#: apps/monsterhop/main/mh_prog.c
+Da 5000 saltos	Hop 5000 times
+
+#: apps/monsterhop/main/mh_prog.c
+Compra 10 cosas en la tienda	Buy 10 things in the shop
+
+#: apps/monsterhop/main/mh_prog.c
+Gana una carrera contra el otro reloj	Win a race against the other watch
+
+#: apps/monsterhop/main/mh_prog.c
+Las %d estrellas	All %d stars
+
+#: apps/monsterhop/main/mh_prog.c
+Tres estrellas en todo el Valle Perdido	Three stars all over the Lost Valley
+
+#: apps/monsterhop/main/mh_prog.c
+Tres estrellas en toda la Bahía Abisal	Three stars all over Abyss Bay
+
+#: apps/monsterhop/main/mh_shop.c
+Gorra roja	Red cap
+
+#: apps/monsterhop/main/mh_shop.c
+Gorra azul	Blue cap
+
+#: apps/monsterhop/main/mh_shop.c
+Gorra verde	Green cap
+
+#: apps/monsterhop/main/mh_shop.c
+Gorra al revés negra	Black backwards cap
+
+#: apps/monsterhop/main/mh_shop.c
+Gorra al revés naranja	Orange backwards cap
+
+#: apps/monsterhop/main/mh_shop.c
+Gorro de lana violeta	Purple beanie
+
+#: apps/monsterhop/main/mh_shop.c
+Gorro de lana menta	Mint beanie
+
+#: apps/monsterhop/main/mh_shop.c
+Piluso caqui	Khaki bucket hat
+
+#: apps/monsterhop/main/mh_shop.c
+Piluso rosa	Pink bucket hat
+
+#: apps/monsterhop/main/mh_shop.c
+Gorrito con hélice	Propeller cap
+
+#: apps/monsterhop/main/mh_shop.c
+Corona	Crown
+
+#: apps/monsterhop/main/mh_shop.c
+Rayas azules	Blue stripes
+
+#: apps/monsterhop/main/mh_shop.c
+Remera verde	Green T-shirt
+
+#: apps/monsterhop/main/mh_shop.c
+Remera roja	Red T-shirt
+
+#: apps/monsterhop/main/mh_shop.c
+Remera amarilla	Yellow T-shirt
+
+#: apps/monsterhop/main/mh_shop.c
+Rayas rosa	Pink stripes
+
+#: apps/monsterhop/main/mh_shop.c
+Violeta con estrella	Purple with a star
+
+#: apps/monsterhop/main/mh_shop.c
+Negra con luna	Black with a moon
+
+#: apps/monsterhop/main/mh_shop.c
+Calabaza	Pumpkin
+
+#: apps/monsterhop/main/mh_shop.c
+Galaxia	Galaxy
+
+#: apps/monsterhop/main/mh_shop.c
+Mochila	Backpack
+
+#: apps/monsterhop/main/mh_shop.c
+Capa de héroe	Hero cape
+
+#: apps/monsterhop/main/mh_shop.c
+Mochila cazafantasmas	Ghost-hunter pack
+
+#: apps/monsterhop/main/mh_shop.c
+Alas de murciélago	Bat wings
+
+#: apps/monsterhop/main/mh_shop.c
+Linterna	Flashlight
+
+#: apps/monsterhop/main/mh_shop.c
+Antorcha	Torch
+
+#: apps/monsterhop/main/mh_shop.c
+Globo	Balloon
+
+#: apps/monsterhop/main/mh_shop.c
+Balde de golosinas	Candy bucket
+
+#: apps/monsterhop/main/mh_shop.c
+Perrito	Puppy
+
+#: apps/monsterhop/main/mh_shop.c
+Gatito negro	Black kitten
+
+#: apps/monsterhop/main/mh_shop.c
+Murcielaguito	Little bat
+
+#: apps/monsterhop/main/mh_shop.c
+Chispas	Sparkles
+
+#: apps/monsterhop/main/mh_shop.c
+Huellas	Footprints
+
+#: apps/monsterhop/main/mh_shop.c
+Confeti	Confetti
+
+#: apps/monsterhop/main/mh_shop.c
+Corazones	Hearts
+
+#: apps/monsterhop/main/mh_shop.c
+Piel muy clara	Very fair skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel clara	Fair skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel media	Medium skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel trigueña	Olive skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel morena	Brown skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel oscura	Dark skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel muy oscura	Very dark skin
+
+#: apps/monsterhop/main/mh_shop.c
+Piel ébano	Ebony skin
+
+#: apps/monsterhop/main/mh_shop.c
+Marciano	Martian
+
+#: apps/monsterhop/main/mh_shop.c
+Fantasma	Ghost
+
+#: apps/monsterhop/main/mh_shop.c
+#: apps/monsterhop/main/mh_ui.c
+Zombi	Zombie
+
+#: apps/monsterhop/main/mh_shop.c
+Robot	Robot
+
+#: apps/monsterhop/main/mh_shop.c
+Lava	Lava
+
+#: apps/monsterhop/main/mh_shop.c
+Arcoíris	Rainbow
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo negro	Black hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo castaño oscuro	Dark brown hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo castaño	Brown hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo rubio	Blond hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo colorado	Red hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo azul	Blue hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo rosa	Pink hair
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo verde	Green hair
+
+#: apps/monsterhop/main/mh_shop.c
+Gorras	Caps
+
+#: apps/monsterhop/main/mh_shop.c
+Remeras	T-shirts
+
+#: apps/monsterhop/main/mh_shop.c
+Espalda	Back
+
+#: apps/monsterhop/main/mh_shop.c
+En la mano	In hand
+
+#: apps/monsterhop/main/mh_shop.c
+Mascotas	Pets
+
+#: apps/monsterhop/main/mh_shop.c
+Estelas	Trails
+
+#: apps/monsterhop/main/mh_shop.c
+Piel	Skin
+
+#: apps/monsterhop/main/mh_shop.c
+Pelo	Hair
+
+#: apps/monsterhop/main/mh_split.c
+Dos jugadores, una pantalla.	Two players, one screen.
+
+#: apps/monsterhop/main/mh_ui.c
+Perro zombi	Zombie dog
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/monsterhop.c
+Pueblo Zombi	Zombie Town
+
+#: apps/monsterhop/main/mh_ui.c
+El Grandote	The Brute
+
+#: apps/monsterhop/main/mh_ui.c
+Vampiro	Vampire
+
+#: apps/monsterhop/main/mh_ui.c
+Armadura embrujada	Haunted armour
+
+#: apps/monsterhop/main/mh_ui.c
+Murciélago	Bat
+
+#: apps/monsterhop/main/mh_ui.c
+El Conde	The Count
+
+#: apps/monsterhop/main/mh_ui.c
+Momia	Mummy
+
+#: apps/monsterhop/main/mh_ui.c
+Escarabajo	Scarab
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/monsterhop.c
+Desierto de las Momias	Mummy Desert
+
+#: apps/monsterhop/main/mh_ui.c
+El Faraón	The Pharaoh
+
+#: apps/monsterhop/main/mh_ui.c
+Hombre lobo	Werewolf
+
+#: apps/monsterhop/main/mh_ui.c
+Cuervo	Crow
+
+#: apps/monsterhop/main/mh_ui.c
+Raptor	Raptor
+
+#: apps/monsterhop/main/mh_ui.c
+Pterodáctilo	Pterodactyl
+
+#: apps/monsterhop/main/mh_ui.c
+Triceratops	Triceratops
+
+#: apps/monsterhop/main/mh_ui.c
+El T-Rex	The T-Rex
+
+#: apps/monsterhop/main/mh_ui.c
+Cangrejo gigante	Giant crab
+
+#: apps/monsterhop/main/mh_ui.c
+Medusa	Jellyfish
+
+#: apps/monsterhop/main/mh_ui.c
+Hombre pez	Fish-man
+
+#: apps/monsterhop/main/mh_ui.c
+El Kraken	The Kraken
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/monsterhop.c
+Bosque Lobizón	Werewolf Forest
+
+#: apps/monsterhop/main/mh_ui.c
+El Alfa	The Alpha
+
+#: apps/monsterhop/main/mh_ui.c
+moneda	coin
+
+#: apps/monsterhop/main/mh_ui.c
+monedas	coins
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Jugar	Play
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+La casa de Tommy	Tommy's house
+
+#: apps/monsterhop/main/mh_ui.c
+Próximamente: una zona nueva	Coming soon: a new zone
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Hacen falta %d estrellas para abrir esta zona	You need %d stars to open this zone
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Termina el nivel anterior	Finish the level before
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Estrellas	Stars
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Récord	Best
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Figurita	Sticker
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+encontrada	found
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+escondida	hidden
+
+#: apps/monsterhop/main/mh_ui.c
+Cerrar	Close
+
+#: apps/monsterhop/main/mh_ui.c
+Primero aparea otro reloj en Enlace	Pair a watch in Link first
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Guardarropas	Wardrobe
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Tienda	Shop
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Álbum	Album
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Trofeos	Trophies
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Estadísticas	Stats
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Jugar con un amigo	Play with a friend
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Ajustes	Settings
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Al mapa	To the map
+
+#: apps/monsterhop/main/mh_ui.c
+Comprar	Buy
+
+#: apps/monsterhop/main/mh_ui.c
+Sacárselo	Take off
+
+#: apps/monsterhop/main/mh_ui.c
+Puesto	Wearing
+
+#: apps/monsterhop/main/mh_ui.c
+Ponérselo	Put on
+
+#: apps/monsterhop/main/mh_ui.c
+Te faltan monedas	Not enough coins
+
+#: apps/monsterhop/main/mh_ui.c
+Escondida en %s	Hidden in %s
+
+#: apps/monsterhop/main/mh_ui.c
+Álbum de figuritas	Sticker album
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Niveles terminados	Levels finished
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Figuritas	Stickers
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Llaves juntadas	Keys collected
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Monedas juntadas	Coins collected
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Saltos	Hops
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Atrapado por monstruos	Caught by monsters
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Al agua	Into the water
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Caídas	Falls
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Carreras ganadas	Races won
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Tiempo jugado	Time played
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Dificultad	Difficulty
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Fácil	Easy
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Normal	Normal
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Difícil	Hard
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Fácil: 5 vidas y sin reloj. Normal: 3 vidas y reloj. Difícil: 1 vida y un poco menos de tiempo.	Easy: 5 lives and no clock. Normal: 3 lives and a clock. Hard: 1 life and a little less time.
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Efectos	Sounds
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Música	Music
+
+#: apps/monsterhop/main/mh_ui.c
+Cargando...	Loading...
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Pausa	Paused
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Seguir	Go on
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Reintentar	Try again
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Salir al mapa	Back to the map
+
+#: apps/monsterhop/main/mh_ui.c
+Carrera de llaves	Key race
+
+#: apps/monsterhop/main/mh_ui.c
+Una llave, un punto. El primero en salir suma dos.	A key is a point. The first one out gets two more.
+
+#: apps/monsterhop/main/mh_ui.c
+¡A correr!	Race!
+
+#: apps/monsterhop/main/mh_ui.c
+Cancelar	Cancel
+
+#: apps/monsterhop/main/mh_ui.c
+Trofeo	Trophy
+
+#: apps/monsterhop/main/mh_ui.c
+¡Ganó el jugador 1!	Player 1 wins!
+
+#: apps/monsterhop/main/mh_ui.c
+¡Ganó el jugador 2!	Player 2 wins!
+
+#: apps/monsterhop/main/mh_ui.c
+¡Empate!	It's a tie!
+
+#: apps/monsterhop/main/mh_ui.c
+J1	P1
+
+#: apps/monsterhop/main/mh_ui.c
+J2	P2
+
+#: apps/monsterhop/main/mh_ui.c
+Monedas	Coins
+
+#: apps/monsterhop/main/mh_ui.c
+Otra carrera	Another race
+
+#: apps/monsterhop/main/mh_ui.c
+¡Ganaste la carrera!	You won the race!
+
+#: apps/monsterhop/main/mh_ui.c
+Perdiste la carrera	You lost the race
+
+#: apps/monsterhop/main/mh_ui.c
+Dejaste la carrera	You left the race
+
+#: apps/monsterhop/main/mh_ui.c
+Tú	You
+
+#: apps/monsterhop/main/mh_ui.c
+¡Nivel completo!	Level complete!
+
+#: apps/monsterhop/main/mh_ui.c
+Fin del juego	Game over
+
+#: apps/monsterhop/main/mh_ui.c
+#: apps/monsterhop/main/mh_ui_wide.inc
+Tiempo	Time
+
+#: apps/monsterhop/main/mh_ui.c
+  ¡récord!	  best!
+
+#: apps/monsterhop/main/mh_ui.c
+Vidas perdidas	Lives lost
+
+#: apps/monsterhop/main/mh_ui.c
+¡Encontraste la figurita!	You found the sticker!
+
+#: apps/monsterhop/main/mh_ui.c
+Siguiente nivel	Next level
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Zonas	Zones
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Faltan %d estrellas	%d more stars
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Llaves	Keys
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Vidas	Lives
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Sonido	Sound
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Pantalla completa	Full screen
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Idioma	Language
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Controles	Controls
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+Flechas o WASD: saltar\nEspacio o Enter: la acción\nEsc o P: pausa\nF11: pantalla completa\nUn joystick también sirve	Arrows or WASD: hop\nSpace or Enter: the action\nEsc or P: pause\nF11: full screen\nA gamepad works too
+
+#: apps/monsterhop/main/mh_ui_wide.inc
+El idioma cambia al volver a abrir el juego	The language changes when you open the game again
+
+#: apps/monsterhop/main/monsterhop.c
+Calle Principal	Main Street
+
+#: apps/monsterhop/main/monsterhop.c
+Las Cloacas	The Sewers
+
+#: apps/monsterhop/main/monsterhop.c
+El Desarmadero	The Junkyard
+
+#: apps/monsterhop/main/monsterhop.c
+La Municipalidad	City Hall
+
+#: apps/monsterhop/main/monsterhop.c
+El Foso	The Moat
+
+#: apps/monsterhop/main/monsterhop.c
+El Gran Salón	The Great Hall
+
+#: apps/monsterhop/main/monsterhop.c
+La Torre del Reloj	The Clock Tower
+
+#: apps/monsterhop/main/monsterhop.c
+La Cámara del Conde	The Count's Chamber
+
+#: apps/monsterhop/main/monsterhop.c
+Mar de Dunas	Dune Sea
+
+#: apps/monsterhop/main/monsterhop.c
+El Oasis	The Oasis
+
+#: apps/monsterhop/main/monsterhop.c
+Salas del Templo	Temple Halls
+
+#: apps/monsterhop/main/monsterhop.c
+La Tumba del Faraón	The Pharaoh's Tomb
+
+#: apps/monsterhop/main/monsterhop.c
+El Sendero	The Trail
+
+#: apps/monsterhop/main/monsterhop.c
+El Río Bravo	Rushing River
+
+#: apps/monsterhop/main/monsterhop.c
+El Viejo Molino	The Old Mill
+
+#: apps/monsterhop/main/monsterhop.c
+El Claro de la Luna	Moon Clearing
+
+#: apps/monsterhop/main/monsterhop.c
+La Selva Humeante	The Steaming Jungle
+
+#: apps/monsterhop/main/monsterhop.c
+Los Pozos de Brea	The Tar Pits
+
+#: apps/monsterhop/main/monsterhop.c
+El Río de Lava	The Lava River
+
+#: apps/monsterhop/main/monsterhop.c
+La Carrera del T-Rex	The T-Rex Run
+
+#: apps/monsterhop/main/monsterhop.c
+El Muelle	The Pier
+
+#: apps/monsterhop/main/monsterhop.c
+Marea Alta	High Tide
+
+#: apps/monsterhop/main/monsterhop.c
+El Barco Hundido	The Wreck
+
+#: apps/monsterhop/main/monsterhop.c
+La Guarida del Kraken	The Kraken's Lair
+
+#: apps/monsterhop/main/monsterhop.c
+Campo de Prueba	Test Field
+
+#: apps/monsterhop/main/monsterhop.c
+Castillo Vampiro	Vampire Castle
+
+#: apps/monsterhop/main/monsterhop.c
+Valle Perdido	Lost Valley
+
+#: apps/monsterhop/main/monsterhop.c
+Bahía Abisal	Abyss Bay
+
+#: apps/monsterhop/main/monsterhop.c
+¡Llave!	Key!
+
+#: apps/monsterhop/main/monsterhop.c
+¡Se abrió la salida!	The exit is open!
+
+#: apps/monsterhop/main/monsterhop.c
+Punto de control	Checkpoint
+
+#: apps/monsterhop/main/monsterhop.c
+¡Sin tiempo!	Time's up!
+
+#: apps/monsterhop/main/monsterhop.c
+¿Listo?	Ready?
+
+#: apps/monsterhop/main/monsterhop.c
+¡Ya!	Go!
+
+#: apps/monsterhop/main/monsterhop.c
+¡Una vida más!	Extra life!
+
+#: apps/monsterhop/main/monsterhop.c
++30 segundos	+30 seconds
+
+#: apps/monsterhop/main/monsterhop.c
+¡Rápido!	Hurry!
+
+#: apps/monsterhop/main/monsterhop.c
+Falta monsterhop.pak en la tarjeta	monsterhop.pak is missing from the card
+
+#: apps/monsterhop/main/monsterhop.c
+No se pudo cargar el nivel	The level could not be loaded

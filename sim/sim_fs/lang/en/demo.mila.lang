@@ -1,0 +1,266 @@
+# amoledos-lang 1   es -> en
+# demo.mila.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/mila/main/mila.c
+Tocá para empezar	Tap to start
+
+#: apps/mila/main/mila.c
+Par	Par
+
+#: apps/mila/main/mila.c
+¡Muy bien!	Well done!
+
+#: apps/mila/main/mila.c
+Jugar	Play
+
+#: apps/mila/main/mila.c
+#: apps/mila/main/ml_ui.c
+Tienda	Shop
+
+#: apps/mila/main/mila.c
+#: apps/mila/main/ml_ui.c
+Ajustes	Settings
+
+#: apps/mila/main/mila.c
+Amigo	Friend
+
+#: apps/mila/main/mila.c
+Próximamente	Coming soon
+
+#: apps/mila/main/mila.c
+Falta mila.pak en la tarjeta	mila.pak is missing on the card
+
+#: apps/mila/main/mila.c
+No se pudo cargar el nivel	Could not load the level
+
+#: apps/mila/main/ml_link.c
+El otro reloj tiene otra versión de Mila.	The other watch has another version of Mila.
+
+#: apps/mila/main/ml_link.c
+Actualizá los dos para jugar juntos.	Update both to play together.
+
+#: apps/mila/main/ml_link.c
+Buscando a	Looking for
+
+#: apps/mila/main/ml_link.c
+está listo. ¿Qué hacemos?	is ready. What shall we do?
+
+#: apps/mila/main/ml_link.c
+está eligiendo...	is choosing...
+
+#: apps/mila/main/ml_link.c
+El enlace no arrancó	The link did not start
+
+#: apps/mila/main/ml_link.c
+Primero emparejá los relojes en Enlace	Pair the watches in Link first
+
+#: apps/mila/main/ml_link.c
+No hay un nivel abierto en los dos	No level is open on both
+
+#: apps/mila/main/ml_link.c
+Preparando...	Getting ready...
+
+#: apps/mila/main/ml_link.c
+%s se fue a su casa	%s went home
+
+#: apps/mila/main/ml_link.c
+%s se desconectó	%s disconnected
+
+#: apps/mila/main/ml_link.c
+Sin señal de %s	No signal from %s
+
+#: apps/mila/main/ml_shop.c
+Moño	Bow
+
+#: apps/mila/main/ml_shop.c
+Gorrito de fiesta	Party hat
+
+#: apps/mila/main/ml_shop.c
+Gorro de lana	Knit beanie
+
+#: apps/mila/main/ml_shop.c
+Flor	Flower
+
+#: apps/mila/main/ml_shop.c
+Boina	Beret
+
+#: apps/mila/main/ml_shop.c
+Orejas de conejo	Bunny ears
+
+#: apps/mila/main/ml_shop.c
+Sombrero de bruja	Witch hat
+
+#: apps/mila/main/ml_shop.c
+Corona	Crown
+
+#: apps/mila/main/ml_shop.c
+Collar con cascabel	Collar with a bell
+
+#: apps/mila/main/ml_shop.c
+Collar con pescadito	Collar with a fish
+
+#: apps/mila/main/ml_shop.c
+Moño al cuello	Bow tie
+
+#: apps/mila/main/ml_shop.c
+Pañuelo	Scarf
+
+#: apps/mila/main/ml_shop.c
+Pañuelo a lunares	Polka-dot scarf
+
+#: apps/mila/main/ml_shop.c
+Collar de perlas	Pearl necklace
+
+#: apps/mila/main/ml_shop.c
+Ratoncito	Toy mouse
+
+#: apps/mila/main/ml_shop.c
+Ovillo	Yarn ball
+
+#: apps/mila/main/ml_shop.c
+Pelota con cascabel	Ball with a bell
+
+#: apps/mila/main/ml_shop.c
+Caña con pluma	Feather wand
+
+#: apps/mila/main/ml_shop.c
+Caja de cartón	Cardboard box
+
+#: apps/mila/main/ml_shop.c
+Plantita de catnip	Catnip plant
+
+#: apps/mila/main/ml_shop.c
+Túnel	Tunnel
+
+#: apps/mila/main/ml_shop.c
+Rascador	Scratching post
+
+#: apps/mila/main/ml_shop.c
+Hamaca de ventana	Window hammock
+
+#: apps/mila/main/ml_shop.c
+Pecera	Fish bowl
+
+#: apps/mila/main/ml_ui.c
+Mantené el dedo sobre Mila para ver todo el nivel.	Hold your finger on Mila to see the whole level.
+
+#: apps/mila/main/ml_ui.c
+Tocá una casilla y Mila camina sola hasta ahí.	Tap a cell and Mila walks there by herself.
+
+#: apps/mila/main/ml_ui.c
+El botón BOOT deshace el último paso.	The BOOT button undoes the last step.
+
+#: apps/mila/main/ml_ui.c
+Arrastrá el ratoncito y Mila lo va a perseguir.	Drag the toy mouse and Mila will chase it.
+
+#: apps/mila/main/ml_ui.c
+Terminar un mundo le regala algo a Mila.	Finishing a world brings Mila a present.
+
+#: apps/mila/main/ml_ui.c
+Cada día hay un regalito junto a la cucha.	Every day there is a little present by the bed.
+
+#: apps/mila/main/ml_ui.c
+Cargando...	Loading...
+
+#: apps/mila/main/ml_ui.c
+Seguir	Continue
+
+#: apps/mila/main/ml_ui.c
+Empezar de nuevo	Start again
+
+#: apps/mila/main/ml_ui.c
+Mapa	Map
+
+#: apps/mila/main/ml_ui.c
+Casita	Home
+
+#: apps/mila/main/ml_ui.c
+¡Nivel completo!	Level complete!
+
+#: apps/mila/main/ml_ui.c
+Siguiente	Next
+
+#: apps/mila/main/ml_ui.c
+Otra vez	Again
+
+#: apps/mila/main/ml_ui.c
+Movimientos: %d   (par %d)	Moves: %d   (par %d)
+
+#: apps/mila/main/ml_ui.c
++%d monedas	+%d coins
+
+#: apps/mila/main/ml_ui.c
+¡Perfecto!	Perfect!
+
+#: apps/mila/main/ml_ui.c
+Probá llegar al par	Try to reach par
+
+#: apps/mila/main/ml_ui.c
+¡Regalo: %s!	Gift: %s!
+
+#: apps/mila/main/ml_ui.c
+¡Ganaste la carrera!	You won the race!
+
+#: apps/mila/main/ml_ui.c
+Ganó tu amigo	Your friend won
+
+#: apps/mila/main/ml_ui.c
+Vos: %d movimientos   %s: %d	You: %d moves   %s: %d
+
+#: apps/mila/main/ml_ui.c
+En la casita	At home
+
+#: apps/mila/main/ml_ui.c
+Sacar	Take off
+
+#: apps/mila/main/ml_ui.c
+Ponérselo	Wear it
+
+#: apps/mila/main/ml_ui.c
+Premio por terminar %s	Prize for finishing %s
+
+#: apps/mila/main/ml_ui.c
+Bloqueado	Locked
+
+#: apps/mila/main/ml_ui.c
+Comprar  %d	Buy  %d
+
+#: apps/mila/main/ml_ui.c
+Te faltan monedas	Not enough coins
+
+#: apps/mila/main/ml_ui.c
+Gorros	Hats
+
+#: apps/mila/main/ml_ui.c
+Cuello	Neck
+
+#: apps/mila/main/ml_ui.c
+Juguetes	Toys
+
+#: apps/mila/main/ml_ui.c
+Niveles resueltos: %d\nMovimientos: %d\nCaricias: %d\nEstrellas: %d	Levels solved: %d\nMoves: %d\nPets: %d\nStars: %d
+
+#: apps/mila/main/ml_ui.c
+Efectos	Effects
+
+#: apps/mila/main/ml_ui.c
+Música	Music
+
+#: apps/mila/main/ml_ui.c
+Volver	Back
+
+#: apps/mila/main/ml_ui.c
+Con un amigo	With a friend
+
+#: apps/mila/main/ml_ui.c
+Visitar su casita	Visit their home
+
+#: apps/mila/main/ml_ui.c
+Carrera en un nivel	Race on a level
+
+#: apps/mila/main/ml_ui.c
+Cancelar	Cancel

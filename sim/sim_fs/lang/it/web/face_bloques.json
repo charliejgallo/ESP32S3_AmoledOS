@@ -1,0 +1,14 @@
+{
+ "titulo": "Blocchi",
+ "bajada": "L'ora fatta di blocchi di quattro quadrati. Quando scatta il minuto, le cifre che cambiano si sfaldano e cadono, e dall'alto scendono pezzi nuovi che ruotano e si incastrano fino a formare la nuova cifra. Tra un cambio e l'altro l'ora resta ferma. Un tocco sul quadrante ricostruisce tutta l'ora.",
+ "l_paleta": "I colori",
+ "l_velocidad": "Velocità di caduta",
+ "o_lenta": "Lenta",
+ "o_normal": "Normale",
+ "o_rapida": "Veloce",
+ "g_segundos": "I secondi, in una piccola fila di blocchi sotto (cambia una volta al secondo)",
+ "nota": "Un tocco sull'anteprima la ricostruisce, come un tocco sull'orologio.",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: "
+}

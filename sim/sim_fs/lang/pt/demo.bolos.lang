@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> pt
+# demo.bolos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Bolos).
+
+#: apps/bolos/main/bolos.c
+¡STRIKE!	STRIKE!
+
+#: apps/bolos/main/bolos.c
+¡SPARE!	SPARE!
+
+#: apps/bolos/main/bolos.c
+SPLIT	SPLIT
+
+#: apps/bolos/main/bolos.c
+CANALETA	CANALETA
+
+#: apps/bolos/main/bolos.c
+¡DOBLE!	DUPLO!
+
+#: apps/bolos/main/bolos.c
+¡PAVO!	PERU!
+
+#: apps/bolos/main/bolos.c
+¡JUEGO PERFECTO!	JOGO PERFEITO!
+
+#: apps/bolos/main/bolos.c
+NINGUNO	NENHUM
+
+#: apps/bolos/main/bolos.c
+Sostené la bola, hacé el envión y soltá	Segure a bola, balance e solte
+
+#: apps/bolos/main/bolos.c
+Atrás, adelante... ¡y soltá!	Para trás, para frente... e solte!
+
+#: apps/bolos/main/bolos.c
+¡Ya! Envión: atrás y adelante	Já! Balanço: para trás e para frente
+
+#: apps/bolos/main/bolos.c
+Arrastrá la bola hacia los pinos	Arraste a bola para os pinos
+
+#: apps/bolos/main/bolos.c
+Faltó envión	Faltou balanço
+
+#: apps/bolos/main/bolos.c
+Eso no fue un envión	Isso não foi um balanço
+
+#: apps/bolos/main/bolos.c
+No hubo envión	Não houve balanço
+
+#: apps/bolos/main/bolos.c
+En la muñeca: tocá la bola y lanzá	No pulso: toque na bola e lance
+
+#: apps/bolos/main/bolos.c
+km/h	km/h
+
+#: apps/bolos/main/bolos.c
+pinos	pinos
+
+#: apps/bolos/main/bolos.c
+pino	pino
+
+#: apps/bolos/main/bolos.c
+Azul	Azul
+
+#: apps/bolos/main/bolos.c
+Rubí	Rubi
+
+#: apps/bolos/main/bolos.c
+Esmeralda	Esmeralda
+
+#: apps/bolos/main/bolos.c
+Ónix	Ônix
+
+#: apps/bolos/main/bolos.c
+Lanzar	Lançar
+
+#: apps/bolos/main/bolos.c
+con el envión	com balanço
+
+#: apps/bolos/main/bolos.c
+con el dedo	com o dedo
+
+#: apps/bolos/main/bolos.c
+Bola	Bola
+
+#: apps/bolos/main/bolos.c
+Sonido	Som
+
+#: apps/bolos/main/bolos.c
+Sí	Sim
+
+#: apps/bolos/main/bolos.c
+No	Não
+
+#: apps/bolos/main/bolos.c
+Récord	Recorde
+
+#: apps/bolos/main/bolos.c
+Sin récord todavía	Sem recorde ainda
+
+#: apps/bolos/main/bolos.c
+Encerando la pista...	Encerando a pista...
+
+#: apps/bolos/main/bolos.c
+Jugar	Jogar
+
+#: apps/bolos/main/bolos.c
+Cómo se juega	Como jogar
+
+#: apps/bolos/main/bolos.c
+Apuntá con el dedo: abajo, dónde sale la bola; arriba, la marca en las flechas.\nEn la mano: sostené la bola con el pulgar, hacé el envión (atrás y adelante) y soltá abajo, como se suelta una bola.\nEn la muñeca: tocá la bola y hacé el envión; sale sola.\nGirá la muñeca al soltar y la bola dobla para ese lado. Un envión tranquilo alcanza.	Mire com o dedo: embaixo, de onde sai a bola; em cima, a marca nas setas.\nNa mão: segure a bola com o polegar, balance (para trás e para frente) e solte embaixo, como se solta uma bola.\nNo pulso: toque na bola e balance; ela sai sozinha.\nGire o pulso ao soltar e a bola curva para esse lado. Um balanço tranquilo basta.
+
+#: apps/bolos/main/bolos.c
+Volver	Voltar
+
+#: apps/bolos/main/bolos.c
+Pausa	Pausar
+
+#: apps/bolos/main/bolos.c
+Seguir	Retomar
+
+#: apps/bolos/main/bolos.c
+Empezar de nuevo	Recomeçar
+
+#: apps/bolos/main/bolos.c
+Salir	Sair
+
+#: apps/bolos/main/bolos.c
+Fin del juego	Fim de jogo
+
+#: apps/bolos/main/bolos.c
+Otra vez	De novo
+
+#: apps/bolos/main/bolos.c
+Menú	Menu
+
+#: apps/bolos/main/bolos.c
+¡Récord nuevo!	Novo recorde!
+
+#: apps/bolos/main/bolos.c
+No hay memoria para la pista	Sem memória para a pista
+
+#: apps/bolos/main/bolos.c
+Bolos	Boliche

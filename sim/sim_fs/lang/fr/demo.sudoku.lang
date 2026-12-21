@@ -1,0 +1,391 @@
+# amoledos-lang 1   es -> fr
+# demo.sudoku.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sudoku/main/sd_game.c
+Clásico	Classique
+
+#: apps/sudoku/main/sd_game.c
+6×6	6×6
+
+#: apps/sudoku/main/sd_game.c
+Diagonal	Diagonale
+
+#: apps/sudoku/main/sd_game.c
+Killer	Killer
+
+#: apps/sudoku/main/sd_game.c
+#: apps/sudoku/main/sd_ui.c
+Desafío del día	Défi du jour
+
+#: apps/sudoku/main/sd_game.c
+Fácil	Facile
+
+#: apps/sudoku/main/sd_game.c
+Medio	Moyen
+
+#: apps/sudoku/main/sd_game.c
+Difícil	Difficile
+
+#: apps/sudoku/main/sd_game.c
+Experto	Expert
+
+#: apps/sudoku/main/sd_game.c
+Maestro	Maître
+
+#: apps/sudoku/main/sd_game.c
+El tablero está lleno, pero hay errores	Grille pleine, mais avec des erreurs
+
+#: apps/sudoku/main/sd_game.c
+Última celda libre	Dernière case libre
+
+#: apps/sudoku/main/sd_game.c
+Único candidato	Candidat unique
+
+#: apps/sudoku/main/sd_game.c
+Único lugar	Place unique
+
+#: apps/sudoku/main/sd_game.c
+Combinaciones de la jaula	Combinaisons de la cage
+
+#: apps/sudoku/main/sd_game.c
+La regla del 45	La règle du 45
+
+#: apps/sudoku/main/sd_game.c
+Candidatos bloqueados	Candidats bloqués
+
+#: apps/sudoku/main/sd_game.c
+Par desnudo	Paire nue
+
+#: apps/sudoku/main/sd_game.c
+Par oculto	Paire cachée
+
+#: apps/sudoku/main/sd_game.c
+Trío desnudo	Triplet nu
+
+#: apps/sudoku/main/sd_game.c
+Trío oculto	Triplet caché
+
+#: apps/sudoku/main/sd_game.c
+X-Wing	X-Wing
+
+#: apps/sudoku/main/sd_game.c
+Cuarteto desnudo	Quadruplet nu
+
+#: apps/sudoku/main/sd_game.c
+Cuarteto oculto	Quadruplet caché
+
+#: apps/sudoku/main/sd_game.c
+Pez espada	Espadon
+
+#: apps/sudoku/main/sd_game.c
+Ala XY	XY-Wing
+
+#: apps/sudoku/main/sd_game.c
+Ala XYZ	XYZ-Wing
+
+#: apps/sudoku/main/sd_game.c
+Cadena corta	Chaîne courte
+
+#: apps/sudoku/main/sd_game.c
+Medusa	Méduse
+
+#: apps/sudoku/main/sd_game.c
+Cadena larga	Chaîne longue
+
+#: apps/sudoku/main/sd_game.c
+Pista	Indice
+
+#: apps/sudoku/main/sd_game.c
+Un error	Une erreur
+
+#: apps/sudoku/main/sd_game.c
+fila	ligne
+
+#: apps/sudoku/main/sd_game.c
+columna	colonne
+
+#: apps/sudoku/main/sd_game.c
+caja	région
+
+#: apps/sudoku/main/sd_game.c
+diagonal	diagonale
+
+#: apps/sudoku/main/sd_game.c
+ y 	 et 
+
+#: apps/sudoku/main/sd_game.c
+El %d de la celda marcada no va ahí. Aplicar lo borra.	Le %d de la case marquée ne va pas là. Appliquer l'efface.
+
+#: apps/sudoku/main/sd_game.c
+No hay un paso simple que explicar desde acá: la celda marcada es un %d.	Pas d'étape simple à expliquer d'ici : la case marquée est un %d.
+
+#: apps/sudoku/main/sd_game.c
+Es la única celda vacía de su %s: le falta el %d.	C'est la seule case vide de sa %s : il lui manque le %d.
+
+#: apps/sudoku/main/sd_game.c
+En esta celda sólo puede ir el %d: los demás números ya están en su fila, su columna o su caja.	Seul le %d va dans cette case : les autres chiffres sont déjà dans sa ligne, sa colonne ou sa région.
+
+#: apps/sudoku/main/sd_game.c
+En esta %s el %d sólo puede ir acá.	Dans cette %s, le %d ne peut aller qu'ici.
+
+#: apps/sudoku/main/sd_game.c
+Esta jaula suma %d: con lo que ya hay alrededor sólo le entran el %s. Lo demás sale.	Cette cage fait %d : avec ce qui est déjà autour, seuls %s y entrent. Le reste sort.
+
+#: apps/sudoku/main/sd_game.c
+Toda %s suma 45. Las jaulas que caen enteras adentro dejan %d para la celda marcada: es un %d.	Toute %s fait 45. Les cages entièrement dedans laissent %d pour la case marquée : c'est un %d.
+
+#: apps/sudoku/main/sd_game.c
+Toda %s suma 45. Las jaulas que caen enteras adentro dejan %d para las celdas marcadas: sólo les entran el %s.	Toute %s fait 45. Les cages entièrement dedans laissent %d pour les cases marquées : seuls %s y entrent.
+
+#: apps/sudoku/main/sd_game.c
+En esta caja el %s sólo puede ir sobre una %s: sale del resto de esa %s.	Dans cette région, le %s ne peut aller que sur une %s : il sort du reste de cette %s.
+
+#: apps/sudoku/main/sd_game.c
+En esta %s el %s sólo puede ir dentro de una caja: sale del resto de esa caja.	Dans cette %s, le %s ne peut aller que dans une région : il sort du reste de cette région.
+
+#: apps/sudoku/main/sd_game.c
+Las celdas marcadas sólo pueden ser %s, entre todas: esos números salen del resto de la %s.	Les cases marquées ne peuvent être que %s, à elles toutes : ces chiffres sortent du reste de la %s.
+
+#: apps/sudoku/main/sd_game.c
+En esta %s el %s sólo pueden ir en las celdas marcadas: ahí sale todo lo demás.	Dans cette %s, les %s ne peuvent aller que dans les cases marquées : tout le reste en sort.
+
+#: apps/sudoku/main/sd_game.c
+En %d filas el %s sólo puede ir en las mismas %d columnas: sale del resto de esas columnas.	Dans %d lignes, le %s ne peut aller que dans les mêmes %d colonnes : il sort du reste de ces colonnes.
+
+#: apps/sudoku/main/sd_game.c
+En %d columnas el %s sólo puede ir en las mismas %d filas: sale del resto de esas filas.	Dans %d colonnes, le %s ne peut aller que dans les mêmes %d lignes : il sort du reste de ces lignes.
+
+#: apps/sudoku/main/sd_game.c
+La celda del medio tiene dos opciones y cada una obliga a una punta a ser %d. Una de las dos puntas lo es: el %d sale de las celdas que ven a las dos.	La case du milieu a deux options et chacune force un bout à être %d. L'un des deux bouts l'est : le %d sort des cases qui voient les deux.
+
+#: apps/sudoku/main/sd_game.c
+Entre la celda del medio y sus dos puntas, alguna es %d: el %d sale de las celdas que ven a las tres.	Entre la case du milieu et ses deux bouts, l'une est %d : le %d sort des cases qui voient les trois.
+
+#: apps/sudoku/main/sd_game.c
+Si la celda marcada no fuera %d, siguiendo la cadena terminaría siéndolo: es un %d.	Si la case marquée n'était pas %d, en suivant la chaîne elle finirait par l'être : c'est un %d.
+
+#: apps/sudoku/main/sd_game.c
+Seguí la cadena: en cada línea llena, uno de los dos es cierto; en cada punteada, no pueden serlo los dos. Una de las dos puntas es cierta, así que lo tachado sale.	Suis la chaîne : sur chaque ligne pleine, l'un des deux est vrai ; sur chaque pointillée, les deux ne peuvent pas l'être. L'un des deux bouts est vrai, donc ce qui est barré sort.
+
+#: apps/sudoku/main/sd_game.c
+Jaulas chicas y únicos	Petites cages et singletons
+
+#: apps/sudoku/main/sd_game.c
+Jaulas medianas, pares	Cages moyennes, paires
+
+#: apps/sudoku/main/sd_game.c
+Jaulas grandes, todo	Grandes cages, tout
+
+#: apps/sudoku/main/sd_game.c
+Únicos	Singletons
+
+#: apps/sudoku/main/sd_game.c
+Bloqueos y pares	Candidats bloqués et paires
+
+#: apps/sudoku/main/sd_game.c
+Tríos, X-Wing, alas	Triplets, X-Wing, ailes
+
+#: apps/sudoku/main/sd_game.c
+Cuartetos, cadenas cortas	Quadruplets, chaînes courtes
+
+#: apps/sudoku/main/sd_game.c
+Cadenas largas	Chaînes longues
+
+#: apps/sudoku/main/sd_ui.c
+Noche	Nuit
+
+#: apps/sudoku/main/sd_ui.c
+Papel	Papier
+
+#: apps/sudoku/main/sd_ui.c
+Océano	Océan
+
+#: apps/sudoku/main/sd_ui.c
+Bosque	Forêt
+
+#: apps/sudoku/main/sd_ui.c
+Madera	Bois
+
+#: apps/sudoku/main/sd_ui.c
+Neón	Néon
+
+#: apps/sudoku/main/sd_ui.c
+Domingo	Dimanche
+
+#: apps/sudoku/main/sd_ui.c
+Lunes	Lundi
+
+#: apps/sudoku/main/sd_ui.c
+Martes	Mardi
+
+#: apps/sudoku/main/sd_ui.c
+Miércoles	Mercredi
+
+#: apps/sudoku/main/sd_ui.c
+Jueves	Jeudi
+
+#: apps/sudoku/main/sd_ui.c
+Viernes	Vendredi
+
+#: apps/sudoku/main/sd_ui.c
+Sábado	Samedi
+
+#: apps/sudoku/main/sd_ui.c
+Sudoku	Sudoku
+
+#: apps/sudoku/main/sd_ui.c
+Continuar	Continuer
+
+#: apps/sudoku/main/sd_ui.c
+racha %u	série %u
+
+#: apps/sudoku/main/sd_ui.c
+Espera a que el reloj tenga hora	En attente de l'heure de la montre
+
+#: apps/sudoku/main/sd_ui.c
+9×9, cinco niveles	9×9, cinq niveaux
+
+#: apps/sudoku/main/sd_ui.c
+Para empezar	Pour commencer
+
+#: apps/sudoku/main/sd_ui.c
+Sin repetir en las diagonales	Sans répétition sur les diagonales
+
+#: apps/sudoku/main/sd_ui.c
+Jaulas que suman	Cages à somme
+
+#: apps/sudoku/main/sd_ui.c
+Temas	Thèmes
+
+#: apps/sudoku/main/sd_ui.c
+Ajustes	Réglages
+
+#: apps/sudoku/main/sd_ui.c
+Armando el tablero	Préparation de la grille
+
+#: apps/sudoku/main/sd_ui.c
+El próximo ya va a estar listo	Le prochain sera bientôt prêt
+
+#: apps/sudoku/main/sd_ui.c
+Cancelar	Annuler
+
+#: apps/sudoku/main/sd_ui.c
+%s · %s · 1 error	%s · %s · 1 erreur
+
+#: apps/sudoku/main/sd_ui.c
+%s · %s · %u errores	%s · %s · %u erreurs
+
+#: apps/sudoku/main/sd_ui.c
+Sin memoria	Mémoire pleine
+
+#: apps/sudoku/main/sd_ui.c
+Pausa	Pause
+
+#: apps/sudoku/main/sd_ui.c
+Seguir	Reprendre
+
+#: apps/sudoku/main/sd_ui.c
+Notas automáticas	Notes automatiques
+
+#: apps/sudoku/main/sd_ui.c
+Rehacer	Rétablir
+
+#: apps/sudoku/main/sd_ui.c
+Empezar de nuevo	Recommencer
+
+#: apps/sudoku/main/sd_ui.c
+Salir al menú	Retour au menu
+
+#: apps/sudoku/main/sd_ui.c
+No hay nada que sugerir	Rien à suggérer
+
+#: apps/sudoku/main/sd_ui.c
+Aplicar	Appliquer
+
+#: apps/sudoku/main/sd_ui.c
+Cerrar	Fermer
+
+#: apps/sudoku/main/sd_ui.c
+¡Resuelto!	Résolu !
+
+#: apps/sudoku/main/sd_ui.c
+%s · récord	%s · record
+
+#: apps/sudoku/main/sd_ui.c
+Tablero	Grille
+
+#: apps/sudoku/main/sd_ui.c
+Sin pistas	Sans indice
+
+#: apps/sudoku/main/sd_ui.c
+Sin errores	Sans erreur
+
+#: apps/sudoku/main/sd_ui.c
+A tiempo	À temps
+
+#: apps/sudoku/main/sd_ui.c
+Sin ayudas	Sans aide
+
+#: apps/sudoku/main/sd_ui.c
+Racha	Série
+
+#: apps/sudoku/main/sd_ui.c
+Monedas	Pièces
+
+#: apps/sudoku/main/sd_ui.c
+Otro	Autre
+
+#: apps/sudoku/main/sd_ui.c
+Menú	Menu
+
+#: apps/sudoku/main/sd_ui.c
+En uso	Actif
+
+#: apps/sudoku/main/sd_ui.c
+Usar	Utiliser
+
+#: apps/sudoku/main/sd_ui.c
+¿Comprar?	Acheter ?
+
+#: apps/sudoku/main/sd_ui.c
+Marcar errores	Marquer les erreurs
+
+#: apps/sudoku/main/sd_ui.c
+Resaltar vecinas	Surligner les voisines
+
+#: apps/sudoku/main/sd_ui.c
+Limpiar notas	Effacer les notes
+
+#: apps/sudoku/main/sd_ui.c
+Pantalla encendida	Écran toujours allumé
+
+#: apps/sudoku/main/sd_ui.c
+Sin marcarlos se gana más	Sans les marquer, on gagne plus
+
+#: apps/sudoku/main/sd_ui.c
+Fila, columna y caja	Ligne, colonne et région
+
+#: apps/sudoku/main/sd_ui.c
+Lo puesto sale de las notas	Un chiffre posé sort des notes
+
+#: apps/sudoku/main/sd_ui.c
+Gasta más batería	Consomme plus de batterie
+
+#: apps/sudoku/main/sd_ui.c
+Sí	Oui
+
+#: apps/sudoku/main/sd_ui.c
+No	Non
+
+#: apps/sudoku/main/sd_ui.c
+Días seguidos ganando: %u (récord %u)\nMonedas ganadas: %u	Jours d'affilée avec une victoire : %u (record %u)\nPièces gagnées : %u
+
+#: apps/sudoku/main/sd_ui.c
+Ya está resuelto. Mañana hay otro.	Déjà résolu. Un autre demain.
+
+#: apps/sudoku/main/sd_ui.c
+Faltan %u monedas	Il manque %u pièces

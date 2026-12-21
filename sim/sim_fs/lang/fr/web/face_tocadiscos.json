@@ -1,0 +1,21 @@
+{
+ "titulo": "Platine vinyle",
+ "bajada": "Une platine vue d'en haut. Le disque tourne lentement, l'heure et la date sont sur l'étiquette et le bras marque les minutes : il va du bord du disque vers le centre au fil de l'heure et revient quand la suivante commence. Si la musique de la montre joue, l'étiquette montre le morceau, le bras le suit et un toucher sur l'étiquette le met en pause. Fais glisser un doigt sur le disque pour scratcher.",
+ "pie": "Son aspect, à la moitié de sa taille.",
+ "l_vinilo": "Le disque",
+ "v_negro": "Noir",
+ "v_rojo": "Rouge translucide",
+ "v_picture": "Picture disc",
+ "l_plato": "La platine",
+ "p_madera": "Noyer",
+ "p_aluminio": "Aluminium",
+ "p_negro": "Noir mat",
+ "l_brazo": "Avec de la musique, le bras",
+ "o_cancion": "suit le morceau",
+ "o_minutos": "continue de marquer les minutes",
+ "l_sonido": "Son du scratch",
+ "nota": "Le disque tourne à 10 tours par minute avec de la musique et s'arrête en pause ; sans musique, il tourne à 4 pendant 20 s après l'allumage de l'écran ou un toucher, puis s'arrête : une platine sans musique ne tourne pas. La montre le dessine 8 fois par seconde, et seulement ce qui change. Le scratch sort du haut-parleur quand aucun morceau ne joue ni n'est en pause : ce que le sillon a sous le diamant, à la vitesse de ton doigt, à l'envers aussi. Avec l'aluminium, l'écran allume beaucoup plus de pixels et consomme plus de batterie. Atténué, il reste les bords du disque, le bras et l'heure, en gris.",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : "
+}

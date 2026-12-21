@@ -1,0 +1,14 @@
+{
+ "titulo": "Blocos",
+ "bajada": "A hora feita de blocos de quatro quadrados. Quando o minuto vira, os dígitos que mudam se desmancham e caem, e peças novas descem de cima, giram e se encaixam até formar o novo dígito. Entre uma mudança e outra, a hora fica parada. Um toque no mostrador monta a hora inteira de novo.",
+ "l_paleta": "As cores",
+ "l_velocidad": "Velocidade da queda",
+ "o_lenta": "Lenta",
+ "o_normal": "Normal",
+ "o_rapida": "Rápida",
+ "g_segundos": "Os segundos, numa fileira de blocos embaixo (muda uma vez por segundo)",
+ "nota": "Um toque na prévia monta tudo de novo, como um toque no relógio.",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: "
+}

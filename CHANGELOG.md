@@ -39,6 +39,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
   (`components/aos_hal/aos_h264_hot.c`, `tools/gen_h264_hot.py`); with no
   room for it, the video is decoded from flash, slower, instead of failing.
   Free at rest: 139 KB, from 118.
+- **The translations are in the repository** (`sim/sim_fs/lang`: English,
+  German, French, Italian and Portuguese). They were only on one computer.
 - **Languages and voices in the Store**: a new *System* category with
   French, Italian and Portuguese, each whole in one download (the system,
   every app and watchface, the portal), and the five voices, from

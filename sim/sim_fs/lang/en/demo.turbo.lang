@@ -1,0 +1,207 @@
+# amoledos-lang 1   es -> en
+# demo.turbo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/turbo/main/tb_link.c
+Esperando a	Waiting for
+
+#: apps/turbo/main/tb_link.c
+El tramo lo elige el reloj anfitrión.	The host watch picks the stage.
+
+#: apps/turbo/main/tb_link.c
+El enlace no arrancó	The link did not start
+
+#: apps/turbo/main/tb_link.c
+El otro reloj tiene otra versión de Turbo.	The other watch has another version of Turbo.
+
+#: apps/turbo/main/tb_link.c
+Actualizá los dos para correr juntos.	Update both to race together.
+
+#: apps/turbo/main/tb_link.c
+%s salió de la carrera	%s left the race
+
+#: apps/turbo/main/tb_link.c
+Sin señal de %s	No signal from %s
+
+#: apps/turbo/main/turbo.c
+TIEMPO	TIME
+
+#: apps/turbo/main/turbo.c
+km/h	km/h
+
+#: apps/turbo/main/turbo.c
+PUNTO DE CONTROL	CHECKPOINT
+
+#: apps/turbo/main/turbo.c
+¡TIEMPO EXTRA!	EXTENDED TIME!
+
+#: apps/turbo/main/turbo.c
+¡YA!	GO!
+
+#: apps/turbo/main/turbo.c
+¡LLEGADA!	FINISH!
+
+#: apps/turbo/main/turbo.c
+SIN TIEMPO	TIME UP
+
+#: apps/turbo/main/turbo.c
+¡APURATE!	HURRY UP!
+
+#: apps/turbo/main/turbo.c
+Cargando	Loading
+
+#: apps/turbo/main/turbo.c
+Tiempo	Time
+
+#: apps/turbo/main/turbo.c
+Recorrido	Covered
+
+#: apps/turbo/main/turbo.c
+Récord	Record
+
+#: apps/turbo/main/turbo.c
+  ¡nuevo!	  new!
+
+#: apps/turbo/main/turbo.c
+Punta	Top
+
+#: apps/turbo/main/turbo.c
+choques	crashes
+
+#: apps/turbo/main/turbo.c
+Gira	Tour
+
+#: apps/turbo/main/turbo.c
+¡Gira completa!	Tour complete!
+
+#: apps/turbo/main/turbo.c
+todavía corre...	still racing...
+
+#: apps/turbo/main/turbo.c
+¡Ganaste!	You win!
+
+#: apps/turbo/main/turbo.c
+Ganó el otro reloj	The other watch won
+
+#: apps/turbo/main/turbo.c
+monedas	coins
+
+#: apps/turbo/main/turbo.c
+Siguiente	Next
+
+#: apps/turbo/main/turbo.c
+Menú	Menu
+
+#: apps/turbo/main/turbo.c
+Contra	Against
+
+#: apps/turbo/main/turbo.c
+carreras contra el reloj	races against the clock
+
+#: apps/turbo/main/turbo.c
+Gira completa	Full tour
+
+#: apps/turbo/main/turbo.c
+Contrarreloj	Time trial
+
+#: apps/turbo/main/turbo.c
+Garage	Garage
+
+#: apps/turbo/main/turbo.c
+Ajustes	Settings
+
+#: apps/turbo/main/turbo.c
+Se abre con una gira	Opens with a tour
+
+#: apps/turbo/main/turbo.c
+Terminá	Finish
+
+#: apps/turbo/main/turbo.c
+Elegí el tramo	Pick the stage
+
+#: apps/turbo/main/turbo.c
+récord	record
+
+#: apps/turbo/main/turbo.c
+Comprar	Buy
+
+#: apps/turbo/main/turbo.c
+Tu auto	Your car
+
+#: apps/turbo/main/turbo.c
+Elegir	Choose
+
+#: apps/turbo/main/turbo.c
+No alcanzan las monedas	Not enough coins
+
+#: apps/turbo/main/turbo.c
+Velocidad	Speed
+
+#: apps/turbo/main/turbo.c
+Aceleración	Acceleration
+
+#: apps/turbo/main/turbo.c
+Agarre	Grip
+
+#: apps/turbo/main/turbo.c
+Todo terreno	Off-road
+
+#: apps/turbo/main/turbo.c
+Dificultad	Difficulty
+
+#: apps/turbo/main/turbo.c
+Fácil	Easy
+
+#: apps/turbo/main/turbo.c
+Normal	Normal
+
+#: apps/turbo/main/turbo.c
+Difícil	Hard
+
+#: apps/turbo/main/turbo.c
+Volante (inclinar el reloj)	Steering (tilt the watch)
+
+#: apps/turbo/main/turbo.c
+Suave	Gentle
+
+#: apps/turbo/main/turbo.c
+Medio	Medium
+
+#: apps/turbo/main/turbo.c
+Rápido	Quick
+
+#: apps/turbo/main/turbo.c
+Sonido	Sound
+
+#: apps/turbo/main/turbo.c
+El volante se centra solo en la cuenta regresiva: sostené el reloj como vas a manejar.	Steering centres itself during the countdown: hold the watch the way you will drive.
+
+#: apps/turbo/main/turbo.c
+Otra vez	Again
+
+#: apps/turbo/main/turbo.c
+Pausa	Pause
+
+#: apps/turbo/main/turbo.c
+Seguir	Resume
+
+#: apps/turbo/main/turbo.c
+Reiniciar	Restart
+
+#: apps/turbo/main/turbo.c
+Salir al menú	Back to menu
+
+#: apps/turbo/main/turbo.c
+Contra el otro reloj	Against the other watch
+
+#: apps/turbo/main/turbo.c
+Cancelar	Cancel
+
+#: apps/turbo/main/turbo.c
+Cargando...	Loading...
+
+#: apps/turbo/main/turbo.c
+No hay memoria para el tramo	Not enough memory for the stage

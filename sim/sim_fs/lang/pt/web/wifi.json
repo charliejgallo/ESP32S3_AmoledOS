@@ -1,0 +1,15 @@
+{
+ "titulo": "Conectar a uma rede",
+ "bajada": "Escolha sua rede Wi-Fi e digite a senha. O relógio se reconecta sozinho.",
+ "btn_buscar": "Buscar redes",
+ "btn_buscar_ando": "Buscando...",
+ "btn_buscar_otra": "Buscar de novo",
+ "lbl_clave_de": "Senha de",
+ "btn_guardar": "Salvar e conectar",
+ "ph_clave": "Senha da rede",
+ "ph_abierta": "Rede aberta, sem senha",
+ "sin_redes": "Nenhuma rede apareceu. Tente de novo.",
+ "fallo": "Não foi possível buscar: ",
+ "ok": "Rede salva. O relógio está se conectando a <b>%s</b>.<br><br>Se você estava usando a rede de configuração, ela se desliga sozinha: volte ao seu Wi-Fi de sempre e veja na tela do relógio o endereço que ele recebeu.",
+ "ok_corte": "Rede enviada. O relógio está se reconectando e esta rede caiu."
+}

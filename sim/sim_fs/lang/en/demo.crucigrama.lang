@@ -1,0 +1,189 @@
+# amoledos-lang 1   es -> en
+# demo.crucigrama.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/crucigrama/main/cr_ui.c
+Español	Spanish
+
+#: apps/crucigrama/main/cr_ui.c
+Inglés	English
+
+#: apps/crucigrama/main/cr_ui.c
+Alemán	German
+
+#: apps/crucigrama/main/cr_ui.c
+Enero	January
+
+#: apps/crucigrama/main/cr_ui.c
+Febrero	February
+
+#: apps/crucigrama/main/cr_ui.c
+Marzo	March
+
+#: apps/crucigrama/main/cr_ui.c
+Abril	April
+
+#: apps/crucigrama/main/cr_ui.c
+Mayo	May
+
+#: apps/crucigrama/main/cr_ui.c
+Junio	June
+
+#: apps/crucigrama/main/cr_ui.c
+Julio	July
+
+#: apps/crucigrama/main/cr_ui.c
+Agosto	August
+
+#: apps/crucigrama/main/cr_ui.c
+Septiembre	September
+
+#: apps/crucigrama/main/cr_ui.c
+Octubre	October
+
+#: apps/crucigrama/main/cr_ui.c
+Noviembre	November
+
+#: apps/crucigrama/main/cr_ui.c
+Diciembre	December
+
+#: apps/crucigrama/main/cr_ui.c
+Domingo	Sunday
+
+#: apps/crucigrama/main/cr_ui.c
+Lunes	Monday
+
+#: apps/crucigrama/main/cr_ui.c
+Martes	Tuesday
+
+#: apps/crucigrama/main/cr_ui.c
+Miércoles	Wednesday
+
+#: apps/crucigrama/main/cr_ui.c
+Jueves	Thursday
+
+#: apps/crucigrama/main/cr_ui.c
+Viernes	Friday
+
+#: apps/crucigrama/main/cr_ui.c
+Sábado	Saturday
+
+#: apps/crucigrama/main/cr_ui.c
+%s %d de %s	%s %d %s
+
+#: apps/crucigrama/main/cr_ui.c
+Vertical	Down
+
+#: apps/crucigrama/main/cr_ui.c
+Horizontal	Across
+
+#: apps/crucigrama/main/cr_ui.c
+En %s, con ayuda	In %s, with help
+
+#: apps/crucigrama/main/cr_ui.c
+En %s, sin ayuda	In %s, no help
+
+#: apps/crucigrama/main/cr_ui.c
+Racha: 1 día	Streak: 1 day
+
+#: apps/crucigrama/main/cr_ui.c
+Racha: %d días	Streak: %d days
+
+#: apps/crucigrama/main/cr_ui.c
+Crucigrama de otro día: no cuenta para la racha	Another day's puzzle: not part of the streak
+
+#: apps/crucigrama/main/cr_ui.c
+La grilla está llena, pero algo no cuadra	The grid is full, but something is off
+
+#: apps/crucigrama/main/cr_ui.c
+Todo lo escrito está bien	Everything so far is right
+
+#: apps/crucigrama/main/cr_ui.c
+Una letra no va: está en rojo	One letter is wrong: it is in red
+
+#: apps/crucigrama/main/cr_ui.c
+%d letras no van: están en rojo	%d letters are wrong: they are in red
+
+#: apps/crucigrama/main/cr_ui.c
+Revelar la letra	Reveal the letter
+
+#: apps/crucigrama/main/cr_ui.c
+Revelar la palabra	Reveal the word
+
+#: apps/crucigrama/main/cr_ui.c
+Revisar la grilla	Check the grid
+
+#: apps/crucigrama/main/cr_ui.c
+Seguir sin ayuda	Go on without help
+
+#: apps/crucigrama/main/cr_ui.c
+¡Resuelto!	Solved!
+
+#: apps/crucigrama/main/cr_ui.c
+Menú	Menu
+
+#: apps/crucigrama/main/cr_ui.c
+Anteriores	Past days
+
+#: apps/crucigrama/main/cr_ui.c
+L	M
+
+#: apps/crucigrama/main/cr_ui.c
+M	T
+
+#: apps/crucigrama/main/cr_ui.c
+X	W
+
+#: apps/crucigrama/main/cr_ui.c
+J	T
+
+#: apps/crucigrama/main/cr_ui.c
+V	F
+
+#: apps/crucigrama/main/cr_ui.c
+S	S
+
+#: apps/crucigrama/main/cr_ui.c
+D	S
+
+#: apps/crucigrama/main/cr_ui.c
+Verde: resuelto. Amarillo: con ayuda.\nNaranja: empezado. Azul: hoy.	Green: solved. Yellow: with help.\nOrange: started. Blue: today.
+
+#: apps/crucigrama/main/cr_ui.c
+%s (el del reloj)	%s (the watch's)
+
+#: apps/crucigrama/main/cr_ui.c
+Falta crucigrama.pak en la tarjeta	crucigrama.pak is missing from the card
+
+#: apps/crucigrama/main/cr_ui.c
+Se baja con la app desde la Tienda del portal	It comes with the app from the portal's Store
+
+#: apps/crucigrama/main/cr_ui.c
+Resuelto en %s	Solved in %s
+
+#: apps/crucigrama/main/cr_ui.c
+Empezado, %s	Started, %s
+
+#: apps/crucigrama/main/cr_ui.c
+Sin empezar	Not started
+
+#: apps/crucigrama/main/cr_ui.c
+Racha: %d · mejor: %d\nResueltos: %d · sin ayuda: %d	Streak: %d · best: %d\nSolved: %d · without help: %d
+
+#: apps/crucigrama/main/cr_ui.c
+%d crucigramas, uno por día	%d puzzles, one a day
+
+#: apps/crucigrama/main/cr_ui.c
+Crucigrama	Crossword
+
+#: apps/crucigrama/main/cr_ui.c
+El crucigrama de hoy	Today's crossword
+
+#: apps/crucigrama/main/cr_ui.c
+Días anteriores	Past days
+
+#: apps/crucigrama/main/cr_ui.c
+Idioma de los crucigramas	Language of the puzzles

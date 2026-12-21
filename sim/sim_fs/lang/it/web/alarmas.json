@@ -1,0 +1,18 @@
+{
+ "titulo": "Sveglie",
+ "bajada": "Le stesse sei dell'app Sveglie dell'orologio. Suonano a quell'ora nei giorni segnati finché sono attive; una modifica si salva quando rilasci il controllo, e l'app si ridisegna se è aperta.",
+ "ninguna": "Nessuna sveglia. Aggiungine una.",
+ "b_agregar": "Aggiungi sveglia",
+ "lleno": "Sono in uso tutte e sei. Eliminane una per aggiungerne un'altra.",
+ "nota": "Una sveglia suona 20 bip dall'altoparlante e accende lo schermo, qualunque app sia aperta. Senza nessun giorno segnato non si può salvare: una sveglia che non suona mai è un errore.",
+ "alarma": "Sveglia %n",
+ "borrar": "elimina",
+ "guardado": "salvato",
+ "fallo": "non riuscito: ",
+ "dias": "L,M,M,G,V,S,D",
+ "todos": "tutti i giorni",
+ "laborables": "giorni feriali",
+ "finde": "weekend",
+ "confirmar": "Eliminare la sveglia delle %s?",
+ "sin_conexion": "nessuna connessione con l'orologio"
+}

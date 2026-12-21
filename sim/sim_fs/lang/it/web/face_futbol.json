@@ -1,0 +1,21 @@
+{
+ "titulo": "Calcio",
+ "bajada": "Il campo visto dall'alto, con l'ora sul tabellone dello stadio: le ore sono i gol della squadra di casa e i minuti quelli degli ospiti. Un tocco allontana il pallone dal dito (più è vicino, più forte), inclinare l'orologio lo fa rotolare, e quando entra in porta il tabellone lo grida.",
+ "l_local": "La squadra di casa (attacca verso l'alto)",
+ "l_visita": "Gli ospiti",
+ "l_cancha": "Il campo",
+ "o_dia": "Di giorno",
+ "o_noche": "Di notte, sotto i riflettori",
+ "d_liso": "Tinta unita",
+ "d_rayas": "Righe",
+ "d_franja": "Una fascia orizzontale",
+ "d_banda": "Una banda diagonale",
+ "d_mitades": "Metà",
+ "g_arquero": "Portieri: uno per porta, che va da un palo all'altro mentre il pallone è in gioco",
+ "g_sonido": "Suono: il tiro, il palo e il pubblico al gol",
+ "g_relator": "Telecronista: l'orologio grida il gol con la sua voce",
+ "nota_relator": "Il telecronista ha bisogno di una voce sulla microSD (/tts, dalla v0.25.0); senza, non dice niente.",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: "
+}

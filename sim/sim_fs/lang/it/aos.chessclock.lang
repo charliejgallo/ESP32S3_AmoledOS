@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> it
+# aos.chessclock.lang
+
+Bala	Bullet
+Blitz	Blitz
+Rápida	Rapida
+Clásica	Classica
+Con retardo	Con ritardo
+Bronstein	Bronstein
+Juego de mesa	Gioco da tavolo
+Reloj de arena	Clessidra
+Incremento	Incremento
+Retardo	Ritardo
+Por turno	Per turno
+Después de cada jugada se suma el extra.	Dopo ogni mossa si aggiunge l'extra.
+Se devuelve lo que tomó la jugada, hasta el extra.	Torna il tempo della mossa, fino all'extra.
+El reloj espera el extra antes de descontar.	L'orologio aspetta l'extra prima di scalare.
+Cada turno tiene su tiempo; si se acaba, pasa al otro.	Ogni turno ha il suo tempo; quando finisce, tocca all'altro.
+Lo que gasta uno se lo suma al otro.	Quel che uno spende, l'altro lo guadagna.
+Mío %d	Mio %d
+%d s	%d s
+%d min	%d min
+Sin incremento	Senza incremento
+Tocá y empieza el otro	Tocca e parte l'altro
+Pausa	In pausa
+Sin tiempo	Tempo esaurito
+Ganás por tiempo	Vinci per tempo
+Se acabó el turno	Turno finito
+Jugadas: %d	Mosse: %d
+Mantené apretado para pausar	Tieni premuto per la pausa
+Sonido: sí	Suono: sì
+Sonido: no	Suono: no
+Se acabó el tiempo	Tempo scaduto
+Seguir	Riprendi
+Revancha	Rivincita
+Reiniciar	Ricomincia
+Ritmos	Cadenze
+Reloj de ajedrez	Orologio scacchi
+Tus ritmos	Le tue
+Para elegir	Pronte all'uso
+Tiempo por turno	Tempo per turno
+Tiempo de cada uno	Tempo per giocatore
+Extra por jugada	Extra per mossa
+Modo	Modo
+Usar	Usa

@@ -1,0 +1,78 @@
+# amoledos-lang 1   es -> en
+# demo.topos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/topos/main/topos.c
+Clásico	Classic
+
+#: apps/topos/main/topos.c
+Supervivencia	Survival
+
+#: apps/topos/main/topos.c
+Frenesí	Frenzy
+
+#: apps/topos/main/topos.c
+60 segundos	60 seconds
+
+#: apps/topos/main/topos.c
+Tres vidas	Three lives
+
+#: apps/topos/main/topos.c
+30 segundos a fondo	30 seconds flat out
+
+#: apps/topos/main/topos.c
+Sonido	Sound
+
+#: apps/topos/main/topos.c
+¡Ya!	Go!
+
+#: apps/topos/main/topos.c
+Nivel	Level
+
+#: apps/topos/main/topos.c
+¡Últimos 10 segundos!	Last 10 seconds!
+
+#: apps/topos/main/topos.c
+¡Tiempo!	Time's up!
+
+#: apps/topos/main/topos.c
+¡Sin vidas!	No lives left!
+
+#: apps/topos/main/topos.c
+¡Nuevo récord!	New best!
+
+#: apps/topos/main/topos.c
+¡Se acabó!	Game over!
+
+#: apps/topos/main/topos.c
+Golpes	Hits
+
+#: apps/topos/main/topos.c
+Mejor racha	Best streak
+
+#: apps/topos/main/topos.c
+Récord	Best
+
+#: apps/topos/main/topos.c
+Topos	Whack-a-Mole
+
+#: apps/topos/main/topos.c
+Tocá los topos; los de casco, dos veces. ¡Las bombas no!	Tap the moles; the ones in hard hats, twice. Not the bombs!
+
+#: apps/topos/main/topos.c
+Pausa	Paused
+
+#: apps/topos/main/topos.c
+Seguir	Resume
+
+#: apps/topos/main/topos.c
+Menú	Menu
+
+#: apps/topos/main/topos.c
+Salir	Exit
+
+#: apps/topos/main/topos.c
+Otra vez	Again

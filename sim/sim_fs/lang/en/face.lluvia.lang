@@ -1,0 +1,18 @@
+# amoledos-lang 1   es -> en
+# face.lluvia.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_lluvia/main/face_lluvia.c
+Verde	Green
+
+#: faces/face_lluvia/main/face_lluvia.c
+Ámbar	Amber
+
+#: faces/face_lluvia/main/face_lluvia.c
+Cian	Cyan
+
+#: faces/face_lluvia/main/face_lluvia.c
+Lluvia	Rain

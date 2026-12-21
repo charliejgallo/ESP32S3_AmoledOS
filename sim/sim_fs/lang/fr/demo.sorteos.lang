@@ -1,0 +1,72 @@
+# amoledos-lang 1   es -> fr
+# demo.sorteos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sorteos/main/sorteos.c
+CARA	FACE
+
+#: apps/sorteos/main/sorteos.c
+CECA	PILE
+
+#: apps/sorteos/main/sorteos.c
+Todavía no hay listas.	Pas encore de listes.
+
+#: apps/sorteos/main/sorteos.c
+Armalas desde el portal:	Crée-les dans le portail :
+
+#: apps/sorteos/main/sorteos.c
+Lista	Liste
+
+#: apps/sorteos/main/sorteos.c
+quedan %d de %d	reste %d sur %d
+
+#: apps/sorteos/main/sorteos.c
+%d nombre	%d nom
+
+#: apps/sorteos/main/sorteos.c
+%d nombres	%d noms
+
+#: apps/sorteos/main/sorteos.c
+Sin repetir: sí	Sans répétition : oui
+
+#: apps/sorteos/main/sorteos.c
+Sin repetir: no	Sans répétition : non
+
+#: apps/sorteos/main/sorteos.c
+Otra vuelta: vuelven todos	Nouveau tour : tout le monde revient
+
+#: apps/sorteos/main/sorteos.c
+o sacudí el reloj	ou secoue la montre
+
+#: apps/sorteos/main/sorteos.c
+Cara %d  ·  Ceca %d	Face %d  ·  Pile %d
+
+#: apps/sorteos/main/sorteos.c
+Salió el %d	C'est le %d
+
+#: apps/sorteos/main/sorteos.c
+antes:	avant :
+
+#: apps/sorteos/main/sorteos.c
+¡Salieron todos!	Tout le monde est sorti !
+
+#: apps/sorteos/main/sorteos.c
+LANZAR	LANCER
+
+#: apps/sorteos/main/sorteos.c
+GIRAR	TOURNER
+
+#: apps/sorteos/main/sorteos.c
+SACAR	TIRER
+
+#: apps/sorteos/main/sorteos.c
+Moneda	Pièce
+
+#: apps/sorteos/main/sorteos.c
+Ruleta	Roue
+
+#: apps/sorteos/main/sorteos.c
+Nombres	Noms

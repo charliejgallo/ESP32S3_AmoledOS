@@ -1,0 +1,69 @@
+# amoledos-lang 1   es -> pt
+# demo.gemas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/gemas/main/gemas.c
+FACIL	FACIL
+
+#: apps/gemas/main/gemas.c
+NORMAL	NORMAL
+
+#: apps/gemas/main/gemas.c
+DIFICIL	DIFICIL
+
+#: apps/gemas/main/gemas.c
+SIN JUGADAS	SEM JOGADAS
+
+#: apps/gemas/main/gemas.c
+SE ACABO EL TIEMPO	ACABOU O TEMPO
+
+#: apps/gemas/main/gemas.c
+CONTRARRELOJ	CONTRA O TEMPO
+
+#: apps/gemas/main/gemas.c
+SIN APURO	SEM PRESSA
+
+#: apps/gemas/main/gemas.c
+SONIDO SI	SOM SIM
+
+#: apps/gemas/main/gemas.c
+SONIDO NO	SOM NAO
+
+#: apps/gemas/main/gemas.c
+MEJOR   %s	MELHOR   %s
+
+#: apps/gemas/main/gemas.c
+NIVEL %d   -   MEJOR %s	NIVEL %d   -   MELHOR %s
+
+#: apps/gemas/main/gemas.c
+NIVEL 1	NIVEL 1
+
+#: apps/gemas/main/gemas.c
+GEMAS	GEMAS
+
+#: apps/gemas/main/gemas.c
+ALINEA TRES O MAS	ALINHE TRES OU MAIS
+
+#: apps/gemas/main/gemas.c
+JUGAR	JOGAR
+
+#: apps/gemas/main/gemas.c
+MEJOR   0	MELHOR   0
+
+#: apps/gemas/main/gemas.c
+PAUSA	PAUSA
+
+#: apps/gemas/main/gemas.c
+SEGUIR	SEGUIR
+
+#: apps/gemas/main/gemas.c
+MENU	MENU
+
+#: apps/gemas/main/gemas.c
+SALIR	SAIR
+
+#: apps/gemas/main/gemas.c
+OTRA VEZ	DE NOVO

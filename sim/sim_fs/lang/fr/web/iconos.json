@@ -1,0 +1,23 @@
+{
+ "titulo": "Icônes",
+ "bajada": "L'icône de lancement de chaque app, dessinée ici à partir des octets mêmes que la montre contient. Un fichier .aic envoyé sur la carte SD remplace celle de l'app ou celle du firmware, sans reflasher ni recompiler.",
+ "f_todas": "Toutes",
+ "f_archivo": "Avec un fichier",
+ "f_sin": "Sans aperçu",
+ "o_archivo": "fichier",
+ "o_app": "app",
+ "o_firmware": "firmware",
+ "o_glifo": "glyphe",
+ "btn_subir": "Envoyer un .aic",
+ "btn_quitar": "Retirer le fichier",
+ "btn_bajar": "Télécharger",
+ "nota_fw": "Les icônes marquées firmware sont les tables propres à la montre ; celles marquées glyphe n'ont pas d'octets (ce sont une lettre de la police) et s'affichent comme un anneau pointillé. Les deux peuvent être remplacées par un fichier.",
+ "nota_formato": "Format : aos_icon_ops.h dans le firmware et docs/ICONS.md. Un .aic est un blob de 256 octets au plus, écrit en C avec les macros AIC_* ; tools/aic.py dump le relit. Le fichier porte l'id de l'app, et la montre le lit au démarrage et chaque fois qu'il est envoyé ou supprimé d'ici.",
+ "subido": "Envoyé : la montre redessine son lanceur",
+ "quitado": "Retiré : l'icône propre de l'app est de retour",
+ "err_placa": "Pas de réponse de la montre",
+ "err_formato": "Ce n'est pas un fichier AIC (magic ou taille)",
+ "conf_quitar": "Retirer ce fichier d'icône de la carte SD ?",
+ "bytes": "octets",
+ "sin_apps": "Aucune app listée"
+}

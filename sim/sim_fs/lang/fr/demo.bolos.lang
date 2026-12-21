@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> fr
+# demo.bolos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Bolos).
+
+#: apps/bolos/main/bolos.c
+¡STRIKE!	STRIKE !
+
+#: apps/bolos/main/bolos.c
+¡SPARE!	SPARE !
+
+#: apps/bolos/main/bolos.c
+SPLIT	SPLIT
+
+#: apps/bolos/main/bolos.c
+CANALETA	GOUTTIÈRE
+
+#: apps/bolos/main/bolos.c
+¡DOBLE!	DOUBLÉ !
+
+#: apps/bolos/main/bolos.c
+¡PAVO!	TURKEY !
+
+#: apps/bolos/main/bolos.c
+¡JUEGO PERFECTO!	PARTIE PARFAITE !
+
+#: apps/bolos/main/bolos.c
+NINGUNO	RATÉ
+
+#: apps/bolos/main/bolos.c
+Sostené la bola, hacé el envión y soltá	Tiens la boule, prends l'élan et lâche
+
+#: apps/bolos/main/bolos.c
+Atrás, adelante... ¡y soltá!	En arrière, en avant... et lâche !
+
+#: apps/bolos/main/bolos.c
+¡Ya! Envión: atrás y adelante	Vas-y ! Élan : arrière et avant
+
+#: apps/bolos/main/bolos.c
+Arrastrá la bola hacia los pinos	Lance la boule vers les quilles
+
+#: apps/bolos/main/bolos.c
+Faltó envión	Pas assez d'élan
+
+#: apps/bolos/main/bolos.c
+Eso no fue un envión	Ce n'était pas un élan
+
+#: apps/bolos/main/bolos.c
+No hubo envión	Pas d'élan
+
+#: apps/bolos/main/bolos.c
+En la muñeca: tocá la bola y lanzá	Au poignet : touche la boule et lance
+
+#: apps/bolos/main/bolos.c
+km/h	km/h
+
+#: apps/bolos/main/bolos.c
+pinos	quilles
+
+#: apps/bolos/main/bolos.c
+pino	quille
+
+#: apps/bolos/main/bolos.c
+Azul	Bleu
+
+#: apps/bolos/main/bolos.c
+Rubí	Rubis
+
+#: apps/bolos/main/bolos.c
+Esmeralda	Émeraude
+
+#: apps/bolos/main/bolos.c
+Ónix	Onyx
+
+#: apps/bolos/main/bolos.c
+Lanzar	Lancer
+
+#: apps/bolos/main/bolos.c
+con el envión	avec l'élan
+
+#: apps/bolos/main/bolos.c
+con el dedo	au doigt
+
+#: apps/bolos/main/bolos.c
+Bola	Boule
+
+#: apps/bolos/main/bolos.c
+Sonido	Son
+
+#: apps/bolos/main/bolos.c
+Sí	Oui
+
+#: apps/bolos/main/bolos.c
+No	Non
+
+#: apps/bolos/main/bolos.c
+Récord	Record
+
+#: apps/bolos/main/bolos.c
+Sin récord todavía	Pas encore de record
+
+#: apps/bolos/main/bolos.c
+Encerando la pista...	On huile la piste...
+
+#: apps/bolos/main/bolos.c
+Jugar	Jouer
+
+#: apps/bolos/main/bolos.c
+Cómo se juega	Comment jouer
+
+#: apps/bolos/main/bolos.c
+Apuntá con el dedo: abajo, dónde sale la bola; arriba, la marca en las flechas.\nEn la mano: sostené la bola con el pulgar, hacé el envión (atrás y adelante) y soltá abajo, como se suelta una bola.\nEn la muñeca: tocá la bola y hacé el envión; sale sola.\nGirá la muñeca al soltar y la bola dobla para ese lado. Un envión tranquilo alcanza.	Vise avec le doigt : en bas, d'où part la boule ; en haut, la marque sur les flèches.\nEn main : tiens la boule avec le pouce, prends l'élan (arrière et avant) et lâche en bas, comme on lâche une boule.\nAu poignet : touche la boule et prends l'élan ; elle part seule.\nTourne le poignet en lâchant et la boule part de ce côté. Un élan tranquille suffit.
+
+#: apps/bolos/main/bolos.c
+Volver	Retour
+
+#: apps/bolos/main/bolos.c
+Pausa	Pause
+
+#: apps/bolos/main/bolos.c
+Seguir	Reprendre
+
+#: apps/bolos/main/bolos.c
+Empezar de nuevo	Recommencer
+
+#: apps/bolos/main/bolos.c
+Salir	Quitter
+
+#: apps/bolos/main/bolos.c
+Fin del juego	Fin de partie
+
+#: apps/bolos/main/bolos.c
+Otra vez	Rejouer
+
+#: apps/bolos/main/bolos.c
+Menú	Menu
+
+#: apps/bolos/main/bolos.c
+¡Récord nuevo!	Nouveau record !
+
+#: apps/bolos/main/bolos.c
+No hay memoria para la pista	Pas assez de mémoire pour la piste
+
+#: apps/bolos/main/bolos.c
+Bolos	Bowling

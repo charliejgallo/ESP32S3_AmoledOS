@@ -1,0 +1,21 @@
+{
+ "titulo": "Football",
+ "bajada": "Le terrain vu d'en haut, avec l'heure sur le tableau du stade : les heures sont les buts de l'équipe locale et les minutes ceux des visiteurs. Un toucher éloigne le ballon du doigt (plus il est près, plus le tir est fort), incliner la montre le fait rouler, et quand il entre dans un but, le tableau le crie.",
+ "l_local": "L'équipe locale (attaque vers le haut)",
+ "l_visita": "Les visiteurs",
+ "l_cancha": "Le terrain",
+ "o_dia": "De jour",
+ "o_noche": "De nuit, sous les projecteurs",
+ "d_liso": "Uni",
+ "d_rayas": "Rayures",
+ "d_franja": "Une bande en travers",
+ "d_banda": "Une écharpe",
+ "d_mitades": "Moitiés",
+ "g_arquero": "Gardiens : un dans chaque but, qui va d'un poteau à l'autre pendant que le ballon est en jeu",
+ "g_sonido": "Son : le tir, le poteau et la foule à chaque but",
+ "g_relator": "Commentateur : la montre crie le but de sa voix",
+ "nota_relator": "Le commentateur a besoin d'une voix sur la carte SD (/tts, depuis la v0.25.0) ; sans elle, il ne dit rien.",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : "
+}

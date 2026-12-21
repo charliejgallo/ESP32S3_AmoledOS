@@ -1,0 +1,219 @@
+# amoledos-lang 1   es -> fr
+# demo.generala.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Generala).
+
+#: apps/generala/main/generala.c
+Unos	As
+
+#: apps/generala/main/generala.c
+Doses	Deux
+
+#: apps/generala/main/generala.c
+Treses	Trois
+
+#: apps/generala/main/generala.c
+Cuatros	Quatre
+
+#: apps/generala/main/generala.c
+Cincos	Cinq
+
+#: apps/generala/main/generala.c
+Seises	Six
+
+#: apps/generala/main/generala.c
+Escalera	Suite
+
+#: apps/generala/main/generala.c
+Full	Full
+
+#: apps/generala/main/generala.c
+Póker	Carré
+
+#: apps/generala/main/generala.c
+Generala	Generala
+
+#: apps/generala/main/generala.c
+Doble	Double
+
+#: apps/generala/main/generala.c
+Vos	Toi
+
+#: apps/generala/main/generala.c
+Reloj	Montre
+
+#: apps/generala/main/generala.c
+Jugador %d	Joueur %d
+
+#: apps/generala/main/generala.c
+J%d	J%d
+
+#: apps/generala/main/generala.c
+turno %d de %d  ·  %d puntos	tour %d sur %d  ·  %d points
+
+#: apps/generala/main/generala.c
+ANOTAR	MARQUER
+
+#: apps/generala/main/generala.c
+TIRAR	LANCER
+
+#: apps/generala/main/generala.c
+Anotar	Marquer
+
+#: apps/generala/main/generala.c
+Planilla	Feuille
+
+#: apps/generala/main/generala.c
+juega el reloj...	la montre joue...
+
+#: apps/generala/main/generala.c
+agitá el reloj o tocá TIRAR	secoue la montre ou touche LANCER
+
+#: apps/generala/main/generala.c
+tocá un dado para guardarlo	touche un dé pour le garder
+
+#: apps/generala/main/generala.c
+elegí dónde anotar	choisis où marquer
+
+#: apps/generala/main/generala.c
+récord solo: %d	record solo : %d
+
+#: apps/generala/main/generala.c
+sin récord todavía	pas encore de record
+
+#: apps/generala/main/generala.c
+contra el reloj: %d ganadas, %d perdidas	face à la montre : %d gagnées, %d perdues
+
+#: apps/generala/main/generala.c
+generalas servidas: %d	generalas servies : %d
+
+#: apps/generala/main/generala.c
+Te toca	À toi
+
+#: apps/generala/main/generala.c
+¡GENERALA SERVIDA!	GENERALA SERVIE !
+
+#: apps/generala/main/generala.c
+El reloj anota %s: %d	La montre marque %s : %d
+
+#: apps/generala/main/generala.c
+El reloj tacha %s	La montre barre %s
+
+#: apps/generala/main/generala.c
+%s: ¿dónde anotás?	%s : où marquer ?
+
+#: apps/generala/main/generala.c
+Planilla de %s	Feuille de %s
+
+#: apps/generala/main/generala.c
+dados: %d %d %d %d %d%s	dés : %d %d %d %d %d%s
+
+#: apps/generala/main/generala.c
+  (servido)	  (servi)
+
+#: apps/generala/main/generala.c
+todavía no tiraste	tu n'as pas encore lancé
+
+#: apps/generala/main/generala.c
+Mesa	Table
+
+#: apps/generala/main/generala.c
+Anotar %d	Marquer %d
+
+#: apps/generala/main/generala.c
+Tachar	Barrer
+
+#: apps/generala/main/generala.c
+elegí casilla	choisis une case
+
+#: apps/generala/main/generala.c
+Volver	Retour
+
+#: apps/generala/main/generala.c
+Ver todos	Tous
+
+#: apps/generala/main/generala.c
+¡Generala servida!	Generala servie !
+
+#: apps/generala/main/generala.c
+Servida del reloj	Servie par la montre
+
+#: apps/generala/main/generala.c
+¡Ganaste con servida!	Gagné sur une servie !
+
+#: apps/generala/main/generala.c
+¡Servida! Ganó %s	Servie ! %s gagne
+
+#: apps/generala/main/generala.c
+¡Récord! %d puntos	Record ! %d points
+
+#: apps/generala/main/generala.c
+Terminaste: %d puntos	Terminé : %d points
+
+#: apps/generala/main/generala.c
+¡Empate!	Égalité !
+
+#: apps/generala/main/generala.c
+¡Ganaste!	Gagné !
+
+#: apps/generala/main/generala.c
+Ganó el reloj	La montre a gagné
+
+#: apps/generala/main/generala.c
+Ganó %s	%s gagne
+
+#: apps/generala/main/generala.c
+Menú	Menu
+
+#: apps/generala/main/generala.c
+Otra partida	Autre partie
+
+#: apps/generala/main/generala.c
+Continuar partida	Reprendre la partie
+
+#: apps/generala/main/generala.c
+Solo	Solo
+
+#: apps/generala/main/generala.c
+Contra el reloj	Face à la montre
+
+#: apps/generala/main/generala.c
+2 a 4 jugadores	2 à 4 joueurs
+
+#: apps/generala/main/generala.c
+Reglas	Règles
+
+#: apps/generala/main/generala.c
+¿Cuántos juegan?	Combien de joueurs ?
+
+#: apps/generala/main/generala.c
+se pasan el reloj de mano en mano	la montre passe de main en main
+
+#: apps/generala/main/generala.c
+Hasta tres tiros por turno: guardá los dados que te sirven y tirá el resto.	Jusqu'à trois lancers par tour : garde les dés utiles et relance le reste.
+
+#: apps/generala/main/generala.c
+1 al 6	1 à 6
+
+#: apps/generala/main/generala.c
+la suma	la somme
+
+#: apps/generala/main/generala.c
+Escalera: 1-2-3-4-5, 2-3-4-5-6 o 3-4-5-6-1. Servido (en el primer tiro): 5 más; la generala servida gana. La doble pide la generala anotada. Tachar una casilla la deja en 0.	Suite : 1-2-3-4-5, 2-3-4-5-6 ou 3-4-5-6-1. Servi (au premier lancer) : 5 de plus ; la generala servie gagne. La double exige la generala marquée. Barrer une case la laisse à 0.
+
+#: apps/generala/main/generala.c
+Total	Total
+
+#: apps/generala/main/generala.c
+Le toca a	C'est au tour de
+
+#: apps/generala/main/generala.c
+pasale el reloj y tocá Listo	passe-lui la montre et touche OK
+
+#: apps/generala/main/generala.c
+Listo	OK
+
+#: apps/generala/main/generala.c
+Sin memoria	Mémoire pleine

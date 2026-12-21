@@ -1,0 +1,117 @@
+# amoledos-lang 1   es -> en
+# aos.radio.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/radio/main/radio.c
+La tecla %d está libre: elegí una radio en %s.local/radio	Key %d is free: choose a radio at %s.local/radio
+
+#: apps/radio/main/radio.c
+Elegí tus radios en %s.local/radio	Choose your radios at %s.local/radio
+
+#: apps/radio/main/radio.c
+Sin WiFi	No WiFi
+
+#: apps/radio/main/radio.c
+Formato no soportado: sólo MP3 y AAC	Format not supported: MP3 and AAC only
+
+#: apps/radio/main/radio.c
+La radio no está en esa dirección	The radio is not at that address
+
+#: apps/radio/main/radio.c
+Falta la hora para https	No clock yet for https
+
+#: apps/radio/main/radio.c
+No se encontró el servidor	Server not found
+
+#: apps/radio/main/radio.c
+No se pudo conectar	Could not connect
+
+#: apps/radio/main/radio.c
+Sin memoria	Out of memory
+
+#: apps/radio/main/radio.c
+No se pudo sintonizar	Could not tune in
+
+#: apps/radio/main/radio.c
+No suena ninguna radio.	No radio is playing.
+
+#: apps/radio/main/radio.c
+Tema	Song
+
+#: apps/radio/main/radio.c
+Álbum	Album
+
+#: apps/radio/main/radio.c
+La emisora dice	The station says
+
+#: apps/radio/main/radio.c
+Formato	Format
+
+#: apps/radio/main/radio.c
+estéreo	stereo
+
+#: apps/radio/main/radio.c
+mono	mono
+
+#: apps/radio/main/radio.c
+Servidor	Server
+
+#: apps/radio/main/radio.c
+Web	Web
+
+#: apps/radio/main/radio.c
+Buffer	Buffer
+
+#: apps/radio/main/radio.c
+Reconexiones	Reconnects
+
+#: apps/radio/main/radio.c
+Escuchando	Listening
+
+#: apps/radio/main/radio.c
+Recibido	Received
+
+#: apps/radio/main/radio.c
+Tapa	Cover
+
+#: apps/radio/main/radio.c
+Motivo	Reason
+
+#: apps/radio/main/radio.c
+Radio	Radio
+
+#: apps/radio/main/radio.c
+Elegí tus radios en	Choose your radios at
+
+#: apps/radio/main/radio.c
+Tocá una tecla	Press a key
+
+#: apps/radio/main/radio.c
+Sintonizando...	Tuning in...
+
+#: apps/radio/main/radio.c
+Cargando...	Loading...
+
+#: apps/radio/main/radio.c
+Conectando con %.60s	Connecting to %.60s
+
+#: apps/radio/main/radio.c
+Llenando el buffer	Filling the buffer
+
+#: apps/radio/main/radio.c
+Reconectando (%u)	Reconnecting (%u)
+
+#: apps/radio/main/radio.c
+En pausa	Paused
+
+#: apps/radio/main/radio.c
+En vivo  -  buffer %u s	Live  -  buffer %u s
+
+#: apps/radio/main/radio.c
+Suena la música de la tarjeta	The card's music is playing
+
+#: apps/radio/main/radio_ui.c
+Tocá para volver	Tap to go back

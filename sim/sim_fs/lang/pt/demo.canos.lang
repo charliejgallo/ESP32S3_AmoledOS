@@ -1,0 +1,183 @@
+# amoledos-lang 1   es -> pt
+# demo.canos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/canos/main/canos.c
+Completar	Completar
+
+#: apps/canos/main/canos.c
+Girar	Girar
+
+#: apps/canos/main/canos.c
+Difícil	Difícil
+
+#: apps/canos/main/canos.c
+Normal	Normal
+
+#: apps/canos/main/canos.c
+Fácil	Fácil
+
+#: apps/canos/main/canos.c
+Tocá los caños para girarlos hasta unir el tanque con el desagüe.	Toque nos canos para girá-los até unir o tanque com o ralo.
+
+#: apps/canos/main/canos.c
+Faltan caños: poné los que ofrece la bandeja, tal como vienen.	Faltam canos: coloque os que a bandeja oferece, como vêm.
+
+#: apps/canos/main/canos.c
+Sin reloj: abrís la llave cuando el recorrido esté listo.	Sem relógio: você abre o registro com o percurso pronto.
+
+#: apps/canos/main/canos.c
+Cuando se acaba el tiempo, la llave se abre sola.	Quando o tempo acaba, o registro se abre sozinho.
+
+#: apps/canos/main/canos.c
+Menos tiempo, y el líquido corre más rápido.	Menos tempo, e o líquido corre mais rápido.
+
+#: apps/canos/main/canos.c
+Pasá 5 del anterior	Passe 5 do anterior
+
+#: apps/canos/main/canos.c
+Completá 5 niveles del mundo anterior	Complete 5 níveis do mundo anterior
+
+#: apps/canos/main/canos.c
+Caños	Canos
+
+#: apps/canos/main/canos.c
+Primero pasá el nivel anterior	Primeiro passe o nível anterior
+
+#: apps/canos/main/canos.c
+Estrellas: %d de %d	Estrelas: %d de %d
+
+#: apps/canos/main/canos.c
+Elegí un caño de la bandeja	Escolha um cano da bandeja
+
+#: apps/canos/main/canos.c
+Giros	Giros
+
+#: apps/canos/main/canos.c
+La llave se abre en %d:%02d	A válvula abre em %d:%02d
+
+#: apps/canos/main/canos.c
+Poné los caños y abrí la llave	Coloque os canos e abra o registro
+
+#: apps/canos/main/canos.c
+Girá los caños y abrí la llave	Gire os canos e abra o registro
+
+#: apps/canos/main/canos.c
+Abrir llave	Abrir registro
+
+#: apps/canos/main/canos.c
+Abriendo la llave...	Abrindo o registro...
+
+#: apps/canos/main/canos.c
+Corre el líquido: %d caños	O líquido corre: %d canos
+
+#: apps/canos/main/canos.c
+¡Llegó al desagüe!	Chegou ao ralo!
+
+#: apps/canos/main/canos.c
+¡Fuga!	Vazou!
+
+#: apps/canos/main/canos.c
+Más despacio	Mais devagar
+
+#: apps/canos/main/canos.c
+Acelerar	Acelerar
+
+#: apps/canos/main/canos.c
+Armando la planta...	Montando a usina...
+
+#: apps/canos/main/canos.c
+Pausa	Pausa
+
+#: apps/canos/main/canos.c
+nivel	nível
+
+#: apps/canos/main/canos.c
+Seguir	Seguir
+
+#: apps/canos/main/canos.c
+Otra vez	De novo
+
+#: apps/canos/main/canos.c
+Niveles	Níveis
+
+#: apps/canos/main/canos.c
+Puntos	Pontos
+
+#: apps/canos/main/canos.c
+Récord	Recorde
+
+#: apps/canos/main/canos.c
+Piezas	Peças
+
+#: apps/canos/main/canos.c
+Caños llenos	Canos cheios
+
+#: apps/canos/main/canos.c
+Menú	Menu
+
+#: apps/canos/main/canos.c
+Siguiente	Próximo
+
+#: apps/canos/main/canos.c
+No hay memoria para el tablero	Não há memória para o tabuleiro
+
+#: apps/canos/main/canos.c
+¡Se abrió la llave!	O registro abriu!
+
+#: apps/canos/main/cn_world.c
+Agua	Água
+
+#: apps/canos/main/cn_world.c
+Planta de agua	Estação de água
+
+#: apps/canos/main/cn_world.c
+¡Se inundó la planta!	A estação inundou!
+
+#: apps/canos/main/cn_world.c
+Combustible	Combustível
+
+#: apps/canos/main/cn_world.c
+Refinería	Refinaria
+
+#: apps/canos/main/cn_world.c
+¡Combustible por todos lados!	Combustível para todo lado!
+
+#: apps/canos/main/cn_world.c
+Ácido	Ácido
+
+#: apps/canos/main/cn_world.c
+Laboratorio	Laboratório
+
+#: apps/canos/main/cn_world.c
+¡El ácido se está comiendo el piso!	O ácido está comendo o chão!
+
+#: apps/canos/main/cn_world.c
+Petróleo	Petróleo
+
+#: apps/canos/main/cn_world.c
+Yacimiento	Jazida
+
+#: apps/canos/main/cn_world.c
+¡Derrame de petróleo!	Derramamento de petróleo!
+
+#: apps/canos/main/cn_world.c
+Lava	Lava
+
+#: apps/canos/main/cn_world.c
+Fundición	Fundição
+
+#: apps/canos/main/cn_world.c
+¡La lava se escapó del canal!	A lava escapou do canal!
+
+#: apps/canos/main/cn_world.c
+Nitrógeno	Nitrogênio
+
+#: apps/canos/main/cn_world.c
+Criogenia	Criogenia
+
+#: apps/canos/main/cn_world.c
+¡Una nube de nitrógeno helado!	Uma nuvem de nitrogênio gelado!

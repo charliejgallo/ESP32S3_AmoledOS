@@ -1,0 +1,60 @@
+# amoledos-lang 1   es -> en
+# face.casa.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_casa/main/face_casa.c
+Encendido	On
+
+#: faces/face_casa/main/face_casa.c
+Apagado	Off
+
+#: faces/face_casa/main/face_casa.c
+Abierto	Open
+
+#: faces/face_casa/main/face_casa.c
+Cerrado	Closed
+
+#: faces/face_casa/main/face_casa.c
+En casa	Home
+
+#: faces/face_casa/main/face_casa.c
+Fuera	Away
+
+#: faces/face_casa/main/face_casa.c
+Sonando	Playing
+
+#: faces/face_casa/main/face_casa.c
+Pausa	Paused
+
+#: faces/face_casa/main/face_casa.c
+Inactivo	Idle
+
+#: faces/face_casa/main/face_casa.c
+Home Assistant sin configurar	Home Assistant not set up
+
+#: faces/face_casa/main/face_casa.c
+ahora	just now
+
+#: faces/face_casa/main/face_casa.c
+hace %u min	%u min ago
+
+#: faces/face_casa/main/face_casa.c
+Elegí qué mostrar en\n%s.local/face_casa	Choose what to show at\n%s.local/face_casa
+
+#: faces/face_casa/main/face_casa.c
+sin wifi	no wifi
+
+#: faces/face_casa/main/face_casa.c
+token rechazado (%d)	token refused (%d)
+
+#: faces/face_casa/main/face_casa.c
+Home Assistant no responde (%d)	Home Assistant does not answer (%d)
+
+#: faces/face_casa/main/face_casa.c
+no se pudo cambiar (%d)	could not change it (%d)
+
+#: faces/face_casa/main/face_casa.c
+Casa	Home

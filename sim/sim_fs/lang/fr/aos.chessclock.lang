@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> fr
+# aos.chessclock.lang
+
+Bala	Bullet
+Blitz	Blitz
+Rápida	Rapide
+Clásica	Classique
+Con retardo	Avec délai
+Bronstein	Bronstein
+Juego de mesa	Jeu de société
+Reloj de arena	Sablier
+Incremento	Incrément
+Retardo	Délai
+Por turno	Par tour
+Después de cada jugada se suma el extra.	Le bonus s'ajoute après chaque coup.
+Se devuelve lo que tomó la jugada, hasta el extra.	Le temps du coup est rendu, jusqu'au bonus.
+El reloj espera el extra antes de descontar.	La pendule attend le bonus avant de décompter.
+Cada turno tiene su tiempo; si se acaba, pasa al otro.	Chaque tour a son temps ; s'il s'épuise, la main passe.
+Lo que gasta uno se lo suma al otro.	Ce que l'un dépense, l'autre le gagne.
+Mío %d	Perso %d
+%d s	%d s
+%d min	%d min
+Sin incremento	Sans incrément
+Tocá y empieza el otro	Touche et l'autre démarre
+Pausa	Pause
+Sin tiempo	Temps écoulé
+Ganás por tiempo	Tu gagnes au temps
+Se acabó el turno	Tour terminé
+Jugadas: %d	Coups : %d
+Mantené apretado para pausar	Maintiens appuyé pour mettre en pause
+Sonido: sí	Son : oui
+Sonido: no	Son : non
+Se acabó el tiempo	Le temps est écoulé
+Seguir	Reprendre
+Revancha	Revanche
+Reiniciar	Recommencer
+Ritmos	Cadences
+Reloj de ajedrez	Pendule d'échecs
+Tus ritmos	Les tiennes
+Para elegir	Prêtes à l'emploi
+Tiempo por turno	Temps par tour
+Tiempo de cada uno	Temps de chacun
+Extra por jugada	Bonus par coup
+Modo	Mode
+Usar	Utiliser

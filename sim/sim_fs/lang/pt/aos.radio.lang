@@ -1,0 +1,117 @@
+# amoledos-lang 1   es -> pt
+# aos.radio.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/radio/main/radio.c
+La tecla %d está libre: elegí una radio en %s.local/radio	A tecla %d está livre: escolha uma rádio em %s.local/radio
+
+#: apps/radio/main/radio.c
+Elegí tus radios en %s.local/radio	Escolha suas rádios em %s.local/radio
+
+#: apps/radio/main/radio.c
+Sin WiFi	Sem Wi-Fi
+
+#: apps/radio/main/radio.c
+Formato no soportado: sólo MP3 y AAC	Formato não suportado: só MP3 e AAC
+
+#: apps/radio/main/radio.c
+La radio no está en esa dirección	A rádio não está nesse endereço
+
+#: apps/radio/main/radio.c
+Falta la hora para https	Falta a hora para https
+
+#: apps/radio/main/radio.c
+No se encontró el servidor	Servidor não encontrado
+
+#: apps/radio/main/radio.c
+No se pudo conectar	Não foi possível conectar
+
+#: apps/radio/main/radio.c
+Sin memoria	Sem memória
+
+#: apps/radio/main/radio.c
+No se pudo sintonizar	Não foi possível sintonizar
+
+#: apps/radio/main/radio.c
+No suena ninguna radio.	Nenhuma rádio tocando.
+
+#: apps/radio/main/radio.c
+Tema	Faixa
+
+#: apps/radio/main/radio.c
+Álbum	Álbum
+
+#: apps/radio/main/radio.c
+La emisora dice	A emissora diz
+
+#: apps/radio/main/radio.c
+Formato	Formato
+
+#: apps/radio/main/radio.c
+estéreo	estéreo
+
+#: apps/radio/main/radio.c
+mono	mono
+
+#: apps/radio/main/radio.c
+Servidor	Servidor
+
+#: apps/radio/main/radio.c
+Web	Web
+
+#: apps/radio/main/radio.c
+Buffer	Buffer
+
+#: apps/radio/main/radio.c
+Reconexiones	Reconexões
+
+#: apps/radio/main/radio.c
+Escuchando	Ouvindo
+
+#: apps/radio/main/radio.c
+Recibido	Recebido
+
+#: apps/radio/main/radio.c
+Tapa	Capa
+
+#: apps/radio/main/radio.c
+Motivo	Motivo
+
+#: apps/radio/main/radio.c
+Radio	Rádio
+
+#: apps/radio/main/radio.c
+Elegí tus radios en	Escolha suas rádios em
+
+#: apps/radio/main/radio.c
+Tocá una tecla	Pressione uma tecla
+
+#: apps/radio/main/radio.c
+Sintonizando...	Sintonizando...
+
+#: apps/radio/main/radio.c
+Cargando...	Carregando...
+
+#: apps/radio/main/radio.c
+Conectando con %.60s	Conectando a %.60s
+
+#: apps/radio/main/radio.c
+Llenando el buffer	Enchendo o buffer
+
+#: apps/radio/main/radio.c
+Reconectando (%u)	Reconectando (%u)
+
+#: apps/radio/main/radio.c
+En pausa	Em pausa
+
+#: apps/radio/main/radio.c
+En vivo  -  buffer %u s	Ao vivo  -  buffer %u s
+
+#: apps/radio/main/radio.c
+Suena la música de la tarjeta	Tocando a música do cartão
+
+#: apps/radio/main/radio_ui.c
+Tocá para volver	Toque para voltar

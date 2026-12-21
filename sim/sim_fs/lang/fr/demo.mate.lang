@@ -1,0 +1,195 @@
+# amoledos-lang 1   es -> fr
+# demo.mate.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/mate/main/mate.c
+horquilla	fourchette
+
+#: apps/mate/main/mate.c
+clavada	clouage
+
+#: apps/mate/main/mate.c
+enfilada	enfilade
+
+#: apps/mate/main/mate.c
+sacrificio	sacrifice
+
+#: apps/mate/main/mate.c
+ataque descubierto	attaque à la découverte
+
+#: apps/mate/main/mate.c
+coronación	promotion
+
+#: apps/mate/main/mate.c
+final	finale
+
+#: apps/mate/main/mate.c
+mate del pasillo	mat du couloir
+
+#: apps/mate/main/mate.c
+mate de la coz	mat à l'étouffée
+
+#: apps/mate/main/mate.c
+desviación	déviation
+
+#: apps/mate/main/mate.c
+atracción	attraction
+
+#: apps/mate/main/mate.c
+pieza colgada	pièce en prise
+
+#: apps/mate/main/mate.c
+jaque doble	échec double
+
+#: apps/mate/main/mate.c
+captura al paso	prise en passant
+
+#: apps/mate/main/mate.c
+enroque	roque
+
+#: apps/mate/main/mate.c
+Mate en 1	Mat en 1
+
+#: apps/mate/main/mate.c
+Mate en 2	Mat en 2
+
+#: apps/mate/main/mate.c
+Mate en 3	Mat en 3
+
+#: apps/mate/main/mate.c
+Táctica	Tactique
+
+#: apps/mate/main/mate.c
+Problema del día	Problème du jour
+
+#: apps/mate/main/mate.c
+Juegan blancas: la mejor jugada	Les Blancs jouent : le meilleur coup
+
+#: apps/mate/main/mate.c
+Juegan negras: la mejor jugada	Les Noirs jouent : le meilleur coup
+
+#: apps/mate/main/mate.c
+Juegan blancas: mate en %d	Les Blancs jouent : mat en %d
+
+#: apps/mate/main/mate.c
+Juegan negras: mate en %d	Les Noirs jouent : mat en %d
+
+#: apps/mate/main/mate.c
+Dificultad %d	Difficulté %d
+
+#: apps/mate/main/mate.c
+Problema %d de %d · dificultad %d	Problème %d sur %d · difficulté %d
+
+#: apps/mate/main/mate.c
+¡Mate! Con ayuda	Mat ! Avec aide
+
+#: apps/mate/main/mate.c
+Resuelto, con ayuda	Résolu, avec aide
+
+#: apps/mate/main/mate.c
+¡Mate!	Mat !
+
+#: apps/mate/main/mate.c
+¡Resuelto!	Résolu !
+
+#: apps/mate/main/mate.c
+Así se resolvía	Voici la solution
+
+#: apps/mate/main/mate.c
+%s  Racha: %d día	%s  Série : %d jour
+
+#: apps/mate/main/mate.c
+%s  Racha: %d días	%s  Série : %d jours
+
+#: apps/mate/main/mate.c
+Siguiente	Suivant
+
+#: apps/mate/main/mate.c
+No se pudo leer el problema	Impossible de lire le problème
+
+#: apps/mate/main/mate.c
+¡Nivel completo! Vuelve a empezar	Niveau terminé ! On recommence
+
+#: apps/mate/main/mate.c
+Bien...	Bien...
+
+#: apps/mate/main/mate.c
+No es esa. Probá otra.	Pas ce coup-là. Essaie un autre.
+
+#: apps/mate/main/mate.c
+Mové la pieza azul	Déplace la pièce bleue
+
+#: apps/mate/main/mate.c
+Llevala a la casilla azul	Amène-la sur la case bleue
+
+#: apps/mate/main/mate.c
+La solución...	La solution...
+
+#: apps/mate/main/mate.c
+Bien. Seguí.	Bien. Continue.
+
+#: apps/mate/main/mate.c
+Bien. Ahora, mate en %d	Bien. Maintenant, mat en %d
+
+#: apps/mate/main/mate.c
+Sonido: sí	Son : oui
+
+#: apps/mate/main/mate.c
+Sonido: no	Son : non
+
+#: apps/mate/main/mate.c
+Menú	Menu
+
+#: apps/mate/main/mate.c
+Pausa	Pause
+
+#: apps/mate/main/mate.c
+Seguir	Reprendre
+
+#: apps/mate/main/mate.c
+Ver la solución	Voir la solution
+
+#: apps/mate/main/mate.c
+Saltar	Passer
+
+#: apps/mate/main/mate.c
+Mate en dos	Mat en deux
+
+#: apps/mate/main/mate.c
+Problemas de lichess.org (CC0)	Problèmes de lichess.org (CC0)
+
+#: apps/mate/main/mate.c
+Falta mate.pak en la tarjeta	mate.pak manque sur la carte SD
+
+#: apps/mate/main/mate.c
+Resuelto · racha: %d día	Résolu · série : %d jour
+
+#: apps/mate/main/mate.c
+Resuelto · racha: %d días	Résolu · série : %d jours
+
+#: apps/mate/main/mate.c
+Mate en 2 · racha: %d día	Mat en 2 · série : %d jour
+
+#: apps/mate/main/mate.c
+Mate en 2 · racha: %d días	Mat en 2 · série : %d jours
+
+#: apps/mate/main/mate.c
+Mate en 2 · sin racha	Mat en 2 · pas de série
+
+#: apps/mate/main/mate.c
+%d de %d	%d sur %d
+
+#: apps/mate/main/mate.c
+%d puntos	%d points
+
+#: apps/mate/main/mate.c
+Mejor racha: %d · táctica: %d de %d	Meilleure série : %d · tactique : %d sur %d
+
+#: apps/mate/main/mate.c
+Pista	Indice
+
+#: apps/mate/main/mate.c
+CATDR	CFTDR

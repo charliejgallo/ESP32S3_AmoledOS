@@ -1,0 +1,150 @@
+# amoledos-lang 1   es -> pt
+# demo.2043.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/g2043/main/g2043.c
+DOBLE	DUPLO
+
+#: apps/g2043/main/g2043.c
+TRIPLE	TRIPLO
+
+#: apps/g2043/main/g2043.c
+LASER	LASER
+
+#: apps/g2043/main/g2043.c
+ONDA	ONDA
+
+#: apps/g2043/main/g2043.c
+ENERGIA	ENERGIA
+
+#: apps/g2043/main/g2043.c
+ESCUDO	ESCUDO
+
+#: apps/g2043/main/g2043.c
+NAVE EXTRA	NAVE EXTRA
+
+#: apps/g2043/main/g2043.c
+PUNTOS  %lu\nRECORD  %lu	PONTOS  %lu\nRECORDE  %lu
+
+#: apps/g2043/main/g2043.c
+ALERTA	ALERTA
+
+#: apps/g2043/main/g2043.c
+PLANETA LIBERADO	PLANETA LIBERADO
+
+#: apps/g2043/main/g2043.c
+SISTEMA LIBERADO	SISTEMA LIBERADO
+
+#: apps/g2043/main/g2043.c
+GRACIAS POR JUGAR	OBRIGADO POR JOGAR
+
+#: apps/g2043/main/g2043.c
+RECORD  %lu	RECORDE  %lu
+
+#: apps/g2043/main/g2043.c
+AUTO SI	AUTO SIM
+
+#: apps/g2043/main/g2043.c
+AUTO NO	AUTO NAO
+
+#: apps/g2043/main/g2043.c
+INV X	INV X
+
+#: apps/g2043/main/g2043.c
+INV Y	INV Y
+
+#: apps/g2043/main/g2043.c
+EJES XY	EIXOS XY
+
+#: apps/g2043/main/g2043.c
+SONIDO SI	SOM SIM
+
+#: apps/g2043/main/g2043.c
+SONIDO NO	SOM NAO
+
+#: apps/g2043/main/g2043.c
+FPS SI	FPS SIM
+
+#: apps/g2043/main/g2043.c
+FPS NO	FPS NAO
+
+#: apps/g2043/main/g2043.c
+LA BATALLA DE CERES	A BATALHA DE CERES
+
+#: apps/g2043/main/g2043.c
+COMO QUERES JUGAR	COMO QUER JOGAR
+
+#: apps/g2043/main/g2043.c
+TACTIL	TOQUE
+
+#: apps/g2043/main/g2043.c
+arrastra el dedo para volar	arraste o dedo para voar
+
+#: apps/g2043/main/g2043.c
+SENSOR	SENSOR
+
+#: apps/g2043/main/g2043.c
+inclina la placa para volar	incline a placa para voar
+
+#: apps/g2043/main/g2043.c
+EL BOTON LATERAL DISPARA	O BOTAO LATERAL ATIRA
+
+#: apps/g2043/main/g2043.c
+EJES: SOLO EN MODO SENSOR	EIXOS: SO NO MODO SENSOR
+
+#: apps/g2043/main/g2043.c
+RECORD 0	RECORDE 0
+
+#: apps/g2043/main/g2043.c
+MANTENE EL MARCADOR PARA PAUSAR	SEGURE O PLACAR PARA PAUSAR
+
+#: apps/g2043/main/g2043.c
+PAUSA	PAUSA
+
+#: apps/g2043/main/g2043.c
+SEGUIR	SEGUIR
+
+#: apps/g2043/main/g2043.c
+SALIR AL RELOJ	SAIR PARA O RELOGIO
+
+#: apps/g2043/main/g2043.c
+FIN DEL JUEGO	FIM DE JOGO
+
+#: apps/g2043/main/g2043.c
+OTRA VEZ	DE NOVO
+
+#: apps/g2043/main/g2043.c
+MENU	MENU
+
+#: apps/g2043/main/g2043.c
+SALIR	SAIR
+
+#: apps/g2043/main/gx_foe.c
+GUARDIAN CARMESI	GUARDIAO CARMESIM
+
+#: apps/g2043/main/gx_foe.c
+KRAKEN ORBITAL	KRAKEN ORBITAL
+
+#: apps/g2043/main/gx_foe.c
+NUCLEO DEL CINTURON	NUCLEO DO CINTURAO
+
+#: apps/g2043/main/gx_world.c
+TITAN ROJO	TITA VERMELHO
+
+#: apps/g2043/main/gx_world.c
+LLANURAS DE OXIDO	PLANICIES DE OXIDO
+
+#: apps/g2043/main/gx_world.c
+MAR DE NEPTUNO	MAR DE NETUNO
+
+#: apps/g2043/main/gx_world.c
+OCEANO DE METANO	OCEANO DE METANO
+
+#: apps/g2043/main/gx_world.c
+CINTURON DE CERES	CINTURAO DE CERES
+
+#: apps/g2043/main/gx_world.c
+CAMPO DE ESCOMBROS	CAMPO DE DESTROCOS

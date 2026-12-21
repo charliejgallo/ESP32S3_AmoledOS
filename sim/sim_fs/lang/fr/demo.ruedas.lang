@@ -1,0 +1,63 @@
+# amoledos-lang 1   es -> fr
+# demo.ruedas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/ruedas/main/rd_model.c
+Par	Duo
+
+#: apps/ruedas/main/rd_model.c
+Cruce	Croisée
+
+#: apps/ruedas/main/rd_model.c
+Ocho	Huit
+
+#: apps/ruedas/main/rd_model.c
+Cadena	Chaîne
+
+#: apps/ruedas/main/rd_model.c
+Flor	Fleur
+
+#: apps/ruedas/main/rd_model.c
+Trébol	Trèfle
+
+#: apps/ruedas/main/rd_model.c
+Cruz	Croix
+
+#: apps/ruedas/main/ruedas.c
+Movimientos: %d  ·  mínimo: %d	Coups : %d  ·  minimum : %d
+
+#: apps/ruedas/main/ruedas.c
+Nivel %d  ·  %s	Niveau %d  ·  %s
+
+#: apps/ruedas/main/ruedas.c
+Todas resueltas	Toutes résolues
+
+#: apps/ruedas/main/ruedas.c
+Resuelto	Résolu
+
+#: apps/ruedas/main/ruedas.c
+En %d movimiento. El mínimo es %d.	En %d coup. Le minimum est %d.
+
+#: apps/ruedas/main/ruedas.c
+En %d movimientos. El mínimo es %d.	En %d coups. Le minimum est %d.
+
+#: apps/ruedas/main/ruedas.c
+Estrellas: %d de %d	Étoiles : %d sur %d
+
+#: apps/ruedas/main/ruedas.c
+RUEDAS	ROUES
+
+#: apps/ruedas/main/ruedas.c
+cada color en su rueda	chaque couleur sur sa roue
+
+#: apps/ruedas/main/ruedas.c
+Gira las ruedas con el dedo. Las perlas van en los cruces.	Tourne les roues avec le doigt. Les perles vont sur les croisements.
+
+#: apps/ruedas/main/ruedas.c
+Menú	Menu
+
+#: apps/ruedas/main/ruedas.c
+Siguiente	Suivant

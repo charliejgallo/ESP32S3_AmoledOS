@@ -1,0 +1,117 @@
+# amoledos-lang 1   es -> fr
+# aos.pixel.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/pixel/main/pixel.c
+No se pudo guardar	Impossible d'enregistrer
+
+#: apps/pixel/main/pixel.c
+no se lee	illisible
+
+#: apps/pixel/main/pixel.c
+vacío	vide
+
+#: apps/pixel/main/pixel.c
+sin tarjeta: memoria interna	pas de carte SD : mémoire interne
+
+#: apps/pixel/main/pixel.c
+No se pudo leer la tarjeta	Impossible de lire la carte SD
+
+#: apps/pixel/main/pixel.c
+Tocá un lienzo para editarlo	Touche une toile pour la modifier
+
+#: apps/pixel/main/pixel.c
+Nuevo lienzo	Nouvelle toile
+
+#: apps/pixel/main/pixel.c
+Cancelar	Annuler
+
+#: apps/pixel/main/pixel.c
+Lienzo	Toile
+
+#: apps/pixel/main/pixel.c
+Hace falta más de un cuadro	Il faut plus d'une image
+
+#: apps/pixel/main/pixel.c
+Lápiz	Crayon
+
+#: apps/pixel/main/pixel.c
+Rellenar	Remplir
+
+#: apps/pixel/main/pixel.c
+Tomar color	Pipette
+
+#: apps/pixel/main/pixel.c
+Velocidad	Vitesse
+
+#: apps/pixel/main/pixel.c
+¿Seguro? Tocá de nuevo	Sûr ? Touche encore
+
+#: apps/pixel/main/pixel.c
+Borrar lienzo	Supprimer la toile
+
+#: apps/pixel/main/pixel.c
+Máximo 16 cuadros	16 images maximum
+
+#: apps/pixel/main/pixel.c
+Exportado:	Exporté :
+
+#: apps/pixel/main/pixel.c
+No se pudo exportar	Impossible d'exporter
+
+#: apps/pixel/main/pixel.c
+Reproducir	Lire
+
+#: apps/pixel/main/pixel.c
+Duplicar cuadro	Dupliquer l'image
+
+#: apps/pixel/main/pixel.c
+Cuadro en blanco	Image vierge
+
+#: apps/pixel/main/pixel.c
+Exportar GIF	Exporter GIF
+
+#: apps/pixel/main/pixel.c
+Exportar PNG	Exporter PNG
+
+#: apps/pixel/main/pixel.c
+Enviar a %s	Envoyer à %s
+
+#: apps/pixel/main/pixel.c
+Deshacer	Annuler
+
+#: apps/pixel/main/pixel.c
+Borrar cuadro	Retirer l'image
+
+#: apps/pixel/main/pixel.c
+Limpiar cuadro	Vider l'image
+
+#: apps/pixel/main/pixel.c
+No se pudo abrir	Impossible d'ouvrir
+
+#: apps/pixel/main/pixel.c
+Dibujo de %s en el lienzo %d	Dessin de %s sur la toile %d
+
+#: apps/pixel/main/pixel.c
+Llegó al lienzo %d de %s	Arrivé sur la toile %d de %s
+
+#: apps/pixel/main/pixel.c
+%s no tiene lugar	%s n'a pas de place
+
+#: apps/pixel/main/pixel.c
+%s no pudo guardarlo	%s n'a pas pu l'enregistrer
+
+#: apps/pixel/main/pixel.c
+No se pudo enviar	Impossible d'envoyer
+
+#: apps/pixel/main/pixel.c
+%s no está en Pixel Art	%s n'est pas dans Pixel Art
+
+#: apps/pixel/main/pixel.c
+Enviando a %s...	Envoi à %s...
+
+#: apps/pixel/main/pixel.c
+Actualizado desde el portal	Mis à jour depuis le portail

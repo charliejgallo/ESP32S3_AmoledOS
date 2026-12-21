@@ -1,0 +1,391 @@
+# amoledos-lang 1   es -> en
+# demo.sudoku.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sudoku/main/sd_game.c
+Clásico	Classic
+
+#: apps/sudoku/main/sd_game.c
+6×6	6×6
+
+#: apps/sudoku/main/sd_game.c
+Diagonal	Diagonal
+
+#: apps/sudoku/main/sd_game.c
+Killer	Killer
+
+#: apps/sudoku/main/sd_game.c
+#: apps/sudoku/main/sd_ui.c
+Desafío del día	Daily challenge
+
+#: apps/sudoku/main/sd_game.c
+Fácil	Easy
+
+#: apps/sudoku/main/sd_game.c
+Medio	Medium
+
+#: apps/sudoku/main/sd_game.c
+Difícil	Hard
+
+#: apps/sudoku/main/sd_game.c
+Experto	Expert
+
+#: apps/sudoku/main/sd_game.c
+Maestro	Master
+
+#: apps/sudoku/main/sd_game.c
+El tablero está lleno, pero hay errores	The board is full, but there are mistakes
+
+#: apps/sudoku/main/sd_game.c
+Última celda libre	Last free cell
+
+#: apps/sudoku/main/sd_game.c
+Único candidato	Single candidate
+
+#: apps/sudoku/main/sd_game.c
+Único lugar	Only place
+
+#: apps/sudoku/main/sd_game.c
+Combinaciones de la jaula	Cage combinations
+
+#: apps/sudoku/main/sd_game.c
+La regla del 45	The rule of 45
+
+#: apps/sudoku/main/sd_game.c
+Candidatos bloqueados	Locked candidates
+
+#: apps/sudoku/main/sd_game.c
+Par desnudo	Naked pair
+
+#: apps/sudoku/main/sd_game.c
+Par oculto	Hidden pair
+
+#: apps/sudoku/main/sd_game.c
+Trío desnudo	Naked triple
+
+#: apps/sudoku/main/sd_game.c
+Trío oculto	Hidden triple
+
+#: apps/sudoku/main/sd_game.c
+X-Wing	X-Wing
+
+#: apps/sudoku/main/sd_game.c
+Cuarteto desnudo	Naked quad
+
+#: apps/sudoku/main/sd_game.c
+Cuarteto oculto	Hidden quad
+
+#: apps/sudoku/main/sd_game.c
+Pez espada	Swordfish
+
+#: apps/sudoku/main/sd_game.c
+Ala XY	XY-Wing
+
+#: apps/sudoku/main/sd_game.c
+Ala XYZ	XYZ-Wing
+
+#: apps/sudoku/main/sd_game.c
+Cadena corta	Short chain
+
+#: apps/sudoku/main/sd_game.c
+Medusa	Jellyfish
+
+#: apps/sudoku/main/sd_game.c
+Cadena larga	Long chain
+
+#: apps/sudoku/main/sd_game.c
+Pista	Hint
+
+#: apps/sudoku/main/sd_game.c
+Un error	A mistake
+
+#: apps/sudoku/main/sd_game.c
+fila	row
+
+#: apps/sudoku/main/sd_game.c
+columna	column
+
+#: apps/sudoku/main/sd_game.c
+caja	box
+
+#: apps/sudoku/main/sd_game.c
+diagonal	diagonal
+
+#: apps/sudoku/main/sd_game.c
+ y 	 and 
+
+#: apps/sudoku/main/sd_game.c
+El %d de la celda marcada no va ahí. Aplicar lo borra.	The %d in the marked cell does not go there. Apply erases it.
+
+#: apps/sudoku/main/sd_game.c
+No hay un paso simple que explicar desde acá: la celda marcada es un %d.	There is no simple step to explain from here: the marked cell is a %d.
+
+#: apps/sudoku/main/sd_game.c
+Es la única celda vacía de su %s: le falta el %d.	It is the only empty cell in its %s: it is missing the %d.
+
+#: apps/sudoku/main/sd_game.c
+En esta celda sólo puede ir el %d: los demás números ya están en su fila, su columna o su caja.	Only the %d can go in this cell: the other numbers are already in its row, its column or its box.
+
+#: apps/sudoku/main/sd_game.c
+En esta %s el %d sólo puede ir acá.	In this %s the %d can only go here.
+
+#: apps/sudoku/main/sd_game.c
+Esta jaula suma %d: con lo que ya hay alrededor sólo le entran el %s. Lo demás sale.	This cage adds up to %d: with what is already around it, only %s fit. The rest goes.
+
+#: apps/sudoku/main/sd_game.c
+Toda %s suma 45. Las jaulas que caen enteras adentro dejan %d para la celda marcada: es un %d.	Every %s adds up to 45. The cages lying wholly inside it leave %d for the marked cell: it is a %d.
+
+#: apps/sudoku/main/sd_game.c
+Toda %s suma 45. Las jaulas que caen enteras adentro dejan %d para las celdas marcadas: sólo les entran el %s.	Every %s adds up to 45. The cages lying wholly inside it leave %d for the marked cells: only %s fit.
+
+#: apps/sudoku/main/sd_game.c
+En esta caja el %s sólo puede ir sobre una %s: sale del resto de esa %s.	In this box the %s can only go on one %s: it goes from the rest of that %s.
+
+#: apps/sudoku/main/sd_game.c
+En esta %s el %s sólo puede ir dentro de una caja: sale del resto de esa caja.	In this %s the %s can only go inside one box: it goes from the rest of that box.
+
+#: apps/sudoku/main/sd_game.c
+Las celdas marcadas sólo pueden ser %s, entre todas: esos números salen del resto de la %s.	Between them, the marked cells can only be %s: those numbers go from the rest of the %s.
+
+#: apps/sudoku/main/sd_game.c
+En esta %s el %s sólo pueden ir en las celdas marcadas: ahí sale todo lo demás.	In this %s the %s can only go in the marked cells: everything else goes from them.
+
+#: apps/sudoku/main/sd_game.c
+En %d filas el %s sólo puede ir en las mismas %d columnas: sale del resto de esas columnas.	In %d rows the %s can only go in the same %d columns: it goes from the rest of those columns.
+
+#: apps/sudoku/main/sd_game.c
+En %d columnas el %s sólo puede ir en las mismas %d filas: sale del resto de esas filas.	In %d columns the %s can only go in the same %d rows: it goes from the rest of those rows.
+
+#: apps/sudoku/main/sd_game.c
+La celda del medio tiene dos opciones y cada una obliga a una punta a ser %d. Una de las dos puntas lo es: el %d sale de las celdas que ven a las dos.	The middle cell has two options and each one forces an end to be %d. One of the two ends is: the %d goes from the cells that see both.
+
+#: apps/sudoku/main/sd_game.c
+Entre la celda del medio y sus dos puntas, alguna es %d: el %d sale de las celdas que ven a las tres.	Among the middle cell and its two ends, one is %d: the %d goes from the cells that see all three.
+
+#: apps/sudoku/main/sd_game.c
+Si la celda marcada no fuera %d, siguiendo la cadena terminaría siéndolo: es un %d.	If the marked cell were not %d, following the chain it would end up being one: it is a %d.
+
+#: apps/sudoku/main/sd_game.c
+Seguí la cadena: en cada línea llena, uno de los dos es cierto; en cada punteada, no pueden serlo los dos. Una de las dos puntas es cierta, así que lo tachado sale.	Follow the chain: on each solid line, one of the two is true; on each dashed one, they cannot both be. One of the two ends is true, so what is crossed out goes.
+
+#: apps/sudoku/main/sd_game.c
+Jaulas chicas y únicos	Small cages and singles
+
+#: apps/sudoku/main/sd_game.c
+Jaulas medianas, pares	Medium cages, pairs
+
+#: apps/sudoku/main/sd_game.c
+Jaulas grandes, todo	Big cages, everything
+
+#: apps/sudoku/main/sd_game.c
+Únicos	Singles
+
+#: apps/sudoku/main/sd_game.c
+Bloqueos y pares	Locked candidates and pairs
+
+#: apps/sudoku/main/sd_game.c
+Tríos, X-Wing, alas	Triples, X-Wing, wings
+
+#: apps/sudoku/main/sd_game.c
+Cuartetos, cadenas cortas	Quads, short chains
+
+#: apps/sudoku/main/sd_game.c
+Cadenas largas	Long chains
+
+#: apps/sudoku/main/sd_ui.c
+Noche	Night
+
+#: apps/sudoku/main/sd_ui.c
+Papel	Paper
+
+#: apps/sudoku/main/sd_ui.c
+Océano	Ocean
+
+#: apps/sudoku/main/sd_ui.c
+Bosque	Forest
+
+#: apps/sudoku/main/sd_ui.c
+Madera	Wood
+
+#: apps/sudoku/main/sd_ui.c
+Neón	Neon
+
+#: apps/sudoku/main/sd_ui.c
+Domingo	Sunday
+
+#: apps/sudoku/main/sd_ui.c
+Lunes	Monday
+
+#: apps/sudoku/main/sd_ui.c
+Martes	Tuesday
+
+#: apps/sudoku/main/sd_ui.c
+Miércoles	Wednesday
+
+#: apps/sudoku/main/sd_ui.c
+Jueves	Thursday
+
+#: apps/sudoku/main/sd_ui.c
+Viernes	Friday
+
+#: apps/sudoku/main/sd_ui.c
+Sábado	Saturday
+
+#: apps/sudoku/main/sd_ui.c
+Sudoku	Sudoku
+
+#: apps/sudoku/main/sd_ui.c
+Continuar	Continue
+
+#: apps/sudoku/main/sd_ui.c
+racha %u	streak %u
+
+#: apps/sudoku/main/sd_ui.c
+Espera a que el reloj tenga hora	Waiting for the watch to know the time
+
+#: apps/sudoku/main/sd_ui.c
+9×9, cinco niveles	9×9, five levels
+
+#: apps/sudoku/main/sd_ui.c
+Para empezar	To begin with
+
+#: apps/sudoku/main/sd_ui.c
+Sin repetir en las diagonales	No repeats on the diagonals
+
+#: apps/sudoku/main/sd_ui.c
+Jaulas que suman	Cages that add up
+
+#: apps/sudoku/main/sd_ui.c
+Temas	Themes
+
+#: apps/sudoku/main/sd_ui.c
+Ajustes	Settings
+
+#: apps/sudoku/main/sd_ui.c
+Armando el tablero	Making the board
+
+#: apps/sudoku/main/sd_ui.c
+El próximo ya va a estar listo	The next one will be ready
+
+#: apps/sudoku/main/sd_ui.c
+Cancelar	Cancel
+
+#: apps/sudoku/main/sd_ui.c
+%s · %s · 1 error	%s · %s · 1 mistake
+
+#: apps/sudoku/main/sd_ui.c
+%s · %s · %u errores	%s · %s · %u mistakes
+
+#: apps/sudoku/main/sd_ui.c
+Sin memoria	Out of memory
+
+#: apps/sudoku/main/sd_ui.c
+Pausa	Paused
+
+#: apps/sudoku/main/sd_ui.c
+Seguir	Resume
+
+#: apps/sudoku/main/sd_ui.c
+Notas automáticas	Automatic notes
+
+#: apps/sudoku/main/sd_ui.c
+Rehacer	Redo
+
+#: apps/sudoku/main/sd_ui.c
+Empezar de nuevo	Start over
+
+#: apps/sudoku/main/sd_ui.c
+Salir al menú	Back to the menu
+
+#: apps/sudoku/main/sd_ui.c
+No hay nada que sugerir	Nothing to suggest
+
+#: apps/sudoku/main/sd_ui.c
+Aplicar	Apply
+
+#: apps/sudoku/main/sd_ui.c
+Cerrar	Close
+
+#: apps/sudoku/main/sd_ui.c
+¡Resuelto!	Solved!
+
+#: apps/sudoku/main/sd_ui.c
+%s · récord	%s · record
+
+#: apps/sudoku/main/sd_ui.c
+Tablero	Board
+
+#: apps/sudoku/main/sd_ui.c
+Sin pistas	No hints
+
+#: apps/sudoku/main/sd_ui.c
+Sin errores	No mistakes
+
+#: apps/sudoku/main/sd_ui.c
+A tiempo	On time
+
+#: apps/sudoku/main/sd_ui.c
+Sin ayudas	No help
+
+#: apps/sudoku/main/sd_ui.c
+Racha	Streak
+
+#: apps/sudoku/main/sd_ui.c
+Monedas	Coins
+
+#: apps/sudoku/main/sd_ui.c
+Otro	Another
+
+#: apps/sudoku/main/sd_ui.c
+Menú	Menu
+
+#: apps/sudoku/main/sd_ui.c
+En uso	In use
+
+#: apps/sudoku/main/sd_ui.c
+Usar	Use
+
+#: apps/sudoku/main/sd_ui.c
+¿Comprar?	Buy?
+
+#: apps/sudoku/main/sd_ui.c
+Marcar errores	Mark mistakes
+
+#: apps/sudoku/main/sd_ui.c
+Resaltar vecinas	Highlight neighbours
+
+#: apps/sudoku/main/sd_ui.c
+Limpiar notas	Clean notes
+
+#: apps/sudoku/main/sd_ui.c
+Pantalla encendida	Screen always on
+
+#: apps/sudoku/main/sd_ui.c
+Sin marcarlos se gana más	Unmarked, games pay more
+
+#: apps/sudoku/main/sd_ui.c
+Fila, columna y caja	Row, column and box
+
+#: apps/sudoku/main/sd_ui.c
+Lo puesto sale de las notas	A placed digit leaves the notes
+
+#: apps/sudoku/main/sd_ui.c
+Gasta más batería	Uses more battery
+
+#: apps/sudoku/main/sd_ui.c
+Sí	Yes
+
+#: apps/sudoku/main/sd_ui.c
+No	No
+
+#: apps/sudoku/main/sd_ui.c
+Días seguidos ganando: %u (récord %u)\nMonedas ganadas: %u	Days in a row with a win: %u (record %u)\nCoins earned: %u
+
+#: apps/sudoku/main/sd_ui.c
+Ya está resuelto. Mañana hay otro.	Already solved. There is another tomorrow.
+
+#: apps/sudoku/main/sd_ui.c
+Faltan %u monedas	%u coins short

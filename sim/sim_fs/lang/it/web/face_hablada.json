@@ -1,0 +1,19 @@
+{
+ "titulo": "Parlante",
+ "bajada": "L'ora molto grande e, con un tocco ovunque, l'orologio la dice ad alta voce nella sua lingua: \"Sono le dieci e un quarto\". Fatto per chi vede poco.",
+ "ver_aod": "Mostra attenuato",
+ "l_color": "I colori",
+ "l_hora": "L'ora",
+ "o_24": "24 ore",
+ "o_12": "12 ore, con AM e PM (dice anche \"di sera\")",
+ "c_hora": "Dire l'ora da solo a ogni ora (non in Non disturbare)",
+ "c_fecha": "Dire anche la data",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: ",
+ "nota": "Sull'orologio, <b>un tocco</b> ovunque dice l'ora; un altro tocco mentre parla lo interrompe. La voce è quella della lingua dell'orologio (spagnolo, inglese, tedesco, francese o italiano) e arriva dallo <b>Store</b> del portale; senza, o in portoghese, l'orologio dà l'ora a toni, come una ripetizione minuti: toni bassi per le ore e alti per ogni cinque minuti.",
+ "p_normal": "Normale",
+ "p_amarillo": "Giallo",
+ "p_blanco": "Tutto bianco",
+ "p_invertido": "Invertito"
+}

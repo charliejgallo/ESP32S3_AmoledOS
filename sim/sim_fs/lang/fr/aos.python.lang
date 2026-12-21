@@ -1,0 +1,18 @@
+# amoledos-lang 1   es -> fr
+# aos.python.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/python/main/mod_sys.c
+Esto es MicroPython 1.29.\n\nLos scripts se escriben en el\n  portal, en la página Python, y\n  el reloj los corre.\nhelp('modules') lista los\n  módulos; help(math), uno.\nLa tarjeta es '/' y se empieza\n  en /python: open(), os e\n  import como en cualquier Python.\nUn script que usa el módulo aos\n  dibuja en toda la pantalla.\n	C'est MicroPython 1.29.\n\nLes scripts s'écrivent dans le\n  portail, page Python, et la\n  montre les exécute.\nhelp('modules') liste les\n  modules ; help(math), un seul.\nLa carte SD est '/', on démarre\n  dans /python : open(), os et\n  import comme dans tout Python.\nUn script qui utilise le module\n  aos dessine sur tout l'écran.\n
+
+#: apps/python/main/mod_sys.c
+Y los .py y .mpy de /python y\n/python/lib.\n	Et les fichiers .py et .mpy de\n/python et /python/lib.\n
+
+#: apps/python/main/py_app.c
+Los scripts se escriben en el portal:	Les scripts s'écrivent dans le portail :
+
+#: apps/python/main/py_app.c
+No hay scripts en python/apps de la tarjeta	Aucun script dans python/apps sur la carte SD

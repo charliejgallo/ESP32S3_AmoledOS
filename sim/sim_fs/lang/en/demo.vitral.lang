@@ -1,0 +1,192 @@
+# amoledos-lang 1   es -> en
+# demo.vitral.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/vitral/main/vt_game.c
+Flecha	Arrow
+
+#: apps/vitral/main/vt_game.c
+Cohete	Rocket
+
+#: apps/vitral/main/vt_game.c
+Pez	Fish
+
+#: apps/vitral/main/vt_game.c
+Corona	Crown
+
+#: apps/vitral/main/vt_game.c
+Montañas	Mountains
+
+#: apps/vitral/main/vt_game.c
+Escalera	Stairs
+
+#: apps/vitral/main/vt_game.c
+Rombo	Diamond
+
+#: apps/vitral/main/vt_game.c
+Barco	Boat
+
+#: apps/vitral/main/vt_game.c
+Casa	House
+
+#: apps/vitral/main/vt_game.c
+Corazón	Heart
+
+#: apps/vitral/main/vt_game.c
+Árbol	Tree
+
+#: apps/vitral/main/vt_game.c
+Gota	Drop
+
+#: apps/vitral/main/vt_game.c
+Gato	Cat
+
+#: apps/vitral/main/vt_game.c
+Ventana	Window
+
+#: apps/vitral/main/vt_game.c
+Torre	Tower
+
+#: apps/vitral/main/vt_menu.c
+Maratón	Marathon
+
+#: apps/vitral/main/vt_menu.c
+Contrarreloj	Time attack
+
+#: apps/vitral/main/vt_menu.c
+Rompecabezas	Puzzle
+
+#: apps/vitral/main/vt_menu.c
+Mover	Move
+
+#: apps/vitral/main/vt_menu.c
+inclinando	by tilting
+
+#: apps/vitral/main/vt_menu.c
+con el dedo	by finger
+
+#: apps/vitral/main/vt_menu.c
+Sombra de la pieza	Landing shadow
+
+#: apps/vitral/main/vt_menu.c
+sí	on
+
+#: apps/vitral/main/vt_menu.c
+no	off
+
+#: apps/vitral/main/vt_menu.c
+Sonido	Sound
+
+#: apps/vitral/main/vt_menu.c
+Nivel inicial	Starting level
+
+#: apps/vitral/main/vt_menu.c
+Opciones	Options
+
+#: apps/vitral/main/vt_menu.c
+Listo	Done
+
+#: apps/vitral/main/vt_menu.c
+Cómo se juega	How to play
+
+#: apps/vitral/main/vt_menu.c
+Caen piezas de vidrio de tres y de cinco cuadros. Una fila completa se rompe y suma puntos; varias juntas suman más.	Pieces of glass of three and of five squares fall. A full row breaks and scores; several at once score more.
+
+#: apps/vitral/main/vt_menu.c
+Una fila completa de un solo color es un vitral: vale el triple y se lleva también la fila de abajo. El vidrio transparente va con cualquier color.	A full row of a single colour is a vitral: it scores triple and takes the row below with it. Clear glass goes with any colour.
+
+#: apps/vitral/main/vt_menu.c
+Deslizá a los costados para mover la pieza y hacia abajo para bajarla. Un golpe rápido hacia abajo la tira y uno hacia arriba la guarda. Un toque la gira: a la derecha en la mitad derecha, al revés en la izquierda. Tocá la guardada para cambiarla.	Slide sideways to move the piece and down to lower it. A quick flick down drops it, one up puts it on hold. A tap turns it: clockwise on the right half, the other way on the left. Tap the held piece to swap it.
+
+#: apps/vitral/main/vt_menu.c
+En Opciones se puede mover la pieza inclinando el reloj. El botón pausa.	In Options the piece can be moved by tilting the watch. The button pauses.
+
+#: apps/vitral/main/vt_menu.c
+Volver	Back
+
+#: apps/vitral/main/vt_menu.c
+Pausa	Pause
+
+#: apps/vitral/main/vt_menu.c
+Seguir	Resume
+
+#: apps/vitral/main/vt_menu.c
+Empezar de nuevo	Start over
+
+#: apps/vitral/main/vt_menu.c
+Niveles	Levels
+
+#: apps/vitral/main/vt_menu.c
+Menú	Menu
+
+#: apps/vitral/main/vt_menu.c
+Otra vez	Again
+
+#: apps/vitral/main/vt_menu.c
+¡Vitral completo!	Window complete!
+
+#: apps/vitral/main/vt_menu.c
+Siguiente	Next
+
+#: apps/vitral/main/vt_menu.c
+Se acabaron las piezas	Out of pieces
+
+#: apps/vitral/main/vt_menu.c
+Quedó vidrio sin llenar. Deshacé la última o empezá de nuevo.	Some glass is left empty. Undo the last one or start over.
+
+#: apps/vitral/main/vt_menu.c
+Deshacer	Undo
+
+#: apps/vitral/main/vt_menu.c
+¡Tiempo!	Time's up!
+
+#: apps/vitral/main/vt_menu.c
+Se llenó el vitral	The window is full
+
+#: apps/vitral/main/vt_menu.c
+¡Récord nuevo!	New record!
+
+#: apps/vitral/main/vt_menu.c
+Récord:	Best:
+
+#: apps/vitral/main/vt_menu.c
+%d filas, %d vitrales, nivel %d	%d rows, %d vitrals, level %d
+
+#: apps/vitral/main/vt_menu.c
+Tiempo:	Time:
+
+#: apps/vitral/main/vt_view.c
+¡Vitral!	Vitral!
+
+#: apps/vitral/main/vt_view.c
+Nivel %d	Level %d
+
+#: apps/vitral/main/vt_view.c
+SIGUE	NEXT
+
+#: apps/vitral/main/vt_view.c
+RESERVA	HOLD
+
+#: apps/vitral/main/vt_view.c
+PIEZAS	PIECES
+
+#: apps/vitral/main/vt_view.c
+TIEMPO	TIME
+
+#: apps/vitral/main/vt_view.c
+NIVEL	LEVEL
+
+#: apps/vitral/main/vt_view.c
+FILAS	ROWS
+
+#: apps/vitral/main/vt_view.c
+VITRALES	VITRALS
+
+#: apps/vitral/main/vt_view.c
+QUEDA	LEFT
+
+#: apps/vitral/main/vt_view.c
+RÉCORD	BEST

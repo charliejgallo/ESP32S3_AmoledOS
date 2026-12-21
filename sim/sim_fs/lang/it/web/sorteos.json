@@ -1,0 +1,19 @@
+{
+ "titulo": "Sorteggi",
+ "bajada": "Le liste di nomi dell'app Sorteggi. Un nome per riga; sull'orologio scegli la lista con le frecce ed estrai un nome con il tasto o scuotendo l'orologio.",
+ "vacio": "Ancora nessuna lista.",
+ "agregar": "Aggiungi una lista",
+ "guardar": "Salva sull'orologio",
+ "nota": "Sono salvate sulla microSD come data/sorteos.txt. L'app lo rilegge da sola entro pochi secondi, anche mentre è aperta.",
+ "titulo_ph": "Nome della lista",
+ "nombres_ph": "Un nome per riga",
+ "borrar": "Elimina",
+ "guardado": "Salvato",
+ "nombres": "nomi",
+ "sin_titulo": "Lista",
+ "topes": "Fino a {l} liste, {n} nomi per lista e {t} in tutto.",
+ "pasado": "Troppi: l'orologio legge solo i primi {n} di questa lista.",
+ "total": "Troppi nomi in tutto: l'orologio legge i primi {t}.",
+ "raros": "Alcuni caratteri non si vedranno sull'orologio: {c}",
+ "borrar_seguro": "Eliminare questa lista?"
+}

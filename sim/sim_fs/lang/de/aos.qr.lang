@@ -1,0 +1,33 @@
+# amoledos-lang 1   es -> de
+# aos.qr.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/qr/main/qr.c
+Demasiado largo para un QR	Zu lang für einen QR-Code
+
+#: apps/qr/main/qr.c
+El reloj no tiene una red guardada	Die Uhr hat kein Netz gespeichert
+
+#: apps/qr/main/qr.c
+Mi WiFi	Mein WLAN
+
+#: apps/qr/main/qr.c
+Sin conexión	Nicht verbunden
+
+#: apps/qr/main/qr.c
+Mostrar QR	QR zeigen
+
+#: apps/qr/main/qr.c
+Tu contacto y tus enlaces se cargan en	Kontakt und Links trägst du ein unter
+
+#: apps/qr/main/qr.c
+Deslizá hacia arriba para ver más	Nach oben wischen für mehr
+
+#: apps/qr/main/qr.c
+Mi contacto	Mein Kontakt
+
+#: apps/qr/main/qr.c
+Enlace	Link

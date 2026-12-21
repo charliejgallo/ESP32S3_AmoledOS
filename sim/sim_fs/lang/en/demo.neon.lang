@@ -1,0 +1,60 @@
+# amoledos-lang 1   es -> en
+# demo.neon.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/neon/main/neon.c
+CONTROL: INCLINACIÓN	CONTROL: TILT
+
+#: apps/neon/main/neon.c
+CONTROL: TÁCTIL	CONTROL: TOUCH
+
+#: apps/neon/main/neon.c
+NORMAL	NORMAL
+
+#: apps/neon/main/neon.c
+COMBATE	BATTLE
+
+#: apps/neon/main/neon.c
+UN JUGADOR	ONE PLAYER
+
+#: apps/neon/main/neon.c
+MULTIJUGADOR	MULTIPLAYER
+
+#: apps/neon/main/neon.c
+VOLVER	BACK
+
+#: apps/neon/main/neon.c
+CANCELAR	CANCEL
+
+#: apps/neon/main/neon.c
+SEGUIR	RESUME
+
+#: apps/neon/main/neon.c
+MENÚ	MENU
+
+#: apps/neon/main/neon.c
+OTRA VEZ	AGAIN
+
+#: apps/neon/main/neon.c
+Sin memoria	Out of memory
+
+#: apps/neon/main/neon.c
+Buscando al otro reloj...	Looking for the other watch...
+
+#: apps/neon/main/neon.c
+El enlace no arrancó	The link did not start
+
+#: apps/neon/main/neon.c
+%s salió del juego	%s left the game
+
+#: apps/neon/main/neon.c
+Sin señal de %s	No signal from %s
+
+#: apps/neon/main/neon.c
+Sin pareja: apareá los relojes en Enlace	No partner: pair the watches in Link
+
+#: apps/neon/main/neon.c
+Esperando a %s...	Waiting for %s...

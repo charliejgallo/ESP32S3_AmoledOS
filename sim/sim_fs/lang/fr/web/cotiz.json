@@ -1,0 +1,22 @@
+{
+ "titulo": "Taux de change",
+ "bajada": "Choisis ce qui s'affiche sur la montre. C'est enregistré sur la montre et l'app se met à jour toute seule, sans redémarrer.",
+ "h_dolar": "Dollar US",
+ "h_otras": "Autres devises",
+ "btn_guardar": "Enregistrer",
+ "btn_ninguna": "Tout décocher",
+ "nota_1": "Les valeurs de cette page sont récupérées par",
+ "nota_navegador": "ton navigateur",
+ "nota_2": "depuis",
+ "nota_3": "et non par la montre : elles servent seulement à savoir ce que tu coches. La montre les demande toute seule toutes les 5 minutes, et toucher l'écran les demande tout de suite.",
+ "nota_4": "La montre affiche en grand le cours vendeur, ce que paie un acheteur, et en petit dessous le cours acheteur.",
+ "m_eur": "Euro",
+ "m_brl": "Real brésilien",
+ "m_clp": "Peso chilien",
+ "m_uyu": "Peso uruguayen",
+ "guardando": "enregistrement...",
+ "guardado": "enregistré",
+ "guardado_vacio": "enregistré (la montre affiche le cours Blue)",
+ "err_guardar": "impossible d'enregistrer",
+ "err_placa": "impossible de joindre la montre"
+}

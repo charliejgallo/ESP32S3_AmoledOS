@@ -1,0 +1,22 @@
+{
+ "titulo": "Natale",
+ "bajada": "Un albero con luci che brillano in una notte di neve, con l'ora sopra. La neve cade e si accumula a terra e sui rami; inclina l'orologio e scivola da quella parte, scuotilo e vola in alto e ricade. Sotto l'ora, quanto manca a Natale, e poi a Capodanno.",
+ "l_luces": "Le luci",
+ "l_nieve": "La neve",
+ "o_poca": "Poca",
+ "o_normal": "Normale",
+ "o_mucha": "Tanta",
+ "l_escena": "La scena",
+ "o_auto": "Secondo la data: l'albero dal 1° dicembre al 6 gennaio, poi la notte d'inverno",
+ "o_arbol": "Sempre l'albero",
+ "o_invierno": "Sempre la notte d'inverno (una baita e pini, niente albero)",
+ "g_cuenta": "Mostra il conto alla rovescia (con l'albero): \"4 giorni a Natale\", la notte del 24 le ore a mezzanotte, e poi lo stesso per Capodanno",
+ "luz_multi": "Colorate",
+ "luz_calidas": "Bianco caldo",
+ "luz_frias": "Blu freddo",
+ "luz_rojas": "Rosso e oro",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: ",
+ "falta": "4 giorni a Natale"
+}

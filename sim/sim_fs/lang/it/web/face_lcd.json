@@ -1,0 +1,20 @@
+{
+ "titulo": "LCD retrò",
+ "bajada": "Un orologio digitale a cristalli liquidi degli anni Ottanta: cifre a sette segmenti, i segmenti spenti appena visibili, la luce verdastra al tocco e il suo cronometro.",
+ "ver_luz": "Mostra con la luce accesa",
+ "ver_aod": "Mostra attenuato",
+ "l_color": "Il vetro",
+ "l_hora": "L'ora",
+ "o_24": "24 ore",
+ "o_12": "12 ore, con AM e PM",
+ "c_segundos": "I secondi, piccoli accanto all'ora",
+ "c_bisel": "La cassa stampata intorno (senza, il vetro riempie lo schermo)",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: ",
+ "nota": "Sull'orologio, quattro zone fanno da tasti: <b>MODE</b> (in basso a sinistra) passa dall'ora alla data e al cronometro; <b>START/STOP</b> (in basso a destra) lo avvia e lo ferma; <b>ADJUST</b> (in alto a destra) lo azzera, e nella modalità ora attiva o disattiva il segnale orario; qualsiasi altro tocco è <b>LIGHT</b>, la luce per tre secondi.",
+ "p_clasico": "Classico",
+ "p_negativo": "Negativo",
+ "p_ambar": "Ambra",
+ "p_azul": "Blu"
+}

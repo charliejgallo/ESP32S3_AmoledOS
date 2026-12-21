@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> fr
+# face.info.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_info/main/face_info.c
+Despejado	Dégagé
+
+#: faces/face_info/main/face_info.c
+Algo nublado	Peu nuageux
+
+#: faces/face_info/main/face_info.c
+Nublado	Nuageux
+
+#: faces/face_info/main/face_info.c
+Niebla	Brouillard
+
+#: faces/face_info/main/face_info.c
+Llovizna	Bruine
+
+#: faces/face_info/main/face_info.c
+Lluvia	Pluie
+
+#: faces/face_info/main/face_info.c
+Nieve	Neige
+
+#: faces/face_info/main/face_info.c
+Tormenta	Orage
+
+#: faces/face_info/main/face_info.c
+Luna nueva	Nouvelle lune
+
+#: faces/face_info/main/face_info.c
+Creciente	Premier croissant
+
+#: faces/face_info/main/face_info.c
+Cuarto creciente	Premier quartier
+
+#: faces/face_info/main/face_info.c
+Gibosa creciente	Gibbeuse croissante
+
+#: faces/face_info/main/face_info.c
+Luna llena	Pleine lune
+
+#: faces/face_info/main/face_info.c
+Gibosa menguante	Gibbeuse décroissante
+
+#: faces/face_info/main/face_info.c
+Cuarto menguante	Dernier quartier
+
+#: faces/face_info/main/face_info.c
+Menguante	Dernier croissant
+
+#: faces/face_info/main/face_info.c
+Sin lugar	Aucun lieu
+
+#: faces/face_info/main/face_info.c
+Clima	Météo
+
+#: faces/face_info/main/face_info.c
+CARGA	CHARGE
+
+#: faces/face_info/main/face_info.c
+Cargando	En charge
+
+#: faces/face_info/main/face_info.c
+RELOJ	HEURE
+
+#: faces/face_info/main/face_info.c
+Reloj	Montre
+
+#: faces/face_info/main/face_info.c
+de %lu pasos	sur %lu pas
+
+#: faces/face_info/main/face_info.c
+en %d min	dans %d min
+
+#: faces/face_info/main/face_info.c
+en %d h	dans %d h
+
+#: faces/face_info/main/face_info.c
+en %d h %d min	dans %d h %d min
+
+#: faces/face_info/main/face_info.c
+ALARMA	ALARME
+
+#: faces/face_info/main/face_info.c
+Sin alarma	Aucune alarme
+
+#: faces/face_info/main/face_info.c
+Sin iPhone	Pas d'iPhone
+
+#: faces/face_info/main/face_info.c
+AVISOS	ALERTES
+
+#: faces/face_info/main/face_info.c
+Avisos	Notifications
+
+#: faces/face_info/main/face_info.c
+Sin avisos	Aucune notification
+
+#: faces/face_info/main/face_info.c
+LUNA	LUNE
+
+#: faces/face_info/main/face_info.c
+SEG	SEC
+
+#: faces/face_info/main/face_info.c
+segundos	secondes
+
+#: faces/face_info/main/face_info.c
+Infográfica	Infographie

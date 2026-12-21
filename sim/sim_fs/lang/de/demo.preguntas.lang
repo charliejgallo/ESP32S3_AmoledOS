@@ -1,0 +1,99 @@
+# amoledos-lang 1   es -> de
+# demo.preguntas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/preguntas/main/preguntas.c
+Geografía	Geografie
+
+#: apps/preguntas/main/preguntas.c
+Ciencia	Wissenschaft
+
+#: apps/preguntas/main/preguntas.c
+Historia	Geschichte
+
+#: apps/preguntas/main/preguntas.c
+Deportes	Sport
+
+#: apps/preguntas/main/preguntas.c
+Arte y cultura	Kunst und Kultur
+
+#: apps/preguntas/main/preguntas.c
+Naturaleza	Natur
+
+#: apps/preguntas/main/preguntas.c
+Tecnología	Technik
+
+#: apps/preguntas/main/preguntas.c
+De todo un poco	Von allem etwas
+
+#: apps/preguntas/main/preguntas.c
+Rápido	Schnell
+
+#: apps/preguntas/main/preguntas.c
+Contrarreloj	Zeitrennen
+
+#: apps/preguntas/main/preguntas.c
+Racha	Serie
+
+#: apps/preguntas/main/preguntas.c
+10 preguntas	10 Fragen
+
+#: apps/preguntas/main/preguntas.c
+60 segundos	60 Sekunden
+
+#: apps/preguntas/main/preguntas.c
+Hasta errar	Bis zum Fehler
+
+#: apps/preguntas/main/preguntas.c
+Leer en voz alta	Vorlesen
+
+#: apps/preguntas/main/preguntas.c
+Preguntas	Quiz
+
+#: apps/preguntas/main/preguntas.c
+No hay voz en la tarjeta	Keine Stimme auf der Karte
+
+#: apps/preguntas/main/preguntas.c
+%d preguntas	%d Fragen
+
+#: apps/preguntas/main/preguntas.c
+Falta preguntas.pak en la tarjeta	preguntas.pak fehlt auf der Karte
+
+#: apps/preguntas/main/preguntas.c
+Elegí una categoría	Wähle eine Kategorie
+
+#: apps/preguntas/main/preguntas.c
+%d puntos	%d Punkte
+
+#: apps/preguntas/main/preguntas.c
+%d aciertos	%d richtig
+
+#: apps/preguntas/main/preguntas.c
+¡Tiempo!	Zeit um!
+
+#: apps/preguntas/main/preguntas.c
+aciertos	richtig
+
+#: apps/preguntas/main/preguntas.c
+aciertos en 60 s	richtig in 60 s
+
+#: apps/preguntas/main/preguntas.c
+seguidas	in Folge
+
+#: apps/preguntas/main/preguntas.c
+¡Récord nuevo!	Neuer Rekord!
+
+#: apps/preguntas/main/preguntas.c
+Récord:	Rekord:
+
+#: apps/preguntas/main/preguntas.c
+¡Respondiste todas las preguntas de la categoría!	Du hast alle Fragen der Kategorie beantwortet!
+
+#: apps/preguntas/main/preguntas.c
+Otra vez	Nochmal
+
+#: apps/preguntas/main/preguntas.c
+Menú	Menü

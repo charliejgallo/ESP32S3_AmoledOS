@@ -1,0 +1,19 @@
+{
+ "titulo": "Falado",
+ "bajada": "A hora bem grande e, com um toque em qualquer lugar, o relógio a diz em voz alta no seu idioma: \"São dez e quinze\". Feito para quem enxerga pouco.",
+ "ver_aod": "Mostrar atenuado",
+ "l_color": "As cores",
+ "l_hora": "A hora",
+ "o_24": "24 horas",
+ "o_12": "12 horas, com AM e PM (também diz \"da noite\")",
+ "c_hora": "Dizer a hora sozinho a cada hora cheia (não em Não perturbe)",
+ "c_fecha": "Dizer também a data",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: ",
+ "nota": "No relógio, <b>um toque</b> em qualquer lugar diz a hora; outro toque enquanto ele fala o interrompe. A voz é a do idioma do relógio (espanhol, inglês, alemão, francês ou italiano) e vem da <b>Loja</b> do portal; sem ela, ou em português, o relógio dá a hora em tons, como um relógio de repetição de minutos: graves para as horas e agudos para cada cinco minutos.",
+ "p_normal": "Normal",
+ "p_amarillo": "Amarelo",
+ "p_blanco": "Todo branco",
+ "p_invertido": "Invertido"
+}

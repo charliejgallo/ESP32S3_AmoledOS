@@ -1,0 +1,105 @@
+# amoledos-lang 1   es -> fr
+# demo.habitos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/habitos/main/habitos.c
+dom	dim
+
+#: apps/habitos/main/habitos.c
+lun	lun
+
+#: apps/habitos/main/habitos.c
+mar	mar
+
+#: apps/habitos/main/habitos.c
+mié	mer
+
+#: apps/habitos/main/habitos.c
+jue	jeu
+
+#: apps/habitos/main/habitos.c
+vie	ven
+
+#: apps/habitos/main/habitos.c
+sáb	sam
+
+#: apps/habitos/main/habitos.c
+Hoy	Aujourd'hui
+
+#: apps/habitos/main/habitos.c
+Ayer	Hier
+
+#: apps/habitos/main/habitos.c
+Caminar	Marcher
+
+#: apps/habitos/main/habitos.c
+Agua	Eau
+
+#: apps/habitos/main/habitos.c
+vasos	verres
+
+#: apps/habitos/main/habitos.c
+Peso	Poids
+
+#: apps/habitos/main/habitos.c
+Ánimo	Humeur
+
+#: apps/habitos/main/habitos.c
+Poné el reloj en hora para anotar	Règle l'heure de la montre pour noter
+
+#: apps/habitos/main/habitos.c
+Racha: 1 día	Série : 1 jour
+
+#: apps/habitos/main/habitos.c
+Racha: %d días	Série : %d jours
+
+#: apps/habitos/main/habitos.c
+Sin racha	Pas de série
+
+#: apps/habitos/main/habitos.c
+Último: %s	Dernier : %s
+
+#: apps/habitos/main/habitos.c
+Tocá para anotar	Touche pour noter
+
+#: apps/habitos/main/habitos.c
+%d de %d %s	%d sur %d %s
+
+#: apps/habitos/main/habitos.c
+No hay hábitos.\nAgregalos desde el portal:\n%s.local/habitos	Aucune habitude.\nAjoute-les dans le portail :\n%s.local/habitos
+
+#: apps/habitos/main/habitos.c
+Borrado	Effacé
+
+#: apps/habitos/main/habitos.c
+Últimos 7 días: %d de 7	7 derniers jours : %d sur 7
+
+#: apps/habitos/main/habitos.c
+Promedio de 7 días: %s	Moyenne sur 7 jours : %s
+
+#: apps/habitos/main/habitos.c
+En dos semanas: sin cambios	Sur deux semaines : stable
+
+#: apps/habitos/main/habitos.c
+En dos semanas: %s	Sur deux semaines : %s
+
+#: apps/habitos/main/habitos.c
+%s · mejor: %d	%s · record : %d
+
+#: apps/habitos/main/habitos.c
+Hecho	Fait
+
+#: apps/habitos/main/habitos.c
+Marcar como hecho	Marquer comme fait
+
+#: apps/habitos/main/habitos.c
+Tocá el número para anotarlo	Touche le nombre pour le noter
+
+#: apps/habitos/main/habitos.c
+Hábitos	Habitudes
+
+#: apps/habitos/main/habitos.c
+Sin hora: poné el reloj en hora	Pas d'heure : règle l'heure de la montre

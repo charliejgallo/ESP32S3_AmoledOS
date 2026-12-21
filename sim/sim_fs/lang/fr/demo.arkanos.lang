@@ -1,0 +1,161 @@
+# amoledos-lang 1   es -> fr
+# demo.arkanos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/arkanos/main/ak_draw.c
+#: apps/arkanos/main/arkanos.c
+PAUSA	PAUSE
+
+#: apps/arkanos/main/ak_draw.c
+NIVEL 	NIVEAU 
+
+#: apps/arkanos/main/ak_draw.c
+SUPERADO	REUSSI
+
+#: apps/arkanos/main/ak_draw.c
+#: apps/arkanos/main/arkanos.c
+OTRA VEZ	ENCORE
+
+#: apps/arkanos/main/ak_level.c
+ANCHA	LARGE
+
+#: apps/arkanos/main/ak_level.c
+LENTA	LENTE
+
+#: apps/arkanos/main/ak_level.c
+TRIPLE	TRIPLE
+
+#: apps/arkanos/main/ak_level.c
+DISPARO	TIR
+
+#: apps/arkanos/main/ak_level.c
+IMAN	AIMANT
+
+#: apps/arkanos/main/ak_level.c
+VIDA	VIE
+
+#: apps/arkanos/main/ak_level.c
+PRIMER MURO	PREMIER MUR
+
+#: apps/arkanos/main/ak_level.c
+TORRES	TOURS
+
+#: apps/arkanos/main/ak_level.c
+PIRAMIDE	PYRAMIDE
+
+#: apps/arkanos/main/ak_level.c
+PANAL	RUCHE
+
+#: apps/arkanos/main/ak_level.c
+FORTALEZA	FORTERESSE
+
+#: apps/arkanos/main/ak_level.c
+REJA	GRILLE
+
+#: apps/arkanos/main/ak_level.c
+CALAVERA	CRANE
+
+#: apps/arkanos/main/ak_level.c
+NAVE	VAISSEAU
+
+#: apps/arkanos/main/ak_level.c
+ESPIRAL	SPIRALE
+
+#: apps/arkanos/main/ak_level.c
+CORAZON	COEUR
+
+#: apps/arkanos/main/ak_level.c
+CLAUDITO	CLAUDITO
+
+#: apps/arkanos/main/ak_level.c
+EL JEFE	LE CHEF
+
+#: apps/arkanos/main/arkanos.c
+EJE X+	AXE X+
+
+#: apps/arkanos/main/arkanos.c
+EJE X-	AXE X-
+
+#: apps/arkanos/main/arkanos.c
+EJE Y+	AXE Y+
+
+#: apps/arkanos/main/arkanos.c
+EJE Y-	AXE Y-
+
+#: apps/arkanos/main/arkanos.c
+SONIDO SI	SON OUI
+
+#: apps/arkanos/main/arkanos.c
+SONIDO NO	SON NON
+
+#: apps/arkanos/main/arkanos.c
+FPS SI	FPS OUI
+
+#: apps/arkanos/main/arkanos.c
+FPS NO	FPS NON
+
+#: apps/arkanos/main/arkanos.c
+RECORD  %lu	RECORD  %lu
+
+#: apps/arkanos/main/arkanos.c
+ARKANOS	ARKANOS
+
+#: apps/arkanos/main/arkanos.c
+DOCE MUROS Y UNA BOLA	DOUZE MURS ET UNE BALLE
+
+#: apps/arkanos/main/arkanos.c
+COMO QUERES JUGAR	COMMENT VEUX-TU JOUER
+
+#: apps/arkanos/main/arkanos.c
+TACTIL	TACTILE
+
+#: apps/arkanos/main/arkanos.c
+arrastra el dedo	glisse le doigt
+
+#: apps/arkanos/main/arkanos.c
+SENSOR	CAPTEUR
+
+#: apps/arkanos/main/arkanos.c
+inclina la placa	incline la montre
+
+#: apps/arkanos/main/arkanos.c
+BOTON LATERAL: SACA Y DISPARA	BOUTON LATERAL: LANCE ET TIRE
+
+#: apps/arkanos/main/arkanos.c
+MANTENE APRETADO EL MARCADOR: PAUSA	MAINTIENS LE SCORE: PAUSE
+
+#: apps/arkanos/main/arkanos.c
+RECORD 0	RECORD 0
+
+#: apps/arkanos/main/arkanos.c
+DESLIZA A LA DERECHA PARA SALIR	GLISSE A DROITE POUR SORTIR
+
+#: apps/arkanos/main/arkanos.c
+SEGUIR	SUITE
+
+#: apps/arkanos/main/arkanos.c
+SI LA PALETA VA AL REVES, CAMBIA EL EJE	SI LA RAQUETTE VA A L'ENVERS, CHANGE L'AXE
+
+#: apps/arkanos/main/arkanos.c
+SALIR AL RELOJ	RETOUR AU CADRAN
+
+#: apps/arkanos/main/arkanos.c
+FIN DEL JUEGO	FIN DE PARTIE
+
+#: apps/arkanos/main/arkanos.c
+MENU	MENU
+
+#: apps/arkanos/main/arkanos.c
+SALIR	QUITTER
+
+#: apps/arkanos/main/arkanos.c
+TERMINASTE	TU AS FINI
+
+#: apps/arkanos/main/arkanos.c
+%lu  (RECORD %lu)	%lu  (RECORD %lu)
+
+#: apps/arkanos/main/arkanos.c
+OTRA VUELTA	UN TOUR DE PLUS

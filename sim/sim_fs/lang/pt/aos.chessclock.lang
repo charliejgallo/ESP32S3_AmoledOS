@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> pt
+# aos.chessclock.lang
+
+Bala	Bullet
+Blitz	Blitz
+Rápida	Rápida
+Clásica	Clássica
+Con retardo	Com atraso
+Bronstein	Bronstein
+Juego de mesa	Jogo de tabuleiro
+Reloj de arena	Ampulheta
+Incremento	Incremento
+Retardo	Atraso
+Por turno	Por turno
+Después de cada jugada se suma el extra.	Após cada lance, soma-se o extra.
+Se devuelve lo que tomó la jugada, hasta el extra.	O tempo do lance é devolvido, até o extra.
+El reloj espera el extra antes de descontar.	O relógio espera o extra antes de descontar.
+Cada turno tiene su tiempo; si se acaba, pasa al otro.	Cada turno tem seu tempo; se acabar, passa ao outro.
+Lo que gasta uno se lo suma al otro.	O que um gasta, o outro ganha.
+Mío %d	Meu %d
+%d s	%d s
+%d min	%d min
+Sin incremento	Sem incremento
+Tocá y empieza el otro	Toque e o outro começa
+Pausa	Pausado
+Sin tiempo	Sem tempo
+Ganás por tiempo	Você vence por tempo
+Se acabó el turno	Fim do turno
+Jugadas: %d	Lances: %d
+Mantené apretado para pausar	Mantenha pressionado para pausar
+Sonido: sí	Som: sim
+Sonido: no	Som: não
+Se acabó el tiempo	Acabou o tempo
+Seguir	Retomar
+Revancha	Revanche
+Reiniciar	Reiniciar
+Ritmos	Ritmos
+Reloj de ajedrez	Relógio de xadrez
+Tus ritmos	Seus ritmos
+Para elegir	Para escolher
+Tiempo por turno	Tempo por turno
+Tiempo de cada uno	Tempo de cada um
+Extra por jugada	Extra por lance
+Modo	Modo
+Usar	Usar

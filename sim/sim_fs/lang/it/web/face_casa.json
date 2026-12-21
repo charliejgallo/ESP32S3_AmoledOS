@@ -1,0 +1,18 @@
+{
+ "titulo": "Casa",
+ "bajada": "Il quadrante con quattro cose di casa tua: un sensore mostra il suo valore, una luce o una presa se è accesa, e toccandola sull'orologio la accendi o la spegni.",
+ "conex_ayuda": "La stessa connessione che usano Telecomando e Sensori.",
+ "lbl_url": "Indirizzo",
+ "lbl_token": "Token di lunga durata",
+ "ph_token": "vuoto: tiene quello attuale",
+ "btn_conf": "Salva connessione",
+ "btn_probar": "Prova",
+ "t_lista": "Cosa mostra",
+ "lista_ayuda": "Fino a quattro. Senza nome si usa quello di Home Assistant. Se non ce n'è nessuna, il quadrante mostra i sensori dell'app Sensori.",
+ "entidad": "Entità",
+ "nombre": "Nome (facoltativo)",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 30 s",
+ "conex_ok": "connessione salvata",
+ "preguntando": "richiesta in corso..."
+}

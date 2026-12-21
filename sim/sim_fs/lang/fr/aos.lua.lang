@@ -1,0 +1,9 @@
+# amoledos-lang 1   es -> fr
+# aos.lua.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/lua/main/lua_app.c
+No hay guiones en /lua de la tarjeta	Aucun script dans /lua de la carte SD

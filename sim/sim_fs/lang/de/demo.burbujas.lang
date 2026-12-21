@@ -1,0 +1,93 @@
+# amoledos-lang 1   es -> de
+# demo.burbujas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/burbujas/main/burbujas.c
+Clásico	Klassisch
+
+#: apps/burbujas/main/burbujas.c
+Niveles	Level
+
+#: apps/burbujas/main/burbujas.c
+Contrarreloj	Zeitrennen
+
+#: apps/burbujas/main/burbujas.c
+Sin fin	Endlos
+
+#: apps/burbujas/main/burbujas.c
+Despejá el tablero	Feld leerräumen
+
+#: apps/burbujas/main/burbujas.c
+Dos minutos	Zwei Minuten
+
+#: apps/burbujas/main/burbujas.c
+Nivel	Level
+
+#: apps/burbujas/main/burbujas.c
+Sonido	Ton
+
+#: apps/burbujas/main/burbujas.c
+¡Un color más!	Eine Farbe mehr!
+
+#: apps/burbujas/main/burbujas.c
+¡Tablero limpio!	Feld leer!
+
+#: apps/burbujas/main/burbujas.c
+¡Bomba!	Bombe!
+
+#: apps/burbujas/main/burbujas.c
+¡Comodín!	Joker!
+
+#: apps/burbujas/main/burbujas.c
+¡Últimos 10 segundos!	Letzte 10 Sekunden!
+
+#: apps/burbujas/main/burbujas.c
+¡Tiempo!	Zeit um!
+
+#: apps/burbujas/main/burbujas.c
+¡Nivel superado!	Level geschafft!
+
+#: apps/burbujas/main/burbujas.c
+¡Se acabó!	Vorbei!
+
+#: apps/burbujas/main/burbujas.c
+¡Nuevo récord!	Neuer Rekord!
+
+#: apps/burbujas/main/burbujas.c
+Reventadas	Geplatzt
+
+#: apps/burbujas/main/burbujas.c
+Mejor caída	Bester Sturz
+
+#: apps/burbujas/main/burbujas.c
+Mejor nivel	Bestes Level
+
+#: apps/burbujas/main/burbujas.c
+Récord	Rekord
+
+#: apps/burbujas/main/burbujas.c
+Siguiente	Weiter
+
+#: apps/burbujas/main/burbujas.c
+Otra vez	Nochmal
+
+#: apps/burbujas/main/burbujas.c
+Burbujas	Blasen
+
+#: apps/burbujas/main/burbujas.c
+Arrastrá para apuntar y soltá para tirar. Tocá abajo para cambiar la burbuja.	Zum Zielen ziehen, zum Schießen loslassen. Unten tippen zum Tauschen.
+
+#: apps/burbujas/main/burbujas.c
+Pausa	Pause
+
+#: apps/burbujas/main/burbujas.c
+Seguir	Weiter
+
+#: apps/burbujas/main/burbujas.c
+Menú	Menü
+
+#: apps/burbujas/main/burbujas.c
+Salir	Beenden

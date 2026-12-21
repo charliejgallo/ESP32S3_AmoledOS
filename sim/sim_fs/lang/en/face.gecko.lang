@@ -1,0 +1,18 @@
+# amoledos-lang 1   es -> en
+# face.gecko.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_gecko/main/face_gecko.c
+Gecko leopardo	Leopard gecko
+
+#: faces/face_gecko/main/face_gecko.c
+Gecko diurno	Day gecko
+
+#: faces/face_gecko/main/face_gecko.c
+Gecko crestado	Crested gecko
+
+#: faces/face_gecko/main/face_gecko.c
+Gecko tokay	Tokay gecko

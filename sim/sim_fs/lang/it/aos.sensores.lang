@@ -1,0 +1,33 @@
+# amoledos-lang 1   es -> it
+# aos.sensores.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sensores/main/sensores.c
+elegi los sensores en /sensores	scegli i sensori su /sensores
+
+#: apps/sensores/main/sensores.c
+falta configurar Home Assistant en /remoto	configura Home Assistant su /remoto
+
+#: apps/sensores/main/sensores.c
+sin conexion	offline
+
+#: apps/sensores/main/sensores.c
+esperando la hora de la red...	in attesa dell'ora di rete...
+
+#: apps/sensores/main/sensores.c
+Home Assistant rechazo el token	Home Assistant ha rifiutato il token
+
+#: apps/sensores/main/sensores.c
+no pude preguntar (%d)	richiesta non riuscita (%d)
+
+#: apps/sensores/main/sensores.c
+midiendo...	misuro...
+
+#: apps/sensores/main/sensores.c
+grafico: %d s   -   elegir en /sensores	grafico: %d s   -   scegli su /sensores
+
+#: apps/sensores/main/sensores.c
+grafico: %d min   -   elegir en /sensores	grafico: %d min   -   scegli su /sensores

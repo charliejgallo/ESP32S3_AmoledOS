@@ -1,0 +1,99 @@
+# amoledos-lang 1   es -> en
+# demo.respirar.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/respirar/main/respirar.c
+Caja	Box
+
+#: apps/respirar/main/respirar.c
+Coherencia	Coherence
+
+#: apps/respirar/main/respirar.c
+Propio	Custom
+
+#: apps/respirar/main/respirar.c
+Inhalá	Breathe in
+
+#: apps/respirar/main/respirar.c
+Sostené	Hold
+
+#: apps/respirar/main/respirar.c
+Exhalá	Breathe out
+
+#: apps/respirar/main/respirar.c
+Sostené vacío	Hold empty
+
+#: apps/respirar/main/respirar.c
+Todavía sin racha	No streak yet
+
+#: apps/respirar/main/respirar.c
+Racha: %d día	Streak: %d day
+
+#: apps/respirar/main/respirar.c
+Racha: %d días	Streak: %d days
+
+#: apps/respirar/main/respirar.c
+mejor: %d	best: %d
+
+#: apps/respirar/main/respirar.c
+%d min	%d min
+
+#: apps/respirar/main/respirar.c
+Empezar	Start
+
+#: apps/respirar/main/respirar.c
+Un ciclo: %d s	One cycle: %d s
+
+#: apps/respirar/main/respirar.c
+Listo	Done
+
+#: apps/respirar/main/respirar.c
+Preparate	Get ready
+
+#: apps/respirar/main/respirar.c
+Pausa	Paused
+
+#: apps/respirar/main/respirar.c
+Seguir	Resume
+
+#: apps/respirar/main/respirar.c
+Terminar	End
+
+#: apps/respirar/main/respirar.c
+Otra vez	Again
+
+#: apps/respirar/main/respirar.c
+Menú	Menu
+
+#: apps/respirar/main/respirar.c
+%d respiración	%d breath
+
+#: apps/respirar/main/respirar.c
+%d respiraciones	%d breaths
+
+#: apps/respirar/main/respirar.c
+Sin hora no hay racha	No time set, no streak
+
+#: apps/respirar/main/respirar.c
+día seguido	day in a row
+
+#: apps/respirar/main/respirar.c
+días seguidos	days in a row
+
+#: apps/respirar/main/respirar.c
+Menos de un minuto: no suma a la racha	Under a minute: not counted
+
+#: apps/respirar/main/respirar.c
+Mejor racha: %d	Best streak: %d
+
+#: apps/respirar/main/respirar.c
+hoy: %d	today: %d
+
+#: apps/respirar/main/respirar.c
+En total: %d sesión, %d min	In all: %d session, %d min
+
+#: apps/respirar/main/respirar.c
+En total: %d sesiones, %d min	In all: %d sessions, %d min

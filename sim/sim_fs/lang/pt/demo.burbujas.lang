@@ -1,0 +1,93 @@
+# amoledos-lang 1   es -> pt
+# demo.burbujas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/burbujas/main/burbujas.c
+Clásico	Clássico
+
+#: apps/burbujas/main/burbujas.c
+Niveles	Níveis
+
+#: apps/burbujas/main/burbujas.c
+Contrarreloj	Contra o tempo
+
+#: apps/burbujas/main/burbujas.c
+Sin fin	Sem fim
+
+#: apps/burbujas/main/burbujas.c
+Despejá el tablero	Limpe o tabuleiro
+
+#: apps/burbujas/main/burbujas.c
+Dos minutos	Dois minutos
+
+#: apps/burbujas/main/burbujas.c
+Nivel	Nível
+
+#: apps/burbujas/main/burbujas.c
+Sonido	Som
+
+#: apps/burbujas/main/burbujas.c
+¡Un color más!	Mais uma cor!
+
+#: apps/burbujas/main/burbujas.c
+¡Tablero limpio!	Tabuleiro limpo!
+
+#: apps/burbujas/main/burbujas.c
+¡Bomba!	Bomba!
+
+#: apps/burbujas/main/burbujas.c
+¡Comodín!	Coringa!
+
+#: apps/burbujas/main/burbujas.c
+¡Últimos 10 segundos!	Últimos 10 segundos!
+
+#: apps/burbujas/main/burbujas.c
+¡Tiempo!	Tempo!
+
+#: apps/burbujas/main/burbujas.c
+¡Nivel superado!	Nível superado!
+
+#: apps/burbujas/main/burbujas.c
+¡Se acabó!	Acabou!
+
+#: apps/burbujas/main/burbujas.c
+¡Nuevo récord!	Novo recorde!
+
+#: apps/burbujas/main/burbujas.c
+Reventadas	Estouradas
+
+#: apps/burbujas/main/burbujas.c
+Mejor caída	Melhor queda
+
+#: apps/burbujas/main/burbujas.c
+Mejor nivel	Melhor nível
+
+#: apps/burbujas/main/burbujas.c
+Récord	Recorde
+
+#: apps/burbujas/main/burbujas.c
+Siguiente	Próximo
+
+#: apps/burbujas/main/burbujas.c
+Otra vez	De novo
+
+#: apps/burbujas/main/burbujas.c
+Burbujas	Bolhas
+
+#: apps/burbujas/main/burbujas.c
+Arrastrá para apuntar y soltá para tirar. Tocá abajo para cambiar la burbuja.	Arraste para mirar e solte para atirar. Toque embaixo para trocar a bolha.
+
+#: apps/burbujas/main/burbujas.c
+Pausa	Pausa
+
+#: apps/burbujas/main/burbujas.c
+Seguir	Seguir
+
+#: apps/burbujas/main/burbujas.c
+Menú	Menu
+
+#: apps/burbujas/main/burbujas.c
+Salir	Sair

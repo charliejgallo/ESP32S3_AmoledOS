@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> fr
+# demo.cjump.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/cjump/main/cj_skins.c
+Clásico	Classique
+
+#: apps/cjump/main/cj_skins.c
+Nerd	Geek
+
+#: apps/cjump/main/cj_skins.c
+Café	Café
+
+#: apps/cjump/main/cj_skins.c
+Idea	Idée
+
+#: apps/cjump/main/cj_skins.c
+Auriculares	Écouteurs
+
+#: apps/cjump/main/cj_skins.c
+Obrero	Ouvrier
+
+#: apps/cjump/main/cj_skins.c
+Dormilón	Dormeur
+
+#: apps/cjump/main/cj_skins.c
+Graduado	Diplômé
+
+#: apps/cjump/main/cj_skins.c
+Hipnótico	Hypnotique
+
+#: apps/cjump/main/cj_skins.c
+Navegador	Navigateur
+
+#: apps/cjump/main/cj_skins.c
+Forzudo	Costaud
+
+#: apps/cjump/main/cj_skins.c
+Mago	Sorcier
+
+#: apps/cjump/main/cj_skins.c
+Ninja	Ninja
+
+#: apps/cjump/main/cj_skins.c
+Rey	Roi
+
+#: apps/cjump/main/cj_skins.c
+Astronauta	Astronaute
+
+#: apps/cjump/main/cj_skins.c
+Fiesta	Fête
+
+#: apps/cjump/main/cjump.c
+EJE Y-	AXE Y-
+
+#: apps/cjump/main/cjump.c
+EJE Y+	AXE Y+
+
+#: apps/cjump/main/cjump.c
+EJE X-	AXE X-
+
+#: apps/cjump/main/cjump.c
+EJE X+	AXE X+
+
+#: apps/cjump/main/cjump.c
+INCLINAR	INCLINER
+
+#: apps/cjump/main/cjump.c
+DEDO	DOIGT
+
+#: apps/cjump/main/cjump.c
+SONIDO	SON
+
+#: apps/cjump/main/cjump.c
+Incliná el reloj para moverte	Incline la montre pour bouger
+
+#: apps/cjump/main/cjump.c
+Arrastrá el dedo para moverte	Glisse le doigt pour bouger
+
+#: apps/cjump/main/cjump.c
+Récord	Record
+
+#: apps/cjump/main/cjump.c
+Monedas	Pièces
+
+#: apps/cjump/main/cjump.c
+monedas	pièces
+
+#: apps/cjump/main/cjump.c
+Comprar	Acheter
+
+#: apps/cjump/main/cjump.c
+No alcanza	Pas assez
+
+#: apps/cjump/main/cjump.c
+Puesto	Porté
+
+#: apps/cjump/main/cjump.c
+Comprado	Acheté
+
+#: apps/cjump/main/cjump.c
+Ponerme este	Le porter
+
+#: apps/cjump/main/cjump.c
+Todavía no alcanza	Pas encore assez
+
+#: apps/cjump/main/cjump.c
+Disfraz desbloqueado	Costume débloqué
+
+#: apps/cjump/main/cjump.c
+Nuevo récord	Record battu
+
+#: apps/cjump/main/cjump.c
+Se acabó	Perdu
+
+#: apps/cjump/main/cjump.c
+Juntadas	Ramassées
+
+#: apps/cjump/main/cjump.c
+por altura	en hauteur
+
+#: apps/cjump/main/cjump.c
+Jugar	Jouer
+
+#: apps/cjump/main/cjump.c
+Tienda	Magasin
+
+#: apps/cjump/main/cjump.c
+Deslizá para ver los demás	Glisse pour voir les autres
+
+#: apps/cjump/main/cjump.c
+Pausa	Pause
+
+#: apps/cjump/main/cjump.c
+Seguir	Suite
+
+#: apps/cjump/main/cjump.c
+Menú	Menu
+
+#: apps/cjump/main/cjump.c
+Salir	Quitter
+
+#: apps/cjump/main/cjump.c
+Otra vez	Rejouer

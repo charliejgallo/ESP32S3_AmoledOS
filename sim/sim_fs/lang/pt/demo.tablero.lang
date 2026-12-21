@@ -1,0 +1,192 @@
+# amoledos-lang 1   es -> pt
+# demo.tablero.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/tablero/main/tab_game.c
+Cuatro en línea	Quatro em linha
+
+#: apps/tablero/main/tab_game.c
+Reversi	Reversi
+
+#: apps/tablero/main/tab_game.c
+Damas	Damas
+
+#: apps/tablero/main/tab_game.c
+El tablero se llenó	O tabuleiro está cheio
+
+#: apps/tablero/main/tab_game.c
+No quedan jugadas	Não restam jogadas
+
+#: apps/tablero/main/tab_game.c
+Cincuenta jugadas de damas sin comer	Cinquenta lances de damas sem capturar
+
+#: apps/tablero/main/tab_game.c
+Sin jugadas	Sem jogadas
+
+#: apps/tablero/main/tablero.c
+Contra el reloj	Contra o relógio
+
+#: apps/tablero/main/tablero.c
+De a dos	A dois
+
+#: apps/tablero/main/tablero.c
+Principiante	Iniciante
+
+#: apps/tablero/main/tablero.c
+Fácil	Fácil
+
+#: apps/tablero/main/tablero.c
+Medio	Médio
+
+#: apps/tablero/main/tablero.c
+Difícil	Difícil
+
+#: apps/tablero/main/tablero.c
+Maestro	Mestre
+
+#: apps/tablero/main/tablero.c
+El reloj	O relógio
+
+#: apps/tablero/main/tablero.c
+el otro reloj	o outro relógio
+
+#: apps/tablero/main/tablero.c
+Vos	Você
+
+#: apps/tablero/main/tablero.c
+Tenés que comer	Você tem que capturar
+
+#: apps/tablero/main/tablero.c
+Esa no se puede mover	Essa não pode se mover
+
+#: apps/tablero/main/tablero.c
+No tenés jugadas: pasás	Sem jogadas: você passa
+
+#: apps/tablero/main/tablero.c
+Juega solo...	Jogando sozinho...
+
+#: apps/tablero/main/tablero.c
+Tu turno: tocá una columna	Sua vez: toque numa coluna
+
+#: apps/tablero/main/tablero.c
+Tu turno	Sua vez
+
+#: apps/tablero/main/tablero.c
+El reloj no tiene jugadas: pasa	O relógio não tem jogadas: passa
+
+#: apps/tablero/main/tablero.c
+El reloj piensa	O relógio está pensando
+
+#: apps/tablero/main/tablero.c
+Juega %s...	Vez de %s...
+
+#: apps/tablero/main/tablero.c
+¡Ganaste!	Você venceu!
+
+#: apps/tablero/main/tablero.c
+Empate	Empate
+
+#: apps/tablero/main/tablero.c
+Ganó %s	%s venceu
+
+#: apps/tablero/main/tablero.c
+Ganó el reloj	O relógio venceu
+
+#: apps/tablero/main/tablero.c
+Pausa	Pausar
+
+#: apps/tablero/main/tablero.c
+Seguir	Retomar
+
+#: apps/tablero/main/tablero.c
+Abandonar	Abandonar
+
+#: apps/tablero/main/tablero.c
+Menú	Menu
+
+#: apps/tablero/main/tablero.c
+Sonido: sí	Som: sim
+
+#: apps/tablero/main/tablero.c
+Sonido: no	Som: não
+
+#: apps/tablero/main/tablero.c
+Abandonaste	Você abandonou
+
+#: apps/tablero/main/tablero.c
+%s abandonó	%s abandonou
+
+#: apps/tablero/main/tablero.c
+Partidas	Partidas
+
+#: apps/tablero/main/tablero.c
+%s quiere otra	%s quer outra
+
+#: apps/tablero/main/tablero.c
+Nivel	Nível
+
+#: apps/tablero/main/tablero.c
+Revancha	Revanche
+
+#: apps/tablero/main/tablero.c
+Otra	Outra
+
+#: apps/tablero/main/tablero.c
+Buscando al otro reloj...	Procurando o outro relógio...
+
+#: apps/tablero/main/tablero.c
+El enlace no arrancó	O link não iniciou
+
+#: apps/tablero/main/tablero.c
+Cancelar	Cancelar
+
+#: apps/tablero/main/tablero.c
+Se cortó	Caiu
+
+#: apps/tablero/main/tablero.c
+Esperando a %s...	Esperando %s...
+
+#: apps/tablero/main/tablero.c
+Tocá la pausa para volver	Toque na pausa para voltar
+
+#: apps/tablero/main/tablero.c
+%s salió del juego	%s saiu do jogo
+
+#: apps/tablero/main/tablero.c
+Se desincronizó con %s	Fora de sincronia com %s
+
+#: apps/tablero/main/tablero.c
+Sin señal de %s	Sem sinal de %s
+
+#: apps/tablero/main/tablero.c
+Sin pareja: apareá los relojes en Enlace	Sem parceiro: pareie os relógios no Link
+
+#: apps/tablero/main/tablero.c
+Ganadas	Ganhas
+
+#: apps/tablero/main/tablero.c
+Empates	Empates
+
+#: apps/tablero/main/tablero.c
+Perdidas	Derrotas
+
+#: apps/tablero/main/tablero.c
+Le ganaste hasta	Você venceu até
+
+#: apps/tablero/main/tablero.c
+Con los relojes apareados en Enlace. El juego lo elige el anfitrión; los colores se sortean y se alternan.	Com os relógios pareados no Link. O anfitrião escolhe o jogo; as cores são sorteadas e se alternam.
+
+#: apps/tablero/main/tablero.c
+Tablero	Jogos de tabuleiro
+
+#: apps/tablero/main/tablero.c
+Empezás vos	Você começa
+
+#: apps/tablero/main/tablero.c
+Empieza el reloj	O relógio começa
+
+#: apps/tablero/main/tablero.c
+Jugar	Jogar

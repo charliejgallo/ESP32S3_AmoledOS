@@ -1,0 +1,120 @@
+# amoledos-lang 1   es -> de
+# demo.gameboy.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/gameboy/main
+Cargando...	Wird geladen...
+
+#: apps/gameboy/main
+Cargar	Laden
+
+#: apps/gameboy/main
+Color	Farbe
+
+#: apps/gameboy/main
+Continuar	Weiterspielen
+
+#: apps/gameboy/main
+Copiá archivos .gb o .gbc a la carpeta	Kopiere .gb- oder .gbc-Dateien in den Ordner
+
+#: apps/gameboy/main
+El parlante está ocupado	Der Lautsprecher ist belegt
+
+#: apps/gameboy/main
+Este juego es solo de color	Dieses Spiel gibt es nur in Farbe
+
+#: apps/gameboy/main
+Gris	Grau
+
+#: apps/gameboy/main
+Guardado rápido	Schnellspeicher
+
+#: apps/gameboy/main
+Guardando...	Wird gespeichert...
+
+#: apps/gameboy/main
+Guardar	Speichern
+
+#: apps/gameboy/main
+La app no trae juegos: usá los tuyos.	Die App bringt keine Spiele mit: nimm deine eigenen.
+
+#: apps/gameboy/main
+No hay juegos	Keine Spiele
+
+#: apps/gameboy/main
+No hay nada guardado	Noch nichts gespeichert
+
+#: apps/gameboy/main
+No hay tarjeta	Keine Karte
+
+#: apps/gameboy/main
+No se pudo abrir el juego	Das Spiel ließ sich nicht öffnen
+
+#: apps/gameboy/main
+No se pudo guardar	Speichern fehlgeschlagen
+
+#: apps/gameboy/main
+Paleta	Palette
+
+#: apps/gameboy/main
+Para este juego vale al volver a abrirlo	Für dieses Spiel gilt sie beim nächsten Öffnen
+
+#: apps/gameboy/main
+Partida guardada	Spielstand gespeichert
+
+#: apps/gameboy/main
+Pocket	Pocket
+
+#: apps/gameboy/main
+Reiniciar	Neustart
+
+#: apps/gameboy/main
+Salir	Beenden
+
+#: apps/gameboy/main
+Seguir	Weiter
+
+#: apps/gameboy/main
+Sonido	Ton
+
+#: apps/gameboy/main
+Tocá otra vez para reiniciar	Zum Neustart noch einmal tippen
+
+#: apps/gameboy/main
+Tocá para volver	Tippen, um zurückzugehen
+
+#: apps/gameboy/main
+Verde	Grün
+
+#: apps/gameboy/main
+No	Aus
+
+#: apps/gameboy/main
+Sí	Ein
+
+#: apps/gameboy/main
+¿Seguro?	Sicher?
+
+#: apps/gameboy/main
+El archivo es demasiado grande	Die Datei ist zu groß
+
+#: apps/gameboy/main
+Este tipo de cartucho no está soportado	Dieser Modultyp wird nicht unterstützt
+
+#: apps/gameboy/main
+No es un juego de Game Boy	Das ist kein Game-Boy-Spiel
+
+#: apps/gameboy/main
+No hay memoria	Kein Speicher frei
+
+#: apps/gameboy/main
+No se pudo abrir el archivo	Die Datei ließ sich nicht öffnen
+
+#: apps/gameboy/main
+No se pudo cargar el juego	Das Spiel ließ sich nicht laden
+
+#: apps/gameboy/main
+No se pudo leer el juego	Das Spiel ließ sich nicht lesen

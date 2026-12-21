@@ -1,0 +1,22 @@
+{
+ "titulo": "Noël",
+ "bajada": "Un sapin aux lumières scintillantes par une nuit enneigée, avec l'heure au-dessus. La neige tombe et s'accumule sur le sol et sur les branches ; incline la montre et elle glisse de ce côté, secoue-la et elle s'envole puis retombe. Sous l'heure, le temps restant avant Noël, puis avant le Nouvel An.",
+ "l_luces": "Les lumières",
+ "l_nieve": "La neige",
+ "o_poca": "Un peu",
+ "o_normal": "Normale",
+ "o_mucha": "Beaucoup",
+ "l_escena": "La scène",
+ "o_auto": "Selon la date : le sapin du 1er décembre au 6 janvier, la nuit d'hiver ensuite",
+ "o_arbol": "Toujours le sapin",
+ "o_invierno": "Toujours la nuit d'hiver (une cabane et des pins, sans sapin)",
+ "g_cuenta": "Afficher le compte à rebours (avec le sapin) : « Noël dans 4 jours », la nuit du 24 les heures jusqu'à minuit, puis pareil pour le Nouvel An",
+ "luz_multi": "Multicolores",
+ "luz_calidas": "Blanc chaud",
+ "luz_frias": "Bleu froid",
+ "luz_rojas": "Rouge et or",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : ",
+ "falta": "Noël dans 4 jours"
+}

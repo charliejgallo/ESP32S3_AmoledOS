@@ -1,0 +1,21 @@
+{
+ "titulo": "Toca-discos",
+ "bajada": "Um toca-discos visto de cima. O disco gira devagar, a hora e a data estão no rótulo e o braço marca os minutos: vai da borda do disco para o centro ao longo da hora e volta quando começa a seguinte. Se a música do relógio está tocando, o rótulo mostra a música, o braço a acompanha e um toque no rótulo a pausa. Arraste um dedo no disco para fazer scratch.",
+ "pie": "Como fica, na metade do tamanho.",
+ "l_vinilo": "O disco",
+ "v_negro": "Preto",
+ "v_rojo": "Vermelho translúcido",
+ "v_picture": "Picture disc",
+ "l_plato": "O prato",
+ "p_madera": "Nogueira",
+ "p_aluminio": "Alumínio",
+ "p_negro": "Preto fosco",
+ "l_brazo": "Com música, o braço",
+ "o_cancion": "acompanha a música",
+ "o_minutos": "continua marcando os minutos",
+ "l_sonido": "Som do scratch",
+ "nota": "O disco gira a 10 rotações por minuto com música e para quando pausado; sem música, gira a 4 por 20 s depois que a tela acende ou de um toque, e então para: um toca-discos sem música não gira. O relógio o desenha 8 vezes por segundo, e só o que muda. O scratch sai pelo alto-falante quando nenhuma música está tocando ou pausada: o que o sulco tem sob a agulha, na velocidade do seu dedo, ao contrário também. Com alumínio a tela acende muito mais pixels e gasta mais bateria. Atenuado, ficam as bordas do disco, o braço e a hora, em cinza.",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: "
+}

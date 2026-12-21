@@ -1,0 +1,288 @@
+# amoledos-lang 1   es -> en
+# demo.mapas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/mapas/main/mapas.c
+Descargando	Downloading
+
+#: apps/mapas/main/mapas.c
+Sin datos aquí	No data here
+
+#: apps/mapas/main/mapas.c
+Sin conexión	No connection
+
+#: apps/mapas/main/mapas.c
+Esperando la hora	Waiting for the time
+
+#: apps/mapas/main/mapas.c
+Error de descarga	Download error
+
+#: apps/mapas/main/mapas.c
+Zona	Zone
+
+#: apps/mapas/main/mapas.c
+Guardada	Saved
+
+#: apps/mapas/main/mapas.c
+No se pudo guardar	Could not save
+
+#: apps/mapas/main/mapas.c
+Descargar: sí	Download: yes
+
+#: apps/mapas/main/mapas.c
+Descargar: no	Download: no
+
+#: apps/mapas/main/mapas.c
+Caché borrada	Cache cleared
+
+#: apps/mapas/main/mapas.c
+Mapas	Maps
+
+#: apps/mapas/main/mapas.c
+Buscar	Search
+
+#: apps/mapas/main/mapas.c
+Guardar esta vista	Save this view
+
+#: apps/mapas/main/mapas.c
+Zonas	Zones
+
+#: apps/mapas/main/mapas.c
+Ciudad de Clima	Weather's city
+
+#: apps/mapas/main/mapas.c
+teselas	tiles
+
+#: apps/mapas/main/mapas.c
+Ajustes	Settings
+
+#: apps/mapas/main/mapas.c
+Borrar caché	Clear cache
+
+#: apps/mapas/main/mapas.c
+Datos: OpenFreeMap, OpenMapTiles, OpenStreetMap	Data: OpenFreeMap, OpenMapTiles, OpenStreetMap
+
+#: apps/mapas/main/mapas.c
+Descargado:	Downloaded:
+
+#: apps/mapas/main/mapas.c
+Escribí un nombre	Type a name
+
+#: apps/mapas/main/mapas.c
+parque	park
+
+#: apps/mapas/main/mapas.c
+aeropuerto	airport
+
+#: apps/mapas/main/mapas.c
+cerro	hill
+
+#: apps/mapas/main/mapas.c
+comercio	shop
+
+#: apps/mapas/main/mapas.c
+escuela	school
+
+#: apps/mapas/main/mapas.c
+restaurante	restaurant
+
+#: apps/mapas/main/mapas.c
+oficina	office
+
+#: apps/mapas/main/mapas.c
+autos	cars
+
+#: apps/mapas/main/mapas.c
+ropa	clothes
+
+#: apps/mapas/main/mapas.c
+almacén	grocery
+
+#: apps/mapas/main/mapas.c
+café	café
+
+#: apps/mapas/main/mapas.c
+hospital	hospital
+
+#: apps/mapas/main/mapas.c
+comida rápida	fast food
+
+#: apps/mapas/main/mapas.c
+farmacia	pharmacy
+
+#: apps/mapas/main/mapas.c
+carnicería	butcher
+
+#: apps/mapas/main/mapas.c
+peluquería	hairdresser
+
+#: apps/mapas/main/mapas.c
+panadería	bakery
+
+#: apps/mapas/main/mapas.c
+templo	place of worship
+
+#: apps/mapas/main/mapas.c
+club deportivo	sports centre
+
+#: apps/mapas/main/mapas.c
+bar	bar
+
+#: apps/mapas/main/mapas.c
+alojamiento	lodging
+
+#: apps/mapas/main/mapas.c
+universidad	college
+
+#: apps/mapas/main/mapas.c
+edificio público	town hall
+
+#: apps/mapas/main/mapas.c
+heladería	ice cream
+
+#: apps/mapas/main/mapas.c
+galería de arte	art gallery
+
+#: apps/mapas/main/mapas.c
+biblioteca	library
+
+#: apps/mapas/main/mapas.c
+policía	police
+
+#: apps/mapas/main/mapas.c
+bicis de alquiler	bike rental
+
+#: apps/mapas/main/mapas.c
+veterinaria	vet
+
+#: apps/mapas/main/mapas.c
+estación	station
+
+#: apps/mapas/main/mapas.c
+cancha	pitch
+
+#: apps/mapas/main/mapas.c
+estacionamiento	parking
+
+#: apps/mapas/main/mapas.c
+consultorio	doctor
+
+#: apps/mapas/main/mapas.c
+bicicletería	bike shop
+
+#: apps/mapas/main/mapas.c
+cervecería	brewery
+
+#: apps/mapas/main/mapas.c
+museo	museum
+
+#: apps/mapas/main/mapas.c
+lavandería	laundry
+
+#: apps/mapas/main/mapas.c
+vinoteca	off-licence
+
+#: apps/mapas/main/mapas.c
+teatro	theatre
+
+#: apps/mapas/main/mapas.c
+dentista	dentist
+
+#: apps/mapas/main/mapas.c
+atracción	attraction
+
+#: apps/mapas/main/mapas.c
+banco	bank
+
+#: apps/mapas/main/mapas.c
+estación de servicio	petrol station
+
+#: apps/mapas/main/mapas.c
+estadio	stadium
+
+#: apps/mapas/main/mapas.c
+bomberos	fire station
+
+#: apps/mapas/main/mapas.c
+música	music
+
+#: apps/mapas/main/mapas.c
+cajero	cash machine
+
+#: apps/mapas/main/mapas.c
+monumento	monument
+
+#: apps/mapas/main/mapas.c
+cine	cinema
+
+#: apps/mapas/main/mapas.c
+cementerio	cemetery
+
+#: apps/mapas/main/mapas.c
+juegos infantiles	playground
+
+#: apps/mapas/main/mapas.c
+información	information
+
+#: apps/mapas/main/mapas.c
+correo	post office
+
+#: apps/mapas/main/mapas.c
+pileta	swimming pool
+
+#: apps/mapas/main/mapas.c
+jardín	garden
+
+#: apps/mapas/main/mapas.c
+puerto	harbour
+
+#: apps/mapas/main/mapas.c
+parque temático	theme park
+
+#: apps/mapas/main/mapas.c
+terminal de ferry	ferry terminal
+
+#: apps/mapas/main/mapas.c
+cárcel	prison
+
+#: apps/mapas/main/mapas.c
+camping	campsite
+
+#: apps/mapas/main/mapas.c
+castillo	castle
+
+#: apps/mapas/main/mapas.c
+baños	toilets
+
+#: apps/mapas/main/mapas.c
+zoológico	zoo
+
+#: apps/mapas/main/mapas.c
+acuario	aquarium
+
+#: apps/mapas/main/mapas.c
+lugar	place
+
+#: apps/mapas/main/mapas.c
+calle	street
+
+#: apps/mapas/main/mapas.c
+agua	water
+
+#: apps/mapas/main/mapas.c
+Buscando...	Searching...
+
+#: apps/mapas/main/mapas.c
+Nada con ese nombre.	Nothing by that name.
+
+#: apps/mapas/main/mapas.c
+Nada con ese nombre en las zonas descargadas.	Nothing by that name in the downloaded zones.
+
+#: apps/mapas/main/mapas.c
+Buscando en línea...	Searching online...
+
+#: apps/mapas/main/mapas.c
+Sin memoria	Out of memory

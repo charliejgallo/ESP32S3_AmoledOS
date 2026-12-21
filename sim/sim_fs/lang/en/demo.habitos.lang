@@ -1,0 +1,105 @@
+# amoledos-lang 1   es -> en
+# demo.habitos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/habitos/main/habitos.c
+dom	Sun
+
+#: apps/habitos/main/habitos.c
+lun	Mon
+
+#: apps/habitos/main/habitos.c
+mar	Tue
+
+#: apps/habitos/main/habitos.c
+mié	Wed
+
+#: apps/habitos/main/habitos.c
+jue	Thu
+
+#: apps/habitos/main/habitos.c
+vie	Fri
+
+#: apps/habitos/main/habitos.c
+sáb	Sat
+
+#: apps/habitos/main/habitos.c
+Hoy	Today
+
+#: apps/habitos/main/habitos.c
+Ayer	Yesterday
+
+#: apps/habitos/main/habitos.c
+Caminar	Walk
+
+#: apps/habitos/main/habitos.c
+Agua	Water
+
+#: apps/habitos/main/habitos.c
+vasos	glasses
+
+#: apps/habitos/main/habitos.c
+Peso	Weight
+
+#: apps/habitos/main/habitos.c
+Ánimo	Mood
+
+#: apps/habitos/main/habitos.c
+Poné el reloj en hora para anotar	Set the watch's time to log
+
+#: apps/habitos/main/habitos.c
+Racha: 1 día	Streak: 1 day
+
+#: apps/habitos/main/habitos.c
+Racha: %d días	Streak: %d days
+
+#: apps/habitos/main/habitos.c
+Sin racha	No streak
+
+#: apps/habitos/main/habitos.c
+Último: %s	Last: %s
+
+#: apps/habitos/main/habitos.c
+Tocá para anotar	Tap to log
+
+#: apps/habitos/main/habitos.c
+%d de %d %s	%d of %d %s
+
+#: apps/habitos/main/habitos.c
+No hay hábitos.\nAgregalos desde el portal:\n%s.local/habitos	No habits yet.\nAdd them on the portal:\n%s.local/habitos
+
+#: apps/habitos/main/habitos.c
+Borrado	Cleared
+
+#: apps/habitos/main/habitos.c
+Últimos 7 días: %d de 7	Last 7 days: %d of 7
+
+#: apps/habitos/main/habitos.c
+Promedio de 7 días: %s	7-day average: %s
+
+#: apps/habitos/main/habitos.c
+En dos semanas: sin cambios	Two weeks: no change
+
+#: apps/habitos/main/habitos.c
+En dos semanas: %s	Two weeks: %s
+
+#: apps/habitos/main/habitos.c
+%s · mejor: %d	%s · best: %d
+
+#: apps/habitos/main/habitos.c
+Hecho	Done
+
+#: apps/habitos/main/habitos.c
+Marcar como hecho	Mark as done
+
+#: apps/habitos/main/habitos.c
+Tocá el número para anotarlo	Tap the number to log it
+
+#: apps/habitos/main/habitos.c
+Hábitos	Habits
+
+#: apps/habitos/main/habitos.c
+Sin hora: poné el reloj en hora	No time: set the watch's clock

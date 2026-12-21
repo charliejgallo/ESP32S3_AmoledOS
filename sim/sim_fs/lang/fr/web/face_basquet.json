@@ -1,0 +1,21 @@
+{
+ "titulo": "Basket",
+ "bajada": "Un panier vu de face, le ballon sur le parquet et l'heure sur le tableau de la salle : les heures sont les points de l'équipe locale et les minutes ceux des visiteurs. Glisse le doigt vers le haut depuis le ballon pour tirer (plus c'est long et rapide, plus il monte), et s'il rentre, le tableau le crie.",
+ "l_local": "L'équipe locale (sa couleur peint la raquette)",
+ "l_visita": "Les visiteurs",
+ "l_cancha": "Le terrain",
+ "o_interior": "Une salle, avec un parquet",
+ "o_calle": "Un terrain de rue, en asphalte, au crépuscule",
+ "l_dificultad": "La difficulté",
+ "o_facil": "Facile : un grand cercle, proche, et la montre aide beaucoup",
+ "o_normal": "Normale",
+ "o_dificil": "Difficile : un petit cercle, loin, et presque pas d'aide",
+ "g_sonido": "Son : le rebond, le cercle et la foule à chaque panier",
+ "g_relator": "Commentateur : la montre annonce le panier de sa voix",
+ "nota_relator": "Le commentateur a besoin d'une voix sur la carte SD (/tts, depuis la v0.25.0) ; sans elle, il ne dit rien.",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : ",
+ "local": "LOCAUX",
+ "visita": "VISITEURS"
+}

@@ -1,0 +1,23 @@
+{
+ "titulo": "Ícones",
+ "bajada": "O ícone de cada app no menu, desenhado aqui a partir dos mesmos bytes que o relógio guarda. Um arquivo .aic enviado ao cartão substitui o que o app traz, ou o do firmware, sem regravar nem recompilar.",
+ "f_todas": "Todos",
+ "f_archivo": "Com arquivo",
+ "f_sin": "Sem prévia",
+ "o_archivo": "arquivo",
+ "o_app": "app",
+ "o_firmware": "firmware",
+ "o_glifo": "glifo",
+ "btn_subir": "Enviar .aic",
+ "btn_quitar": "Remover arquivo",
+ "btn_bajar": "Baixar",
+ "nota_fw": "Os ícones marcados firmware são as tabelas do próprio relógio; os marcados glifo não têm bytes (são uma letra da fonte) e aparecem como um anel pontilhado. Qualquer um pode ser substituído por um arquivo.",
+ "nota_formato": "Formato: aos_icon_ops.h no firmware e docs/ICONS.md. Um .aic é um blob de até 256 bytes escrito em C com as macros AIC_*; tools/aic.py dump o lê de volta. O arquivo leva o id do app, e o relógio o lê ao iniciar e sempre que um é enviado ou apagado daqui.",
+ "subido": "Enviado: o relógio está redesenhando o menu",
+ "quitado": "Removido: o ícone do próprio app voltou",
+ "err_placa": "O relógio não responde",
+ "err_formato": "Isso não é um arquivo AIC (magic ou tamanho)",
+ "conf_quitar": "Remover este arquivo de ícone do cartão?",
+ "bytes": "bytes",
+ "sin_apps": "Nenhum app listado"
+}

@@ -14,7 +14,8 @@ catalog.
 
 Templates go to `sim/sim_fs/lang/<code>/` by default, which is where the
 simulator looks; copy that directory to the card's `/lang/` for the board.
-Use --out to write somewhere else.
+Use --out to write somewhere else. The packs are tracked by git where they are
+(all but `xx`, the pseudo one, which is generated): commit yours with the code.
 
 Where a string ends up
 ----------------------
@@ -378,7 +379,10 @@ def write_catalog(path, entries, existing, code):
         "",
     ]
     for key, refs in entries.items():
-        for ref in refs[:4]:
+        # The file alone, without the line: the packs are in the repository,
+        # and one line added to a source would change every reference below it.
+        files = list(OrderedDict.fromkeys(re.sub(r":\d+", "", r) for r in refs))
+        for ref in files[:4]:
             lines.append("#: %s" % ref)
         # An untranslated line has to default to what would be SHOWN, which for
         # a context key is the part after the \x04 - never the key itself, or

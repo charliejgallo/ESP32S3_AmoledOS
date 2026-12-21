@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> en
+# demo.claudito.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/claudito/main/cl_scene.c
+PATIO	PARK
+
+#: apps/claudito/main/cl_scene.c
+CASA	HOME
+
+#: apps/claudito/main/claudito.c
+PELOTA	BALL
+
+#: apps/claudito/main/claudito.c
+GLOBO	BALLOON
+
+#: apps/claudito/main/claudito.c
+BURBUJAS	BUBBLES
+
+#: apps/claudito/main/claudito.c
+CUBOS	BLOCKS
+
+#: apps/claudito/main/claudito.c
+DIA %d	DAY %d
+
+#: apps/claudito/main/claudito.c
+QUE COMEMOS?	WHAT'S TO EAT?
+
+#: apps/claudito/main/claudito.c
+A QUE JUGAMOS?	WHAT SHALL WE PLAY?
+
+#: apps/claudito/main/claudito.c
+NO ENTRA	NO ROOM
+
+#: apps/claudito/main/claudito.c
+MAS!	MORE!
+
+#: apps/claudito/main/claudito.c
+RICO!	YUM!
+
+#: apps/claudito/main/claudito.c
+FROTAME!	RUB ME!
+
+#: apps/claudito/main/claudito.c
+TOCAME LA	RUB MY
+
+#: apps/claudito/main/claudito.c
+PANZA!	TUMMY!
+
+#: apps/claudito/main/claudito.c
+BUEN DIA!	MORNING!
+
+#: apps/claudito/main/claudito.c
+AL PATIO!	TO THE PARK!
+
+#: apps/claudito/main/claudito.c
+A CASA!	BACK HOME!
+
+#: apps/claudito/main/claudito.c
+TENGO	I AM
+
+#: apps/claudito/main/claudito.c
+HAMBRE	HUNGRY
+
+#: apps/claudito/main/claudito.c
+ESTOY	I AM
+
+#: apps/claudito/main/claudito.c
+SUCIO	DIRTY
+
+#: apps/claudito/main/claudito.c
+QUE SUENO	SO SLEEPY
+
+#: apps/claudito/main/claudito.c
+JUGAMOS?	PLAY?
+
+#: apps/claudito/main/claudito.c
+HOLA!	HI!
+
+#: apps/claudito/main/claudito.c
+TODO BIEN	ALL GOOD
+
+#: apps/claudito/main/claudito.c
+QUE LINDO	SO NICE
+
+#: apps/claudito/main/claudito.c
+HOLA HOLA	HI THERE
+
+#: apps/claudito/main/claudito.c
+LIMPIO!	CLEAN!
+
+#: apps/claudito/main/claudito.c
+DIA 1!	DAY 1!
+
+#: apps/claudito/main/claudito.c
+DE NUEVO	ALL OVER
+
+#: apps/claudito/main/claudito.c
+JI JI JI!	HEE HEE!
+
+#: apps/claudito/main/claudito.c
+JA JA!	HA HA!
+
+#: apps/claudito/main/claudito.c
+BASTA!	STOP IT!
+
+#: apps/claudito/main/claudito.c
+MANTENE PARA	HOLD TO
+
+#: apps/claudito/main/claudito.c
+REINICIAR	RESTART

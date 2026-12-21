@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> pt
+# demo.claudito.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/claudito/main/cl_scene.c
+PATIO	PATIO
+
+#: apps/claudito/main/cl_scene.c
+CASA	CASA
+
+#: apps/claudito/main/claudito.c
+PELOTA	BOLA
+
+#: apps/claudito/main/claudito.c
+GLOBO	BALAO
+
+#: apps/claudito/main/claudito.c
+BURBUJAS	BOLHAS
+
+#: apps/claudito/main/claudito.c
+CUBOS	CUBOS
+
+#: apps/claudito/main/claudito.c
+DIA %d	DIA %d
+
+#: apps/claudito/main/claudito.c
+QUE COMEMOS?	O QUE COMEMOS?
+
+#: apps/claudito/main/claudito.c
+A QUE JUGAMOS?	VAMOS BRINCAR?
+
+#: apps/claudito/main/claudito.c
+NO ENTRA	NAO CABE
+
+#: apps/claudito/main/claudito.c
+MAS!	MAIS!
+
+#: apps/claudito/main/claudito.c
+RICO!	NHAM!
+
+#: apps/claudito/main/claudito.c
+FROTAME!	ME COCA!
+
+#: apps/claudito/main/claudito.c
+TOCAME LA	COCA MINHA
+
+#: apps/claudito/main/claudito.c
+PANZA!	PANCA!
+
+#: apps/claudito/main/claudito.c
+BUEN DIA!	BOM DIA!
+
+#: apps/claudito/main/claudito.c
+AL PATIO!	AO PATIO!
+
+#: apps/claudito/main/claudito.c
+A CASA!	PRA CASA!
+
+#: apps/claudito/main/claudito.c
+TENGO	TO COM
+
+#: apps/claudito/main/claudito.c
+HAMBRE	FOME
+
+#: apps/claudito/main/claudito.c
+ESTOY	ESTOU
+
+#: apps/claudito/main/claudito.c
+SUCIO	SUJO
+
+#: apps/claudito/main/claudito.c
+QUE SUENO	QUE SONO
+
+#: apps/claudito/main/claudito.c
+JUGAMOS?	BRINCAR?
+
+#: apps/claudito/main/claudito.c
+HOLA!	OI!
+
+#: apps/claudito/main/claudito.c
+TODO BIEN	TUDO BEM
+
+#: apps/claudito/main/claudito.c
+QUE LINDO	QUE LEGAL
+
+#: apps/claudito/main/claudito.c
+HOLA HOLA	OLA OLA
+
+#: apps/claudito/main/claudito.c
+LIMPIO!	LIMPO!
+
+#: apps/claudito/main/claudito.c
+DIA 1!	DIA 1!
+
+#: apps/claudito/main/claudito.c
+DE NUEVO	DE NOVO
+
+#: apps/claudito/main/claudito.c
+JI JI JI!	HI HI HI!
+
+#: apps/claudito/main/claudito.c
+JA JA!	HA HA!
+
+#: apps/claudito/main/claudito.c
+BASTA!	PARA!
+
+#: apps/claudito/main/claudito.c
+MANTENE PARA	SEGURE PARA
+
+#: apps/claudito/main/claudito.c
+REINICIAR	REINICIAR

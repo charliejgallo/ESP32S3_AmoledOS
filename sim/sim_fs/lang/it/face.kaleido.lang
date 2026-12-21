@@ -1,0 +1,9 @@
+# amoledos-lang 1   es -> it
+# face.kaleido.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_kaleido/main/face_kaleido.c
+Caleidoscopio	Caleidoscopio

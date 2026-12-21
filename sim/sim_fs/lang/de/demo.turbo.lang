@@ -1,0 +1,207 @@
+# amoledos-lang 1   es -> de
+# demo.turbo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/turbo/main/tb_link.c
+Esperando a	Warte auf
+
+#: apps/turbo/main/tb_link.c
+El tramo lo elige el reloj anfitrión.	Die Strecke wählt die Gastgeber-Uhr.
+
+#: apps/turbo/main/tb_link.c
+El enlace no arrancó	Die Verbindung startete nicht
+
+#: apps/turbo/main/tb_link.c
+El otro reloj tiene otra versión de Turbo.	Die andere Uhr hat eine andere Turbo-Version.
+
+#: apps/turbo/main/tb_link.c
+Actualizá los dos para correr juntos.	Aktualisiere beide, um zusammen zu fahren.
+
+#: apps/turbo/main/tb_link.c
+%s salió de la carrera	%s hat das Rennen verlassen
+
+#: apps/turbo/main/tb_link.c
+Sin señal de %s	Kein Signal von %s
+
+#: apps/turbo/main/turbo.c
+TIEMPO	ZEIT
+
+#: apps/turbo/main/turbo.c
+km/h	km/h
+
+#: apps/turbo/main/turbo.c
+PUNTO DE CONTROL	CHECKPOINT
+
+#: apps/turbo/main/turbo.c
+¡TIEMPO EXTRA!	EXTRAZEIT!
+
+#: apps/turbo/main/turbo.c
+¡YA!	LOS!
+
+#: apps/turbo/main/turbo.c
+¡LLEGADA!	ZIEL!
+
+#: apps/turbo/main/turbo.c
+SIN TIEMPO	ZEIT UM
+
+#: apps/turbo/main/turbo.c
+¡APURATE!	BEEIL DICH!
+
+#: apps/turbo/main/turbo.c
+Cargando	Lade
+
+#: apps/turbo/main/turbo.c
+Tiempo	Zeit
+
+#: apps/turbo/main/turbo.c
+Recorrido	Strecke
+
+#: apps/turbo/main/turbo.c
+Récord	Rekord
+
+#: apps/turbo/main/turbo.c
+  ¡nuevo!	  neu!
+
+#: apps/turbo/main/turbo.c
+Punta	Spitze
+
+#: apps/turbo/main/turbo.c
+choques	Unfälle
+
+#: apps/turbo/main/turbo.c
+Gira	Tour
+
+#: apps/turbo/main/turbo.c
+¡Gira completa!	Tour geschafft!
+
+#: apps/turbo/main/turbo.c
+todavía corre...	fährt noch...
+
+#: apps/turbo/main/turbo.c
+¡Ganaste!	Gewonnen!
+
+#: apps/turbo/main/turbo.c
+Ganó el otro reloj	Die andere Uhr hat gewonnen
+
+#: apps/turbo/main/turbo.c
+monedas	Münzen
+
+#: apps/turbo/main/turbo.c
+Siguiente	Weiter
+
+#: apps/turbo/main/turbo.c
+Menú	Menü
+
+#: apps/turbo/main/turbo.c
+Contra	Gegen
+
+#: apps/turbo/main/turbo.c
+carreras contra el reloj	Rennen gegen die Uhr
+
+#: apps/turbo/main/turbo.c
+Gira completa	Ganze Tour
+
+#: apps/turbo/main/turbo.c
+Contrarreloj	Zeitfahren
+
+#: apps/turbo/main/turbo.c
+Garage	Garage
+
+#: apps/turbo/main/turbo.c
+Ajustes	Optionen
+
+#: apps/turbo/main/turbo.c
+Se abre con una gira	Öffnet nach einer Tour
+
+#: apps/turbo/main/turbo.c
+Terminá	Beende
+
+#: apps/turbo/main/turbo.c
+Elegí el tramo	Strecke wählen
+
+#: apps/turbo/main/turbo.c
+récord	Rekord
+
+#: apps/turbo/main/turbo.c
+Comprar	Kaufen
+
+#: apps/turbo/main/turbo.c
+Tu auto	Dein Auto
+
+#: apps/turbo/main/turbo.c
+Elegir	Wählen
+
+#: apps/turbo/main/turbo.c
+No alcanzan las monedas	Nicht genug Münzen
+
+#: apps/turbo/main/turbo.c
+Velocidad	Tempo
+
+#: apps/turbo/main/turbo.c
+Aceleración	Beschleunigung
+
+#: apps/turbo/main/turbo.c
+Agarre	Grip
+
+#: apps/turbo/main/turbo.c
+Todo terreno	Gelände
+
+#: apps/turbo/main/turbo.c
+Dificultad	Schwierigkeit
+
+#: apps/turbo/main/turbo.c
+Fácil	Leicht
+
+#: apps/turbo/main/turbo.c
+Normal	Normal
+
+#: apps/turbo/main/turbo.c
+Difícil	Schwer
+
+#: apps/turbo/main/turbo.c
+Volante (inclinar el reloj)	Lenken (Uhr neigen)
+
+#: apps/turbo/main/turbo.c
+Suave	Sanft
+
+#: apps/turbo/main/turbo.c
+Medio	Mittel
+
+#: apps/turbo/main/turbo.c
+Rápido	Schnell
+
+#: apps/turbo/main/turbo.c
+Sonido	Ton
+
+#: apps/turbo/main/turbo.c
+El volante se centra solo en la cuenta regresiva: sostené el reloj como vas a manejar.	Die Lenkung zentriert sich im Countdown: halte die Uhr so, wie du fahren wirst.
+
+#: apps/turbo/main/turbo.c
+Otra vez	Nochmal
+
+#: apps/turbo/main/turbo.c
+Pausa	Pause
+
+#: apps/turbo/main/turbo.c
+Seguir	Weiter
+
+#: apps/turbo/main/turbo.c
+Reiniciar	Neustart
+
+#: apps/turbo/main/turbo.c
+Salir al menú	Zum Menü
+
+#: apps/turbo/main/turbo.c
+Contra el otro reloj	Gegen die andere Uhr
+
+#: apps/turbo/main/turbo.c
+Cancelar	Abbrechen
+
+#: apps/turbo/main/turbo.c
+Cargando...	Lade...
+
+#: apps/turbo/main/turbo.c
+No hay memoria para el tramo	Kein Speicher für die Strecke

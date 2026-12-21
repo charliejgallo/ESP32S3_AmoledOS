@@ -1,0 +1,60 @@
+# amoledos-lang 1   es -> pt
+# aos.cotiz.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/cotiz/main/cotiz.c
+dolarapi.com   -   al dia	dolarapi.com   -   atualizado
+
+#: apps/cotiz/main/cotiz.c
+la mas vieja, %s	a mais antiga, %s
+
+#: apps/cotiz/main/cotiz.c
+sin conexion	sem conexão
+
+#: apps/cotiz/main/cotiz.c
+esperando la hora de la red...	esperando a hora da rede...
+
+#: apps/cotiz/main/cotiz.c
+no pude verificar el servidor	falha ao verificar o servidor
+
+#: apps/cotiz/main/cotiz.c
+no se pudo consultar (%d)	falha na consulta (%d)
+
+#: apps/cotiz/main/cotiz.c
+tocar para actualizar   -   elegir en /cotiz	toque para atualizar   -   escolha em /cotiz
+
+#: apps/cotiz/main/cz_api.c
+Oficial	Oficial
+
+#: apps/cotiz/main/cz_api.c
+Blue	Blue
+
+#: apps/cotiz/main/cz_api.c
+Bolsa (MEP)	Bolsa (MEP)
+
+#: apps/cotiz/main/cz_api.c
+Contado c/liqui	Contado c/liqui
+
+#: apps/cotiz/main/cz_api.c
+Mayorista	Atacado
+
+#: apps/cotiz/main/cz_api.c
+Cripto	Cripto
+
+#: apps/cotiz/main/cz_api.c
+Tarjeta	Cartão
+
+#: apps/cotiz/main/cz_api.c
+Euro	Euro
+
+#: apps/cotiz/main/cz_api.c
+Real	Real
+
+#: apps/cotiz/main/cz_api.c
+Peso chileno	Peso chileno
+
+#: apps/cotiz/main/cz_api.c
+Peso uruguayo	Peso uruguaio

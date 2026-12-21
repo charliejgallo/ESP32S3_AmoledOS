@@ -1,0 +1,18 @@
+{
+ "titulo": "Maison",
+ "bajada": "Le cadran avec quatre choses de ta maison : un capteur affiche sa valeur, une lampe ou une prise si elle est allumée, et la toucher sur la montre l'allume ou l'éteint.",
+ "conex_ayuda": "La même connexion que Télécommande et Capteurs.",
+ "lbl_url": "Adresse",
+ "lbl_token": "Jeton longue durée",
+ "ph_token": "vide : garde l'actuel",
+ "btn_conf": "Enregistrer la connexion",
+ "btn_probar": "Tester",
+ "t_lista": "Ce qu'il affiche",
+ "lista_ayuda": "Jusqu'à quatre. Sans nom, celui de Home Assistant est utilisé. S'il n'y en a aucune, le cadran affiche les capteurs de l'app Capteurs.",
+ "entidad": "Entité",
+ "nombre": "Nom (facultatif)",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 30 s",
+ "conex_ok": "connexion enregistrée",
+ "preguntando": "interrogation..."
+}

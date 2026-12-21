@@ -1,0 +1,168 @@
+# amoledos-lang 1   es -> fr
+# demo.fusion.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/fusion/main/fu_art.c
+Caramelo	Bonbon
+
+#: apps/fusion/main/fu_art.c
+Neón	Néon
+
+#: apps/fusion/main/fu_save.c
+Primeros pasos	Premiers pas
+
+#: apps/fusion/main/fu_save.c
+Llegá a 128.	Atteins 128.
+
+#: apps/fusion/main/fu_save.c
+Buen pulso	Main sûre
+
+#: apps/fusion/main/fu_save.c
+Llegá a 512.	Atteins 512.
+
+#: apps/fusion/main/fu_save.c
+Mil y pico	Mille et quelques
+
+#: apps/fusion/main/fu_save.c
+Llegá a 1024.	Atteins 1024.
+
+#: apps/fusion/main/fu_save.c
+Leyenda	Légende
+
+#: apps/fusion/main/fu_save.c
+Llegá a 2048.	Atteins 2048.
+
+#: apps/fusion/main/fu_save.c
+De bolsillo	De poche
+
+#: apps/fusion/main/fu_save.c
+En el tablero de 3×3, llegá a 256.	Sur le plateau 3×3, atteins 256.
+
+#: apps/fusion/main/fu_save.c
+Sin red	Sans filet
+
+#: apps/fusion/main/fu_save.c
+Cumplí una meta sin deshacer.	Atteins un objectif sans annuler.
+
+#: apps/fusion/main/fu_save.c
+Triple	Triple
+
+#: apps/fusion/main/fu_save.c
+Hacé tres fusiones en un solo movimiento.	Fais trois fusions en un seul coup.
+
+#: apps/fusion/main/fu_save.c
+A contrarreloj	Contre la montre
+
+#: apps/fusion/main/fu_save.c
+Sumá 3000 puntos contra reloj.	Marque 3000 points contre la montre.
+
+#: apps/fusion/main/fu_save.c
+Entre piedras	Entre les pierres
+
+#: apps/fusion/main/fu_save.c
+Llegá a 512 con bloques.	Atteins 512 avec les pierres.
+
+#: apps/fusion/main/fu_save.c
+Maratón	Marathon
+
+#: apps/fusion/main/fu_save.c
+Hacé 500 movimientos en una partida.	Fais 500 coups dans une partie.
+
+#: apps/fusion/main/fu_save.c
+Dos caras	Double face
+
+#: apps/fusion/main/fu_save.c
+Jugá con los dos temas.	Joue avec les deux thèmes.
+
+#: apps/fusion/main/fu_ui.c
+Clásico	Classique
+
+#: apps/fusion/main/fu_ui.c
+Contra reloj	Contre la montre
+
+#: apps/fusion/main/fu_ui.c
+Bloques	Pierres
+
+#: apps/fusion/main/fu_ui.c
+Juntá fichas iguales hasta la meta. Cada meta da otra más alta y un deshacer más.	Fusionne les tuiles égales jusqu'à l'objectif. Chaque objectif en amène un plus haut et une annulation de plus.
+
+#: apps/fusion/main/fu_ui.c
+Dos minutos para sumar lo que puedas. Cada meta da 20 segundos; deshacer cuesta 10.	Deux minutes pour marquer tout ce que tu peux. Chaque objectif ajoute 20 secondes ; annuler en coûte 10.
+
+#: apps/fusion/main/fu_ui.c
+Piedras que no se mueven y cortan las filas. Las fichas frenan contra ellas.	Des pierres qui ne bougent jamais et coupent les lignes. Les tuiles s'arrêtent contre elles.
+
+#: apps/fusion/main/fu_ui.c
+Logro: %s	Succès : %s
+
+#: apps/fusion/main/fu_ui.c
+¡Meta %s!	Objectif %s !
+
+#: apps/fusion/main/fu_ui.c
++20 segundos. Ahora, %s.	+20 secondes. Ensuite, %s.
+
+#: apps/fusion/main/fu_ui.c
+Ahora, %s. Un deshacer más.	Ensuite, %s. Une annulation de plus.
+
+#: apps/fusion/main/fu_ui.c
+%s · meta %s	%s · objectif %s
+
+#: apps/fusion/main/fu_ui.c
+Meta %s	Objectif %s
+
+#: apps/fusion/main/fu_ui.c
+Pausa	Pause
+
+#: apps/fusion/main/fu_ui.c
+Seguir	Reprendre
+
+#: apps/fusion/main/fu_ui.c
+Empezar de nuevo	Recommencer
+
+#: apps/fusion/main/fu_ui.c
+Menú	Menu
+
+#: apps/fusion/main/fu_ui.c
+¡Tiempo!	Temps !
+
+#: apps/fusion/main/fu_ui.c
+Sin movimientos	Plus de coups
+
+#: apps/fusion/main/fu_ui.c
+¡Récord nuevo!	Nouveau record !
+
+#: apps/fusion/main/fu_ui.c
+Récord: %s	Record : %s
+
+#: apps/fusion/main/fu_ui.c
+Ficha mayor: %s	Tuile max : %s
+
+#: apps/fusion/main/fu_ui.c
+Otra vez	Rejouer
+
+#: apps/fusion/main/fu_ui.c
+Logros %d/%d	Succès %d/%d
+
+#: apps/fusion/main/fu_ui.c
+Récord %s · ficha %s	Record %s · tuile %s
+
+#: apps/fusion/main/fu_ui.c
+Sin récord todavía	Pas encore de record
+
+#: apps/fusion/main/fu_ui.c
+FUSIÓN	FUSION
+
+#: apps/fusion/main/fu_ui.c
+Nueva	Nouv.
+
+#: apps/fusion/main/fu_ui.c
+Jugar	Jouer
+
+#: apps/fusion/main/fu_ui.c
+Logros	Succès
+
+#: apps/fusion/main/fu_ui.c
+Deslizá para mover las fichas	Glisse pour déplacer les tuiles

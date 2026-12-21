@@ -1,0 +1,111 @@
+# amoledos-lang 1   es -> it
+# demo.ritmo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Ritmo).
+
+#: apps/ritmo/main/ritmo.c
+%d notas	%d note
+
+#: apps/ritmo/main/ritmo.c
+Antes %s	Prima %s
+
+#: apps/ritmo/main/ritmo.c
+Bien	Bene
+
+#: apps/ritmo/main/ritmo.c
+Calibración %s	Calibrazione %s
+
+#: apps/ritmo/main/ritmo.c
+Calibrar · %s	Calibra · %s
+
+#: apps/ritmo/main/ritmo.c
+Calibrar	Calibra
+
+#: apps/ritmo/main/ritmo.c
+Canciones	Brani
+
+#: apps/ritmo/main/ritmo.c
+Combo completo	Combo completa
+
+#: apps/ritmo/main/ritmo.c
+Desfase %s	Scarto %s
+
+#: apps/ritmo/main/ritmo.c
+Fácil	Facile
+
+#: apps/ritmo/main/ritmo.c
+Normal	Normale
+
+#: apps/ritmo/main/ritmo.c
+Difícil	Difficile
+
+#: apps/ritmo/main/ritmo.c
+Fallo	Mancata
+
+#: apps/ritmo/main/ritmo.c
+Guardar	Salva
+
+#: apps/ritmo/main/ritmo.c
+Listo. Guardalo, o ajustalo de a 5 ms.	Fatto. Salvalo, o regolalo di 5 ms alla volta.
+
+#: apps/ritmo/main/ritmo.c
+No hay memoria para Ritmo	Memoria insufficiente per Ritmo
+
+#: apps/ritmo/main/ritmo.c
+No hay memoria para la canción	Memoria insufficiente per il brano
+
+#: apps/ritmo/main/ritmo.c
+Otra vez	Ancora
+
+#: apps/ritmo/main/ritmo.c
+Pausa	Pausa
+
+#: apps/ritmo/main/ritmo.c
+Pocos toques: probá de nuevo	Troppo pochi tocchi: riprova
+
+#: apps/ritmo/main/ritmo.c
+Precisión %d,%d %%\nCombo máximo %d\nPerfecto %d · Bien %d\nTemprano/Tarde %d · Fallo %d	Precisione %d,%d %%\nCombo massima %d\nPerfetto %d · Bene %d\nPresto/Tardi %d · Mancata %d
+
+#: apps/ritmo/main/ritmo.c
+Reiniciar	Ricomincia
+
+#: apps/ritmo/main/ritmo.c
+Repetir	Ancora
+
+#: apps/ritmo/main/ritmo.c
+Récord %d · %s	Record %d · %s
+
+#: apps/ritmo/main/ritmo.c
+Seguir	Riprendi
+
+#: apps/ritmo/main/ritmo.c
+Sin récord	Nessun record
+
+#: apps/ritmo/main/ritmo.c
+Sin sonido: el parlante está ocupado	Niente audio: l'altoparlante è occupato
+
+#: apps/ritmo/main/ritmo.c
+Tarde	Tardi
+
+#: apps/ritmo/main/ritmo.c
+Temprano	Presto
+
+#: apps/ritmo/main/ritmo.c
+Tocá la pantalla al ritmo de los golpes que vas a escuchar.	Tocca lo schermo a tempo con i colpi che stai per sentire.
+
+#: apps/ritmo/main/ritmo.c
+antes	presto
+
+#: apps/ritmo/main/ritmo.c
+combo	combo
+
+#: apps/ritmo/main/ritmo.c
+después	tardi
+
+#: apps/ritmo/main/ritmo.c
+¡Perfecto!	Perfetto!
+
+#: apps/ritmo/main/ritmo.c
+¡Récord!	Record!

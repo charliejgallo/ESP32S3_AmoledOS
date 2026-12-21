@@ -1,0 +1,162 @@
+# amoledos-lang 1   es -> fr
+# aos.clima.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/clima/main/clima.c
+dia\x04Dom	Dim
+
+#: apps/clima/main/clima.c
+dia\x04Lun	Lun
+
+#: apps/clima/main/clima.c
+dia\x04Mar	Mar
+
+#: apps/clima/main/clima.c
+dia\x04Mie	Mer
+
+#: apps/clima/main/clima.c
+dia\x04Jue	Jeu
+
+#: apps/clima/main/clima.c
+dia\x04Vie	Ven
+
+#: apps/clima/main/clima.c
+dia\x04Sab	Sam
+
+#: apps/clima/main/clima.c
+Clima	Météo
+
+#: apps/clima/main/clima.c
+Hoy	Auj.
+
+#: apps/clima/main/clima.c
+Sin datos todavia	Aucune donnée
+
+#: apps/clima/main/clima.c
+Elegi una ciudad	Choisis une ville
+
+#: apps/clima/main/clima.c
+ST %s\xC2\xB0     HUM %d%%     %d km/h	RS %s\xC2\xB0     HUM %d%%     %d km/h
+
+#: apps/clima/main/clima.c
+actualizando...	mise à jour...
+
+#: apps/clima/main/clima.c
+sin datos	sans données
+
+#: apps/clima/main/clima.c
+sin conexion	hors ligne
+
+#: apps/clima/main/clima.c
+guardado	en cache
+
+#: apps/clima/main/clima.c
+%s   -   recien	%s   -   à l'instant
+
+#: apps/clima/main/clima.c
+%s   -   hace %d min	%s   -   il y a %d min
+
+#: apps/clima/main/clima.c
+No se pudo actualizar	Mise à jour impossible
+
+#: apps/clima/main/clima.c
+No hay ninguna ciudad asi	Aucune ville de ce nom
+
+#: apps/clima/main/clima.c
+No se pudo buscar	Recherche impossible
+
+#: apps/clima/main/clima.c
+Escribi al menos dos letras	Écris au moins deux lettres
+
+#: apps/clima/main/clima.c
+Sin conexion a la red	Pas de connexion réseau
+
+#: apps/clima/main/clima.c
+Buscando...	Recherche...
+
+#: apps/clima/main/clima.c
+Ciudad	Ville
+
+#: apps/clima/main/clima.c
+Buscar una ciudad	Chercher une ville
+
+#: apps/clima/main/clima.c
+Buscar otra ciudad	Chercher une autre ville
+
+#: apps/clima/main/clima.c
+Buscar tu ciudad	Cherche ta ville
+
+#: apps/clima/main/clima.c
+o desde http://%s/clima	ou depuis http://%s/clima
+
+#: apps/clima/main/clima.c
+sin conexion a la red	pas de connexion réseau
+
+#: apps/clima/main/clima.c
+Demostracion	Démo
+
+#: apps/clima/main/wx_api.c
+Despejado	Dégagé
+
+#: apps/clima/main/wx_api.c
+Mayormente despejado	Plutôt dégagé
+
+#: apps/clima/main/wx_api.c
+Parcialmente nublado	Partiellement nuageux
+
+#: apps/clima/main/wx_api.c
+Nublado	Nuageux
+
+#: apps/clima/main/wx_api.c
+Niebla	Brouillard
+
+#: apps/clima/main/wx_api.c
+Llovizna	Bruine
+
+#: apps/clima/main/wx_api.c
+Llovizna helada	Bruine verglaçante
+
+#: apps/clima/main/wx_api.c
+Lluvia debil	Pluie faible
+
+#: apps/clima/main/wx_api.c
+Lluvia	Pluie
+
+#: apps/clima/main/wx_api.c
+Lluvia fuerte	Forte pluie
+
+#: apps/clima/main/wx_api.c
+Lluvia helada	Pluie verglaçante
+
+#: apps/clima/main/wx_api.c
+Nieve debil	Neige faible
+
+#: apps/clima/main/wx_api.c
+Nieve	Neige
+
+#: apps/clima/main/wx_api.c
+Nieve fuerte	Neige forte
+
+#: apps/clima/main/wx_api.c
+Granizo fino	Neige en grains
+
+#: apps/clima/main/wx_api.c
+Chaparrones	Averses
+
+#: apps/clima/main/wx_api.c
+Chaparrones fuertes	Fortes averses
+
+#: apps/clima/main/wx_api.c
+Chaparrones de nieve	Averses de neige
+
+#: apps/clima/main/wx_api.c
+Tormenta	Orage
+
+#: apps/clima/main/wx_api.c
+Tormenta con granizo	Orage avec grêle
+
+#: apps/clima/main/wx_api.c
+Sin datos	Sans données

@@ -1,0 +1,78 @@
+# amoledos-lang 1   es -> pt
+# demo.topos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/topos/main/topos.c
+Clásico	Clássico
+
+#: apps/topos/main/topos.c
+Supervivencia	Sobrevivência
+
+#: apps/topos/main/topos.c
+Frenesí	Frenesi
+
+#: apps/topos/main/topos.c
+60 segundos	60 segundos
+
+#: apps/topos/main/topos.c
+Tres vidas	Três vidas
+
+#: apps/topos/main/topos.c
+30 segundos a fondo	30 segundos a mil
+
+#: apps/topos/main/topos.c
+Sonido	Som
+
+#: apps/topos/main/topos.c
+¡Ya!	Já!
+
+#: apps/topos/main/topos.c
+Nivel	Nível
+
+#: apps/topos/main/topos.c
+¡Últimos 10 segundos!	Últimos 10 segundos!
+
+#: apps/topos/main/topos.c
+¡Tiempo!	Tempo!
+
+#: apps/topos/main/topos.c
+¡Sin vidas!	Sem vidas!
+
+#: apps/topos/main/topos.c
+¡Nuevo récord!	Novo recorde!
+
+#: apps/topos/main/topos.c
+¡Se acabó!	Acabou!
+
+#: apps/topos/main/topos.c
+Golpes	Acertos
+
+#: apps/topos/main/topos.c
+Mejor racha	Melhor série
+
+#: apps/topos/main/topos.c
+Récord	Recorde
+
+#: apps/topos/main/topos.c
+Topos	Toupeiras
+
+#: apps/topos/main/topos.c
+Tocá los topos; los de casco, dos veces. ¡Las bombas no!	Toque nas toupeiras; as de capacete, duas vezes. As bombas não!
+
+#: apps/topos/main/topos.c
+Pausa	Pausa
+
+#: apps/topos/main/topos.c
+Seguir	Retomar
+
+#: apps/topos/main/topos.c
+Menú	Menu
+
+#: apps/topos/main/topos.c
+Salir	Sair
+
+#: apps/topos/main/topos.c
+Otra vez	De novo

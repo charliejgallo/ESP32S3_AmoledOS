@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> de
+# demo.claudito.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/claudito/main/cl_scene.c
+PATIO	PARK
+
+#: apps/claudito/main/cl_scene.c
+CASA	ZUHAUSE
+
+#: apps/claudito/main/claudito.c
+PELOTA	BALL
+
+#: apps/claudito/main/claudito.c
+GLOBO	BALLON
+
+#: apps/claudito/main/claudito.c
+BURBUJAS	BLASEN
+
+#: apps/claudito/main/claudito.c
+CUBOS	KLOETZE
+
+#: apps/claudito/main/claudito.c
+DIA %d	TAG %d
+
+#: apps/claudito/main/claudito.c
+QUE COMEMOS?	WAS GIBTS ZU ESSEN?
+
+#: apps/claudito/main/claudito.c
+A QUE JUGAMOS?	WAS SPIELEN WIR?
+
+#: apps/claudito/main/claudito.c
+NO ENTRA	KEIN PLATZ
+
+#: apps/claudito/main/claudito.c
+MAS!	MEHR!
+
+#: apps/claudito/main/claudito.c
+RICO!	LECKER!
+
+#: apps/claudito/main/claudito.c
+FROTAME!	STREICHELN!
+
+#: apps/claudito/main/claudito.c
+TOCAME LA	KRAUL MEINEN
+
+#: apps/claudito/main/claudito.c
+PANZA!	BAUCH!
+
+#: apps/claudito/main/claudito.c
+BUEN DIA!	GUTEN MORGEN!
+
+#: apps/claudito/main/claudito.c
+AL PATIO!	IN DEN PARK!
+
+#: apps/claudito/main/claudito.c
+A CASA!	NACH HAUSE!
+
+#: apps/claudito/main/claudito.c
+TENGO	ICH HAB
+
+#: apps/claudito/main/claudito.c
+HAMBRE	HUNGER
+
+#: apps/claudito/main/claudito.c
+ESTOY	ICH BIN
+
+#: apps/claudito/main/claudito.c
+SUCIO	SCHMUTZIG
+
+#: apps/claudito/main/claudito.c
+QUE SUENO	SO MUEDE
+
+#: apps/claudito/main/claudito.c
+JUGAMOS?	SPIELEN?
+
+#: apps/claudito/main/claudito.c
+HOLA!	HALLO!
+
+#: apps/claudito/main/claudito.c
+TODO BIEN	ALLES GUT
+
+#: apps/claudito/main/claudito.c
+QUE LINDO	WIE SCHOEN
+
+#: apps/claudito/main/claudito.c
+HOLA HOLA	HALLO HALLO
+
+#: apps/claudito/main/claudito.c
+LIMPIO!	SAUBER!
+
+#: apps/claudito/main/claudito.c
+DIA 1!	TAG 1!
+
+#: apps/claudito/main/claudito.c
+DE NUEVO	VON VORN
+
+#: apps/claudito/main/claudito.c
+JI JI JI!	HIHIHI!
+
+#: apps/claudito/main/claudito.c
+JA JA!	HAHA!
+
+#: apps/claudito/main/claudito.c
+BASTA!	AUFHOEREN!
+
+#: apps/claudito/main/claudito.c
+MANTENE PARA	HALTEN ZUM
+
+#: apps/claudito/main/claudito.c
+REINICIAR	NEUSTART

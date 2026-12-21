@@ -1,0 +1,39 @@
+# amoledos-lang 1   es -> fr
+# face.navidad.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_navidad/main/face_navidad.c
+¡Feliz Navidad!	Joyeux Noël !
+
+#: faces/face_navidad/main/face_navidad.c
+¡Feliz Año Nuevo!	Bonne année !
+
+#: faces/face_navidad/main/face_navidad.c
+faltan %d h %02d min para Año Nuevo	%d h %02d min avant le Nouvel An
+
+#: faces/face_navidad/main/face_navidad.c
+faltan %d h %02d min para Navidad	%d h %02d min avant Noël
+
+#: faces/face_navidad/main/face_navidad.c
+faltan %d min para Año Nuevo	%d min avant le Nouvel An
+
+#: faces/face_navidad/main/face_navidad.c
+faltan %d min para Navidad	%d min avant Noël
+
+#: faces/face_navidad/main/face_navidad.c
+falta 1 día para Año Nuevo	1 jour avant le Nouvel An
+
+#: faces/face_navidad/main/face_navidad.c
+falta 1 día para Navidad	1 jour avant Noël
+
+#: faces/face_navidad/main/face_navidad.c
+faltan %d días para Año Nuevo	%d jours avant le Nouvel An
+
+#: faces/face_navidad/main/face_navidad.c
+faltan %d días para Navidad	%d jours avant Noël
+
+#: faces/face_navidad/main/face_navidad.c
+Navidad	Noël

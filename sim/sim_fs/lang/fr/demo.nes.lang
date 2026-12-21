@@ -1,0 +1,88 @@
+# amoledos-lang 1   es -> fr
+# demo.nes.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/nes/main/na_pad.c
+MENÚ	MENU
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo abrir el archivo	Impossible d'ouvrir le fichier
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No es un juego de NES	Pas un jeu NES
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+El archivo es demasiado grande	Le fichier est trop gros
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/na_run.c
+#: apps/nes/main/core/nes_core.c
+No hay memoria	Plus de mémoire
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+Mapper %d no soportado	Mapper %d non pris en charge
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo cargar el juego	Impossible de charger le jeu
+
+#: apps/nes/main/na_pad.c
+Tocá para volver	Touche pour revenir
+
+#: apps/nes/main/na_pad.c
+Sonido: sí	Son : oui
+
+#: apps/nes/main/na_pad.c
+Sonido: no	Son : non
+
+#: apps/nes/main/na_pad.c
+Seguir	Reprendre
+
+#: apps/nes/main/na_pad.c
+Guardar partida	Sauvegarder la partie
+
+#: apps/nes/main/na_pad.c
+Cargar partida	Charger la partie
+
+#: apps/nes/main/na_pad.c
+Reiniciar	Réinit.
+
+#: apps/nes/main/na_pad.c
+Salir del juego	Quitter le jeu
+
+#: apps/nes/main/na_pad.c
+Cargando...	Chargement...
+
+#: apps/nes/main/na_pad.c
+Partida guardada	Partie sauvegardée
+
+#: apps/nes/main/na_pad.c
+No se pudo guardar	Impossible d'enregistrer
+
+#: apps/nes/main/na_pad.c
+Partida cargada	Partie chargée
+
+#: apps/nes/main/na_pad.c
+No se pudo cargar	Impossible de charger
+
+#: apps/nes/main/na_pad.c
+Juego reiniciado	Jeu réinitialisé
+
+#: apps/nes/main/nes.c
+No hay juegos	Aucun jeu
+
+#: apps/nes/main/nes.c
+Copiá archivos .nes a la carpeta	Copie des fichiers .nes dans le dossier
+
+#: apps/nes/main/nes.c
+1 juego	1 jeu
+
+#: apps/nes/main/nes.c
+%d juegos	%d jeux

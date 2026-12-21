@@ -1,0 +1,108 @@
+# amoledos-lang 1   es -> de
+# demo.blackjack.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/blackjack/main/blackjack.c
+BLACKJACK PAGA 3 A 2	BLACKJACK ZAHLT 3 ZU 2
+
+#: apps/blackjack/main/blackjack.c
+LA BANCA SE PLANTA EN 17	DIE BANK STEHT AB 17
+
+#: apps/blackjack/main/blackjack.c
+Blackjack	Blackjack
+
+#: apps/blackjack/main/blackjack.c
+Ganás	Gewonnen
+
+#: apps/blackjack/main/blackjack.c
+Empate	Unentschieden
+
+#: apps/blackjack/main/blackjack.c
+Perdés	Verloren
+
+#: apps/blackjack/main/blackjack.c
+Te pasaste	Überkauft
+
+#: apps/blackjack/main/blackjack.c
+Banca	Bank
+
+#: apps/blackjack/main/blackjack.c
+Seguro	Versichern
+
+#: apps/blackjack/main/blackjack.c
+La banca muestra un as. ¿Seguro?	Die Bank zeigt ein Ass. Versicherung?
+
+#: apps/blackjack/main/blackjack.c
+Apuesta	Einsatz
+
+#: apps/blackjack/main/blackjack.c
+Mezclando el sabot	Der Schlitten wird gemischt
+
+#: apps/blackjack/main/blackjack.c
+El seguro paga	Versicherung zahlt
+
+#: apps/blackjack/main/blackjack.c
+Seguro perdido	Versicherung verloren
+
+#: apps/blackjack/main/blackjack.c
+Banca nueva: 1000	Neue Bank: 1000
+
+#: apps/blackjack/main/blackjack.c
+Manos	Hände
+
+#: apps/blackjack/main/blackjack.c
+Ganadas	Gewonnen
+
+#: apps/blackjack/main/blackjack.c
+Blackjacks	Blackjacks
+
+#: apps/blackjack/main/blackjack.c
+Mejor banca	Beste Bank
+
+#: apps/blackjack/main/blackjack.c
+Sonido	Ton
+
+#: apps/blackjack/main/blackjack.c
+Mudo	Stumm
+
+#: apps/blackjack/main/blackjack.c
+Consejo	Tipp
+
+#: apps/blackjack/main/blackjack.c
+Borrar	Löschen
+
+#: apps/blackjack/main/blackjack.c
+Repartir	Geben
+
+#: apps/blackjack/main/blackjack.c
+No	Nein
+
+#: apps/blackjack/main/blackjack.c
+Pedir	Karte
+
+#: apps/blackjack/main/blackjack.c
+Plantarse	Halten
+
+#: apps/blackjack/main/blackjack.c
+Doblar	Verdoppeln
+
+#: apps/blackjack/main/blackjack.c
+Dividir	Teilen
+
+#: apps/blackjack/main/blackjack.c
+Otra mano	Nochmal
+
+#: apps/blackjack/main/blackjack.c
+Banca nueva	Neue Bank
+
+#: apps/blackjack/main/blackjack.c
+Seguir	Weiter
+
+#: apps/blackjack/main/blackjack.c
+Salir	Beenden
+
+#: apps/blackjack/main/blackjack.c
+La estrategia básica marca en dorado la jugada que sugiere.	Die Grundstrategie markiert ihren Zug in Gold.

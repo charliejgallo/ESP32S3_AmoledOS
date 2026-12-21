@@ -1,0 +1,33 @@
+# amoledos-lang 1   es -> fr
+# face.lcd.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_lcd/main/face_lcd.c
+DO	DI
+
+#: faces/face_lcd/main/face_lcd.c
+LU	LU
+
+#: faces/face_lcd/main/face_lcd.c
+MA	MA
+
+#: faces/face_lcd/main/face_lcd.c
+MI	ME
+
+#: faces/face_lcd/main/face_lcd.c
+JU	JE
+
+#: faces/face_lcd/main/face_lcd.c
+VI	VE
+
+#: faces/face_lcd/main/face_lcd.c
+SA	SA
+
+#: faces/face_lcd/main/face_lcd.c
+DD-MM	DD-MM
+
+#: faces/face_lcd/main/face_lcd.c
+LCD retro	LCD rétro

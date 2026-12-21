@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> de
+# aos.chessclock.lang
+
+Bala	Bullet
+Blitz	Blitz
+Rápida	Schnellschach
+Clásica	Klassisch
+Con retardo	Mit Verzögerung
+Bronstein	Bronstein
+Juego de mesa	Brettspiel
+Reloj de arena	Sanduhr
+Incremento	Inkrement
+Retardo	Verzögerung
+Por turno	Pro Zug
+Después de cada jugada se suma el extra.	Nach jedem Zug kommt das Extra dazu.
+Se devuelve lo que tomó la jugada, hasta el extra.	Die Zeit des Zuges kommt zurück, bis zum Extra.
+El reloj espera el extra antes de descontar.	Die Uhr wartet das Extra ab, bevor sie zählt.
+Cada turno tiene su tiempo; si se acaba, pasa al otro.	Jeder Zug hat seine Zeit; ist sie um, ist der andere dran.
+Lo que gasta uno se lo suma al otro.	Was einer verbraucht, bekommt der andere.
+Mío %d	Eigene %d
+%d s	%d s
+%d min	%d min
+Sin incremento	Ohne Inkrement
+Tocá y empieza el otro	Tippen, der andere beginnt
+Pausa	Pause
+Sin tiempo	Zeit abgelaufen
+Ganás por tiempo	Du gewinnst auf Zeit
+Se acabó el turno	Zug vorbei
+Jugadas: %d	Züge: %d
+Mantené apretado para pausar	Gedrückt halten zum Pausieren
+Sonido: sí	Ton: an
+Sonido: no	Ton: aus
+Se acabó el tiempo	Die Zeit ist um
+Seguir	Weiter
+Revancha	Revanche
+Reiniciar	Neu starten
+Ritmos	Bedenkzeiten
+Reloj de ajedrez	Schachuhr
+Tus ritmos	Deine
+Para elegir	Zur Auswahl
+Tiempo por turno	Zeit pro Zug
+Tiempo de cada uno	Zeit pro Spieler
+Extra por jugada	Extra pro Zug
+Modo	Modus
+Usar	Verwenden

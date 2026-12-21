@@ -1,0 +1,88 @@
+# amoledos-lang 1   es -> pt
+# demo.nes.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/nes/main/na_pad.c
+MENÚ	MENU
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo abrir el archivo	Não foi possível abrir o arquivo
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No es un juego de NES	Não é um jogo de NES
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+El archivo es demasiado grande	O arquivo é grande demais
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/na_run.c
+#: apps/nes/main/core/nes_core.c
+No hay memoria	Sem memória
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+Mapper %d no soportado	Mapper %d não suportado
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo cargar el juego	Não foi possível carregar o jogo
+
+#: apps/nes/main/na_pad.c
+Tocá para volver	Toque para voltar
+
+#: apps/nes/main/na_pad.c
+Sonido: sí	Som: sim
+
+#: apps/nes/main/na_pad.c
+Sonido: no	Som: não
+
+#: apps/nes/main/na_pad.c
+Seguir	Retomar
+
+#: apps/nes/main/na_pad.c
+Guardar partida	Salvar partida
+
+#: apps/nes/main/na_pad.c
+Cargar partida	Carregar partida
+
+#: apps/nes/main/na_pad.c
+Reiniciar	Zerar
+
+#: apps/nes/main/na_pad.c
+Salir del juego	Sair do jogo
+
+#: apps/nes/main/na_pad.c
+Cargando...	Carregando...
+
+#: apps/nes/main/na_pad.c
+Partida guardada	Partida salva
+
+#: apps/nes/main/na_pad.c
+No se pudo guardar	Não foi possível salvar
+
+#: apps/nes/main/na_pad.c
+Partida cargada	Partida carregada
+
+#: apps/nes/main/na_pad.c
+No se pudo cargar	Não foi possível carregar
+
+#: apps/nes/main/na_pad.c
+Juego reiniciado	Jogo reiniciado
+
+#: apps/nes/main/nes.c
+No hay juegos	Nenhum jogo
+
+#: apps/nes/main/nes.c
+Copiá archivos .nes a la carpeta	Copie arquivos .nes para a pasta
+
+#: apps/nes/main/nes.c
+1 juego	1 jogo
+
+#: apps/nes/main/nes.c
+%d juegos	%d jogos

@@ -1,0 +1,207 @@
+# amoledos-lang 1   es -> it
+# demo.turbo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/turbo/main/tb_link.c
+Esperando a	In attesa di
+
+#: apps/turbo/main/tb_link.c
+El tramo lo elige el reloj anfitrión.	La tappa la sceglie l'orologio host.
+
+#: apps/turbo/main/tb_link.c
+El enlace no arrancó	Il collegamento non è partito
+
+#: apps/turbo/main/tb_link.c
+El otro reloj tiene otra versión de Turbo.	L'altro orologio ha un'altra versione di Turbo.
+
+#: apps/turbo/main/tb_link.c
+Actualizá los dos para correr juntos.	Aggiorna entrambi per correre insieme.
+
+#: apps/turbo/main/tb_link.c
+%s salió de la carrera	%s ha lasciato la gara
+
+#: apps/turbo/main/tb_link.c
+Sin señal de %s	Nessun segnale da %s
+
+#: apps/turbo/main/turbo.c
+TIEMPO	TEMPO
+
+#: apps/turbo/main/turbo.c
+km/h	km/h
+
+#: apps/turbo/main/turbo.c
+PUNTO DE CONTROL	CHECKPOINT
+
+#: apps/turbo/main/turbo.c
+¡TIEMPO EXTRA!	TEMPO EXTRA!
+
+#: apps/turbo/main/turbo.c
+¡YA!	VIA!
+
+#: apps/turbo/main/turbo.c
+¡LLEGADA!	ARRIVO!
+
+#: apps/turbo/main/turbo.c
+SIN TIEMPO	FINE TEMPO
+
+#: apps/turbo/main/turbo.c
+¡APURATE!	SBRIGATI!
+
+#: apps/turbo/main/turbo.c
+Cargando	Carico
+
+#: apps/turbo/main/turbo.c
+Tiempo	Tempo
+
+#: apps/turbo/main/turbo.c
+Recorrido	Percorso
+
+#: apps/turbo/main/turbo.c
+Récord	Record
+
+#: apps/turbo/main/turbo.c
+  ¡nuevo!	  nuovo!
+
+#: apps/turbo/main/turbo.c
+Punta	Punta
+
+#: apps/turbo/main/turbo.c
+choques	urti
+
+#: apps/turbo/main/turbo.c
+Gira	Giro
+
+#: apps/turbo/main/turbo.c
+¡Gira completa!	Giro completo!
+
+#: apps/turbo/main/turbo.c
+todavía corre...	corre ancora...
+
+#: apps/turbo/main/turbo.c
+¡Ganaste!	Hai vinto!
+
+#: apps/turbo/main/turbo.c
+Ganó el otro reloj	Ha vinto l'altro orologio
+
+#: apps/turbo/main/turbo.c
+monedas	monete
+
+#: apps/turbo/main/turbo.c
+Siguiente	Prossima
+
+#: apps/turbo/main/turbo.c
+Menú	Menu
+
+#: apps/turbo/main/turbo.c
+Contra	Contro
+
+#: apps/turbo/main/turbo.c
+carreras contra el reloj	gare contro il tempo
+
+#: apps/turbo/main/turbo.c
+Gira completa	Giro completo
+
+#: apps/turbo/main/turbo.c
+Contrarreloj	Cronometro
+
+#: apps/turbo/main/turbo.c
+Garage	Garage
+
+#: apps/turbo/main/turbo.c
+Ajustes	Opzioni
+
+#: apps/turbo/main/turbo.c
+Se abre con una gira	Si sblocca con un giro
+
+#: apps/turbo/main/turbo.c
+Terminá	Finisci
+
+#: apps/turbo/main/turbo.c
+Elegí el tramo	Scegli la tappa
+
+#: apps/turbo/main/turbo.c
+récord	record
+
+#: apps/turbo/main/turbo.c
+Comprar	Compra
+
+#: apps/turbo/main/turbo.c
+Tu auto	La tua auto
+
+#: apps/turbo/main/turbo.c
+Elegir	Scegli
+
+#: apps/turbo/main/turbo.c
+No alcanzan las monedas	Monete insufficienti
+
+#: apps/turbo/main/turbo.c
+Velocidad	Velocità
+
+#: apps/turbo/main/turbo.c
+Aceleración	Accelerazione
+
+#: apps/turbo/main/turbo.c
+Agarre	Tenuta
+
+#: apps/turbo/main/turbo.c
+Todo terreno	Fuoristrada
+
+#: apps/turbo/main/turbo.c
+Dificultad	Difficoltà
+
+#: apps/turbo/main/turbo.c
+Fácil	Facile
+
+#: apps/turbo/main/turbo.c
+Normal	Normale
+
+#: apps/turbo/main/turbo.c
+Difícil	Difficile
+
+#: apps/turbo/main/turbo.c
+Volante (inclinar el reloj)	Sterzo (inclina l'orologio)
+
+#: apps/turbo/main/turbo.c
+Suave	Dolce
+
+#: apps/turbo/main/turbo.c
+Medio	Medio
+
+#: apps/turbo/main/turbo.c
+Rápido	Rapido
+
+#: apps/turbo/main/turbo.c
+Sonido	Suono
+
+#: apps/turbo/main/turbo.c
+El volante se centra solo en la cuenta regresiva: sostené el reloj como vas a manejar.	Lo sterzo si centra da solo durante il conto alla rovescia: tieni l'orologio come lo terrai guidando.
+
+#: apps/turbo/main/turbo.c
+Otra vez	Ancora
+
+#: apps/turbo/main/turbo.c
+Pausa	Pausa
+
+#: apps/turbo/main/turbo.c
+Seguir	Avanti
+
+#: apps/turbo/main/turbo.c
+Reiniciar	Ricomincia
+
+#: apps/turbo/main/turbo.c
+Salir al menú	Torna al menu
+
+#: apps/turbo/main/turbo.c
+Contra el otro reloj	Contro l'altro orologio
+
+#: apps/turbo/main/turbo.c
+Cancelar	Annulla
+
+#: apps/turbo/main/turbo.c
+Cargando...	Carico...
+
+#: apps/turbo/main/turbo.c
+No hay memoria para el tramo	Niente memoria per la tappa

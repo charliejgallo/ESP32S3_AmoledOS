@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> de
+# demo.bolos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Bolos).
+
+#: apps/bolos/main/bolos.c
+¡STRIKE!	STRIKE!
+
+#: apps/bolos/main/bolos.c
+¡SPARE!	SPARE!
+
+#: apps/bolos/main/bolos.c
+SPLIT	SPLIT
+
+#: apps/bolos/main/bolos.c
+CANALETA	RINNE
+
+#: apps/bolos/main/bolos.c
+¡DOBLE!	DOUBLE!
+
+#: apps/bolos/main/bolos.c
+¡PAVO!	TURKEY!
+
+#: apps/bolos/main/bolos.c
+¡JUEGO PERFECTO!	PERFEKTES SPIEL!
+
+#: apps/bolos/main/bolos.c
+NINGUNO	DANEBEN
+
+#: apps/bolos/main/bolos.c
+Sostené la bola, hacé el envión y soltá	Kugel halten, ausholen, loslassen
+
+#: apps/bolos/main/bolos.c
+Atrás, adelante... ¡y soltá!	Zurück, nach vorn ... und los!
+
+#: apps/bolos/main/bolos.c
+¡Ya! Envión: atrás y adelante	Los! Ausholen: zurück und vor
+
+#: apps/bolos/main/bolos.c
+Arrastrá la bola hacia los pinos	Kugel zu den Pins wischen
+
+#: apps/bolos/main/bolos.c
+Faltó envión	Zu wenig Schwung
+
+#: apps/bolos/main/bolos.c
+Eso no fue un envión	Das war kein Schwung
+
+#: apps/bolos/main/bolos.c
+No hubo envión	Kein Schwung
+
+#: apps/bolos/main/bolos.c
+En la muñeca: tocá la bola y lanzá	Am Handgelenk: Kugel tippen, dann werfen
+
+#: apps/bolos/main/bolos.c
+km/h	km/h
+
+#: apps/bolos/main/bolos.c
+pinos	Pins
+
+#: apps/bolos/main/bolos.c
+pino	Pin
+
+#: apps/bolos/main/bolos.c
+Azul	Blau
+
+#: apps/bolos/main/bolos.c
+Rubí	Rubin
+
+#: apps/bolos/main/bolos.c
+Esmeralda	Smaragd
+
+#: apps/bolos/main/bolos.c
+Ónix	Onyx
+
+#: apps/bolos/main/bolos.c
+Lanzar	Werfen
+
+#: apps/bolos/main/bolos.c
+con el envión	mit Schwung
+
+#: apps/bolos/main/bolos.c
+con el dedo	mit dem Finger
+
+#: apps/bolos/main/bolos.c
+Bola	Kugel
+
+#: apps/bolos/main/bolos.c
+Sonido	Ton
+
+#: apps/bolos/main/bolos.c
+Sí	Ja
+
+#: apps/bolos/main/bolos.c
+No	Nein
+
+#: apps/bolos/main/bolos.c
+Récord	Rekord
+
+#: apps/bolos/main/bolos.c
+Sin récord todavía	Noch kein Rekord
+
+#: apps/bolos/main/bolos.c
+Encerando la pista...	Die Bahn wird geölt ...
+
+#: apps/bolos/main/bolos.c
+Jugar	Spielen
+
+#: apps/bolos/main/bolos.c
+Cómo se juega	So wird gespielt
+
+#: apps/bolos/main/bolos.c
+Apuntá con el dedo: abajo, dónde sale la bola; arriba, la marca en las flechas.\nEn la mano: sostené la bola con el pulgar, hacé el envión (atrás y adelante) y soltá abajo, como se suelta una bola.\nEn la muñeca: tocá la bola y hacé el envión; sale sola.\nGirá la muñeca al soltar y la bola dobla para ese lado. Un envión tranquilo alcanza.	Mit dem Finger zielen: unten, wo die Kugel startet; oben, die Marke auf den Pfeilen.\nIn der Hand: Kugel mit dem Daumen halten, ausholen (zurück und vor) und unten loslassen, wie man eine Kugel loslässt.\nAm Handgelenk: Kugel antippen und ausholen; sie geht von selbst.\nDas Handgelenk beim Loslassen drehen, und die Kugel läuft dorthin. Ein ruhiger Schwung genügt.
+
+#: apps/bolos/main/bolos.c
+Volver	Zurück
+
+#: apps/bolos/main/bolos.c
+Pausa	Pause
+
+#: apps/bolos/main/bolos.c
+Seguir	Weiter
+
+#: apps/bolos/main/bolos.c
+Empezar de nuevo	Neu beginnen
+
+#: apps/bolos/main/bolos.c
+Salir	Beenden
+
+#: apps/bolos/main/bolos.c
+Fin del juego	Spielende
+
+#: apps/bolos/main/bolos.c
+Otra vez	Nochmal
+
+#: apps/bolos/main/bolos.c
+Menú	Menü
+
+#: apps/bolos/main/bolos.c
+¡Récord nuevo!	Neuer Rekord!
+
+#: apps/bolos/main/bolos.c
+No hay memoria para la pista	Kein Speicher für die Bahn
+
+#: apps/bolos/main/bolos.c
+Bolos	Bowling

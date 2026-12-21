@@ -1,0 +1,19 @@
+{
+ "titulo": "Tirages",
+ "bajada": "Les listes de noms de l'app Tirages. Un nom par ligne ; sur la montre, tu choisis la liste avec les flèches et tu tires un nom avec le bouton ou en secouant la montre.",
+ "vacio": "Pas encore de listes.",
+ "agregar": "Ajouter une liste",
+ "guardar": "Enregistrer sur la montre",
+ "nota": "Elles sont gardées sur la carte SD dans data/sorteos.txt. L'app le relit toute seule en quelques secondes, même quand elle est ouverte.",
+ "titulo_ph": "Nom de la liste",
+ "nombres_ph": "Un nom par ligne",
+ "borrar": "Supprimer",
+ "guardado": "Enregistré",
+ "nombres": "noms",
+ "sin_titulo": "Liste",
+ "topes": "Jusqu'à {l} listes, {n} noms par liste et {t} au total.",
+ "pasado": "Trop de noms : la montre ne lit que les {n} premiers de cette liste.",
+ "total": "Trop de noms au total : la montre lit les {t} premiers.",
+ "raros": "Certains caractères ne s'afficheront pas sur la montre : {c}",
+ "borrar_seguro": "Supprimer cette liste ?"
+}

@@ -1,0 +1,23 @@
+{
+ "titulo": "Lâmpada de lava",
+ "bajada": "Bolhas de cera que sobem devagar, se esticam, se fundem umas com as outras e voltam a afundar atrás da hora. A poça de cera vai para onde o relógio se inclina, e as bolhas sobem para o outro lado. Tocar uma bolha a esquenta e a faz subir.",
+ "l_pares": "As cores",
+ "l_propios": "Ou as suas",
+ "c_cera": "A cera",
+ "c_liquido": "O líquido",
+ "p_violeta": "Laranja no roxo",
+ "p_original": "Vermelho no amarelo, o original",
+ "p_azul": "Branco no azul",
+ "p_turquesa": "Rosa no verde-azulado",
+ "p_noche": "Verde no azul-noite",
+ "p_brasa": "Brasas no preto (gasta menos)",
+ "nota_claro": "Um líquido claro acende quase toda a tela AMOLED: com a tela acesa, gasta bem mais do que um escuro. Atenuado, é igual com qualquer cor.",
+ "l_velocidad": "A velocidade",
+ "o_lenta": "Lenta",
+ "o_normal": "Normal",
+ "o_rapida": "Rápida",
+ "g_fluida": "Mais fluido: 25 quadros por segundo em vez de 12 (gasta mais bateria; ao ligar, vale a partir da próxima vez que o mostrador aparecer)",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: "
+}

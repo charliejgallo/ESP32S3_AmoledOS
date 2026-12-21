@@ -1,0 +1,18 @@
+{
+ "titulo": "Alarmes",
+ "bajada": "Os mesmos seis do app Alarmes do relógio. Tocam nesse horário nos dias marcados enquanto estiverem ativos; uma mudança é salva ao soltar o controle, e o app se redesenha se estiver aberto.",
+ "ninguna": "Nenhum alarme. Adicione um.",
+ "b_agregar": "Adicionar alarme",
+ "lleno": "Os seis estão em uso. Apague um para adicionar outro.",
+ "nota": "Um alarme toca 20 bipes no alto-falante e acende a tela, seja qual for o app aberto. Sem nenhum dia marcado não dá para salvar: um alarme que nunca toca é um erro.",
+ "alarma": "Alarme %n",
+ "borrar": "apagar",
+ "guardado": "salvo",
+ "fallo": "falhou: ",
+ "dias": "S,T,Q,Q,S,S,D",
+ "todos": "todos os dias",
+ "laborables": "dias úteis",
+ "finde": "fim de semana",
+ "confirmar": "Apagar o alarme das %s?",
+ "sin_conexion": "sem conexão com o relógio"
+}

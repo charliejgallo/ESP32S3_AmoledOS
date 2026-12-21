@@ -1,0 +1,21 @@
+{
+ "titulo": "Ferrofluido",
+ "bajada": "Uma gota de líquido magnético, preta e brilhante, atrás da hora. Ela desliza e se estica para o chão quando você inclina o relógio, e o som do ambiente faz crescer espinhos que pulsam. O relógio só escuta com a tela acesa e o mostrador à vista; atenuado ou apagado, o microfone fica fechado e só resta a hora.",
+ "ver_silencio": "Em silêncio",
+ "ver_quieta": "Parada",
+ "l_brillo": "A cor do reflexo",
+ "l_forma": "A forma",
+ "o_erizo": "Ouriço: muitos espinhos finos",
+ "o_corona": "Coroa: poucos espinhos grandes",
+ "o_gota": "Gota: sem espinhos, a borda ondula com o som",
+ "l_sens": "Sensibilidade",
+ "o_baja": "Baixa: só vozes e barulhos fortes",
+ "o_media": "Média",
+ "o_alta": "Alta: até um cômodo silencioso a deixa eriçada",
+ "c_fecha": "Mostrar a data",
+ "c_fluida": "Mais fluido: 20 quadros por segundo em vez de 12, gasta mais bateria",
+ "fluida_nota": "Vale a partir da próxima vez que o mostrador voltar à tela: ao sair de um app ou ao escolhê-lo de novo.",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: "
+}

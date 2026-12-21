@@ -1,0 +1,90 @@
+# amoledos-lang 1   es -> de
+# face.luna.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_luna/main/face_luna.c
+Enero	Januar
+
+#: faces/face_luna/main/face_luna.c
+Febrero	Februar
+
+#: faces/face_luna/main/face_luna.c
+Marzo	März
+
+#: faces/face_luna/main/face_luna.c
+Abril	April
+
+#: faces/face_luna/main/face_luna.c
+Mayo	Mai
+
+#: faces/face_luna/main/face_luna.c
+Junio	Juni
+
+#: faces/face_luna/main/face_luna.c
+Julio	Juli
+
+#: faces/face_luna/main/face_luna.c
+Agosto	August
+
+#: faces/face_luna/main/face_luna.c
+Septiembre	September
+
+#: faces/face_luna/main/face_luna.c
+Octubre	Oktober
+
+#: faces/face_luna/main/face_luna.c
+Noviembre	November
+
+#: faces/face_luna/main/face_luna.c
+Diciembre	Dezember
+
+#: faces/face_luna/main/face_luna.c
+Luna nueva	Neumond
+
+#: faces/face_luna/main/face_luna.c
+Cuarto creciente	Erstes Viertel
+
+#: faces/face_luna/main/face_luna.c
+Luna llena	Vollmond
+
+#: faces/face_luna/main/face_luna.c
+Cuarto menguante	Letztes Viertel
+
+#: faces/face_luna/main/face_luna.c
+Luna creciente	Zunehmende Sichel
+
+#: faces/face_luna/main/face_luna.c
+Gibosa creciente	Zunehmender Mond
+
+#: faces/face_luna/main/face_luna.c
+Gibosa menguante	Abnehmender Mond
+
+#: faces/face_luna/main/face_luna.c
+Luna menguante	Abnehmende Sichel
+
+#: faces/face_luna/main/face_luna.c
+Nueva	Neumond
+
+#: faces/face_luna/main/face_luna.c
+Llena	Vollmond
+
+#: faces/face_luna/main/face_luna.c
+llena hoy	Vollmond heute
+
+#: faces/face_luna/main/face_luna.c
+nueva hoy	Neumond heute
+
+#: faces/face_luna/main/face_luna.c
+llena mañana	Vollmond morgen
+
+#: faces/face_luna/main/face_luna.c
+nueva mañana	Neumond morgen
+
+#: faces/face_luna/main/face_luna.c
+llena en %d días	Vollmond in %d Tagen
+
+#: faces/face_luna/main/face_luna.c
+nueva en %d días	Neumond in %d Tagen

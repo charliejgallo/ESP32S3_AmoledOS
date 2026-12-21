@@ -1,0 +1,129 @@
+# amoledos-lang 1   es -> en
+# demo.flipper.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/flipper/main/flipper.c
+¡MULTIBOLA!	MULTIBALL!
+
+#: apps/flipper/main/flipper.c
+¡JACKPOT!	JACKPOT!
+
+#: apps/flipper/main/flipper.c
+¡BOLA EXTRA!	EXTRA BALL!
+
+#: apps/flipper/main/flipper.c
+BOLA EXTRA ENCENDIDA	EXTRA BALL IS LIT
+
+#: apps/flipper/main/flipper.c
+TRABA ENCENDIDA	LOCK IS LIT
+
+#: apps/flipper/main/flipper.c
+BOLA TRABADA	BALL LOCKED
+
+#: apps/flipper/main/flipper.c
+¡TIRO PERFECTO!	SKILL SHOT!
+
+#: apps/flipper/main/flipper.c
+¡SALVADA!	BALL SAVED!
+
+#: apps/flipper/main/flipper.c
+¡CUIDADO!	DANGER!
+
+#: apps/flipper/main/flipper.c
+TILT	TILT
+
+#: apps/flipper/main/flipper.c
+BONO	BONUS
+
+#: apps/flipper/main/flipper.c
+¡TIRÁ DE NUEVO!	SHOOT AGAIN!
+
+#: apps/flipper/main/flipper.c
+MULTIPLICADOR	MULTIPLIER
+
+#: apps/flipper/main/flipper.c
+¡COMBO!	COMBO!
+
+#: apps/flipper/main/flipper.c
+REBOTE LISTO	KICKBACK IS LIT
+
+#: apps/flipper/main/flipper.c
+BOLA	BALL
+
+#: apps/flipper/main/flipper.c
+FIN DEL JUEGO	GAME OVER
+
+#: apps/flipper/main/flipper.c
+Arrastrá hacia abajo	Drag down to launch
+
+#: apps/flipper/main/flipper.c
+No	Off
+
+#: apps/flipper/main/flipper.c
+Suave	Light
+
+#: apps/flipper/main/flipper.c
+Normal	Normal
+
+#: apps/flipper/main/flipper.c
+Fuerte	Hard
+
+#: apps/flipper/main/flipper.c
+Sacudir	Nudge
+
+#: apps/flipper/main/flipper.c
+Sonido	Sound
+
+#: apps/flipper/main/flipper.c
+Sí	On
+
+#: apps/flipper/main/flipper.c
+Récord	Best
+
+#: apps/flipper/main/flipper.c
+Sin récord todavía	No best score yet
+
+#: apps/flipper/main/flipper.c
+Preparando la mesa...	Setting up the table...
+
+#: apps/flipper/main/flipper.c
+Jugar	Play
+
+#: apps/flipper/main/flipper.c
+Cómo se juega	How to play
+
+#: apps/flipper/main/flipper.c
+Tocá a la izquierda o a la derecha: las paletas. Con dos dedos, las dos.\nCon la bola en el lanzador, arrastrá hacia abajo en el borde derecho y soltá.\nSacudí el reloj para mover la mesa: si te pasás, es TILT.\nEl botón pausa.	Tap the left or the right half: the flippers. With two fingers, both.\nWith the ball on the plunger, drag down along the right edge and let go.\nShake the watch to nudge the table: overdo it and it is TILT.\nThe button pauses.
+
+#: apps/flipper/main/flipper.c
+Volver	Back
+
+#: apps/flipper/main/flipper.c
+Pausa	Paused
+
+#: apps/flipper/main/flipper.c
+Seguir	Resume
+
+#: apps/flipper/main/flipper.c
+Empezar de nuevo	Start over
+
+#: apps/flipper/main/flipper.c
+Salir	Quit
+
+#: apps/flipper/main/flipper.c
+Fin del juego	Game over
+
+#: apps/flipper/main/flipper.c
+Otra vez	Play again
+
+#: apps/flipper/main/flipper.c
+Menú	Menu
+
+#: apps/flipper/main/flipper.c
+¡Récord nuevo!	New best!
+
+#: apps/flipper/main/flipper.c
+No hay memoria para la mesa	Not enough memory for the table

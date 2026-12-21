@@ -1,0 +1,21 @@
+{
+ "titulo": "Giradischi",
+ "bajada": "Un giradischi visto dall'alto. Il disco gira piano, l'ora e la data sono sull'etichetta e il braccio segna i minuti: va dal bordo del disco verso il centro nel corso dell'ora e torna indietro quando inizia la successiva. Se la musica dell'orologio suona, l'etichetta mostra il brano, il braccio lo segue e un tocco sull'etichetta lo mette in pausa. Trascina un dito sul disco per scratchare.",
+ "pie": "Come appare, a metà della sua grandezza.",
+ "l_vinilo": "Il disco",
+ "v_negro": "Nero",
+ "v_rojo": "Rosso traslucido",
+ "v_picture": "Picture disc",
+ "l_plato": "Il piatto",
+ "p_madera": "Noce",
+ "p_aluminio": "Alluminio",
+ "p_negro": "Nero opaco",
+ "l_brazo": "Con la musica, il braccio",
+ "o_cancion": "segue il brano",
+ "o_minutos": "continua a segnare i minuti",
+ "l_sonido": "Suono dello scratch",
+ "nota": "Il disco gira a 10 giri al minuto con la musica e si ferma in pausa; senza musica gira a 4 per 20 s dopo l'accensione dello schermo o un tocco, poi si ferma: un giradischi senza musica non gira. L'orologio lo disegna 8 volte al secondo, e solo ciò che cambia. Lo scratch suona dall'altoparlante quando nessun brano è in riproduzione o in pausa: ciò che il solco ha sotto la puntina, alla velocità del tuo dito, anche al contrario. Con l'alluminio lo schermo accende molti più pixel e consuma più batteria. Attenuato, restano i bordi del disco, il braccio e l'ora, in grigio.",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: "
+}

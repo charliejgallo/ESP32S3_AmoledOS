@@ -1,0 +1,168 @@
+# amoledos-lang 1   es -> pt
+# demo.fusion.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/fusion/main/fu_art.c
+Caramelo	Doce
+
+#: apps/fusion/main/fu_art.c
+Neón	Neon
+
+#: apps/fusion/main/fu_save.c
+Primeros pasos	Primeiros passos
+
+#: apps/fusion/main/fu_save.c
+Llegá a 128.	Chegue a 128.
+
+#: apps/fusion/main/fu_save.c
+Buen pulso	Mão firme
+
+#: apps/fusion/main/fu_save.c
+Llegá a 512.	Chegue a 512.
+
+#: apps/fusion/main/fu_save.c
+Mil y pico	Mil e tantos
+
+#: apps/fusion/main/fu_save.c
+Llegá a 1024.	Chegue a 1024.
+
+#: apps/fusion/main/fu_save.c
+Leyenda	Lenda
+
+#: apps/fusion/main/fu_save.c
+Llegá a 2048.	Chegue a 2048.
+
+#: apps/fusion/main/fu_save.c
+De bolsillo	De bolso
+
+#: apps/fusion/main/fu_save.c
+En el tablero de 3×3, llegá a 256.	No tabuleiro 3×3, chegue a 256.
+
+#: apps/fusion/main/fu_save.c
+Sin red	Sem rede
+
+#: apps/fusion/main/fu_save.c
+Cumplí una meta sin deshacer.	Alcance uma meta sem desfazer.
+
+#: apps/fusion/main/fu_save.c
+Triple	Triplo
+
+#: apps/fusion/main/fu_save.c
+Hacé tres fusiones en un solo movimiento.	Faça três fusões em um só movimento.
+
+#: apps/fusion/main/fu_save.c
+A contrarreloj	Contra o relógio
+
+#: apps/fusion/main/fu_save.c
+Sumá 3000 puntos contra reloj.	Faça 3000 pontos no Contra o tempo.
+
+#: apps/fusion/main/fu_save.c
+Entre piedras	Entre pedras
+
+#: apps/fusion/main/fu_save.c
+Llegá a 512 con bloques.	Chegue a 512 com blocos.
+
+#: apps/fusion/main/fu_save.c
+Maratón	Maratona
+
+#: apps/fusion/main/fu_save.c
+Hacé 500 movimientos en una partida.	Faça 500 movimentos em uma partida.
+
+#: apps/fusion/main/fu_save.c
+Dos caras	Duas caras
+
+#: apps/fusion/main/fu_save.c
+Jugá con los dos temas.	Jogue com os dois temas.
+
+#: apps/fusion/main/fu_ui.c
+Clásico	Clássico
+
+#: apps/fusion/main/fu_ui.c
+Contra reloj	Contra o tempo
+
+#: apps/fusion/main/fu_ui.c
+Bloques	Blocos
+
+#: apps/fusion/main/fu_ui.c
+Juntá fichas iguales hasta la meta. Cada meta da otra más alta y un deshacer más.	Junte peças iguais até a meta. Cada meta traz outra mais alta e mais um desfazer.
+
+#: apps/fusion/main/fu_ui.c
+Dos minutos para sumar lo que puedas. Cada meta da 20 segundos; deshacer cuesta 10.	Dois minutos para somar o que puder. Cada meta dá 20 segundos; desfazer custa 10.
+
+#: apps/fusion/main/fu_ui.c
+Piedras que no se mueven y cortan las filas. Las fichas frenan contra ellas.	Pedras que não se movem e cortam as linhas. As peças param contra elas.
+
+#: apps/fusion/main/fu_ui.c
+Logro: %s	Conquista: %s
+
+#: apps/fusion/main/fu_ui.c
+¡Meta %s!	Meta %s!
+
+#: apps/fusion/main/fu_ui.c
++20 segundos. Ahora, %s.	+20 segundos. Agora, %s.
+
+#: apps/fusion/main/fu_ui.c
+Ahora, %s. Un deshacer más.	Agora, %s. Mais um desfazer.
+
+#: apps/fusion/main/fu_ui.c
+%s · meta %s	%s · meta %s
+
+#: apps/fusion/main/fu_ui.c
+Meta %s	Meta %s
+
+#: apps/fusion/main/fu_ui.c
+Pausa	Pausa
+
+#: apps/fusion/main/fu_ui.c
+Seguir	Retomar
+
+#: apps/fusion/main/fu_ui.c
+Empezar de nuevo	Recomeçar
+
+#: apps/fusion/main/fu_ui.c
+Menú	Menu
+
+#: apps/fusion/main/fu_ui.c
+¡Tiempo!	Tempo!
+
+#: apps/fusion/main/fu_ui.c
+Sin movimientos	Sem movimentos
+
+#: apps/fusion/main/fu_ui.c
+¡Récord nuevo!	Novo recorde!
+
+#: apps/fusion/main/fu_ui.c
+Récord: %s	Recorde: %s
+
+#: apps/fusion/main/fu_ui.c
+Ficha mayor: %s	Peça maior: %s
+
+#: apps/fusion/main/fu_ui.c
+Otra vez	De novo
+
+#: apps/fusion/main/fu_ui.c
+Logros %d/%d	Conquistas %d/%d
+
+#: apps/fusion/main/fu_ui.c
+Récord %s · ficha %s	Recorde %s · peça %s
+
+#: apps/fusion/main/fu_ui.c
+Sin récord todavía	Sem recorde ainda
+
+#: apps/fusion/main/fu_ui.c
+FUSIÓN	FUSÃO
+
+#: apps/fusion/main/fu_ui.c
+Nueva	Novo
+
+#: apps/fusion/main/fu_ui.c
+Jugar	Jogar
+
+#: apps/fusion/main/fu_ui.c
+Logros	Conquistas
+
+#: apps/fusion/main/fu_ui.c
+Deslizá para mover las fichas	Deslize para mover as peças

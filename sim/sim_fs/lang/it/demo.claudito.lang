@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> it
+# demo.claudito.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/claudito/main/cl_scene.c
+PATIO	PARCO
+
+#: apps/claudito/main/cl_scene.c
+CASA	CASA
+
+#: apps/claudito/main/claudito.c
+PELOTA	PALLA
+
+#: apps/claudito/main/claudito.c
+GLOBO	PALLONCINO
+
+#: apps/claudito/main/claudito.c
+BURBUJAS	BOLLE
+
+#: apps/claudito/main/claudito.c
+CUBOS	CUBI
+
+#: apps/claudito/main/claudito.c
+DIA %d	GIORNO %d
+
+#: apps/claudito/main/claudito.c
+QUE COMEMOS?	COSA MANGIAMO?
+
+#: apps/claudito/main/claudito.c
+A QUE JUGAMOS?	A COSA GIOCHIAMO?
+
+#: apps/claudito/main/claudito.c
+NO ENTRA	NON CI STA
+
+#: apps/claudito/main/claudito.c
+MAS!	PIU!
+
+#: apps/claudito/main/claudito.c
+RICO!	BUONO!
+
+#: apps/claudito/main/claudito.c
+FROTAME!	GRATTAMI!
+
+#: apps/claudito/main/claudito.c
+TOCAME LA	GRATTAMI LA
+
+#: apps/claudito/main/claudito.c
+PANZA!	PANCIA!
+
+#: apps/claudito/main/claudito.c
+BUEN DIA!	BUONGIORNO!
+
+#: apps/claudito/main/claudito.c
+AL PATIO!	AL PARCO!
+
+#: apps/claudito/main/claudito.c
+A CASA!	A CASA!
+
+#: apps/claudito/main/claudito.c
+TENGO	HO
+
+#: apps/claudito/main/claudito.c
+HAMBRE	FAME
+
+#: apps/claudito/main/claudito.c
+ESTOY	SONO
+
+#: apps/claudito/main/claudito.c
+SUCIO	SPORCO
+
+#: apps/claudito/main/claudito.c
+QUE SUENO	CHE SONNO
+
+#: apps/claudito/main/claudito.c
+JUGAMOS?	GIOCHI?
+
+#: apps/claudito/main/claudito.c
+HOLA!	CIAO!
+
+#: apps/claudito/main/claudito.c
+TODO BIEN	TUTTO OK
+
+#: apps/claudito/main/claudito.c
+QUE LINDO	CHE BELLO
+
+#: apps/claudito/main/claudito.c
+HOLA HOLA	CIAO CIAO
+
+#: apps/claudito/main/claudito.c
+LIMPIO!	PULITO!
+
+#: apps/claudito/main/claudito.c
+DIA 1!	GIORNO 1!
+
+#: apps/claudito/main/claudito.c
+DE NUEVO	DA CAPO
+
+#: apps/claudito/main/claudito.c
+JI JI JI!	HI HI HI!
+
+#: apps/claudito/main/claudito.c
+JA JA!	AH AH!
+
+#: apps/claudito/main/claudito.c
+BASTA!	BASTA!
+
+#: apps/claudito/main/claudito.c
+MANTENE PARA	TIENI PER
+
+#: apps/claudito/main/claudito.c
+REINICIAR	RIAVVIARE

@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> en
+# face.info.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_info/main/face_info.c
+Despejado	Clear
+
+#: faces/face_info/main/face_info.c
+Algo nublado	Partly cloudy
+
+#: faces/face_info/main/face_info.c
+Nublado	Cloudy
+
+#: faces/face_info/main/face_info.c
+Niebla	Fog
+
+#: faces/face_info/main/face_info.c
+Llovizna	Drizzle
+
+#: faces/face_info/main/face_info.c
+Lluvia	Rain
+
+#: faces/face_info/main/face_info.c
+Nieve	Snow
+
+#: faces/face_info/main/face_info.c
+Tormenta	Storm
+
+#: faces/face_info/main/face_info.c
+Luna nueva	New moon
+
+#: faces/face_info/main/face_info.c
+Creciente	Waxing crescent
+
+#: faces/face_info/main/face_info.c
+Cuarto creciente	First quarter
+
+#: faces/face_info/main/face_info.c
+Gibosa creciente	Waxing gibbous
+
+#: faces/face_info/main/face_info.c
+Luna llena	Full moon
+
+#: faces/face_info/main/face_info.c
+Gibosa menguante	Waning gibbous
+
+#: faces/face_info/main/face_info.c
+Cuarto menguante	Last quarter
+
+#: faces/face_info/main/face_info.c
+Menguante	Waning crescent
+
+#: faces/face_info/main/face_info.c
+Sin lugar	No place
+
+#: faces/face_info/main/face_info.c
+Clima	Weather
+
+#: faces/face_info/main/face_info.c
+CARGA	CHARGE
+
+#: faces/face_info/main/face_info.c
+Cargando	Charging
+
+#: faces/face_info/main/face_info.c
+RELOJ	WATCH
+
+#: faces/face_info/main/face_info.c
+Reloj	Watch
+
+#: faces/face_info/main/face_info.c
+de %lu pasos	of %lu steps
+
+#: faces/face_info/main/face_info.c
+en %d min	in %d min
+
+#: faces/face_info/main/face_info.c
+en %d h	in %d h
+
+#: faces/face_info/main/face_info.c
+en %d h %d min	in %d h %d min
+
+#: faces/face_info/main/face_info.c
+ALARMA	ALARM
+
+#: faces/face_info/main/face_info.c
+Sin alarma	No alarm
+
+#: faces/face_info/main/face_info.c
+Sin iPhone	No iPhone
+
+#: faces/face_info/main/face_info.c
+AVISOS	ALERTS
+
+#: faces/face_info/main/face_info.c
+Avisos	Notifications
+
+#: faces/face_info/main/face_info.c
+Sin avisos	No notifications
+
+#: faces/face_info/main/face_info.c
+LUNA	MOON
+
+#: faces/face_info/main/face_info.c
+SEG	SEC
+
+#: faces/face_info/main/face_info.c
+segundos	seconds
+
+#: faces/face_info/main/face_info.c
+Infográfica	Infographic

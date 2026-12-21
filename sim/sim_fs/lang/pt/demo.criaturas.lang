@@ -1,0 +1,396 @@
+# amoledos-lang 1   es -> pt
+# demo.criaturas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/criaturas/main/cr_mini.c
+¡Tocá en la zona para atacar!	Toque na zona para atacar!
+
+#: apps/criaturas/main/cr_mini.c
+¡Tocá cuando el anillo toque el círculo!	Toque quando o anel tocar o círculo!
+
+#: apps/criaturas/main/cr_mini.c
+Salvaje · rango %d	Selvagem · grau %d
+
+#: apps/criaturas/main/cr_mini.c
+¡%s te desafía!	%s desafia você!
+
+#: apps/criaturas/main/cr_mini.c
+¡Crítico!	Crítico!
+
+#: apps/criaturas/main/cr_mini.c
+¡Golpe!	Golpe!
+
+#: apps/criaturas/main/cr_mini.c
+Fallaste	Errou
+
+#: apps/criaturas/main/cr_mini.c
+¡Ganaste!	Você venceu!
+
+#: apps/criaturas/main/cr_mini.c
+¡Bloqueado!	Bloqueado!
+
+#: apps/criaturas/main/cr_mini.c
+¡Te alcanzó!	Te pegou!
+
+#: apps/criaturas/main/cr_mini.c
+¡Muy pronto!	Cedo demais!
+
+#: apps/criaturas/main/cr_mini.c
+Perdiste	Perdeu
+
+#: apps/criaturas/main/cr_mini.c
+Inclinalo o tocá a un lado	Incline ou toque de um lado
+
+#: apps/criaturas/main/cr_mini.c
+¡%u estrellas!	%u estrelas!
+
+#: apps/criaturas/main/cr_mini.c
+¡Uy! Era otra	Ops! Era outra
+
+#: apps/criaturas/main/cr_mini.c
+¡Bien!	Boa!
+
+#: apps/criaturas/main/cr_mini.c
+Ronda %d	Rodada %d
+
+#: apps/criaturas/main/cr_mini.c
+Mirá...	Olhe...
+
+#: apps/criaturas/main/cr_mini.c
+Repetí las runas que enciende	Repita as runas que ela acende
+
+#: apps/criaturas/main/cr_mini.c
+¡Tu turno!	Sua vez!
+
+#: apps/criaturas/main/cr_text.c
+Fénix	Fênix
+
+#: apps/criaturas/main/cr_text.c
+Dragón	Dragão
+
+#: apps/criaturas/main/cr_text.c
+Kitsune	Kitsune
+
+#: apps/criaturas/main/cr_text.c
+Grifo	Grifo
+
+#: apps/criaturas/main/cr_text.c
+Unicornio	Unicórnio
+
+#: apps/criaturas/main/cr_text.c
+Kraken	Kraken
+
+#: apps/criaturas/main/cr_text.c
+Hidra	Hidra
+
+#: apps/criaturas/main/cr_text.c
+Mantícora	Mantícora
+
+#: apps/criaturas/main/cr_text.c
+Basilisco	Basilisco
+
+#: apps/criaturas/main/cr_text.c
+Yeti	Yeti
+
+#: apps/criaturas/main/cr_text.c
+%s de brasa	%s de brasa
+
+#: apps/criaturas/main/cr_text.c
+%s de jade	%s de jade
+
+#: apps/criaturas/main/cr_text.c
+%s de luna	%s de lua
+
+#: apps/criaturas/main/cr_text.c
+%s de oro	%s de ouro
+
+#: apps/criaturas/main/cr_text.c
+%s de aurora	%s de aurora
+
+#: apps/criaturas/main/cr_text.c
+%s del abismo	%s do abismo
+
+#: apps/criaturas/main/cr_text.c
+%s de marea	%s de maré
+
+#: apps/criaturas/main/cr_text.c
+%s de sombra	%s de sombra
+
+#: apps/criaturas/main/cr_text.c
+%s de ponzoña	%s de peçonha
+
+#: apps/criaturas/main/cr_text.c
+%s de escarcha	%s de geada
+
+#: apps/criaturas/main/cr_text.c
+de brasa	de brasa
+
+#: apps/criaturas/main/cr_text.c
+de jade	de jade
+
+#: apps/criaturas/main/cr_text.c
+de luna	de lua
+
+#: apps/criaturas/main/cr_text.c
+de oro	de ouro
+
+#: apps/criaturas/main/cr_text.c
+de aurora	de aurora
+
+#: apps/criaturas/main/cr_text.c
+del abismo	do abismo
+
+#: apps/criaturas/main/cr_text.c
+de marea	de maré
+
+#: apps/criaturas/main/cr_text.c
+de sombra	de sombra
+
+#: apps/criaturas/main/cr_text.c
+de ponzoña	de peçonha
+
+#: apps/criaturas/main/cr_text.c
+de escarcha	de geada
+
+#: apps/criaturas/main/cr_text.c
+,	,
+
+#: apps/criaturas/main/cr_text.c
+%d s	%d s
+
+#: apps/criaturas/main/cr_text.c
+%d min	%d min
+
+#: apps/criaturas/main/cr_text.c
+%d h %d min	%d h %d min
+
+#: apps/criaturas/main/cr_text.c
+%d h	%d h
+
+#: apps/criaturas/main/criaturas.c
+Faltan %s de esencia	Faltam %s de essência
+
+#: apps/criaturas/main/criaturas.c
+Primero abrí el nido anterior	Primeiro abra o ninho anterior
+
+#: apps/criaturas/main/criaturas.c
+Bestiario	Bestiário
+
+#: apps/criaturas/main/criaturas.c
+Falta criaturas.pak en la tarjeta	Falta criaturas.pak no cartão
+
+#: apps/criaturas/main/criaturas.c
+Libre	Livre
+
+#: apps/criaturas/main/criaturas.c
+Abrir %s	Abrir %s
+
+#: apps/criaturas/main/criaturas.c
+%s por hora	%s por hora
+
+#: apps/criaturas/main/criaturas.c
+¡Listo! Falta nido	Pronto! Falta ninho
+
+#: apps/criaturas/main/criaturas.c
+Nace en %s	Nasce em %s
+
+#: apps/criaturas/main/criaturas.c
+Incubar un huevo	Incubar um ovo
+
+#: apps/criaturas/main/criaturas.c
+¡%s evolucionó!	%s evoluiu!
+
+#: apps/criaturas/main/criaturas.c
+Está descansando	Está descansando
+
+#: apps/criaturas/main/criaturas.c
+Cruza desde el nivel 5	Cruza a partir do nível 5
+
+#: apps/criaturas/main/criaturas.c
+Mejorar	Melhorar
+
+#: apps/criaturas/main/criaturas.c
+Jugar	Jogar
+
+#: apps/criaturas/main/criaturas.c
+Cruzar	Cruzar
+
+#: apps/criaturas/main/criaturas.c
+Liberar	Liberar
+
+#: apps/criaturas/main/criaturas.c
+cría	filhote
+
+#: apps/criaturas/main/criaturas.c
+joven	jovem
+
+#: apps/criaturas/main/criaturas.c
+adulta	adulta
+
+#: apps/criaturas/main/criaturas.c
+ascendida	ascendida
+
+#: apps/criaturas/main/criaturas.c
+Nivel %d de %d · %s	Nível %d de %d · %s
+
+#: apps/criaturas/main/criaturas.c
+Da %s de esencia por hora	Dá %s de essência por hora
+
+#: apps/criaturas/main/criaturas.c
+Nivel máximo	Nível máximo
+
+#: apps/criaturas/main/criaturas.c
+Descansa %s	Descansa %s
+
+#: apps/criaturas/main/criaturas.c
+Evoluciona en el nivel %d	Evolui no nível %d
+
+#: apps/criaturas/main/criaturas.c
+Duelo	Duelo
+
+#: apps/criaturas/main/criaturas.c
+Vuelo	Voo
+
+#: apps/criaturas/main/criaturas.c
+Runas	Runas
+
+#: apps/criaturas/main/criaturas.c
+Jugar con %s	Jogar com %s
+
+#: apps/criaturas/main/criaturas.c
+Contra una salvaje · rango %d	Contra uma selvagem · grau %d
+
+#: apps/criaturas/main/criaturas.c
+Juntá polvo de estrellas	Junte poeira de estrelas
+
+#: apps/criaturas/main/criaturas.c
+Repetí las runas en orden	Repita as runas em ordem
+
+#: apps/criaturas/main/criaturas.c
+Cruzar %s con...	Cruzar %s com...
+
+#: apps/criaturas/main/criaturas.c
+da: %s	dá: %s
+
+#: apps/criaturas/main/criaturas.c
+da: %s · ¡nueva!	dá: %s · nova!
+
+#: apps/criaturas/main/criaturas.c
+La incubadora está ocupada: esperá a que nazca el huevo.	A incubadora está ocupada: espere o ovo chocar.
+
+#: apps/criaturas/main/criaturas.c
+Hace falta otra criatura adulta, de otro elemento.	Falta outra criatura adulta, de outro elemento.
+
+#: apps/criaturas/main/criaturas.c
+Incubadora	Incubadora
+
+#: apps/criaturas/main/criaturas.c
+Huevo de %s	Ovo de %s
+
+#: apps/criaturas/main/criaturas.c
+Nace aunque cierres la app	Nasce mesmo com o app fechado
+
+#: apps/criaturas/main/criaturas.c
+¡Listo!	Pronto!
+
+#: apps/criaturas/main/criaturas.c
+Falta un nido libre: abrí uno o liberá una criatura.	Nenhum ninho livre: abra um ou liberte uma criatura.
+
+#: apps/criaturas/main/criaturas.c
+Elegí un huevo	Escolha um ovo
+
+#: apps/criaturas/main/criaturas.c
+%s de esencia · nace en %s	%s de essência · nasce em %s
+
+#: apps/criaturas/main/criaturas.c
+Se descubre criando: %s	Descoberta ao criar: %s
+
+#: apps/criaturas/main/criaturas.c
+Incubá un huevo de %s	Incube um ovo de %s
+
+#: apps/criaturas/main/criaturas.c
+Cruzá %s con %s, las dos adultas	Cruze %s com %s, as duas adultas
+
+#: apps/criaturas/main/criaturas.c
+Bestiario · %d de 100	Bestiário · %d de 100
+
+#: apps/criaturas/main/criaturas.c
+Cancelar	Cancelar
+
+#: apps/criaturas/main/criaturas.c
+Pasaron %s. El santuario juntó %s de esencia.	Passaram %s. O santuário juntou %s de essência.
+
+#: apps/criaturas/main/criaturas.c
+(Cuenta hasta 12 horas.)	(Conta até 12 horas.)
+
+#: apps/criaturas/main/criaturas.c
+\nNació: %s.	\nNasceu: %s.
+
+#: apps/criaturas/main/criaturas.c
+El huevo está listo y falta un nido.	O ovo está pronto e falta um ninho.
+
+#: apps/criaturas/main/criaturas.c
+Mientras no estabas	Enquanto você estava fora
+
+#: apps/criaturas/main/criaturas.c
+Recoger	Coletar
+
+#: apps/criaturas/main/criaturas.c
+¡Nació tu %s!	%s nasceu!
+
+#: apps/criaturas/main/criaturas.c
+Ya podés incubar un huevo de %s.	Agora você pode incubar um ovo de %s.
+
+#: apps/criaturas/main/criaturas.c
+Una criatura rara: produce el triple.	Uma criatura rara: produz o triplo.
+
+#: apps/criaturas/main/criaturas.c
+¡Hola!	Olá!
+
+#: apps/criaturas/main/criaturas.c
+Cuesta %s de esencia.	Custa %s de essência.
+
+#: apps/criaturas/main/criaturas.c
+¿Abrir un nido?	Abrir um ninho?
+
+#: apps/criaturas/main/criaturas.c
+Abrir	Abrir
+
+#: apps/criaturas/main/criaturas.c
+¿Liberar %s?	Libertar %s?
+
+#: apps/criaturas/main/criaturas.c
+Vuelve al bosque y deja %s de esencia. Sigue en el bestiario.	Volta à floresta e deixa %s de essência. Continua no bestiário.
+
+#: apps/criaturas/main/criaturas.c
+Cuesta %s de esencia y nace en %s.	Custa %s de essência e nasce em %s.
+
+#: apps/criaturas/main/criaturas.c
+¡Victoria!	Vitória!
+
+#: apps/criaturas/main/criaturas.c
+Esta vez no	Desta vez não
+
+#: apps/criaturas/main/criaturas.c
+%u estrellas	%u estrelas
+
+#: apps/criaturas/main/criaturas.c
+%u rondas	%u rodadas
+
+#: apps/criaturas/main/criaturas.c
++%s de esencia.	+%s de essência.
+
+#: apps/criaturas/main/criaturas.c
+ Arena: rango %d.	 Arena: grau %d.
+
+#: apps/criaturas/main/criaturas.c
+\nAhora descansa %s.	\nAgora descansa %s.
+
+#: apps/criaturas/main/criaturas.c
+Seguir	Continuar
+
+#: apps/criaturas/main/criaturas.c
+Tocá una casilla	Toque numa casa

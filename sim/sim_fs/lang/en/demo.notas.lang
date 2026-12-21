@@ -1,0 +1,84 @@
+# amoledos-lang 1   es -> en
+# demo.notas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/notas/main/notas.c
+Sin título	Untitled
+
+#: apps/notas/main/notas.c
+Súper	Groceries
+
+#: apps/notas/main/notas.c
+Leche	Milk
+
+#: apps/notas/main/notas.c
+Pan	Bread
+
+#: apps/notas/main/notas.c
+Yerba	Tea
+
+#: apps/notas/main/notas.c
+Tomates	Tomatoes
+
+#: apps/notas/main/notas.c
+Café	Coffee
+
+#: apps/notas/main/notas.c
+Cómo se usa	How it works
+
+#: apps/notas/main/notas.c
+Tocá un ítem de una lista para tacharlo, y otra vez para destacharlo.	Touch an item of a list to tick it, and again to untick it.
+
+#: apps/notas/main/notas.c
+Las notas y las listas se escriben en el portal:	Notes and lists are written in the portal:
+
+#: apps/notas/main/notas.c
+Lista vacía	Empty list
+
+#: apps/notas/main/notas.c
+Todo tachado (%d)	All ticked (%d)
+
+#: apps/notas/main/notas.c
+Quedan %d de %d	%d of %d left
+
+#: apps/notas/main/notas.c
+Nota vacía	Empty note
+
+#: apps/notas/main/notas.c
+Todavía no hay notas ni listas.	No notes or lists yet.
+
+#: apps/notas/main/notas.c
+Escribilas desde el portal:	Write them in the portal:
+
+#: apps/notas/main/notas.c
+Lista vacía: agregá ítems en el portal	Empty list: add items in the portal
+
+#: apps/notas/main/notas.c
+¡Todo tachado!	All ticked!
+
+#: apps/notas/main/notas.c
+¿Borrar 1? Tocá otra vez	Delete 1? Touch again
+
+#: apps/notas/main/notas.c
+¿Borrar %d? Tocá otra vez	Delete %d? Touch again
+
+#: apps/notas/main/notas.c
+Limpiar tachados (%d)	Clear ticked (%d)
+
+#: apps/notas/main/notas.c
+y %d más: el reloj muestra %d	and %d more: the watch shows %d
+
+#: apps/notas/main/notas.c
+(nota vacía)	(empty note)
+
+#: apps/notas/main/notas.c
+La nota es muy larga: se ve el principio	The note is very long: showing the start
+
+#: apps/notas/main/notas.c
+La borraron desde el portal	It was deleted in the portal
+
+#: apps/notas/main/notas.c
+No se pudo guardar en la tarjeta	Could not save to the card

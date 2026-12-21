@@ -1,0 +1,108 @@
+# amoledos-lang 1   es -> it
+# demo.blackjack.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/blackjack/main/blackjack.c
+BLACKJACK PAGA 3 A 2	BLACKJACK PAGA 3 A 2
+
+#: apps/blackjack/main/blackjack.c
+LA BANCA SE PLANTA EN 17	IL BANCO SI FERMA A 17
+
+#: apps/blackjack/main/blackjack.c
+Blackjack	Blackjack
+
+#: apps/blackjack/main/blackjack.c
+Ganás	Vinci
+
+#: apps/blackjack/main/blackjack.c
+Empate	Pareggio
+
+#: apps/blackjack/main/blackjack.c
+Perdés	Perdi
+
+#: apps/blackjack/main/blackjack.c
+Te pasaste	Sballato
+
+#: apps/blackjack/main/blackjack.c
+Banca	Cassa
+
+#: apps/blackjack/main/blackjack.c
+Seguro	Assicura
+
+#: apps/blackjack/main/blackjack.c
+La banca muestra un as. ¿Seguro?	Il banco mostra un asso. Assicurazione?
+
+#: apps/blackjack/main/blackjack.c
+Apuesta	Puntata
+
+#: apps/blackjack/main/blackjack.c
+Mezclando el sabot	Mescolo il sabot
+
+#: apps/blackjack/main/blackjack.c
+El seguro paga	L'assicurazione paga
+
+#: apps/blackjack/main/blackjack.c
+Seguro perdido	Assicurazione persa
+
+#: apps/blackjack/main/blackjack.c
+Banca nueva: 1000	Nuova cassa: 1000
+
+#: apps/blackjack/main/blackjack.c
+Manos	Mani
+
+#: apps/blackjack/main/blackjack.c
+Ganadas	Vinte
+
+#: apps/blackjack/main/blackjack.c
+Blackjacks	Blackjack
+
+#: apps/blackjack/main/blackjack.c
+Mejor banca	Cassa max
+
+#: apps/blackjack/main/blackjack.c
+Sonido	Suono
+
+#: apps/blackjack/main/blackjack.c
+Mudo	Muto
+
+#: apps/blackjack/main/blackjack.c
+Consejo	Aiuto
+
+#: apps/blackjack/main/blackjack.c
+Borrar	Azzera
+
+#: apps/blackjack/main/blackjack.c
+Repartir	Dai carte
+
+#: apps/blackjack/main/blackjack.c
+No	No
+
+#: apps/blackjack/main/blackjack.c
+Pedir	Carta
+
+#: apps/blackjack/main/blackjack.c
+Plantarse	Stai
+
+#: apps/blackjack/main/blackjack.c
+Doblar	Raddoppia
+
+#: apps/blackjack/main/blackjack.c
+Dividir	Dividi
+
+#: apps/blackjack/main/blackjack.c
+Otra mano	Altra mano
+
+#: apps/blackjack/main/blackjack.c
+Banca nueva	Nuova cassa
+
+#: apps/blackjack/main/blackjack.c
+Seguir	Avanti
+
+#: apps/blackjack/main/blackjack.c
+Salir	Esci
+
+#: apps/blackjack/main/blackjack.c
+La estrategia básica marca en dorado la jugada que sugiere.	La strategia di base indica in oro la mossa che suggerisce.

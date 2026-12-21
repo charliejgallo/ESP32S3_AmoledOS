@@ -1,0 +1,93 @@
+# amoledos-lang 1   es -> fr
+# demo.burbujas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/burbujas/main/burbujas.c
+Clásico	Classique
+
+#: apps/burbujas/main/burbujas.c
+Niveles	Niveaux
+
+#: apps/burbujas/main/burbujas.c
+Contrarreloj	Contre-la-montre
+
+#: apps/burbujas/main/burbujas.c
+Sin fin	Sans fin
+
+#: apps/burbujas/main/burbujas.c
+Despejá el tablero	Vide le plateau
+
+#: apps/burbujas/main/burbujas.c
+Dos minutos	Deux minutes
+
+#: apps/burbujas/main/burbujas.c
+Nivel	Niveau
+
+#: apps/burbujas/main/burbujas.c
+Sonido	Son
+
+#: apps/burbujas/main/burbujas.c
+¡Un color más!	Couleur en plus !
+
+#: apps/burbujas/main/burbujas.c
+¡Tablero limpio!	Plateau vidé !
+
+#: apps/burbujas/main/burbujas.c
+¡Bomba!	Bombe !
+
+#: apps/burbujas/main/burbujas.c
+¡Comodín!	Joker !
+
+#: apps/burbujas/main/burbujas.c
+¡Últimos 10 segundos!	10 dernières secondes !
+
+#: apps/burbujas/main/burbujas.c
+¡Tiempo!	Temps !
+
+#: apps/burbujas/main/burbujas.c
+¡Nivel superado!	Niveau réussi !
+
+#: apps/burbujas/main/burbujas.c
+¡Se acabó!	Terminé !
+
+#: apps/burbujas/main/burbujas.c
+¡Nuevo récord!	Nouveau record !
+
+#: apps/burbujas/main/burbujas.c
+Reventadas	Éclatées
+
+#: apps/burbujas/main/burbujas.c
+Mejor caída	Chute max
+
+#: apps/burbujas/main/burbujas.c
+Mejor nivel	Niveau max
+
+#: apps/burbujas/main/burbujas.c
+Récord	Record
+
+#: apps/burbujas/main/burbujas.c
+Siguiente	Suivant
+
+#: apps/burbujas/main/burbujas.c
+Otra vez	Rejouer
+
+#: apps/burbujas/main/burbujas.c
+Burbujas	Bulles
+
+#: apps/burbujas/main/burbujas.c
+Arrastrá para apuntar y soltá para tirar. Tocá abajo para cambiar la burbuja.	Glisse pour viser et lâche pour tirer. Touche en bas pour changer de bulle.
+
+#: apps/burbujas/main/burbujas.c
+Pausa	Pause
+
+#: apps/burbujas/main/burbujas.c
+Seguir	Suite
+
+#: apps/burbujas/main/burbujas.c
+Menú	Menu
+
+#: apps/burbujas/main/burbujas.c
+Salir	Quitter

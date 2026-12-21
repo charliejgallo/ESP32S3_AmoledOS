@@ -1,0 +1,123 @@
+# amoledos-lang 1   es -> pt
+# demo.espectros.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Espectros).
+
+#: apps/espectros/main/espectros.c
+Nivel	Nível
+
+#: apps/espectros/main/espectros.c
+Oleada	Onda
+
+#: apps/espectros/main/espectros.c
+Atrapá	Pegue
+
+#: apps/espectros/main/espectros.c
+¡El grande!	O grandão!
+
+#: apps/espectros/main/espectros.c
+¡Nivel superado!	Nível superado!
+
+#: apps/espectros/main/espectros.c
+¡Se acabó el tiempo!	Acabou o tempo!
+
+#: apps/espectros/main/espectros.c
+Se escaparon demasiados	Escaparam demais
+
+#: apps/espectros/main/espectros.c
+Mirá alrededor: girá y mové el reloj	Olhe ao redor: gire e mova o relógio
+
+#: apps/espectros/main/espectros.c
+¡Enganchado! Tocá la pantalla	Travado! Toque na tela
+
+#: apps/espectros/main/espectros.c
+Sostenelo en la mira	Segure-o na mira
+
+#: apps/espectros/main/espectros.c
+Dejá el dedo apoyado	Deixe o dedo apoiado
+
+#: apps/espectros/main/espectros.c
+Quedate quieto	Fique parado
+
+#: apps/espectros/main/espectros.c
+¡Es tímido! Seguilo hasta que se canse	É tímido! Siga-o até ele cansar
+
+#: apps/espectros/main/espectros.c
+Recentrado	Recentrado
+
+#: apps/espectros/main/espectros.c
+¡Se escapó!	Escapou!
+
+#: apps/espectros/main/espectros.c
+Récord	Recorde
+
+#: apps/espectros/main/espectros.c
+Sin récord todavía	Sem recorde ainda
+
+#: apps/espectros/main/espectros.c
+atrapados	capturados
+
+#: apps/espectros/main/espectros.c
+¡Récord nuevo!	Novo recorde!
+
+#: apps/espectros/main/espectros.c
+Espectros	Espectros
+
+#: apps/espectros/main/espectros.c
+Llenando el cielo de fantasmas...	Enchendo o céu de fantasmas...
+
+#: apps/espectros/main/espectros.c
+Niveles	Níveis
+
+#: apps/espectros/main/espectros.c
+Sin fin	Sem fim
+
+#: apps/espectros/main/espectros.c
+Parado	Em pé
+
+#: apps/espectros/main/espectros.c
+Sentado	Sentado
+
+#: apps/espectros/main/espectros.c
+Fácil	Fácil
+
+#: apps/espectros/main/espectros.c
+Normal	Normal
+
+#: apps/espectros/main/espectros.c
+Zumbido	Zumbido
+
+#: apps/espectros/main/espectros.c
+Silencio	Silêncio
+
+#: apps/espectros/main/espectros.c
+Jugar	Jogar
+
+#: apps/espectros/main/espectros.c
+La pantalla es una ventana: girá el cuerpo y mové el reloj para mirar alrededor. Lo que apuntás al empezar es adelante.\n\nLa flecha del borde señala el fantasma más cercano a la mira, aunque esté a tu espalda, y el zumbido sube cuando te acercás.\n\nFácil: con un fantasma en la mira, se engancha; tocá la pantalla en cualquier lado.\nNormal: sostenelo en la mira hasta que se cargue.\n\nTímido: se aleja si lo apuntás; seguilo hasta que se canse. Parpadeante: atrapalo cuando se ve. Violeta: solo aparece si te quedás quieto. El grande, al final de cada nivel, pide sostenerlo más.\n\nSentado: los fantasmas quedan adelante y a los costados.\n\nEl botón recentra la vista; apretado largo, pausa.	A tela é uma janela: gire o corpo e mova o relógio para olhar ao redor. Para onde ele aponta ao começar é a frente.\n\nA seta da borda indica o fantasma mais próximo da mira, mesmo que esteja às suas costas, e o zumbido sobe quando você se aproxima.\n\nFácil: com um fantasma na mira, ele trava; toque na tela em qualquer lugar.\nNormal: segure-o na mira até carregar.\n\nTímido: se afasta quando você mira nele; siga-o até ele cansar. Piscante: pegue-o enquanto aparece. Violeta: só aparece se você ficar parado. O grandão, no fim de cada nível, pede para segurar mais.\n\nSentado: os fantasmas ficam na frente e dos lados.\n\nO botão recentra a vista; mantido pressionado, pausa.
+
+#: apps/espectros/main/espectros.c
+Volver	Voltar
+
+#: apps/espectros/main/espectros.c
+Pausa	Pausa
+
+#: apps/espectros/main/espectros.c
+Seguir	Retomar
+
+#: apps/espectros/main/espectros.c
+Recentrar	Recentrar
+
+#: apps/espectros/main/espectros.c
+Menú	Menu
+
+#: apps/espectros/main/espectros.c
+puntos	pontos
+
+#: apps/espectros/main/espectros.c
+Otra vez	De novo
+
+#: apps/espectros/main/espectros.c
+No hay memoria para el cielo	Sem memória para o céu

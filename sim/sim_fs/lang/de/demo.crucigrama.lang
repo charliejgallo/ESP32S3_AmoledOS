@@ -1,0 +1,189 @@
+# amoledos-lang 1   es -> de
+# demo.crucigrama.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/crucigrama/main/cr_ui.c
+Español	Spanisch
+
+#: apps/crucigrama/main/cr_ui.c
+Inglés	Englisch
+
+#: apps/crucigrama/main/cr_ui.c
+Alemán	Deutsch
+
+#: apps/crucigrama/main/cr_ui.c
+Enero	Januar
+
+#: apps/crucigrama/main/cr_ui.c
+Febrero	Februar
+
+#: apps/crucigrama/main/cr_ui.c
+Marzo	März
+
+#: apps/crucigrama/main/cr_ui.c
+Abril	April
+
+#: apps/crucigrama/main/cr_ui.c
+Mayo	Mai
+
+#: apps/crucigrama/main/cr_ui.c
+Junio	Juni
+
+#: apps/crucigrama/main/cr_ui.c
+Julio	Juli
+
+#: apps/crucigrama/main/cr_ui.c
+Agosto	August
+
+#: apps/crucigrama/main/cr_ui.c
+Septiembre	September
+
+#: apps/crucigrama/main/cr_ui.c
+Octubre	Oktober
+
+#: apps/crucigrama/main/cr_ui.c
+Noviembre	November
+
+#: apps/crucigrama/main/cr_ui.c
+Diciembre	Dezember
+
+#: apps/crucigrama/main/cr_ui.c
+Domingo	Sonntag
+
+#: apps/crucigrama/main/cr_ui.c
+Lunes	Montag
+
+#: apps/crucigrama/main/cr_ui.c
+Martes	Dienstag
+
+#: apps/crucigrama/main/cr_ui.c
+Miércoles	Mittwoch
+
+#: apps/crucigrama/main/cr_ui.c
+Jueves	Donnerstag
+
+#: apps/crucigrama/main/cr_ui.c
+Viernes	Freitag
+
+#: apps/crucigrama/main/cr_ui.c
+Sábado	Samstag
+
+#: apps/crucigrama/main/cr_ui.c
+%s %d de %s	%s, %d. %s
+
+#: apps/crucigrama/main/cr_ui.c
+Vertical	Senkrecht
+
+#: apps/crucigrama/main/cr_ui.c
+Horizontal	Waagerecht
+
+#: apps/crucigrama/main/cr_ui.c
+En %s, con ayuda	In %s, mit Hilfe
+
+#: apps/crucigrama/main/cr_ui.c
+En %s, sin ayuda	In %s, ohne Hilfe
+
+#: apps/crucigrama/main/cr_ui.c
+Racha: 1 día	Serie: 1 Tag
+
+#: apps/crucigrama/main/cr_ui.c
+Racha: %d días	Serie: %d Tage
+
+#: apps/crucigrama/main/cr_ui.c
+Crucigrama de otro día: no cuenta para la racha	Rätsel eines anderen Tages: zählt nicht zur Serie
+
+#: apps/crucigrama/main/cr_ui.c
+La grilla está llena, pero algo no cuadra	Das Gitter ist voll, aber etwas stimmt nicht
+
+#: apps/crucigrama/main/cr_ui.c
+Todo lo escrito está bien	Alles Eingetragene ist richtig
+
+#: apps/crucigrama/main/cr_ui.c
+Una letra no va: está en rojo	Ein Buchstabe ist falsch: er ist rot
+
+#: apps/crucigrama/main/cr_ui.c
+%d letras no van: están en rojo	%d Buchstaben sind falsch: sie sind rot
+
+#: apps/crucigrama/main/cr_ui.c
+Revelar la letra	Buchstaben zeigen
+
+#: apps/crucigrama/main/cr_ui.c
+Revelar la palabra	Wort zeigen
+
+#: apps/crucigrama/main/cr_ui.c
+Revisar la grilla	Gitter prüfen
+
+#: apps/crucigrama/main/cr_ui.c
+Seguir sin ayuda	Ohne Hilfe weiter
+
+#: apps/crucigrama/main/cr_ui.c
+¡Resuelto!	Gelöst!
+
+#: apps/crucigrama/main/cr_ui.c
+Menú	Menü
+
+#: apps/crucigrama/main/cr_ui.c
+Anteriores	Frühere Tage
+
+#: apps/crucigrama/main/cr_ui.c
+L	M
+
+#: apps/crucigrama/main/cr_ui.c
+M	D
+
+#: apps/crucigrama/main/cr_ui.c
+X	M
+
+#: apps/crucigrama/main/cr_ui.c
+J	D
+
+#: apps/crucigrama/main/cr_ui.c
+V	F
+
+#: apps/crucigrama/main/cr_ui.c
+S	S
+
+#: apps/crucigrama/main/cr_ui.c
+D	S
+
+#: apps/crucigrama/main/cr_ui.c
+Verde: resuelto. Amarillo: con ayuda.\nNaranja: empezado. Azul: hoy.	Grün: gelöst. Gelb: mit Hilfe.\nOrange: begonnen. Blau: heute.
+
+#: apps/crucigrama/main/cr_ui.c
+%s (el del reloj)	%s (wie die Uhr)
+
+#: apps/crucigrama/main/cr_ui.c
+Falta crucigrama.pak en la tarjeta	crucigrama.pak fehlt auf der Karte
+
+#: apps/crucigrama/main/cr_ui.c
+Se baja con la app desde la Tienda del portal	Es kommt mit der App aus dem Store des Portals
+
+#: apps/crucigrama/main/cr_ui.c
+Resuelto en %s	Gelöst in %s
+
+#: apps/crucigrama/main/cr_ui.c
+Empezado, %s	Begonnen, %s
+
+#: apps/crucigrama/main/cr_ui.c
+Sin empezar	Noch nicht begonnen
+
+#: apps/crucigrama/main/cr_ui.c
+Racha: %d · mejor: %d\nResueltos: %d · sin ayuda: %d	Serie: %d · beste: %d\nGelöst: %d · ohne Hilfe: %d
+
+#: apps/crucigrama/main/cr_ui.c
+%d crucigramas, uno por día	%d Rätsel, eins pro Tag
+
+#: apps/crucigrama/main/cr_ui.c
+Crucigrama	Kreuzworträtsel
+
+#: apps/crucigrama/main/cr_ui.c
+El crucigrama de hoy	Das Rätsel von heute
+
+#: apps/crucigrama/main/cr_ui.c
+Días anteriores	Frühere Tage
+
+#: apps/crucigrama/main/cr_ui.c
+Idioma de los crucigramas	Sprache der Rätsel

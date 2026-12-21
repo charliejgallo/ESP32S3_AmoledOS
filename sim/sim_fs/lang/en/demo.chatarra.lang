@@ -1,0 +1,1743 @@
+# amoledos-lang 1   es -> en
+# demo.chatarra.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/chatarra/main/ch_battle.c
+ATACAR	FIGHT
+
+#: apps/chatarra/main/ch_battle.c
+OBJETO	ITEM
+
+#: apps/chatarra/main/ch_battle.c
+CAMBIAR	SWAP
+
+#: apps/chatarra/main/ch_battle.c
+ANALIZAR	SCAN
+
+#: apps/chatarra/main/ch_battle.c
+HUIR	RUN
+
+#: apps/chatarra/main/ch_battle.c
+TE ATACA %s!	%s ATTACKS YOU!
+
+#: apps/chatarra/main/ch_battle.c
+%s USA %s	%s USES %s
+
+#: apps/chatarra/main/ch_battle.c
+EL RIVAL	RIVAL
+
+#: apps/chatarra/main/ch_battle.c
+TU ROBOT	YOUR BOT
+
+#: apps/chatarra/main/ch_battle.c
+%s ESTA	%s IS
+
+#: apps/chatarra/main/ch_battle.c
+EN CORTOCIRCUITO Y	SHORT CIRCUITED AND
+
+#: apps/chatarra/main/ch_battle.c
+NO PUEDE MOVERSE.	CANNOT MOVE.
+
+#: apps/chatarra/main/ch_battle.c
+PERO NO TIENE ENERGIA.	BUT HAS NO ENERGY.
+
+#: apps/chatarra/main/ch_battle.c
+PERO FALLA.	BUT IT MISSES.
+
+#: apps/chatarra/main/ch_battle.c
+CRITICO! %d DE DANO	CRITICAL! %d DAMAGE
+
+#: apps/chatarra/main/ch_battle.c
+MUY EFICAZ! %d DE DANO	SUPER EFFECTIVE! %d DMG
+
+#: apps/chatarra/main/ch_battle.c
+POCO EFICAZ. %d DE DANO	NOT VERY GOOD. %d DMG
+
+#: apps/chatarra/main/ch_battle.c
+%d DE DANO.	%d DAMAGE.
+
+#: apps/chatarra/main/ch_battle.c
+SE CURA %d.	IT HEALS %d.
+
+#: apps/chatarra/main/ch_battle.c
+Y OTRA VEZ: %d MAS.	AND AGAIN: %d MORE.
+
+#: apps/chatarra/main/ch_battle.c
+BAJA SU DEFENSA.	ITS DEFENSE DROPS.
+
+#: apps/chatarra/main/ch_battle.c
+BAJA SU ATAQUE.	ITS ATTACK DROPS.
+
+#: apps/chatarra/main/ch_battle.c
+SUBE SU ATAQUE.	ITS ATTACK RISES.
+
+#: apps/chatarra/main/ch_battle.c
+SUBE SU DEFENSA.	ITS DEFENSE RISES.
+
+#: apps/chatarra/main/ch_battle.c
+QUEDA RECALENTADO.	IT OVERHEATS.
+
+#: apps/chatarra/main/ch_battle.c
+QUEDA EN CORTOCIRCUITO.	IT SHORT CIRCUITS.
+
+#: apps/chatarra/main/ch_battle.c
+ABSORBE %d DE VIDA.	DRAINS %d HP.
+
+#: apps/chatarra/main/ch_battle.c
+RECARGA LA BATERIA.	RECHARGES ITS BATTERY.
+
+#: apps/chatarra/main/ch_battle.c
+SE REPARA %d.	REPAIRS %d.
+
+#: apps/chatarra/main/ch_battle.c
+%s SE APAGO!	%s SHUT DOWN!
+
+#: apps/chatarra/main/ch_battle.c
+SACAN A %s!	THEY SEND %s!
+
+#: apps/chatarra/main/ch_battle.c
+GANAS %d EXP.	YOU GET %d EXP.
+
+#: apps/chatarra/main/ch_battle.c
+GANASTE EL COMBATE!	YOU WON THE FIGHT!
+
+#: apps/chatarra/main/ch_battle.c
+SUBISTE DE NIVEL!	YOU LEVELLED UP!
+
+#: apps/chatarra/main/ch_battle.c
+TE DEJA: %s	IT DROPS: %s
+
+#: apps/chatarra/main/ch_battle.c
+GANAS %d EXP Y %d CRED.	YOU GET %d EXP, %d CR.
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_ui.c
+MOCHILA LLENA!	YOUR BAG IS FULL!
+
+#: apps/chatarra/main/ch_battle.c
+ARRANCAS: %s	YOU RIP OFF: %s
+
+#: apps/chatarra/main/ch_battle.c
+SUBISTE AL NIVEL %d!	YOU REACHED LEVEL %d!
+
+#: apps/chatarra/main/ch_battle.c
+TU EQUIPO SE APAGO.	YOUR TEAM SHUT DOWN.
+
+#: apps/chatarra/main/ch_battle.c
+GANARON ELLOS.	THEY WON.
+
+#: apps/chatarra/main/ch_battle.c
+PIERDES %d CREDITOS.	YOU LOSE %d CREDITS.
+
+#: apps/chatarra/main/ch_battle.c
+TU ROBOT SE APAGO...	YOUR ROBOT SHUT DOWN...
+
+#: apps/chatarra/main/ch_battle.c
+TE LLEVAN AL TALLER.	THEY CARRY YOU HOME.
+
+#: apps/chatarra/main/ch_battle.c
+SACA OTRO ROBOT.	SEND ANOTHER ROBOT.
+
+#: apps/chatarra/main/ch_battle.c
+%s SE RECALIENTA	%s OVERHEATS
+
+#: apps/chatarra/main/ch_battle.c
+Y PIERDE %d DE VIDA.	AND LOSES %d HP.
+
+#: apps/chatarra/main/ch_battle.c
+SALE %s!	OUT COMES %s!
+
+#: apps/chatarra/main/ch_battle.c
+SE REPARA SOLO!	IT REPAIRS ITSELF!
+
+#: apps/chatarra/main/ch_battle.c
+VUELVE A EMPEZAR.	BACK TO THE START.
+
+#: apps/chatarra/main/ch_battle.c
+SE BLINDA.	IT ARMOURS UP.
+
+#: apps/chatarra/main/ch_battle.c
+REPARA %d DE VIDA.	REPAIRS %d HP.
+
+#: apps/chatarra/main/ch_battle.c
+RECUPERA %d DE ENERGIA.	RECOVERS %d ENERGY.
+
+#: apps/chatarra/main/ch_battle.c
+LO USARAS AL GANAR.	IT WORKS WHEN YOU WIN.
+
+#: apps/chatarra/main/ch_battle.c
+NO PASA NADA.	NOTHING HAPPENS.
+
+#: apps/chatarra/main/ch_battle.c
+USAS %s	YOU USE %s
+
+#: apps/chatarra/main/ch_battle.c
+NO SE PUEDE HUIR	THERE IS NO RUNNING
+
+#: apps/chatarra/main/ch_battle.c
+DE UN COMBATE ASI.	FROM A FIGHT LIKE THIS.
+
+#: apps/chatarra/main/ch_battle.c
+TE ESCAPASTE.	YOU GOT AWAY.
+
+#: apps/chatarra/main/ch_battle.c
+NO PUDISTE ESCAPAR!	YOU COULD NOT ESCAPE!
+
+#: apps/chatarra/main/ch_battle.c
+%s  NV %d	%s  LV %d
+
+#: apps/chatarra/main/ch_battle.c
+TIPO %s   A%d D%d V%d	TYPE %s   A%d D%d S%d
+
+#: apps/chatarra/main/ch_battle.c
+CAMBIAN DE ROBOT.	BOTH SWAP ROBOTS.
+
+#: apps/chatarra/main/ch_battle.c
+NADIE ATACA ESTE TURNO.	NOBODY ATTACKS THIS TURN.
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_ui.c
+N%d	LV%d
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_ui.c
+VOLVER	BACK
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_link.c
+ESPERANDO...	WAITING...
+
+#: apps/chatarra/main/ch_feria.c
+CINTA DE CHATARRA	THE SCRAP BELT
+
+#: apps/chatarra/main/ch_feria.c
+%d PIEZAS	%d PARTS
+
+#: apps/chatarra/main/ch_feria.c
++%d CREDITOS	+%d CREDITS
+
+#: apps/chatarra/main/ch_feria.c
+RECORD %d	BEST %d
+
+#: apps/chatarra/main/ch_feria.c
+TE GANASTE UNA PIEZA!	YOU WON A PART!
+
+#: apps/chatarra/main/ch_feria.c
+TE GANASTE UNA PIEZA	YOU WON A PART
+
+#: apps/chatarra/main/ch_feria.c
+PERO NO TENES LUGAR	BUT YOU HAVE NO ROOM
+
+#: apps/chatarra/main/ch_feria.c
+TOCA PARA SALIR	TAP TO LEAVE
+
+#: apps/chatarra/main/ch_feria.c
+PIEZAS %d	PARTS %d
+
+#: apps/chatarra/main/ch_link.c
+LA RADIO NO ARRANCO.	THE RADIO DID NOT START.
+
+#: apps/chatarra/main/ch_link.c
+PROBA DE NUEVO.	TRY AGAIN.
+
+#: apps/chatarra/main/ch_link.c
+BUSCANDO EL OTRO RELOJ...	LOOKING FOR THE OTHER...
+
+#: apps/chatarra/main/ch_link.c
+BUEN COMBATE.	GOOD FIGHT.
+
+#: apps/chatarra/main/ch_link.c
+#: apps/chatarra/main/ch_map.c
+TU EQUIPO QUEDO COMO NUEVO.	YOUR TEAM IS AS GOOD AS NEW.
+
+#: apps/chatarra/main/ch_link.c
+CAMBIO HECHO!	SWAP DONE!
+
+#: apps/chatarra/main/ch_link.c
+EL OTRO RELOJ TIENE	THE OTHER WATCH HAS
+
+#: apps/chatarra/main/ch_link.c
+OTRA VERSION DEL JUEGO.	ANOTHER GAME VERSION.
+
+#: apps/chatarra/main/ch_link.c
+CONECTADO CON	CONNECTED TO
+
+#: apps/chatarra/main/ch_link.c
+LOS DOS COMBATES	THE TWO BATTLES
+
+#: apps/chatarra/main/ch_link.c
+SE DESINCRONIZARON.	FELL OUT OF STEP.
+
+#: apps/chatarra/main/ch_link.c
+SE CORTO LA PELEA.	THE FIGHT IS OFF.
+
+#: apps/chatarra/main/ch_link.c
+TE OFRECEN UN ROBOT:	THEY OFFER A ROBOT:
+
+#: apps/chatarra/main/ch_link.c
+ELEGI QUE DAS A CAMBIO.	PICK WHAT YOU GIVE.
+
+#: apps/chatarra/main/ch_link.c
+TE OFRECEN UNA PIEZA:	THEY OFFER A PART:
+
+#: apps/chatarra/main/ch_link.c
+COLGARON DEL OTRO LADO.	THEY HUNG UP.
+
+#: apps/chatarra/main/ch_link.c
+SE CORTO LA LLAMADA.	THE CALL DROPPED.
+
+#: apps/chatarra/main/ch_link.c
+EL OTRO RELOJ NO CONTESTA.	THE OTHER ONE IS SILENT.
+
+#: apps/chatarra/main/ch_link.c
+SE FUE DE CHATARRA.	LEFT CHATARRA.
+
+#: apps/chatarra/main/ch_link.c
+NO CONTESTAN.	NO ANSWER.
+
+#: apps/chatarra/main/ch_link.c
+SE CORTO LA ESPERA.	GAVE UP WAITING.
+
+#: apps/chatarra/main/ch_link.c
+LLAMANDO...	CALLING...
+
+#: apps/chatarra/main/ch_link.c
+NO TENES OTRO RELOJ	NO OTHER WATCH IS
+
+#: apps/chatarra/main/ch_link.c
+EMPAREJADO. CHOCA LOS DOS	PAIRED. BUMP THEM BOTH
+
+#: apps/chatarra/main/ch_link.c
+EN LA APP ENLACE.	IN THE LINK APP.
+
+#: apps/chatarra/main/ch_link.c
+NO ESTA EN CHATARRA.	NOT IN CHATARRA.
+
+#: apps/chatarra/main/ch_link.c
+QUE ABRAN CHATARRA Y	HAVE THEM OPEN CHATARRA
+
+#: apps/chatarra/main/ch_link.c
+ENTREN A UNA CABINA.	AND STEP INTO A BOOTH.
+
+#: apps/chatarra/main/ch_link.c
+CABINA	PHONE BOOTH
+
+#: apps/chatarra/main/ch_link.c
+SIN PAREJA	NO PARTNER
+
+#: apps/chatarra/main/ch_link.c
+SALIR	LEAVE
+
+#: apps/chatarra/main/ch_link.c
+COMBATIR	FIGHT
+
+#: apps/chatarra/main/ch_link.c
+ROBOT	ROBOT
+
+#: apps/chatarra/main/ch_link.c
+PIEZA	PART
+
+#: apps/chatarra/main/ch_link.c
+COLGAR	HANG UP
+
+#: apps/chatarra/main/ch_link.c
+%d-%d DE %d	%d-%d OF %d
+
+#: apps/chatarra/main/ch_link.c
+RETIRAR	TAKE IT BACK
+
+#: apps/chatarra/main/ch_link.c
+DESAFIO MANDADO.	CHALLENGE SENT.
+
+#: apps/chatarra/main/ch_link.c
+ESPERANDO AL OTRO RELOJ.	WAITING FOR THE OTHER.
+
+#: apps/chatarra/main/ch_link.c
+QUE ROBOT OFRECES?	WHICH ROBOT DO YOU GIVE?
+
+#: apps/chatarra/main/ch_link.c
+QUE PIEZA OFRECES?	WHICH PART DO YOU GIVE?
+
+#: apps/chatarra/main/ch_link.c
+OFERTA MANDADA.	OFFER SENT.
+
+#: apps/chatarra/main/ch_link.c
+RETIRADO.	TAKEN BACK.
+
+#: apps/chatarra/main/ch_map.c
+%s\nENCONTRASTE %s!	%s\nYOU FOUND %s!
+
+#: apps/chatarra/main/ch_map.c
+ENCONTRASTE %s!	YOU FOUND %s!
+
+#: apps/chatarra/main/ch_map.c
+TU ROBOT QUEDO COMO NUEVO.	YOUR ROBOT IS GOOD AS NEW.
+
+#: apps/chatarra/main/ch_parts.c
+IMPACTO	IMPACT
+
+#: apps/chatarra/main/ch_parts.c
+PLASMA	PLASMA
+
+#: apps/chatarra/main/ch_parts.c
+FUEGO	FIRE
+
+#: apps/chatarra/main/ch_parts.c
+CRIO	CRYO
+
+#: apps/chatarra/main/ch_parts.c
+VOLT	VOLT
+
+#: apps/chatarra/main/ch_parts.c
+ACIDO	ACID
+
+#: apps/chatarra/main/ch_parts.c
+Golpe	Punch
+
+#: apps/chatarra/main/ch_parts.c
+Martillazo	Hammer Blow
+
+#: apps/chatarra/main/ch_parts.c
+Embestida	Charge
+
+#: apps/chatarra/main/ch_parts.c
+Doble Puno	Double Fist
+
+#: apps/chatarra/main/ch_parts.c
+Aplastar	Crush
+
+#: apps/chatarra/main/ch_parts.c
+Barrido	Sweep
+
+#: apps/chatarra/main/ch_parts.c
+Pisoton	Stomp
+
+#: apps/chatarra/main/ch_parts.c
+Cabezazo	Headbutt
+
+#: apps/chatarra/main/ch_parts.c
+Rayo Plasma	Plasma Ray
+
+#: apps/chatarra/main/ch_parts.c
+Lanza Ionica	Ion Lance
+
+#: apps/chatarra/main/ch_parts.c
+Pulso	Pulse
+
+#: apps/chatarra/main/ch_parts.c
+Sobrecarga	Overload
+
+#: apps/chatarra/main/ch_parts.c
+Haz Guia	Guided Beam
+
+#: apps/chatarra/main/ch_parts.c
+Absorber Carga	Drain Charge
+
+#: apps/chatarra/main/ch_parts.c
+Lanzallamas	Flamethrower
+
+#: apps/chatarra/main/ch_parts.c
+Chispa Termica	Heat Spark
+
+#: apps/chatarra/main/ch_parts.c
+Fundicion	Meltdown
+
+#: apps/chatarra/main/ch_parts.c
+Soplete	Blowtorch
+
+#: apps/chatarra/main/ch_parts.c
+Horno	Furnace
+
+#: apps/chatarra/main/ch_parts.c
+Escarcha	Frost
+
+#: apps/chatarra/main/ch_parts.c
+Nitrogeno	Nitrogen
+
+#: apps/chatarra/main/ch_parts.c
+Congelador	Deep Freeze
+
+#: apps/chatarra/main/ch_parts.c
+Viento Polar	Polar Wind
+
+#: apps/chatarra/main/ch_parts.c
+Rocio Helado	Icy Mist
+
+#: apps/chatarra/main/ch_parts.c
+Descarga	Discharge
+
+#: apps/chatarra/main/ch_parts.c
+Chispazo	Zap
+
+#: apps/chatarra/main/ch_parts.c
+Tormenta	Storm
+
+#: apps/chatarra/main/ch_parts.c
+Electroiman	Electromagnet
+
+#: apps/chatarra/main/ch_parts.c
+Cortocircuito	Short Circuit
+
+#: apps/chatarra/main/ch_parts.c
+Salpicon	Splash
+
+#: apps/chatarra/main/ch_parts.c
+Corrosion	Corrosion
+
+#: apps/chatarra/main/ch_parts.c
+Bidon Acido	Acid Drum
+
+#: apps/chatarra/main/ch_parts.c
+Oxido	Rust
+
+#: apps/chatarra/main/ch_parts.c
+Parasito	Parasite
+
+#: apps/chatarra/main/ch_parts.c
+Vapor Toxico	Toxic Vapor
+
+#: apps/chatarra/main/ch_parts.c
+Diagnostico	Diagnostic
+
+#: apps/chatarra/main/ch_parts.c
+Blindaje	Armor Up
+
+#: apps/chatarra/main/ch_parts.c
+Recarga	Recharge
+
+#: apps/chatarra/main/ch_parts.c
+Autoreparar	Self Repair
+
+#: apps/chatarra/main/ch_parts.c
+Mira Laser	Laser Sight
+
+#: apps/chatarra/main/ch_parts.c
+Placa Extra	Extra Plate
+
+#: apps/chatarra/main/ch_parts.c
+Refrigerar	Cool Down
+
+#: apps/chatarra/main/ch_parts.c
+Turbo	Turbo
+
+#: apps/chatarra/main/ch_parts.c
+Purga	Purge
+
+#: apps/chatarra/main/ch_parts.c
+Aceite	Oil
+
+#: apps/chatarra/main/ch_parts.c
+Repara 40 de vida.	Repairs 40 HP.
+
+#: apps/chatarra/main/ch_parts.c
+Aceite Puro	Pure Oil
+
+#: apps/chatarra/main/ch_parts.c
+Repara 120 de vida.	Repairs 120 HP.
+
+#: apps/chatarra/main/ch_parts.c
+Bateria	Battery
+
+#: apps/chatarra/main/ch_parts.c
+Devuelve 30 de energia.	Restores 30 energy.
+
+#: apps/chatarra/main/ch_parts.c
+Bateria Densa	Dense Battery
+
+#: apps/chatarra/main/ch_parts.c
+Devuelve toda la energia.	Restores all energy.
+
+#: apps/chatarra/main/ch_parts.c
+Soldador	Welder
+
+#: apps/chatarra/main/ch_parts.c
+Revive con media vida.	Revives at half HP.
+
+#: apps/chatarra/main/ch_parts.c
+Chip de Datos	Data Chip
+
+#: apps/chatarra/main/ch_parts.c
+Suma 300 de experiencia.	Adds 300 experience.
+
+#: apps/chatarra/main/ch_parts.c
+Iman de Rescate	Salvage Magnet
+
+#: apps/chatarra/main/ch_parts.c
+Mas chance de arrancar una pieza.	Better odds of ripping a part.
+
+#: apps/chatarra/main/ch_parts.c
+Llave Oxidada	Rusty Key
+
+#: apps/chatarra/main/ch_parts.c
+Abre una puerta trabada.	Opens a jammed door.
+
+#: apps/chatarra/main/ch_parts.c
+Pase de Sector	Sector Pass
+
+#: apps/chatarra/main/ch_parts.c
+Permite cruzar un control.	Gets you past a checkpoint.
+
+#: apps/chatarra/main/ch_parts.c
+Caja de Tornillos	Box of Bolts
+
+#: apps/chatarra/main/ch_parts.c
+Alguien la esta buscando.	Someone is looking for it.
+
+#: apps/chatarra/main/ch_parts.c
+Ancla Oxidada	Rusty Anchor
+
+#: apps/chatarra/main/ch_parts.c
+Pesa como para hundir un barco.	Heavy enough to sink a boat.
+
+#: apps/chatarra/main/ch_parts.c
+Fusible Grueso	Heavy Fuse
+
+#: apps/chatarra/main/ch_parts.c
+Aguanta lo que le tires.	Takes whatever you throw at it.
+
+#: apps/chatarra/main/ch_parts.c
+Molde de Acero	Steel Mold
+
+#: apps/chatarra/main/ch_parts.c
+Sigue caliente.	Still warm.
+
+#: apps/chatarra/main/ch_parts.c
+Termo	Thermos
+
+#: apps/chatarra/main/ch_parts.c
+Todavia tiene agua caliente.	Still has hot water in it.
+
+#: apps/chatarra/main/ch_parts.c
+Clave Maestra	Master Key
+
+#: apps/chatarra/main/ch_parts.c
+Abre lo que no deberia.	Opens what it should not.
+
+#: apps/chatarra/main/ch_parts.c
+Engranaje Grande	Big Gear
+
+#: apps/chatarra/main/ch_parts.c
+De una maquina que ya no existe.	From a machine long gone.
+
+#: apps/chatarra/main/ch_parts.c
+Repelente	Repellent
+
+#: apps/chatarra/main/ch_parts.c
+200 pasos sin encuentros.	200 steps with no encounters.
+
+#: apps/chatarra/main/ch_parts.c
+Orugas	Treads
+
+#: apps/chatarra/main/ch_parts.c
+Caminas al doble. Para siempre.	Walk twice as fast. For good.
+
+#: apps/chatarra/main/ch_parts.c
+Bolsa Grande	Big Bag
+
+#: apps/chatarra/main/ch_parts.c
++2 lugares en la mochila.	+2 slots in your bag.
+
+#: apps/chatarra/main/ch_parts.c
+Ojo Simple	Simple Eye
+
+#: apps/chatarra/main/ch_parts.c
+Visor	Visor
+
+#: apps/chatarra/main/ch_parts.c
+Casco	Helmet
+
+#: apps/chatarra/main/ch_parts.c
+Cupula	Dome
+
+#: apps/chatarra/main/ch_parts.c
+Antena	Antenna
+
+#: apps/chatarra/main/ch_parts.c
+Radar	Radar
+
+#: apps/chatarra/main/ch_parts.c
+Ciclope	Cyclops
+
+#: apps/chatarra/main/ch_parts.c
+Faro	Beacon
+
+#: apps/chatarra/main/ch_parts.c
+Craneo	Skull
+
+#: apps/chatarra/main/ch_parts.c
+Tri-Ojo	Tri-Eye
+
+#: apps/chatarra/main/ch_parts.c
+Yelmo	Great Helm
+
+#: apps/chatarra/main/ch_parts.c
+Sensor	Sensor
+
+#: apps/chatarra/main/ch_parts.c
+Farola	Lamphead
+
+#: apps/chatarra/main/ch_parts.c
+Mascara	Mask
+
+#: apps/chatarra/main/ch_parts.c
+Torreta	Turret
+
+#: apps/chatarra/main/ch_parts.c
+Nucleo	Core
+
+#: apps/chatarra/main/ch_parts.c
+Caja	Crate
+
+#: apps/chatarra/main/ch_parts.c
+Barril	Barrel
+
+#: apps/chatarra/main/ch_parts.c
+Coraza	Cuirass
+
+#: apps/chatarra/main/ch_parts.c
+Reactor	Reactor
+
+#: apps/chatarra/main/ch_parts.c
+Panel	Panel
+
+#: apps/chatarra/main/ch_parts.c
+Blindado	Armored
+
+#: apps/chatarra/main/ch_parts.c
+Cofre	Strongbox
+
+#: apps/chatarra/main/ch_parts.c
+Nucleo V	Core V
+
+#: apps/chatarra/main/ch_parts.c
+Chasis	Chassis
+
+#: apps/chatarra/main/ch_parts.c
+Fragua	Forge
+
+#: apps/chatarra/main/ch_parts.c
+Celda	Cell
+
+#: apps/chatarra/main/ch_parts.c
+Boveda	Vault
+
+#: apps/chatarra/main/ch_parts.c
+Turbina	Turbine
+
+#: apps/chatarra/main/ch_parts.c
+Placa Madre	Mainboard
+
+#: apps/chatarra/main/ch_parts.c
+Motor	Engine
+
+#: apps/chatarra/main/ch_parts.c
+Prisma	Prism
+
+#: apps/chatarra/main/ch_parts.c
+Garras	Claws
+
+#: apps/chatarra/main/ch_parts.c
+Pinzas	Pincers
+
+#: apps/chatarra/main/ch_parts.c
+Martillos	Hammers
+
+#: apps/chatarra/main/ch_parts.c
+Canones	Cannons
+
+#: apps/chatarra/main/ch_parts.c
+Muelles	Coils
+
+#: apps/chatarra/main/ch_parts.c
+Tenazas	Tongs
+
+#: apps/chatarra/main/ch_parts.c
+Sierras	Saws
+
+#: apps/chatarra/main/ch_parts.c
+Puas	Spikes
+
+#: apps/chatarra/main/ch_parts.c
+Guantes	Gauntlets
+
+#: apps/chatarra/main/ch_parts.c
+Taladros	Drills
+
+#: apps/chatarra/main/ch_parts.c
+Latigos	Whips
+
+#: apps/chatarra/main/ch_parts.c
+Escudos	Shields
+
+#: apps/chatarra/main/ch_parts.c
+Lanzas	Lances
+
+#: apps/chatarra/main/ch_parts.c
+Imanes	Magnets
+
+#: apps/chatarra/main/ch_parts.c
+Sopletes	Torches
+
+#: apps/chatarra/main/ch_parts.c
+Rotores	Rotors
+
+#: apps/chatarra/main/ch_parts.c
+Patas	Legs
+
+#: apps/chatarra/main/ch_parts.c
+Zancos	Stilts
+
+#: apps/chatarra/main/ch_parts.c
+Rueda	Wheel
+
+#: apps/chatarra/main/ch_parts.c
+Triciclo	Trike
+
+#: apps/chatarra/main/ch_parts.c
+Flotador	Hover
+
+#: apps/chatarra/main/ch_parts.c
+Aracnidas	Spider Legs
+
+#: apps/chatarra/main/ch_parts.c
+Resortes	Springs
+
+#: apps/chatarra/main/ch_parts.c
+Botas	Boots
+
+#: apps/chatarra/main/ch_parts.c
+Cadenas	Chains
+
+#: apps/chatarra/main/ch_parts.c
+Monociclo	Unicycle
+
+#: apps/chatarra/main/ch_parts.c
+Cuadrupedas	Quad Legs
+
+#: apps/chatarra/main/ch_parts.c
+Cohetes	Rockets
+
+#: apps/chatarra/main/ch_parts.c
+Garras Sup.	Grip Claws
+
+#: apps/chatarra/main/ch_parts.c
+Pistones	Pistons
+
+#: apps/chatarra/main/ch_parts.c
+Deslizador	Glider
+
+#: apps/chatarra/main/ch_parts.c
+JUEGO PURO	FULL SET
+
+#: apps/chatarra/main/ch_parts.c
+TRIO	TRIO
+
+#: apps/chatarra/main/ch_parts.c
+DUO	PAIR
+
+#: apps/chatarra/main/ch_ui.c
+%dC	%dC
+
+#: apps/chatarra/main/ch_ui.c
+VID	HP
+
+#: apps/chatarra/main/ch_ui.c
+ENE	EN
+
+#: apps/chatarra/main/ch_ui.c
+EXP	EXP
+
+#: apps/chatarra/main/ch_ui.c
+%s  N%d	%s  L%d
+
+#: apps/chatarra/main/ch_ui.c
+LO TUYO	YOUR STUFF
+
+#: apps/chatarra/main/ch_ui.c
+EL JUEGO	THE GAME
+
+#: apps/chatarra/main/ch_ui.c
+#: apps/chatarra/main/ch_zonas.c
+TALLER	WORKSHOP
+
+#: apps/chatarra/main/ch_ui.c
+OBJETOS	ITEMS
+
+#: apps/chatarra/main/ch_ui.c
+EQUIPO	TEAM
+
+#: apps/chatarra/main/ch_ui.c
+REGISTRO	RECORDS
+
+#: apps/chatarra/main/ch_ui.c
+MAPA	MAP
+
+#: apps/chatarra/main/ch_ui.c
+DIARIO	DIARY
+
+#: apps/chatarra/main/ch_ui.c
+AYUDA	HELP
+
+#: apps/chatarra/main/ch_ui.c
+SONIDO	SOUND
+
+#: apps/chatarra/main/ch_ui.c
+DIFICULTAD	DIFFICULTY
+
+#: apps/chatarra/main/ch_ui.c
+GUARDAR	SAVE
+
+#: apps/chatarra/main/ch_ui.c
+CERRAR	CLOSE
+
+#: apps/chatarra/main/ch_ui.c
+NORMAL	NORMAL
+
+#: apps/chatarra/main/ch_ui.c
+FACIL	EASY
+
+#: apps/chatarra/main/ch_ui.c
+DURO	HARD
+
+#: apps/chatarra/main/ch_ui.c
+MUDO	OFF
+
+#: apps/chatarra/main/ch_ui.c
+EFECTOS	FX ONLY
+
+#: apps/chatarra/main/ch_ui.c
+TODO	ALL
+
+#: apps/chatarra/main/ch_ui.c
+MENU	MENU
+
+#: apps/chatarra/main/ch_ui.c
+DESLIZA PARA VOLVER	SWIPE TO GO BACK
+
+#: apps/chatarra/main/ch_ui.c
+CAB	HED
+
+#: apps/chatarra/main/ch_ui.c
+TOR	TOR
+
+#: apps/chatarra/main/ch_ui.c
+BRA	ARM
+
+#: apps/chatarra/main/ch_ui.c
+PIE	LEG
+
+#: apps/chatarra/main/ch_ui.c
+%s  %s +%d%%	%s  %s +%d%%
+
+#: apps/chatarra/main/ch_ui.c
+TIPO %s	TYPE %s
+
+#: apps/chatarra/main/ch_ui.c
+GANA COMBATES	WIN FIGHTS
+
+#: apps/chatarra/main/ch_ui.c
+PARA PIEZAS	FOR PARTS
+
+#: apps/chatarra/main/ch_ui.c
+TOCA 2 VECES	TAP TWICE
+
+#: apps/chatarra/main/ch_ui.c
+NO TENES OTRA DE ESTE TIPO	NO OTHERS OF THIS KIND
+
+#: apps/chatarra/main/ch_ui.c
+TOCA 2X	TAP 2X
+
+#: apps/chatarra/main/ch_ui.c
+JUEGO %d>%d	SET %d>%d
+
+#: apps/chatarra/main/ch_ui.c
+PV%d E%d	HP%d E%d
+
+#: apps/chatarra/main/ch_ui.c
+PUESTA	FITTED
+
+#: apps/chatarra/main/ch_ui.c
+TOCA UNO PARA USARLO	TAP ONE TO USE IT
+
+#: apps/chatarra/main/ch_ui.c
+NO TENES NADA.	YOU HAVE NOTHING.
+
+#: apps/chatarra/main/ch_ui.c
+NADA SE TE ACERCA	NOTHING COMES NEAR YOU
+
+#: apps/chatarra/main/ch_ui.c
+AHORA CAMINAS AL DOBLE	YOU WALK TWICE AS FAST
+
+#: apps/chatarra/main/ch_ui.c
+MOCHILA: %d LUGARES	BAG: %d SLOTS
+
+#: apps/chatarra/main/ch_ui.c
++%d DE VIDA	+%d HP
+
+#: apps/chatarra/main/ch_ui.c
++%d DE ENERGIA	+%d ENERGY
+
+#: apps/chatarra/main/ch_ui.c
+NIVEL %d	LEVEL %d
+
+#: apps/chatarra/main/ch_ui.c
+NIVEL %d   TIPO %s	LEVEL %d   TYPE %s
+
+#: apps/chatarra/main/ch_ui.c
+VACIO	EMPTY
+
+#: apps/chatarra/main/ch_ui.c
+SALE	OUT
+
+#: apps/chatarra/main/ch_ui.c
+ROTO	DEAD
+
+#: apps/chatarra/main/ch_ui.c
+NUMEROS	STATS
+
+#: apps/chatarra/main/ch_ui.c
+GOLPES	MOVES
+
+#: apps/chatarra/main/ch_ui.c
+VIDA	HP
+
+#: apps/chatarra/main/ch_ui.c
+ENER	ENE
+
+#: apps/chatarra/main/ch_ui.c
+ATAQ	ATK
+
+#: apps/chatarra/main/ch_ui.c
+DEFE	DEF
+
+#: apps/chatarra/main/ch_ui.c
+VELO	SPD
+
+#: apps/chatarra/main/ch_ui.c
+%d/%dE	%d/%dE
+
+#: apps/chatarra/main/ch_ui.c
+ARMAR OTRO	BUILD ONE
+
+#: apps/chatarra/main/ch_ui.c
+QUE SALGA ESTE	SEND THIS ONE
+
+#: apps/chatarra/main/ch_ui.c
+DESARMAR	STRIP IT
+
+#: apps/chatarra/main/ch_ui.c
+ROBOT ARMADO!	ROBOT BUILT!
+
+#: apps/chatarra/main/ch_ui.c
+FALTAN PIEZAS SUELTAS	NOT ENOUGH LOOSE PARTS
+
+#: apps/chatarra/main/ch_ui.c
+ESTA ROTO: AL TALLER	DEAD: GO TO A WORKSHOP
+
+#: apps/chatarra/main/ch_ui.c
+CAMBIASTE DE ROBOT	YOU SWAPPED ROBOTS
+
+#: apps/chatarra/main/ch_ui.c
+PIEZAS A LA MOCHILA	PARTS GO TO THE BAG
+
+#: apps/chatarra/main/ch_ui.c
+TIENDA	SHOP
+
+#: apps/chatarra/main/ch_ui.c
+TENES %d CREDITOS	YOU HAVE %d CREDITS
+
+#: apps/chatarra/main/ch_ui.c
+%dC x%d	%dC x%d
+
+#: apps/chatarra/main/ch_ui.c
+NO TE ALCANZA	NOT ENOUGH CREDITS
+
+#: apps/chatarra/main/ch_ui.c
+COMPRADO	BOUGHT
+
+#: apps/chatarra/main/ch_ui.c
+SIN DATOS	NO DATA
+
+#: apps/chatarra/main/ch_ui.c
+PV%d A%d D%d V%d E%d	HP%d A%d D%d S%d E%d
+
+#: apps/chatarra/main/ch_ui.c
+CAMPEON	CHAMPION
+
+#: apps/chatarra/main/ch_ui.c
+COMBATES %d	FIGHTS %d
+
+#: apps/chatarra/main/ch_ui.c
+PIEZAS %d/%d	PARTS %d/%d
+
+#: apps/chatarra/main/ch_ui.c
+PASOS %d	STEPS %d
+
+#: apps/chatarra/main/ch_ui.c
+NI UNA PIEZA TE LA REGALARON	NOT ONE PART WAS A GIFT
+
+#: apps/chatarra/main/ch_ui.c
+TU ROBOT SON CUATRO PIEZAS:\nCABEZA, TORSO, BRAZOS Y\nPIERNAS.\n\nCADA UNA APORTA VIDA,\nATAQUE, DEFENSA, VELOCIDAD\nY ENERGIA, Y TRAE SUS\nPROPIOS ATAQUES.\n\nEL TORSO ADEMAS DECIDE EL\nTIPO DE TU ROBOT.	YOUR ROBOT IS FOUR PARTS:\nHEAD, TORSO, ARMS AND\nLEGS.\n\nEACH ONE ADDS HP, ATTACK,\nDEFENSE, SPEED AND ENERGY,\nAND BRINGS ITS OWN\nATTACKS.\n\nTHE TORSO ALSO SETS YOUR\nROBOT TYPE.
+
+#: apps/chatarra/main/ch_ui.c
+AL GANAR UN COMBATE PODES\nARRANCARLE UNA PIEZA AL\nRIVAL.\n\nVA A LA MOCHILA Y SE MONTA\nEN EL MENU, EN TALLER.\n\nLA QUE TENIAS PUESTA VUELVE\nA LA MOCHILA: NUNCA SE\nPIERDE NADA.	WHEN YOU WIN A FIGHT YOU\nCAN RIP A PART OFF THE\nLOSER.\n\nIT GOES IN YOUR BAG AND\nYOU FIT IT FROM THE MENU,\nIN WORKSHOP.\n\nTHE OLD PART GOES BACK IN\nTHE BAG: NOTHING IS LOST.
+
+#: apps/chatarra/main/ch_ui.c
+HAY SEIS TIPOS Y SE GANAN\nENTRE ELLOS:\n\nIMPACTO > CRIO Y ACIDO\nPLASMA  > IMPACTO Y VOLT\nFUEGO   > CRIO Y ACIDO\nCRIO    > PLASMA Y VOLT\nVOLT    > FUEGO E IMPACTO\nACIDO   > VOLT Y PLASMA\n\nPEGAR CON TU PROPIO TIPO\nHACE MAS DANO.	SIX TYPES BEAT EACH OTHER:\n\nIMPACT > CRYO AND ACID\nPLASMA > IMPACT AND VOLT\nFIRE   > CRYO AND ACID\nCRYO   > PLASMA AND VOLT\nVOLT   > FIRE AND IMPACT\nACID   > VOLT AND PLASMA\n\nHITTING WITH YOUR OWN TYPE\nDOES MORE DAMAGE.
+
+#: apps/chatarra/main/ch_ui.c
+CADA ZONA TIENE UN DUNGEON\nY UN SUBJEFE AL FONDO.\n\nVENCERLO TE DA UN PASE DE\nSECTOR, Y ESE PASE ABRE EL\nCONTROL DE LA ZONA QUE\nSIGUE.\n\nTOCA DONDE QUERES CAMINAR.\nEL BOTON DE LA PLACA, O\nTOCAR TU ROBOT, ABRE ESTE\nMENU.	EVERY ZONE HAS A DUNGEON\nWITH A BOSS AT THE END.\n\nBEATING IT GIVES YOU A\nSECTOR PASS, AND THAT PASS\nOPENS THE CHECKPOINT OF\nTHE NEXT ZONE.\n\nTAP WHERE YOU WANT TO GO.\nTHE BOARD BUTTON, OR\nTAPPING YOUR ROBOT, OPENS\nTHIS MENU.
+
+#: apps/chatarra/main/ch_ui.c
+CHATARRERO	SCRAP DEALER
+
+#: apps/chatarra/main/ch_ui.c
+NO TENES PIEZAS SUELTAS	YOU HAVE NO SPARE PARTS
+
+#: apps/chatarra/main/ch_ui.c
++%dC	+%dC
+
+#: apps/chatarra/main/ch_ui.c
+LO QUE TE PIDIERON	WHAT YOU WERE ASKED FOR
+
+#: apps/chatarra/main/ch_ui.c
+NADIE TE PIDIO NADA	NOBODY ASKED YOU FOR ANYTHING
+
+#: apps/chatarra/main/ch_ui.c
+ENTREGADO	DELIVERED
+
+#: apps/chatarra/main/ch_ui.c
+LO TENES: VOLVE	YOU HAVE IT: GO BACK
+
+#: apps/chatarra/main/ch_ui.c
+TRAE: %s	BRING: %s
+
+#: apps/chatarra/main/ch_ui.c
+PENDIENTE	PENDING
+
+#: apps/chatarra/main/ch_ui.c
+TOCA PARA SEGUIR	TAP TO CONTINUE
+
+#: apps/chatarra/main/ch_ui.c
+TODAVIA NO ESTUVISTE AHI	YOU HAVE NOT BEEN THERE YET
+
+#: apps/chatarra/main/ch_ui.c
+YA ESTAS AHI	YOU ARE ALREADY THERE
+
+#: apps/chatarra/main/ch_ui.c
+VIAJANDO...	TRAVELLING...
+
+#: apps/chatarra/main/ch_ui.c
+TOCA PARA VIAJAR	TAP TO TRAVEL
+
+#: apps/chatarra/main/ch_ui.c
+SIN EXPLORAR	UNEXPLORED
+
+#: apps/chatarra/main/ch_ui.c
+ESTAS AQUI	YOU ARE HERE
+
+#: apps/chatarra/main/ch_ui.c
+VENCIDA - VIAJAR	CLEARED - TRAVEL
+
+#: apps/chatarra/main/ch_ui.c
+VIAJAR	TRAVEL
+
+#: apps/chatarra/main/ch_ui.c
+RPG DE ROBOTS	A ROBOT RPG
+
+#: apps/chatarra/main/ch_ui.c
+EMPEZAR	START
+
+#: apps/chatarra/main/ch_ui.c
+TOCA DONDE QUERES CAMINAR	TAP WHERE YOU WANT TO GO
+
+#: apps/chatarra/main/ch_ui.c
+EL BOTON DE LA PLACA: MENU	THE BOARD BUTTON: MENU
+
+#: apps/chatarra/main/ch_ui.c
+O TOCA TU PROPIO ROBOT	OR TAP YOUR OWN ROBOT
+
+#: apps/chatarra/main/ch_ui.c
+PARTIDA GUARDADA	GAME SAVED
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: BUEN DIA,\nDORMILON.\nTE ARME UN ROBOT CON LO\nQUE HABIA EN EL GALPON.\nNO ES GRAN COSA, PERO\nCAMINA Y PEGA.\nANDA AL TALLER Y TE\nEXPLICO COMO SE CAMBIAN\nLAS PIEZAS.	GRANNY COG: MORNING,\nSLEEPYHEAD.\nI BUILT YOU A ROBOT OUT\nOF WHAT WAS IN THE SHED.\nIT IS NOT MUCH, BUT IT\nWALKS AND IT HITS.\nCOME TO THE WORKSHOP AND\nI WILL SHOW YOU HOW TO\nSWAP PARTS.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA FOTO VIEJA: TU\nABUELA JOVEN, AL LADO\nDE UN ROBOT ENORME.\nABAJO DICE:\nCAMPEONA, ANO 12.	AN OLD PHOTO: YOUR\nGRANDMOTHER, YOUNG, NEXT\nTO A HUGE ROBOT.\nBELOW IT SAYS:\nCHAMPION, YEAR 12.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA ESTANTERIA DE\nREPUESTOS.\nTODO ETIQUETADO A MANO.	A SHELF OF SPARE PARTS.\nALL LABELLED BY HAND.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA PLANTA EN UN RINCON.\nSOBREVIVE AL ACEITE.	A PLANT IN THE CORNER.\nIT SURVIVES THE OIL.
+
+#: apps/chatarra/main/ch_zonas.c
+UN PLANO DE UN ROBOT,\nCLAVADO A LA PARED.\nTIENE CORRECCIONES DE\nTRES LETRAS DISTINTAS.	A ROBOT BLUEPRINT PINNED\nTO THE WALL.\nIT HAS CORRECTIONS IN\nTHREE DIFFERENT HANDS.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA VASIJA CON RETAZOS\nDE CHAPA.	A POT FULL OF SCRAPS OF\nSHEET METAL.
+
+#: apps/chatarra/main/ch_zonas.c
+VECINO: SE ME CAYERON\nLOS TORNILLOS EN EL\nDEPOSITO DEL DESGUACE.\nESTA AL NORTE, PASANDO\nEL SENDERO.\nSI ME LOS TRAES TE DOY\nALGO QUE TE VA A SERVIR.	NEIGHBOUR: I DROPPED MY\nSCREWS IN THE SCRAPYARD\nSTOREROOM.\nIT IS NORTH, PAST THE\nPATH.\nBRING THEM BACK AND I\nWILL GIVE YOU SOMETHING.
+
+#: apps/chatarra/main/ch_zonas.c
+VECINO: MIS TORNILLOS!\nTOMA, ESTE SOLDADOR ERA\nDE MI PADRE.	NEIGHBOUR: MY SCREWS!\nHERE, THIS IRON WAS MY\nFATHER'S.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO DE PLAZA.\nMIRA AL ESTANQUE.	A PARK BENCH.\nIT FACES THE POND.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA MACETA DE LA VEREDA.\nALGUIEN LE PUSO UN\nCARTELITO: NO PISAR.	A PLANTER ON THE KERB.\nSOMEONE TAPED A NOTE TO\nIT: KEEP OFF.
+
+#: apps/chatarra/main/ch_zonas.c
+UN GATO NEGRO.\nTE MIRA, BOSTEZA, Y\nSIGUE EN LO SUYO.	A BLACK CAT.\nIT LOOKS AT YOU, YAWNS,\nAND GOES BACK TO ITS\nBUSINESS.
+
+#: apps/chatarra/main/ch_zonas.c
+MECANICO: EL TALLER ES\nDE LA ABUELA TUERCA.\nSI TE ROMPEN EL ROBOT,\nTE LO DEJA COMO NUEVO\nY NO TE COBRA.	MECHANIC: THE WORKSHOP\nIS GRANNY COG'S.\nIF THEY BREAK YOUR BOT\nSHE LEAVES IT LIKE NEW\nAND CHARGES NOTHING.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO GASTADO.\nACA ESPERAN LOS QUE\nDEJAN EL ROBOT EN EL\nTALLER.	A WORN BENCH.\nTHIS IS WHERE PEOPLE\nWAIT WHILE THE WORKSHOP\nHAS THEIR ROBOT.
+
+#: apps/chatarra/main/ch_zonas.c
+UN PAJARO PICOTEA\nTORNILLOS DEL PISO.\nNO PARECE UNA BUENA\nDIETA.	A BIRD IS PECKING SCREWS\nOFF THE GROUND.\nTHAT CANNOT BE A GOOD\nDIET.
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA TUERCA\nPOBLACION: 34 PERSONAS\nY UNOS CUANTOS ROBOTS.	COGVILLE\nPOPULATION: 34 PEOPLE\nAND A FEW ROBOTS.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: MI HERMANA DICE\nQUE EN EL DESGUACE HAY\nPIEZAS BUENISIMAS.\nYO NO ENTRARIA. HAY\nROBOTS SUELTOS.	KID: MY SISTER SAYS THE\nSCRAPYARD IS FULL OF\nGREAT PARTS.\nI WOULD NOT GO IN.\nTHERE ARE LOOSE ROBOTS.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO FRENTE A LA\nFUENTE.\nABAJO HAY ALGO.	A BENCH FACING THE\nFOUNTAIN.\nTHERE IS SOMETHING\nUNDERNEATH.
+
+#: apps/chatarra/main/ch_zonas.c
+OTRO GATO. O EL MISMO,\nQUE SE MUEVE MAS RAPIDO\nDE LO QUE PARECE.	ANOTHER CAT. OR THE SAME\nONE, WHICH MOVES FASTER\nTHAN IT LOOKS.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO AL LADO DE LA\nCABINA.\nPARA ESPERAR TURNO.	A BENCH BESIDE THE\nBOOTH.\nFOR WAITING YOUR TURN.
+
+#: apps/chatarra/main/ch_zonas.c
+UN PAJARO EN EL CANTERO.\nSE VA APENAS TE ACERCAS.	A BIRD IN THE FLOWERBED.\nIT LEAVES AS SOON AS YOU\nGET CLOSE.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERO: TRAEME LO\nQUE NO USES.\nTE LO PAGO POR LO QUE\nPESA, NO POR LO QUE FUE.	DEALER: BRING ME WHAT YOU\nDO NOT USE.\nI PAY BY THE WEIGHT, NOT\nBY WHAT IT ONCE WAS.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE TRABAJO DE\nLA ABUELA.\nTU ROBOT QUEDA COMO\nNUEVO.	GRANNY'S WORKBENCH.\nYOUR ROBOT COMES OUT\nGOOD AS NEW.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: TENGO\nACEITE, BATERIAS Y\nALGUNA COSA MAS.\nMIRA TRANQUILO.	GRANNY COG: I HAVE OIL,\nBATTERIES AND A FEW\nOTHER THINGS.\nTAKE YOUR TIME.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: UN ROBOT\nSON CUATRO PIEZAS:\nCABEZA, TORSO, BRAZOS\nY PIERNAS.\nCADA UNA CAMBIA LAS\nESTADISTICAS Y TRAE SUS\nPROPIOS ATAQUES.\nCUANDO GANES UN COMBATE\nA VECES PODES ARRANCARLE\nUNA PIEZA AL RIVAL.\nESAS VAN A LA MOCHILA\nY SE MONTAN DESDE EL\nMENU, EN TALLER.	GRANNY COG: A ROBOT IS\nFOUR PARTS: HEAD, TORSO,\nARMS AND LEGS.\nEACH ONE CHANGES THE\nSTATS AND BRINGS ITS OWN\nATTACKS.\nWHEN YOU WIN A FIGHT YOU\nCAN SOMETIMES RIP A PART\nOFF THE LOSER.\nTHOSE GO IN YOUR BAG AND\nYOU FIT THEM FROM THE\nMENU, IN WORKSHOP.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CUADRO DE UN LAGO.\nLA FIRMA DICE: TUERCA,\nANO 9.	A PAINTING OF A LAKE.\nSIGNED: COG, YEAR 9.
+
+#: apps/chatarra/main/ch_zonas.c
+LA FOTO DE UN ROBOT\nVIEJO, CON UNA MEDALLA.\nATRAS ALGUIEN ESCRIBIO:\nSIEMPRE VOLVIA.	A PHOTO OF AN OLD ROBOT\nWEARING A MEDAL.\nON THE BACK SOMEONE\nWROTE: HE ALWAYS CAME\nBACK.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA BIBLIOTECA LLENA DE\nMANUALES.\nATRAS DE UN TOMO HAY\nALGO GUARDADO.	A BOOKCASE FULL OF\nMANUALS.\nSOMETHING IS TUCKED\nBEHIND ONE VOLUME.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA TERMINAL VIEJA.\nEN LA PANTALLA PARPADEA\nUNA PARTIDA DE AJEDREZ\nSIN TERMINAR.	AN OLD TERMINAL.\nAN UNFINISHED GAME OF\nCHESS BLINKS ON THE\nSCREEN.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA VASIJA DE BARRO.\nADENTRO HAY TORNILLOS\nDE TODAS LAS MEDIDAS.	A CLAY POT.\nINSIDE ARE SCREWS OF\nEVERY SIZE.
+
+#: apps/chatarra/main/ch_zonas.c
+LA MESA, PUESTA PARA\nDOS.\nHACE RATO QUE ESPERA.	THE TABLE, LAID FOR TWO.\nIT HAS BEEN WAITING A\nWHILE.
+
+#: apps/chatarra/main/ch_zonas.c
+LA CAMA, TENDIDA.\nMEJOR NO.	THE BED, MADE UP.\nBETTER NOT.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA PLANTA DE INTERIOR.\nALGUIEN LA RIEGA TODOS\nLOS DIAS.	A HOUSE PLANT.\nSOMEONE WATERS IT EVERY\nDAY.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CONTROL BAJADO.\nCARTEL: PROHIBIDO PASAR AL\nESTE SIN PASE DE SECTOR.\nEL PASE LO DA EL GUARDIAN\nDEL DESGUACE.	A LOWERED BARRIER.\nSIGN: NO PASSAGE EAST\nWITHOUT A SECTOR PASS.\nTHE PASS COMES FROM THE\nSCRAPYARD WARDEN.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA LEVANTADO.\nAL ESTE: PUERTO BUJIA.	THE BARRIER IS UP.\nEAST: PORT SPARKPLUG.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CONTROL BAJADO.\nAL ESTE NO SE PASA SIN\nPASE DE SECTOR.	A LOWERED CHECKPOINT.\nNO PASSAGE EAST WITHOUT\nA SECTOR PASS.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA LEVANTADO.	THE CHECKPOINT IS UP.
+
+#: apps/chatarra/main/ch_zonas.c
+SENDERO NORTE\nAL DESGUACE.\nCUIDADO: HAY ROBOTS\nSUELTOS ENTRE LOS\nYUYOS.	NORTH PATH\nTO THE SCRAPYARD.\nCAREFUL: THERE ARE LOOSE\nROBOTS IN THE WEEDS.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CARTEL TORCIDO:\nDESGUACE MUNICIPAL\nNO ALIMENTE A LOS\nROBOTS.	A CROOKED SIGN:\nMUNICIPAL SCRAPYARD\nDO NOT FEED THE ROBOTS.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIAN DEL DESGUACE:\nALTO AHI.\nNADIE SE LLEVA CHATARRA\nDE ACA SIN PASAR POR\nENCIMA MIO.\nA VER QUE TRAJISTE.	SCRAPYARD WARDEN:\nHOLD IT RIGHT THERE.\nNOBODY TAKES SCRAP OUT\nOF HERE WITHOUT GOING\nTHROUGH ME.\nLET US SEE WHAT YOU HAVE.
+
+#: apps/chatarra/main/ch_zonas.c
+PLAYA DEL CANGREJO.\nNO SE PERMITE OXIDARSE\nEN LA ARENA.	CRAB BEACH.\nNO RUSTING ALLOWED\nON THE SAND.
+
+#: apps/chatarra/main/ch_zonas.c
+PUERTO BUJIA\nAQUI SE DESCARGA TODO LO\nQUE SE OXIDA DESPUES.\nAL NORTE: LA BODEGA.	PORT SPARKPLUG\nEVERYTHING THAT RUSTS\nLATER IS UNLOADED HERE.\nNORTH: THE HOLD.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: EN LA BODEGA HAY\nAGUA HASTA LAS RODILLAS\nY ROBOTS QUE NO SALEN\nNUNCA DE AHI.	KID: THE HOLD IS FLOODED\nKNEE DEEP, AND THERE ARE\nROBOTS DOWN THERE THAT\nNEVER COME OUT.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DEL PUERTO.\nAL ESTE SUBE LA CUESTA\nHACIA ALTO VOLTIO.\nNO SE PASA SIN PASE.	PORT CHECKPOINT.\nEAST THE ROAD CLIMBS UP\nTO HIGH VOLT.\nNO PASS, NO PASSAGE.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA ABIERTO.\nAL ESTE: LA CUESTA.	THE CHECKPOINT IS OPEN.\nEAST: THE CLIMB.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DEL PUERTO.\nAL ESTE SUBE LA CUESTA.	HARBOUR CHECKPOINT.\nEAST THE SLOPE GOES UP.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA ABIERTO.	THE CHECKPOINT IS OPEN.
+
+#: apps/chatarra/main/ch_zonas.c
+PESCADORA: EL AGUA SALADA\nSE COME LOS CIRCUITOS.\nPOR ESO ACA TODO PEGA\nCON ACIDO.	FISHERWOMAN: SALT WATER\nEATS CIRCUITS ALIVE.\nTHAT IS WHY EVERYTHING\nHERE HITS WITH ACID.
+
+#: apps/chatarra/main/ch_zonas.c
+CAPITAN: PERDI EL ANCLA\nDE MI BARCO EN LA BODEGA.\nTRAEMELA Y TE DOY LA\nMEJOR BATERIA QUE TENGO.	CAPTAIN: I LOST MY\nANCHOR IN THE HOLD.\nBRING IT BACK AND I WILL\nGIVE YOU THE BEST\nBATTERY I HAVE.
+
+#: apps/chatarra/main/ch_zonas.c
+CAPITAN: EL ANCLA! AHORA\nSI PUEDO SALIR A PESCAR.\nTOMA, TE LA GANASTE.	CAPTAIN: THE ANCHOR!\nNOW I CAN GO OUT AND\nFISH AGAIN.\nHERE, YOU EARNED IT.
+
+#: apps/chatarra/main/ch_zonas.c
+FERIANTE: PASA, PASA.\nLA CINTA TRAE CHATARRA\nDE TODO EL PUERTO.\nAGARRA LAS VERDES Y\nDEJA PASAR LAS OXIDADAS.\nTE PAGO POR PIEZA.	BARKER: STEP UP, STEP UP.\nTHE BELT BRINGS SCRAP FROM\nALL OVER THE HARBOUR.\nGRAB THE GREEN ONES AND\nLET THE RUSTY ONES PASS.\nI PAY BY THE PART.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DEL PUERTO.\nHUELE A SALITRE PERO\nDEJA EL ROBOT COMO NUEVO.	THE PORT WORKBENCH.\nSMELLS OF SALT BUT\nLEAVES A ROBOT LIKE NEW.
+
+#: apps/chatarra/main/ch_zonas.c
+MECANICO: TENGO DE TODO,\nY TODO UN POCO OXIDADO.\nMIRA TRANQUILO.	MECHANIC: I HAVE A BIT\nOF EVERYTHING, AND ALL\nOF IT SLIGHTLY RUSTED.\nTAKE YOUR TIME.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: TE SEGUI\nHASTA ACA PARA DECIRTE\nUNA COSA.\nEL TIPO DEL TORSO MANDA:\nSI PEGAS CON TU PROPIO\nTIPO, HACES MAS DANO.\nACA TODOS PEGAN CON\nACIDO. LLEVA ALGO QUE\nRESISTA.	GRANNY COG: I FOLLOWED\nYOU ALL THE WAY HERE TO\nTELL YOU ONE THING.\nTHE TORSO SETS YOUR TYPE:\nHIT WITH YOUR OWN TYPE\nAND YOU HIT HARDER.\nEVERYTHING HERE HITS\nWITH ACID. BRING\nSOMETHING THAT HOLDS UP.
+
+#: apps/chatarra/main/ch_zonas.c
+BODEGA MUNICIPAL\nNIVEL DEL AGUA: ALTO.\nNO RESPONDEMOS POR\nCIRCUITOS MOJADOS.	MUNICIPAL HOLD\nWATER LEVEL: HIGH.\nNOT RESPONSIBLE FOR WET\nCIRCUITS.
+
+#: apps/chatarra/main/ch_zonas.c
+CAPATAZ DE LA BODEGA:\nASI QUE VOS SOS EL QUE\nANDA LEVANTANDO PIEZAS.\nACA ABAJO TODO SE OXIDA,\nPIBE. TAMBIEN VOS.	HOLD FOREMAN:\nSO YOU ARE THE ONE GOING\nAROUND PICKING UP PARTS.\nDOWN HERE EVERYTHING\nRUSTS, KID. YOU TOO.
+
+#: apps/chatarra/main/ch_zonas.c
+LA CUESTA.\nARRIBA: ALTO VOLTIO.\nNO TOQUE LOS CABLES\nCON LAS MANOS.	THE CLIMB.\nUP TOP: HIGH VOLT.\nDO NOT TOUCH THE CABLES\nWITH YOUR HANDS.
+
+#: apps/chatarra/main/ch_zonas.c
+ALTO VOLTIO\nALTURA: 900 METROS\nCONSUMO: TODO EL QUE\nHAGA FALTA.	HIGH VOLT\nALTITUDE: 900 METRES\nCONSUMPTION: WHATEVER IT\nTAKES.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: SI TOCAS UN CABLE\nPELADO se te frien los\nCIRCUITOS.\nA MI HERMANO LE PASO.	KID: TOUCH A BARE CABLE\nand your circuits fry.\nIT HAPPENED TO MY\nBROTHER.
+
+#: apps/chatarra/main/ch_zonas.c
+SENORA: LA SUBESTACION\nSE LLENO DE ROBOTS Y\nNADIE PUEDE ENTRAR.\nSIN ELLA NO HAY LUZ.	LADY: THE SUBSTATION IS\nFULL OF ROBOTS AND\nNOBODY CAN GET IN.\nWITHOUT IT THERE IS NO\nPOWER.
+
+#: apps/chatarra/main/ch_zonas.c
+TECNICO: NECESITO UN\nFUSIBLE GRUESO DE LOS\nQUE HAY EN LA SUBESTACION.\nSI ME LO TRAES TE DOY\nUN CHIP DE DATOS.	TECHNICIAN: I NEED A\nHEAVY FUSE, THE KIND\nTHEY KEEP IN THE\nSUBSTATION.\nBRING ME ONE AND THE\nDATA CHIP IS YOURS.
+
+#: apps/chatarra/main/ch_zonas.c
+TECNICO: EL FUSIBLE!\nAHORA SI PUEDO ARREGLAR\nEL TABLERO. TOMA.	TECHNICIAN: THE FUSE!\nNOW I CAN FIX THE PANEL.\nHERE YOU GO.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE ALTO VOLTIO.\nAca la corriente sobra.	THE HIGH VOLT BENCH.\nPower is the one thing\nthis town has to spare.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERA: BATERIAS,\nACEITE Y LO DE SIEMPRE.\nTODO CON GARANTIA DE\nTRES DIAS.	SHOPKEEPER: BATTERIES,\nOIL AND THE USUAL.\nALL WITH A THREE DAY\nWARRANTY.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: PRESTA\nATENCION A LA VELOCIDAD.\nEL QUE PEGA PRIMERO PEGA\nDOS VECES, PORQUE EL OTRO\nPUEDE NO LLEGAR A PEGAR.\nUNAS PIERNAS BUENAS VALEN\nMAS QUE UN BRAZO CARO.	GRANNY COG: PAY\nATTENTION TO SPEED.\nWHOEVER HITS FIRST HITS\nTWICE, BECAUSE THE OTHER\nONE MAY NEVER GET TO HIT.\nGOOD LEGS ARE WORTH MORE\nTHAN AN EXPENSIVE ARM.
+
+#: apps/chatarra/main/ch_zonas.c
+TABLERO GENERAL.\nNO OPERAR SIN GUANTES.\n(ALGUIEN TACHO LO DE\nLOS GUANTES.)	MAIN PANEL.\nDO NOT OPERATE WITHOUT\nGLOVES.\n(SOMEBODY CROSSED OUT\nTHE PART ABOUT GLOVES.)
+
+#: apps/chatarra/main/ch_zonas.c
+INGENIERA JEFA:\nASI QUE VENIS A ARREGLAR\nLA SUBESTACION.\nPRIMERO ARREGLA ESTO:\nMI ROBOT CONTRA EL TUYO.	CHIEF ENGINEER:\nSO YOU CAME TO FIX THE\nSUBSTATION.\nFIX THIS FIRST:\nMY ROBOT AGAINST YOURS.
+
+#: apps/chatarra/main/ch_zonas.c
+VALLE DEL HUMO.\nNO SE DETENGA.\nEL AIRE NO ES BUENO\nPARA NADIE.	SMOKE VALLEY.\nDO NOT STOP.\nTHE AIR IS NOT GOOD FOR\nANYONE.
+
+#: apps/chatarra/main/ch_zonas.c
+FUNDICION\nAQUI SE FUNDE TODO LO\nQUE EL PUERTO OXIDA.\nAL NORTE: EL HORNO.	FOUNDRY\nEVERYTHING THE PORT\nRUSTS GETS MELTED HERE.\nNORTH: THE FURNACE.
+
+#: apps/chatarra/main/ch_zonas.c
+FUNDIDOR: EL METAL\nCALIENTE NO PERDONA.\nSI TU ROBOT ES DE HIELO,\nACA LA VAS A PASAR MAL.	SMELTER: HOT METAL DOES\nNOT FORGIVE.\nIF YOUR ROBOT IS MADE OF\nICE, YOU WILL SUFFER.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICA: DICEN QUE EN EL\nHORNO VIVE UN ROBOT\nHECHO DE LAVA.\nYO NO LO VI, EH.	GIRL: THEY SAY A ROBOT\nMADE OF LAVA LIVES IN\nTHE FURNACE.\nI HAVE NOT SEEN IT.
+
+#: apps/chatarra/main/ch_zonas.c
+MOLDEADORA: SE ME QUEDO\nUN MOLDE ADENTRO DEL\nHORNO Y NO PIENSO IR.\nTRAEMELO Y ARREGLAMOS.	MOLD MAKER: I LEFT A\nMOLD INSIDE THE FURNACE\nAND I AM NOT GOING BACK.\nBRING IT AND WE TALK.
+
+#: apps/chatarra/main/ch_zonas.c
+MOLDEADORA: EL MOLDE!\nSOS DE FIERRO, PIBE.\nTOMA ESTO PARA EL CAMINO.	MOLD MAKER: THE MOLD!\nYOU ARE MADE OF IRON.\nTAKE THIS FOR THE ROAD.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE LA FUNDICION.\nSe suelda todo de una.	THE FOUNDRY BENCH.\nWelds anything in one go.
+
+#: apps/chatarra/main/ch_zonas.c
+HERRERO: LO QUE NECESITES\nPARA AGUANTAR EL CALOR.	BLACKSMITH: WHATEVER YOU\nNEED TO SURVIVE THE HEAT.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: ACORDATE\nDE MIRAR LOS TIPOS.\nEL FUEGO DERRITE EL HIELO\nY CORROE EL ACIDO, PERO\nCONTRA EL VOLT NO HACE\nNADA.\nMIRA LA FICHA ANTES DE\nPEGAR.	GRANNY COG: REMEMBER TO\nCHECK THE TYPES.\nFIRE MELTS ICE AND EATS\nACID, BUT AGAINST VOLT\nIT DOES NOTHING.\nREAD THE SHEET BEFORE YOU\nSWING.
+
+#: apps/chatarra/main/ch_zonas.c
+MAESTRO FUNDIDOR:\nTREINTA ANOS METIENDO\nCHATARRA EN ESE HORNO.\nSE CUANDO UNA PIEZA\nSIRVE Y CUANDO NO.\nLA TUYA TODAVIA NO SE.	MASTER SMELTER:\nTHIRTY YEARS THROWING\nSCRAP IN THAT FURNACE.\nI KNOW WHEN A PART IS\nWORTH SOMETHING.\nYOURS I AM NOT SURE YET.
+
+#: apps/chatarra/main/ch_zonas.c
+PASO HELADO.\nSI SE LE CONGELAN LOS\nSERVOS, NO INSISTA.\nESPERE AL DESHIELO.	FROZEN PASS.\nIF YOUR SERVOS FREEZE UP,\nDO NOT PUSH IT.\nWAIT FOR THE THAW.
+
+#: apps/chatarra/main/ch_zonas.c
+CRIOVALLE\nTEMPERATURA MEDIA: -12.\nLOS CIRCUITOS DURAN MAS\nPERO LAS BATERIAS MENOS.	CRYOVALE\nAVERAGE TEMPERATURE: -12.\nCIRCUITS LAST LONGER\nBUT BATTERIES DO NOT.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: EN LA CUEVA EL\nPISO ES DE HIELO PURO.\nMI PAPA DICE QUE ADENTRO\nHAY ALGO QUE NO SE\nDERRITE NUNCA.	KID: THE CAVE FLOOR IS\nSOLID ICE.\nMY DAD SAYS THERE IS\nSOMETHING IN THERE THAT\nNEVER MELTS.
+
+#: apps/chatarra/main/ch_zonas.c
+LENADOR: LOS BICHOS DE\nACA PEGAN CON CRIO.\nSI LLEVAS ALGO DE FUEGO\nLA VAS A PASAR MEJOR.	WOODCUTTER: EVERYTHING\nHERE HITS WITH CRYO.\nBRING SOMETHING WITH\nFIRE AND YOU WILL DO\nBETTER.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA DEL VALLE: SE ME\nQUEDO EL TERMO EN LA\nCUEVA Y SIN EL NO HAY\nMATE.\nTRAEMELO, SI?	VALLEY GRANNY: I LEFT MY\nTHERMOS IN THE CAVE AND\nWITHOUT IT THERE IS NO\nTEA.\nWOULD YOU FETCH IT?
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA DEL VALLE: MI\nTERMO! GRACIAS, HIJO.\nTOMA ESTE SOLDADOR QUE\nERA DE MI MARIDO.	VALLEY GRANNY: MY\nTHERMOS! THANK YOU, DEAR.\nTAKE THIS WELDER, IT WAS\nMY HUSBAND'S.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE CRIOVALLE.\nHay que soplarle el hielo\nantes de usarlo.	THE CRYOVALE BENCH.\nYou have to blow the ice\noff it before using it.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERO: ACEITE QUE NO\nSE CONGELA. LO DEMAS SI.	SHOPKEEPER: OIL THAT\nDOES NOT FREEZE. THE\nREST DOES.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: TE VOY A\nDECIR LO ULTIMO Y DESPUES\nTE DEJO EN PAZ.\nNO TE ENAMORES DE UNA\nPIEZA. LA MEJOR CABEZA\nDEL MUNDO NO SIRVE SI EL\nTORSO NO LE DA ENERGIA.\nMIRA EL CONJUNTO.	GRANNY COG: LAST THING\nAND THEN I LEAVE YOU\nALONE.\nDO NOT FALL IN LOVE WITH\nA PART. THE BEST HEAD IN\nTHE WORLD IS USELESS IF\nTHE TORSO GIVES IT NO\nENERGY. LOOK AT THE WHOLE\nROBOT.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDABOSQUE:\nTE VI SUBIR DESDE EL\nPASO. TARDASTE MENOS DE\nLO QUE PENSE.\nVEAMOS SI TU ROBOT\nAGUANTA EL FRIO.	RANGER:\nI WATCHED YOU COME UP\nFROM THE PASS. YOU TOOK\nLESS TIME THAN I THOUGHT.\nLET US SEE IF YOUR ROBOT\nHANDLES THE COLD.
+
+#: apps/chatarra/main/ch_zonas.c
+AUTOPISTA A MALLA.\nVELOCIDAD MAXIMA: LA QUE\nTE DEN LAS PIERNAS.	HIGHWAY TO MESH.\nSPEED LIMIT: WHATEVER\nYOUR LEGS CAN DO.
+
+#: apps/chatarra/main/ch_zonas.c
+CIUDAD MALLA\nAQUI NO SE FABRICA NADA.\nSOLO SE PIENSA.	MESH CITY\nNOTHING IS BUILT HERE.\nONLY THOUGHT.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICA: TODO EL PUEBLO\nCORRE SOBRE EL SERVIDOR\nDE ABAJO.\nSI SE APAGA, SE APAGA\nTODO.	GIRL: THE WHOLE TOWN\nRUNS ON THE SERVER DOWN\nBELOW.\nIF IT GOES OUT,\nEVERYTHING GOES OUT.
+
+#: apps/chatarra/main/ch_zonas.c
+PROGRAMADOR: LOS BICHOS\nDE ACA PEGAN CON PLASMA.\nEL PLASMA NO PUEDE CON\nEL CRIO. PENSALO.	PROGRAMMER: EVERYTHING\nHERE HITS WITH PLASMA.\nPLASMA CANNOT HANDLE\nCRYO. THINK ABOUT IT.
+
+#: apps/chatarra/main/ch_zonas.c
+ARCHIVISTA: PERDI LA\nCLAVE MAESTRA EN EL\nSERVIDOR.\nSIN ELLA NO PUEDO ENTRAR\nA MI PROPIA OFICINA.	ARCHIVIST: I LOST THE\nMASTER KEY SOMEWHERE IN\nTHE SERVER.\nWITHOUT IT I CANNOT GET\nINTO MY OWN OFFICE.
+
+#: apps/chatarra/main/ch_zonas.c
+ARCHIVISTA: LA CLAVE!\nTOMA UN CHIP, TE LO\nGANASTE.	ARCHIVIST: THE KEY!\nTAKE A CHIP, YOU EARNED\nIT.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE MALLA.\nTe lo diagnostica solo.	THE MESH BENCH.\nIt runs its own\ndiagnostics.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERA: TODO CARO, TODO\nBUENO. Es una ciudad.	SHOPKEEPER: ALL PRICEY,\nALL GOOD. It is a city.
+
+#: apps/chatarra/main/ch_zonas.c
+TECNICO: DEJAME VER TU\nROBOT... MIRA, LE SOBRA\nATAQUE Y LE FALTA VIDA.\nUN TORSO GRANDE TE\nSALVARIA MAS DE UN\nCOMBATE.	TECHNICIAN: LET ME SEE\nYOUR ROBOT... LOOK, TOO\nMUCH ATTACK AND NOT\nENOUGH LIFE.\nA BIG TORSO WOULD SAVE\nYOU MORE THAN ONE FIGHT.
+
+#: apps/chatarra/main/ch_zonas.c
+ADMINISTRADORA:\nTE ESTUVE MIRANDO DESDE\nQUE ENTRASTE AL PUEBLO.\nSE QUE PIEZAS LLEVAS Y\nSE COMO PELEAS.\nIGUAL VENIS, CLARO.	ADMIN:\nI HAVE BEEN WATCHING YOU\nSINCE YOU ENTERED TOWN.\nI KNOW WHICH PARTS YOU\nCARRY AND HOW YOU FIGHT.\nYOU CAME ANYWAY, OF\nCOURSE.
+
+#: apps/chatarra/main/ch_zonas.c
+EL PARAMO.\nACA TERMINA TODO LO QUE\nNO SIRVE.\nUSTED TAMBIEN, SI SE\nDESCUIDA.	THE WASTELAND.\nEVERYTHING USELESS ENDS\nUP HERE.\nYOU TOO, IF YOU ARE NOT\nCAREFUL.
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA OXIDO\nEL PUEBLO MAS VIEJO Y EL\nMAS CERCANO A LA TORRE.\nNADIE SABE CUAL DE LAS\nDOS COSAS ES PEOR.	RUSTVILLE\nTHE OLDEST TOWN AND THE\nCLOSEST ONE TO THE TOWER.\nNOBODY KNOWS WHICH OF\nTHE TWO IS WORSE.
+
+#: apps/chatarra/main/ch_zonas.c
+VIEJO: YO SUBI A LA TORRE\nUNA VEZ. HACE MUCHO.\nNO TE VOY A CONTAR COMO\nME FUE.	OLD MAN: I CLIMBED THAT\nTOWER ONCE. LONG AGO.\nI AM NOT GOING TO TELL\nYOU HOW IT WENT.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: EN EL CEMENTERIO\nLOS ROBOTS SE ARMAN SOLOS\nCON LO QUE ENCUENTRAN.\nPOR ESO SON TAN RAROS.	KID: IN THE GRAVEYARD\nTHE ROBOTS BUILD\nTHEMSELVES OUT OF\nWHATEVER THEY FIND.\nTHAT IS WHY THEY ARE SO\nSTRANGE.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERA: BUSCO UN\nENGRANAJE GRANDE, DE LOS\nVIEJOS. EN EL CEMENTERIO\nTIENE QUE HABER.\nTE PAGO BIEN.	SCRAP DEALER: I AM AFTER\nA BIG GEAR, ONE OF THE\nOLD ONES. THERE HAS TO BE\nONE IN THE GRAVEYARD.\nI PAY WELL.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERA: MIRA ESO.\nHACIA VEINTE ANOS QUE NO\nVEIA UNO ENTERO.\nTOMA, TE LO GANASTE.	SCRAP DEALER: LOOK AT\nTHAT. TWENTY YEARS SINCE\nI SAW A WHOLE ONE.\nHERE, YOU EARNED IT.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE VILLA OXIDO.\nViejo pero impecable.	THE RUSTVILLE BENCH.\nOld but flawless.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERO: LO QUE VES\nes lo que hay. Alcanza.	SCRAPPER: WHAT YOU SEE\nis what there is. Enough.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: LLEGASTE\nLEJOS, EH.\nARRIBA DE LA TORRE ESTA\nEL CAMPEON. NO TE VOY A\nMENTIR: SU ROBOT ES MEJOR\nQUE EL TUYO.\nPERO EL NO ARMO EL SUYO.\nSE LO ARMARON.	GRANNY COG: YOU GOT FAR,\nDID YOU NOT.\nUP THAT TOWER IS THE\nCHAMPION. I WILL NOT LIE\nTO YOU: HIS ROBOT IS\nBETTER THAN YOURS.\nBUT HE DID NOT BUILD IT.\nIT WAS BUILT FOR HIM.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERO MAYOR:\nTODO ESTO ERAN ROBOTS\nCOMO EL TUYO.\nCADA UNO CREYO QUE ERA\nDISTINTO.\nA VER VOS.	CHIEF SCRAPPER:\nALL OF THIS WAS ROBOTS\nLIKE YOURS.\nEVERY ONE OF THEM THOUGHT\nIT WAS DIFFERENT.\nLET US SEE ABOUT YOU.
+
+#: apps/chatarra/main/ch_zonas.c
+ULTIMO TRAMO.\nDE ACA NO SE VUELVE\nIGUAL QUE COMO SE VINO.	THE LAST STRETCH.\nNOBODY COMES BACK FROM\nHERE THE SAME WAY THEY\nWENT UP.
+
+#: apps/chatarra/main/ch_zonas.c
+PRISMA\nAL NORTE: LA TORRE.\nSUBEN MUCHOS. BAJAN\nBASTANTES MENOS.	PRISM\nNORTH: THE TOWER.\nMANY GO UP. RATHER FEWER\nCOME DOWN.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: MI HERMANA SUBIO\nAYER. TODAVIA NO BAJO.\nDICE MAMA QUE NO ME\nPREOCUPE.	KID: MY SISTER WENT UP\nYESTERDAY. SHE HAS NOT\nCOME DOWN.\nMUM SAYS NOT TO WORRY.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIA: DOS PISOS Y LA\nCUMBRE.\nREPARA ANTES DE SUBIR.\nARRIBA NO HAY BANCO.	GUARD: TWO FLOORS AND\nTHE SUMMIT.\nREPAIR BEFORE YOU GO UP.\nTHERE IS NO BENCH UP\nTHERE.
+
+#: apps/chatarra/main/ch_zonas.c
+EL ULTIMO BANCO ANTES\nDE LA TORRE.\nUsalo bien.	THE LAST BENCH BEFORE\nTHE TOWER.\nUse it well.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERO: LLEVA TODO LO\nQUE PUEDAS PAGAR.\nArriba no se compra nada.	SHOPKEEPER: TAKE\nEVERYTHING YOU CAN PAY\nFOR. Nothing is sold up\nthere.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: BUENO.\nHASTA ACA TE ACOMPANO.\nACORDATE DE UNA COSA\nSOLA: EL ROBOT QUE VAS A\nPELEAR ES EL QUE VOS\nARMASTE.\nNINGUNA PIEZA TE LA\nREGALARON.\nANDA.	GRANNY COG: RIGHT.\nTHIS IS AS FAR AS I GO.\nREMEMBER ONE THING ONLY:\nTHE ROBOT YOU ARE ABOUT\nTO FIGHT WITH IS THE ONE\nYOU BUILT.\nNOBODY GAVE YOU A SINGLE\nPART OF IT.\nGO ON.
+
+#: apps/chatarra/main/ch_zonas.c
+CAMPEON:\nTE VI SUBIR PISO POR\nPISO. NO SALTEASTE\nNINGUNO.\nESO YA TE HACE DISTINTO\nA CASI TODOS.\nAHORA VEAMOS EL ROBOT.	CHAMPION:\nI WATCHED YOU COME UP\nFLOOR BY FLOOR. YOU DID\nNOT SKIP ONE.\nTHAT ALREADY MAKES YOU\nDIFFERENT FROM ALMOST\nEVERYONE.\nNOW LET US SEE THE ROBOT.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIANA DE LA CUMBRE:\nESE SILLON DE METAL ES\nDEL CAMPEON.\nTODAVIA NO ES TUYO.	SUMMIT KEEPER:\nTHAT METAL CHAIR BELONGS\nTO THE CHAMPION.\nIT IS NOT YOURS YET.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIANA: SENTATE, DALE.\nTE LO GANASTE.\nDESDE ACA SE VE TODO:\nEL PARAMO, LA CIUDAD,\nEL VALLE, EL PUERTO.\nY ALLA LEJOS, CHIQUITO,\nVILLA TUERCA.\nTU ROBOT NO SE PARECE EN\nNADA AL QUE TE ARMO LA\nABUELA.\nNI UNA PIEZA.\nFIN.	KEEPER: GO ON, SIT DOWN.\nYOU EARNED IT.\nFROM UP HERE YOU SEE IT\nALL: THE WASTELAND, THE\nCITY, THE VALLEY, THE\nPORT.\nAND FAR AWAY, TINY,\nCOGVILLE.\nYOUR ROBOT LOOKS NOTHING\nLIKE THE ONE GRANNY BUILT\nYOU.\nNOT ONE PART.\nTHE END.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE ALTO VOLTIO.\nAL ESTE BAJA AL VALLE\nDEL HUMO. CERRADO HASTA\nQUE ALGUIEN ARREGLE LA\nSUBESTACION.	HIGH VOLT CHECKPOINT.\nEAST IT DROPS INTO SMOKE\nVALLEY. CLOSED UNTIL\nSOMEBODY FIXES THE\nSUBSTATION.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: EL VALLE DEL\nHUMO.	CHECKPOINT OPEN.\nEAST: SMOKE VALLEY.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE ALTO VOLTIO.\nCERRADO.	HIGH VOLT CHECKPOINT.\nCLOSED.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.	CHECKPOINT OPEN.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE LA FUNDICION.\nAL ESTE EMPIEZA EL PASO\nHELADO. NO SE PASA SIN\nPASE DE SECTOR.	FOUNDRY CHECKPOINT.\nEAST THE FROZEN PASS\nBEGINS. NO PASSAGE\nWITHOUT A SECTOR PASS.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: EL PASO HELADO.	CHECKPOINT OPEN.\nEAST: THE FROZEN PASS.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE LA FUNDICION.\nCERRADO.	FOUNDRY CHECKPOINT.\nCLOSED.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE CRIOVALLE.\nAL ESTE BAJA LA AUTOPISTA\nA CIUDAD MALLA.\nCERRADO POR NIEVE.	CRYOVALE CHECKPOINT.\nEAST THE HIGHWAY DROPS\nDOWN TO MESH CITY.\nCLOSED FOR SNOW.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: LA AUTOPISTA.	CHECKPOINT OPEN.\nEAST: THE HIGHWAY.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE CRIOVALLE.\nCERRADO POR NIEVE.	CRYOVALE CHECKPOINT.\nCLOSED FOR SNOW.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE MALLA.\nAL ESTE EMPIEZA EL\nPARAMO. NO SE PASA SIN\nPASE DE SECTOR.	MESH CHECKPOINT.\nEAST THE WASTELAND\nBEGINS. NO PASSAGE\nWITHOUT A SECTOR PASS.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: EL PARAMO.	CHECKPOINT OPEN.\nEAST: THE WASTELAND.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE MALLA.\nCERRADO.	MESH CHECKPOINT.\nCLOSED.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE VILLA OXIDO.\nAL ESTE SOLO QUEDA LA\nTORRE PRISMA.\nNO SE PASA SIN PASE.	RUSTVILLE CHECKPOINT.\nEAST THERE IS ONLY THE\nPRISM TOWER LEFT.\nNO PASS, NO PASSAGE.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: LA TORRE.	CHECKPOINT OPEN.\nEAST: THE TOWER.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE VILLA OXIDO.\nCERRADO.	RUSTVILLE CHECKPOINT.\nCLOSED.
+
+#: apps/chatarra/main/ch_zonas.c
+TU CASA	YOUR HOUSE
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA TUERCA	COGVILLE
+
+#: apps/chatarra/main/ch_zonas.c
+TUERCA NORTE	COG NORTH
+
+#: apps/chatarra/main/ch_zonas.c
+PLAZA DE LA FUENTE	FOUNTAIN SQUARE
+
+#: apps/chatarra/main/ch_zonas.c
+TUERCA ESTE	COG EAST
+
+#: apps/chatarra/main/ch_zonas.c
+CASA VECINA	NEIGHBOR HOUSE
+
+#: apps/chatarra/main/ch_zonas.c
+SENDERO NORTE	NORTH TRAIL
+
+#: apps/chatarra/main/ch_zonas.c
+DESGUACE	THE SCRAPYARD
+
+#: apps/chatarra/main/ch_zonas.c
+DESGUACE -2	SCRAPYARD -2
+
+#: apps/chatarra/main/ch_zonas.c
+DEPOSITO	STOREROOM
+
+#: apps/chatarra/main/ch_zonas.c
+SALA DEL GUARDIAN	WARDEN HALL
+
+#: apps/chatarra/main/ch_zonas.c
+COSTA DEL CANGREJO	CRAB COAST
+
+#: apps/chatarra/main/ch_zonas.c
+PUERTO BUJIA	PORT SPARKPLUG
+
+#: apps/chatarra/main/ch_zonas.c
+MUELLES DE BUJIA	BUJIA DOCKS
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DEL PUERTO	PORT WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+LA BODEGA	THE HOLD
+
+#: apps/chatarra/main/ch_zonas.c
+BODEGA -2	THE HOLD -2
+
+#: apps/chatarra/main/ch_zonas.c
+MUELLE HUNDIDO	SUNKEN PIER
+
+#: apps/chatarra/main/ch_zonas.c
+LA CUESTA	THE CLIMB
+
+#: apps/chatarra/main/ch_zonas.c
+ALTO VOLTIO	HIGH VOLT
+
+#: apps/chatarra/main/ch_zonas.c
+ALTO VOLTIO ESTE	HIGH VOLT EAST
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE ALTO VOLTIO	HIGH VOLT WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+LA SUBESTACION	THE SUBSTATION
+
+#: apps/chatarra/main/ch_zonas.c
+SUBESTACION -2	SUBSTATION -2
+
+#: apps/chatarra/main/ch_zonas.c
+SALA DE BARRAS	BUSBAR ROOM
+
+#: apps/chatarra/main/ch_zonas.c
+VALLE DEL HUMO	SMOKE VALLEY
+
+#: apps/chatarra/main/ch_zonas.c
+FUNDICION	FOUNDRY
+
+#: apps/chatarra/main/ch_zonas.c
+PLAZA DEL HORNO	FURNACE SQUARE
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE FUNDICION	FOUNDRY WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+EL HORNO	THE FURNACE
+
+#: apps/chatarra/main/ch_zonas.c
+HORNO -2	FURNACE -2
+
+#: apps/chatarra/main/ch_zonas.c
+BOCA DE COLADA	THE TAP HOLE
+
+#: apps/chatarra/main/ch_zonas.c
+PASO HELADO	FROZEN PASS
+
+#: apps/chatarra/main/ch_zonas.c
+CRIOVALLE	CRYOVALE
+
+#: apps/chatarra/main/ch_zonas.c
+CRIOVALLE ESTE	CRYOVALE EAST
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE CRIOVALLE	CRYOVALE WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+CUEVA DE HIELO	ICE CAVE
+
+#: apps/chatarra/main/ch_zonas.c
+CUEVA -2	ICE CAVE -2
+
+#: apps/chatarra/main/ch_zonas.c
+EL NUCLEO HELADO	THE FROZEN CORE
+
+#: apps/chatarra/main/ch_zonas.c
+AUTOPISTA	THE HIGHWAY
+
+#: apps/chatarra/main/ch_zonas.c
+CIUDAD MALLA	MESH CITY
+
+#: apps/chatarra/main/ch_zonas.c
+MALLA ESTE	MESH EAST
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE MALLA	MESH WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+EL SERVIDOR	THE SERVER
+
+#: apps/chatarra/main/ch_zonas.c
+SERVIDOR -2	SERVER -2
+
+#: apps/chatarra/main/ch_zonas.c
+SALA DE MAQUINAS	MACHINE ROOM
+
+#: apps/chatarra/main/ch_zonas.c
+LLANURA MUERTA	DEAD PLAIN
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA OXIDO	RUSTVILLE
+
+#: apps/chatarra/main/ch_zonas.c
+PLAZA DEL OXIDO	RUST SQUARE
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE VILLA OXIDO	RUSTVILLE WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+CEMENTERIO DE ROBOTS	ROBOT GRAVEYARD
+
+#: apps/chatarra/main/ch_zonas.c
+CEMENTERIO -2	GRAVEYARD -2
+
+#: apps/chatarra/main/ch_zonas.c
+LA FOSA	THE PIT
+
+#: apps/chatarra/main/ch_zonas.c
+ULTIMO TRAMO	THE LAST STRETCH
+
+#: apps/chatarra/main/ch_zonas.c
+PRISMA	PRISM
+
+#: apps/chatarra/main/ch_zonas.c
+PRISMA ESTE	PRISM EAST
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE PRISMA	PRISM WORKSHOP
+
+#: apps/chatarra/main/ch_zonas.c
+LA TORRE	THE TOWER
+
+#: apps/chatarra/main/ch_zonas.c
+TORRE -2	TOWER -2
+
+#: apps/chatarra/main/ch_zonas.c
+LA CUMBRE	THE SUMMIT
+
+#: apps/chatarra/main/chatarra.c
+OTRO RELOJ	OTHER WATCH

@@ -1,0 +1,192 @@
+# amoledos-lang 1   es -> it
+# demo.vitral.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/vitral/main/vt_game.c
+Flecha	Freccia
+
+#: apps/vitral/main/vt_game.c
+Cohete	Razzo
+
+#: apps/vitral/main/vt_game.c
+Pez	Pesce
+
+#: apps/vitral/main/vt_game.c
+Corona	Corona
+
+#: apps/vitral/main/vt_game.c
+Montañas	Montagne
+
+#: apps/vitral/main/vt_game.c
+Escalera	Scala
+
+#: apps/vitral/main/vt_game.c
+Rombo	Rombo
+
+#: apps/vitral/main/vt_game.c
+Barco	Barca
+
+#: apps/vitral/main/vt_game.c
+Casa	Casa
+
+#: apps/vitral/main/vt_game.c
+Corazón	Cuore
+
+#: apps/vitral/main/vt_game.c
+Árbol	Albero
+
+#: apps/vitral/main/vt_game.c
+Gota	Goccia
+
+#: apps/vitral/main/vt_game.c
+Gato	Gatto
+
+#: apps/vitral/main/vt_game.c
+Ventana	Finestra
+
+#: apps/vitral/main/vt_game.c
+Torre	Torre
+
+#: apps/vitral/main/vt_menu.c
+Maratón	Maratona
+
+#: apps/vitral/main/vt_menu.c
+Contrarreloj	Contro il tempo
+
+#: apps/vitral/main/vt_menu.c
+Rompecabezas	Puzzle
+
+#: apps/vitral/main/vt_menu.c
+Mover	Sposta
+
+#: apps/vitral/main/vt_menu.c
+inclinando	inclinando
+
+#: apps/vitral/main/vt_menu.c
+con el dedo	con il dito
+
+#: apps/vitral/main/vt_menu.c
+Sombra de la pieza	Ombra del pezzo
+
+#: apps/vitral/main/vt_menu.c
+sí	sì
+
+#: apps/vitral/main/vt_menu.c
+no	no
+
+#: apps/vitral/main/vt_menu.c
+Sonido	Suono
+
+#: apps/vitral/main/vt_menu.c
+Nivel inicial	Livello iniziale
+
+#: apps/vitral/main/vt_menu.c
+Opciones	Opzioni
+
+#: apps/vitral/main/vt_menu.c
+Listo	Fine
+
+#: apps/vitral/main/vt_menu.c
+Cómo se juega	Come si gioca
+
+#: apps/vitral/main/vt_menu.c
+Caen piezas de vidrio de tres y de cinco cuadros. Una fila completa se rompe y suma puntos; varias juntas suman más.	Cadono pezzi di vetro da tre e da cinque quadretti. Una riga completa si rompe e fa punti; più righe insieme ne fanno di più.
+
+#: apps/vitral/main/vt_menu.c
+Una fila completa de un solo color es un vitral: vale el triple y se lleva también la fila de abajo. El vidrio transparente va con cualquier color.	Una riga completa di un solo colore è una vetrata: vale il triplo e si porta via anche la riga sotto. Il vetro trasparente va con qualsiasi colore.
+
+#: apps/vitral/main/vt_menu.c
+Deslizá a los costados para mover la pieza y hacia abajo para bajarla. Un golpe rápido hacia abajo la tira y uno hacia arriba la guarda. Un toque la gira: a la derecha en la mitad derecha, al revés en la izquierda. Tocá la guardada para cambiarla.	Scorri ai lati per muovere il pezzo e in giù per abbassarlo. Un colpo rapido in giù lo fa cadere e uno in su lo mette da parte. Un tocco lo ruota: in senso orario nella metà destra, al contrario nella sinistra. Tocca quello da parte per scambiarlo.
+
+#: apps/vitral/main/vt_menu.c
+En Opciones se puede mover la pieza inclinando el reloj. El botón pausa.	In Opzioni puoi muovere il pezzo inclinando l'orologio. Il tasto mette in pausa.
+
+#: apps/vitral/main/vt_menu.c
+Volver	Indietro
+
+#: apps/vitral/main/vt_menu.c
+Pausa	Pausa
+
+#: apps/vitral/main/vt_menu.c
+Seguir	Continua
+
+#: apps/vitral/main/vt_menu.c
+Empezar de nuevo	Ricomincia
+
+#: apps/vitral/main/vt_menu.c
+Niveles	Livelli
+
+#: apps/vitral/main/vt_menu.c
+Menú	Menu
+
+#: apps/vitral/main/vt_menu.c
+Otra vez	Ancora
+
+#: apps/vitral/main/vt_menu.c
+¡Vitral completo!	Vetrata completa!
+
+#: apps/vitral/main/vt_menu.c
+Siguiente	Avanti
+
+#: apps/vitral/main/vt_menu.c
+Se acabaron las piezas	Pezzi finiti
+
+#: apps/vitral/main/vt_menu.c
+Quedó vidrio sin llenar. Deshacé la última o empezá de nuevo.	È rimasto vetro vuoto. Annulla l'ultimo o ricomincia.
+
+#: apps/vitral/main/vt_menu.c
+Deshacer	Annulla
+
+#: apps/vitral/main/vt_menu.c
+¡Tiempo!	Tempo scaduto!
+
+#: apps/vitral/main/vt_menu.c
+Se llenó el vitral	La vetrata è piena
+
+#: apps/vitral/main/vt_menu.c
+¡Récord nuevo!	Nuovo record!
+
+#: apps/vitral/main/vt_menu.c
+Récord:	Record:
+
+#: apps/vitral/main/vt_menu.c
+%d filas, %d vitrales, nivel %d	%d righe, %d vetrate, livello %d
+
+#: apps/vitral/main/vt_menu.c
+Tiempo:	Tempo:
+
+#: apps/vitral/main/vt_view.c
+¡Vitral!	Vetrata!
+
+#: apps/vitral/main/vt_view.c
+Nivel %d	Livello %d
+
+#: apps/vitral/main/vt_view.c
+SIGUE	PROSSIMO
+
+#: apps/vitral/main/vt_view.c
+RESERVA	RISERVA
+
+#: apps/vitral/main/vt_view.c
+PIEZAS	PEZZI
+
+#: apps/vitral/main/vt_view.c
+TIEMPO	TEMPO
+
+#: apps/vitral/main/vt_view.c
+NIVEL	LIVELLO
+
+#: apps/vitral/main/vt_view.c
+FILAS	RIGHE
+
+#: apps/vitral/main/vt_view.c
+VITRALES	VETRATE
+
+#: apps/vitral/main/vt_view.c
+QUEDA	RESTA
+
+#: apps/vitral/main/vt_view.c
+RÉCORD	RECORD

@@ -1,0 +1,72 @@
+# amoledos-lang 1   es -> de
+# demo.sorteos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sorteos/main/sorteos.c
+CARA	KOPF
+
+#: apps/sorteos/main/sorteos.c
+CECA	ZAHL
+
+#: apps/sorteos/main/sorteos.c
+Todavía no hay listas.	Noch keine Listen.
+
+#: apps/sorteos/main/sorteos.c
+Armalas desde el portal:	Leg sie im Portal an:
+
+#: apps/sorteos/main/sorteos.c
+Lista	Liste
+
+#: apps/sorteos/main/sorteos.c
+quedan %d de %d	noch %d von %d
+
+#: apps/sorteos/main/sorteos.c
+%d nombre	%d Name
+
+#: apps/sorteos/main/sorteos.c
+%d nombres	%d Namen
+
+#: apps/sorteos/main/sorteos.c
+Sin repetir: sí	Ohne Wiederholung: an
+
+#: apps/sorteos/main/sorteos.c
+Sin repetir: no	Ohne Wiederholung: aus
+
+#: apps/sorteos/main/sorteos.c
+Otra vuelta: vuelven todos	Neue Runde: alle sind wieder dabei
+
+#: apps/sorteos/main/sorteos.c
+o sacudí el reloj	oder schüttle die Uhr
+
+#: apps/sorteos/main/sorteos.c
+Cara %d  ·  Ceca %d	Kopf %d  ·  Zahl %d
+
+#: apps/sorteos/main/sorteos.c
+Salió el %d	Ergebnis: %d
+
+#: apps/sorteos/main/sorteos.c
+antes:	vorher:
+
+#: apps/sorteos/main/sorteos.c
+¡Salieron todos!	Alle sind gezogen!
+
+#: apps/sorteos/main/sorteos.c
+LANZAR	WERFEN
+
+#: apps/sorteos/main/sorteos.c
+GIRAR	DREHEN
+
+#: apps/sorteos/main/sorteos.c
+SACAR	ZIEHEN
+
+#: apps/sorteos/main/sorteos.c
+Moneda	Münze
+
+#: apps/sorteos/main/sorteos.c
+Ruleta	Glücksrad
+
+#: apps/sorteos/main/sorteos.c
+Nombres	Namen

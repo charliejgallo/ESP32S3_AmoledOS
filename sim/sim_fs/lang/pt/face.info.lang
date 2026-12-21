@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> pt
+# face.info.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_info/main/face_info.c
+Despejado	Céu limpo
+
+#: faces/face_info/main/face_info.c
+Algo nublado	Pouco nublado
+
+#: faces/face_info/main/face_info.c
+Nublado	Nublado
+
+#: faces/face_info/main/face_info.c
+Niebla	Neblina
+
+#: faces/face_info/main/face_info.c
+Llovizna	Garoa
+
+#: faces/face_info/main/face_info.c
+Lluvia	Chuva
+
+#: faces/face_info/main/face_info.c
+Nieve	Neve
+
+#: faces/face_info/main/face_info.c
+Tormenta	Trovoada
+
+#: faces/face_info/main/face_info.c
+Luna nueva	Lua nova
+
+#: faces/face_info/main/face_info.c
+Creciente	Crescente
+
+#: faces/face_info/main/face_info.c
+Cuarto creciente	Quarto crescente
+
+#: faces/face_info/main/face_info.c
+Gibosa creciente	Gibosa crescente
+
+#: faces/face_info/main/face_info.c
+Luna llena	Lua cheia
+
+#: faces/face_info/main/face_info.c
+Gibosa menguante	Gibosa minguante
+
+#: faces/face_info/main/face_info.c
+Cuarto menguante	Quarto minguante
+
+#: faces/face_info/main/face_info.c
+Menguante	Minguante
+
+#: faces/face_info/main/face_info.c
+Sin lugar	Sem local
+
+#: faces/face_info/main/face_info.c
+Clima	Clima
+
+#: faces/face_info/main/face_info.c
+CARGA	CARGA
+
+#: faces/face_info/main/face_info.c
+Cargando	Carregando
+
+#: faces/face_info/main/face_info.c
+RELOJ	RELÓGIO
+
+#: faces/face_info/main/face_info.c
+Reloj	Relógio
+
+#: faces/face_info/main/face_info.c
+de %lu pasos	de %lu passos
+
+#: faces/face_info/main/face_info.c
+en %d min	em %d min
+
+#: faces/face_info/main/face_info.c
+en %d h	em %d h
+
+#: faces/face_info/main/face_info.c
+en %d h %d min	em %d h %d min
+
+#: faces/face_info/main/face_info.c
+ALARMA	ALARME
+
+#: faces/face_info/main/face_info.c
+Sin alarma	Sem alarme
+
+#: faces/face_info/main/face_info.c
+Sin iPhone	Sem iPhone
+
+#: faces/face_info/main/face_info.c
+AVISOS	AVISOS
+
+#: faces/face_info/main/face_info.c
+Avisos	Avisos
+
+#: faces/face_info/main/face_info.c
+Sin avisos	Sem avisos
+
+#: faces/face_info/main/face_info.c
+LUNA	LUA
+
+#: faces/face_info/main/face_info.c
+SEG	SEG
+
+#: faces/face_info/main/face_info.c
+segundos	segundos
+
+#: faces/face_info/main/face_info.c
+Infográfica	Infográfico

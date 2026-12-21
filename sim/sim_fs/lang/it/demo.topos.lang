@@ -1,0 +1,78 @@
+# amoledos-lang 1   es -> it
+# demo.topos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/topos/main/topos.c
+Clásico	Classico
+
+#: apps/topos/main/topos.c
+Supervivencia	Sopravvivenza
+
+#: apps/topos/main/topos.c
+Frenesí	Frenesia
+
+#: apps/topos/main/topos.c
+60 segundos	60 secondi
+
+#: apps/topos/main/topos.c
+Tres vidas	Tre vite
+
+#: apps/topos/main/topos.c
+30 segundos a fondo	30 secondi a tutta
+
+#: apps/topos/main/topos.c
+Sonido	Suono
+
+#: apps/topos/main/topos.c
+¡Ya!	Via!
+
+#: apps/topos/main/topos.c
+Nivel	Livello
+
+#: apps/topos/main/topos.c
+¡Últimos 10 segundos!	Ultimi 10 secondi!
+
+#: apps/topos/main/topos.c
+¡Tiempo!	Tempo!
+
+#: apps/topos/main/topos.c
+¡Sin vidas!	Niente vite!
+
+#: apps/topos/main/topos.c
+¡Nuevo récord!	Nuovo record!
+
+#: apps/topos/main/topos.c
+¡Se acabó!	Finita!
+
+#: apps/topos/main/topos.c
+Golpes	Colpi
+
+#: apps/topos/main/topos.c
+Mejor racha	Serie record
+
+#: apps/topos/main/topos.c
+Récord	Record
+
+#: apps/topos/main/topos.c
+Topos	Talpe
+
+#: apps/topos/main/topos.c
+Tocá los topos; los de casco, dos veces. ¡Las bombas no!	Tocca le talpe; quelle col casco, due volte. Le bombe no!
+
+#: apps/topos/main/topos.c
+Pausa	Pausa
+
+#: apps/topos/main/topos.c
+Seguir	Avanti
+
+#: apps/topos/main/topos.c
+Menú	Menu
+
+#: apps/topos/main/topos.c
+Salir	Esci
+
+#: apps/topos/main/topos.c
+Otra vez	Ancora

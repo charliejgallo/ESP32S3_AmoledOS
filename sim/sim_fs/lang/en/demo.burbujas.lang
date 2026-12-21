@@ -1,0 +1,93 @@
+# amoledos-lang 1   es -> en
+# demo.burbujas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/burbujas/main/burbujas.c
+Clásico	Classic
+
+#: apps/burbujas/main/burbujas.c
+Niveles	Levels
+
+#: apps/burbujas/main/burbujas.c
+Contrarreloj	Time attack
+
+#: apps/burbujas/main/burbujas.c
+Sin fin	Endless
+
+#: apps/burbujas/main/burbujas.c
+Despejá el tablero	Clear the board
+
+#: apps/burbujas/main/burbujas.c
+Dos minutos	Two minutes
+
+#: apps/burbujas/main/burbujas.c
+Nivel	Level
+
+#: apps/burbujas/main/burbujas.c
+Sonido	Sound
+
+#: apps/burbujas/main/burbujas.c
+¡Un color más!	One more colour!
+
+#: apps/burbujas/main/burbujas.c
+¡Tablero limpio!	Board cleared!
+
+#: apps/burbujas/main/burbujas.c
+¡Bomba!	Bomb!
+
+#: apps/burbujas/main/burbujas.c
+¡Comodín!	Rainbow!
+
+#: apps/burbujas/main/burbujas.c
+¡Últimos 10 segundos!	Last 10 seconds!
+
+#: apps/burbujas/main/burbujas.c
+¡Tiempo!	Time's up!
+
+#: apps/burbujas/main/burbujas.c
+¡Nivel superado!	Level cleared!
+
+#: apps/burbujas/main/burbujas.c
+¡Se acabó!	Game over!
+
+#: apps/burbujas/main/burbujas.c
+¡Nuevo récord!	New best!
+
+#: apps/burbujas/main/burbujas.c
+Reventadas	Burst
+
+#: apps/burbujas/main/burbujas.c
+Mejor caída	Best drop
+
+#: apps/burbujas/main/burbujas.c
+Mejor nivel	Best level
+
+#: apps/burbujas/main/burbujas.c
+Récord	Best
+
+#: apps/burbujas/main/burbujas.c
+Siguiente	Next
+
+#: apps/burbujas/main/burbujas.c
+Otra vez	Again
+
+#: apps/burbujas/main/burbujas.c
+Burbujas	Bubbles
+
+#: apps/burbujas/main/burbujas.c
+Arrastrá para apuntar y soltá para tirar. Tocá abajo para cambiar la burbuja.	Drag to aim and let go to shoot. Tap the bottom to swap the bubble.
+
+#: apps/burbujas/main/burbujas.c
+Pausa	Paused
+
+#: apps/burbujas/main/burbujas.c
+Seguir	Resume
+
+#: apps/burbujas/main/burbujas.c
+Menú	Menu
+
+#: apps/burbujas/main/burbujas.c
+Salir	Exit

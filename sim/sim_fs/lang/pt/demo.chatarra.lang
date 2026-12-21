@@ -1,0 +1,1743 @@
+# amoledos-lang 1   es -> pt
+# demo.chatarra.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/chatarra/main/ch_battle.c
+ATACAR	ATACAR
+
+#: apps/chatarra/main/ch_battle.c
+OBJETO	ITEM
+
+#: apps/chatarra/main/ch_battle.c
+CAMBIAR	TROCAR
+
+#: apps/chatarra/main/ch_battle.c
+ANALIZAR	ANALISAR
+
+#: apps/chatarra/main/ch_battle.c
+HUIR	FUGIR
+
+#: apps/chatarra/main/ch_battle.c
+TE ATACA %s!	%s TE ATACA!
+
+#: apps/chatarra/main/ch_battle.c
+%s USA %s	%s USA %s
+
+#: apps/chatarra/main/ch_battle.c
+EL RIVAL	O RIVAL
+
+#: apps/chatarra/main/ch_battle.c
+TU ROBOT	SEU ROBO
+
+#: apps/chatarra/main/ch_battle.c
+%s ESTA	%s ESTA
+
+#: apps/chatarra/main/ch_battle.c
+EN CORTOCIRCUITO Y	EM CURTO-CIRCUITO E
+
+#: apps/chatarra/main/ch_battle.c
+NO PUEDE MOVERSE.	NAO PODE SE MOVER.
+
+#: apps/chatarra/main/ch_battle.c
+PERO NO TIENE ENERGIA.	MAS NAO TEM ENERGIA.
+
+#: apps/chatarra/main/ch_battle.c
+PERO FALLA.	MAS ERRA.
+
+#: apps/chatarra/main/ch_battle.c
+CRITICO! %d DE DANO	CRITICO! %d DE DANO
+
+#: apps/chatarra/main/ch_battle.c
+MUY EFICAZ! %d DE DANO	MUITO EFICAZ! %d DANO
+
+#: apps/chatarra/main/ch_battle.c
+POCO EFICAZ. %d DE DANO	POUCO EFICAZ. %d DANO
+
+#: apps/chatarra/main/ch_battle.c
+%d DE DANO.	%d DE DANO.
+
+#: apps/chatarra/main/ch_battle.c
+SE CURA %d.	CURA %d.
+
+#: apps/chatarra/main/ch_battle.c
+Y OTRA VEZ: %d MAS.	E DE NOVO: MAIS %d.
+
+#: apps/chatarra/main/ch_battle.c
+BAJA SU DEFENSA.	CAI SUA DEFESA.
+
+#: apps/chatarra/main/ch_battle.c
+BAJA SU ATAQUE.	CAI SEU ATAQUE.
+
+#: apps/chatarra/main/ch_battle.c
+SUBE SU ATAQUE.	SOBE SEU ATAQUE.
+
+#: apps/chatarra/main/ch_battle.c
+SUBE SU DEFENSA.	SOBE SUA DEFESA.
+
+#: apps/chatarra/main/ch_battle.c
+QUEDA RECALENTADO.	SUPERAQUECE.
+
+#: apps/chatarra/main/ch_battle.c
+QUEDA EN CORTOCIRCUITO.	FICA EM CURTO-CIRCUITO.
+
+#: apps/chatarra/main/ch_battle.c
+ABSORBE %d DE VIDA.	ABSORVE %d DE VIDA.
+
+#: apps/chatarra/main/ch_battle.c
+RECARGA LA BATERIA.	RECARREGA A BATERIA.
+
+#: apps/chatarra/main/ch_battle.c
+SE REPARA %d.	REPARA %d.
+
+#: apps/chatarra/main/ch_battle.c
+%s SE APAGO!	%s DESLIGOU!
+
+#: apps/chatarra/main/ch_battle.c
+SACAN A %s!	MANDAM %s!
+
+#: apps/chatarra/main/ch_battle.c
+GANAS %d EXP.	GANHA %d EXP.
+
+#: apps/chatarra/main/ch_battle.c
+GANASTE EL COMBATE!	VENCEU O COMBATE!
+
+#: apps/chatarra/main/ch_battle.c
+SUBISTE DE NIVEL!	SUBIU DE NIVEL!
+
+#: apps/chatarra/main/ch_battle.c
+TE DEJA: %s	DEIXA: %s
+
+#: apps/chatarra/main/ch_battle.c
+GANAS %d EXP Y %d CRED.	GANHA %d EXP E %d CRED.
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_ui.c
+MOCHILA LLENA!	MOCHILA CHEIA!
+
+#: apps/chatarra/main/ch_battle.c
+ARRANCAS: %s	ARRANCOU: %s
+
+#: apps/chatarra/main/ch_battle.c
+SUBISTE AL NIVEL %d!	SUBIU AO NIVEL %d!
+
+#: apps/chatarra/main/ch_battle.c
+TU EQUIPO SE APAGO.	SUA EQUIPE DESLIGOU.
+
+#: apps/chatarra/main/ch_battle.c
+GANARON ELLOS.	ELES VENCERAM.
+
+#: apps/chatarra/main/ch_battle.c
+PIERDES %d CREDITOS.	PERDE %d CREDITOS.
+
+#: apps/chatarra/main/ch_battle.c
+TU ROBOT SE APAGO...	SEU ROBO DESLIGOU...
+
+#: apps/chatarra/main/ch_battle.c
+TE LLEVAN AL TALLER.	TE LEVAM A OFICINA.
+
+#: apps/chatarra/main/ch_battle.c
+SACA OTRO ROBOT.	MANDE OUTRO ROBO.
+
+#: apps/chatarra/main/ch_battle.c
+%s SE RECALIENTA	%s SUPERAQUECE
+
+#: apps/chatarra/main/ch_battle.c
+Y PIERDE %d DE VIDA.	E PERDE %d DE VIDA.
+
+#: apps/chatarra/main/ch_battle.c
+SALE %s!	SAI %s!
+
+#: apps/chatarra/main/ch_battle.c
+SE REPARA SOLO!	SE REPARA SOZINHO!
+
+#: apps/chatarra/main/ch_battle.c
+VUELVE A EMPEZAR.	VOLTA AO COMECO.
+
+#: apps/chatarra/main/ch_battle.c
+SE BLINDA.	SE BLINDA.
+
+#: apps/chatarra/main/ch_battle.c
+REPARA %d DE VIDA.	REPARA %d DE VIDA.
+
+#: apps/chatarra/main/ch_battle.c
+RECUPERA %d DE ENERGIA.	RECUPERA %d DE ENERGIA.
+
+#: apps/chatarra/main/ch_battle.c
+LO USARAS AL GANAR.	VAI USAR AO VENCER.
+
+#: apps/chatarra/main/ch_battle.c
+NO PASA NADA.	NADA ACONTECE.
+
+#: apps/chatarra/main/ch_battle.c
+USAS %s	VOCE USA %s
+
+#: apps/chatarra/main/ch_battle.c
+NO SE PUEDE HUIR	NAO DA PARA FUGIR
+
+#: apps/chatarra/main/ch_battle.c
+DE UN COMBATE ASI.	DE UM COMBATE ASSIM.
+
+#: apps/chatarra/main/ch_battle.c
+TE ESCAPASTE.	VOCE ESCAPOU.
+
+#: apps/chatarra/main/ch_battle.c
+NO PUDISTE ESCAPAR!	NAO CONSEGUIU FUGIR!
+
+#: apps/chatarra/main/ch_battle.c
+%s  NV %d	%s  NV %d
+
+#: apps/chatarra/main/ch_battle.c
+TIPO %s   A%d D%d V%d	TIPO %s   A%d D%d V%d
+
+#: apps/chatarra/main/ch_battle.c
+CAMBIAN DE ROBOT.	TROCAM DE ROBO.
+
+#: apps/chatarra/main/ch_battle.c
+NADIE ATACA ESTE TURNO.	NINGUEM ATACA ESTE TURNO.
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_ui.c
+N%d	N%d
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_ui.c
+VOLVER	VOLTAR
+
+#: apps/chatarra/main/ch_battle.c
+#: apps/chatarra/main/ch_link.c
+ESPERANDO...	ESPERANDO...
+
+#: apps/chatarra/main/ch_feria.c
+CINTA DE CHATARRA	ESTEIRA DE SUCATA
+
+#: apps/chatarra/main/ch_feria.c
+%d PIEZAS	%d PECAS
+
+#: apps/chatarra/main/ch_feria.c
++%d CREDITOS	+%d CREDITOS
+
+#: apps/chatarra/main/ch_feria.c
+RECORD %d	RECORDE %d
+
+#: apps/chatarra/main/ch_feria.c
+TE GANASTE UNA PIEZA!	GANHOU UMA PECA!
+
+#: apps/chatarra/main/ch_feria.c
+TE GANASTE UNA PIEZA	GANHOU UMA PECA
+
+#: apps/chatarra/main/ch_feria.c
+PERO NO TENES LUGAR	MAS NAO TEM ESPACO
+
+#: apps/chatarra/main/ch_feria.c
+TOCA PARA SALIR	TOQUE PARA SAIR
+
+#: apps/chatarra/main/ch_feria.c
+PIEZAS %d	PECAS %d
+
+#: apps/chatarra/main/ch_link.c
+LA RADIO NO ARRANCO.	O RADIO NAO LIGOU.
+
+#: apps/chatarra/main/ch_link.c
+PROBA DE NUEVO.	TENTE DE NOVO.
+
+#: apps/chatarra/main/ch_link.c
+BUSCANDO EL OTRO RELOJ...	BUSCANDO O OUTRO...
+
+#: apps/chatarra/main/ch_link.c
+BUEN COMBATE.	BOM COMBATE.
+
+#: apps/chatarra/main/ch_link.c
+#: apps/chatarra/main/ch_map.c
+TU EQUIPO QUEDO COMO NUEVO.	SUA EQUIPE FICOU COMO NOVA.
+
+#: apps/chatarra/main/ch_link.c
+CAMBIO HECHO!	TROCA FEITA!
+
+#: apps/chatarra/main/ch_link.c
+EL OTRO RELOJ TIENE	O OUTRO RELOGIO TEM
+
+#: apps/chatarra/main/ch_link.c
+OTRA VERSION DEL JUEGO.	OUTRA VERSAO DO JOGO.
+
+#: apps/chatarra/main/ch_link.c
+CONECTADO CON	CONECTADO COM
+
+#: apps/chatarra/main/ch_link.c
+LOS DOS COMBATES	OS DOIS COMBATES
+
+#: apps/chatarra/main/ch_link.c
+SE DESINCRONIZARON.	SE DESSINCRONIZARAM.
+
+#: apps/chatarra/main/ch_link.c
+SE CORTO LA PELEA.	A LUTA CAIU.
+
+#: apps/chatarra/main/ch_link.c
+TE OFRECEN UN ROBOT:	OFERECEM UM ROBO:
+
+#: apps/chatarra/main/ch_link.c
+ELEGI QUE DAS A CAMBIO.	ESCOLHA O QUE VAI DAR.
+
+#: apps/chatarra/main/ch_link.c
+TE OFRECEN UNA PIEZA:	OFERECEM UMA PECA:
+
+#: apps/chatarra/main/ch_link.c
+COLGARON DEL OTRO LADO.	DESLIGARAM DO OUTRO LADO.
+
+#: apps/chatarra/main/ch_link.c
+SE CORTO LA LLAMADA.	A LIGACAO CAIU.
+
+#: apps/chatarra/main/ch_link.c
+EL OTRO RELOJ NO CONTESTA.	O OUTRO NAO RESPONDE.
+
+#: apps/chatarra/main/ch_link.c
+SE FUE DE CHATARRA.	SAIU DO CHATARRA.
+
+#: apps/chatarra/main/ch_link.c
+NO CONTESTAN.	NAO ATENDEM.
+
+#: apps/chatarra/main/ch_link.c
+SE CORTO LA ESPERA.	A ESPERA ACABOU.
+
+#: apps/chatarra/main/ch_link.c
+LLAMANDO...	CHAMANDO...
+
+#: apps/chatarra/main/ch_link.c
+NO TENES OTRO RELOJ	NAO HA OUTRO RELOGIO
+
+#: apps/chatarra/main/ch_link.c
+EMPAREJADO. CHOCA LOS DOS	PAREADO. ENCOSTE OS DOIS
+
+#: apps/chatarra/main/ch_link.c
+EN LA APP ENLACE.	NO APP LINK.
+
+#: apps/chatarra/main/ch_link.c
+NO ESTA EN CHATARRA.	NAO ESTA NO CHATARRA.
+
+#: apps/chatarra/main/ch_link.c
+QUE ABRAN CHATARRA Y	QUE ABRAM O CHATARRA E
+
+#: apps/chatarra/main/ch_link.c
+ENTREN A UNA CABINA.	ENTREM NUMA CABINE.
+
+#: apps/chatarra/main/ch_link.c
+CABINA	CABINE
+
+#: apps/chatarra/main/ch_link.c
+SIN PAREJA	SEM PAR
+
+#: apps/chatarra/main/ch_link.c
+SALIR	SAIR
+
+#: apps/chatarra/main/ch_link.c
+COMBATIR	COMBATER
+
+#: apps/chatarra/main/ch_link.c
+ROBOT	ROBO
+
+#: apps/chatarra/main/ch_link.c
+PIEZA	PECA
+
+#: apps/chatarra/main/ch_link.c
+COLGAR	DESLIGAR
+
+#: apps/chatarra/main/ch_link.c
+%d-%d DE %d	%d-%d DE %d
+
+#: apps/chatarra/main/ch_link.c
+RETIRAR	RETIRAR
+
+#: apps/chatarra/main/ch_link.c
+DESAFIO MANDADO.	DESAFIO ENVIADO.
+
+#: apps/chatarra/main/ch_link.c
+ESPERANDO AL OTRO RELOJ.	ESPERANDO O OUTRO.
+
+#: apps/chatarra/main/ch_link.c
+QUE ROBOT OFRECES?	QUE ROBO VOCE OFERECE?
+
+#: apps/chatarra/main/ch_link.c
+QUE PIEZA OFRECES?	QUE PECA VOCE OFERECE?
+
+#: apps/chatarra/main/ch_link.c
+OFERTA MANDADA.	OFERTA ENVIADA.
+
+#: apps/chatarra/main/ch_link.c
+RETIRADO.	RETIRADO.
+
+#: apps/chatarra/main/ch_map.c
+%s\nENCONTRASTE %s!	%s\nVOCE ACHOU %s!
+
+#: apps/chatarra/main/ch_map.c
+ENCONTRASTE %s!	ACHOU %s!
+
+#: apps/chatarra/main/ch_map.c
+TU ROBOT QUEDO COMO NUEVO.	SEU ROBO FICOU COMO NOVO.
+
+#: apps/chatarra/main/ch_parts.c
+IMPACTO	IMPACTO
+
+#: apps/chatarra/main/ch_parts.c
+PLASMA	PLASMA
+
+#: apps/chatarra/main/ch_parts.c
+FUEGO	FOGO
+
+#: apps/chatarra/main/ch_parts.c
+CRIO	CRIO
+
+#: apps/chatarra/main/ch_parts.c
+VOLT	VOLT
+
+#: apps/chatarra/main/ch_parts.c
+ACIDO	ACIDO
+
+#: apps/chatarra/main/ch_parts.c
+Golpe	Golpe
+
+#: apps/chatarra/main/ch_parts.c
+Martillazo	Marretada
+
+#: apps/chatarra/main/ch_parts.c
+Embestida	Investida
+
+#: apps/chatarra/main/ch_parts.c
+Doble Puno	Soco Duplo
+
+#: apps/chatarra/main/ch_parts.c
+Aplastar	Esmagar
+
+#: apps/chatarra/main/ch_parts.c
+Barrido	Varrida
+
+#: apps/chatarra/main/ch_parts.c
+Pisoton	Pisao
+
+#: apps/chatarra/main/ch_parts.c
+Cabezazo	Cabecada
+
+#: apps/chatarra/main/ch_parts.c
+Rayo Plasma	Raio Plasma
+
+#: apps/chatarra/main/ch_parts.c
+Lanza Ionica	Lanca Ionica
+
+#: apps/chatarra/main/ch_parts.c
+Pulso	Pulso
+
+#: apps/chatarra/main/ch_parts.c
+Sobrecarga	Sobrecarga
+
+#: apps/chatarra/main/ch_parts.c
+Haz Guia	Feixe Guia
+
+#: apps/chatarra/main/ch_parts.c
+Absorber Carga	Absorver Carga
+
+#: apps/chatarra/main/ch_parts.c
+Lanzallamas	Lanca-chamas
+
+#: apps/chatarra/main/ch_parts.c
+Chispa Termica	Faisca Termica
+
+#: apps/chatarra/main/ch_parts.c
+Fundicion	Fundicao
+
+#: apps/chatarra/main/ch_parts.c
+Soplete	Macarico
+
+#: apps/chatarra/main/ch_parts.c
+Horno	Forno
+
+#: apps/chatarra/main/ch_parts.c
+Escarcha	Geada
+
+#: apps/chatarra/main/ch_parts.c
+Nitrogeno	Nitrogenio
+
+#: apps/chatarra/main/ch_parts.c
+Congelador	Congelador
+
+#: apps/chatarra/main/ch_parts.c
+Viento Polar	Vento Polar
+
+#: apps/chatarra/main/ch_parts.c
+Rocio Helado	Nevoa Gelada
+
+#: apps/chatarra/main/ch_parts.c
+Descarga	Descarga
+
+#: apps/chatarra/main/ch_parts.c
+Chispazo	Faiscada
+
+#: apps/chatarra/main/ch_parts.c
+Tormenta	Tormenta
+
+#: apps/chatarra/main/ch_parts.c
+Electroiman	Eletroima
+
+#: apps/chatarra/main/ch_parts.c
+Cortocircuito	Curto-circuito
+
+#: apps/chatarra/main/ch_parts.c
+Salpicon	Respingo
+
+#: apps/chatarra/main/ch_parts.c
+Corrosion	Corrosao
+
+#: apps/chatarra/main/ch_parts.c
+Bidon Acido	Barril Acido
+
+#: apps/chatarra/main/ch_parts.c
+Oxido	Oxido
+
+#: apps/chatarra/main/ch_parts.c
+Parasito	Parasita
+
+#: apps/chatarra/main/ch_parts.c
+Vapor Toxico	Vapor Toxico
+
+#: apps/chatarra/main/ch_parts.c
+Diagnostico	Diagnostico
+
+#: apps/chatarra/main/ch_parts.c
+Blindaje	Blindagem
+
+#: apps/chatarra/main/ch_parts.c
+Recarga	Recarga
+
+#: apps/chatarra/main/ch_parts.c
+Autoreparar	Autorreparo
+
+#: apps/chatarra/main/ch_parts.c
+Mira Laser	Mira Laser
+
+#: apps/chatarra/main/ch_parts.c
+Placa Extra	Placa Extra
+
+#: apps/chatarra/main/ch_parts.c
+Refrigerar	Resfriar
+
+#: apps/chatarra/main/ch_parts.c
+Turbo	Turbo
+
+#: apps/chatarra/main/ch_parts.c
+Purga	Purga
+
+#: apps/chatarra/main/ch_parts.c
+Aceite	Oleo
+
+#: apps/chatarra/main/ch_parts.c
+Repara 40 de vida.	Repara 40 de vida.
+
+#: apps/chatarra/main/ch_parts.c
+Aceite Puro	Oleo Puro
+
+#: apps/chatarra/main/ch_parts.c
+Repara 120 de vida.	Repara 120 de vida.
+
+#: apps/chatarra/main/ch_parts.c
+Bateria	Bateria
+
+#: apps/chatarra/main/ch_parts.c
+Devuelve 30 de energia.	Devolve 30 de energia.
+
+#: apps/chatarra/main/ch_parts.c
+Bateria Densa	Bateria Densa
+
+#: apps/chatarra/main/ch_parts.c
+Devuelve toda la energia.	Devolve toda a energia.
+
+#: apps/chatarra/main/ch_parts.c
+Soldador	Soldador
+
+#: apps/chatarra/main/ch_parts.c
+Revive con media vida.	Revive com meia vida.
+
+#: apps/chatarra/main/ch_parts.c
+Chip de Datos	Chip de Dados
+
+#: apps/chatarra/main/ch_parts.c
+Suma 300 de experiencia.	Soma 300 de experiencia.
+
+#: apps/chatarra/main/ch_parts.c
+Iman de Rescate	Ima de Resgate
+
+#: apps/chatarra/main/ch_parts.c
+Mas chance de arrancar una pieza.	Mais chance de arrancar uma peca.
+
+#: apps/chatarra/main/ch_parts.c
+Llave Oxidada	Chave Oxidada
+
+#: apps/chatarra/main/ch_parts.c
+Abre una puerta trabada.	Abre uma porta emperrada.
+
+#: apps/chatarra/main/ch_parts.c
+Pase de Sector	Passe de Setor
+
+#: apps/chatarra/main/ch_parts.c
+Permite cruzar un control.	Permite cruzar um controle.
+
+#: apps/chatarra/main/ch_parts.c
+Caja de Tornillos	Caixa de Parafusos
+
+#: apps/chatarra/main/ch_parts.c
+Alguien la esta buscando.	Alguem esta procurando.
+
+#: apps/chatarra/main/ch_parts.c
+Ancla Oxidada	Ancora Oxidada
+
+#: apps/chatarra/main/ch_parts.c
+Pesa como para hundir un barco.	Pesa para afundar um barco.
+
+#: apps/chatarra/main/ch_parts.c
+Fusible Grueso	Fusivel Grosso
+
+#: apps/chatarra/main/ch_parts.c
+Aguanta lo que le tires.	Aguenta o que jogar nele.
+
+#: apps/chatarra/main/ch_parts.c
+Molde de Acero	Molde de Aco
+
+#: apps/chatarra/main/ch_parts.c
+Sigue caliente.	Ainda quente.
+
+#: apps/chatarra/main/ch_parts.c
+Termo	Termica
+
+#: apps/chatarra/main/ch_parts.c
+Todavia tiene agua caliente.	Ainda tem agua quente.
+
+#: apps/chatarra/main/ch_parts.c
+Clave Maestra	Chave Mestra
+
+#: apps/chatarra/main/ch_parts.c
+Abre lo que no deberia.	Abre o que nao deveria.
+
+#: apps/chatarra/main/ch_parts.c
+Engranaje Grande	Engrenagem Grande
+
+#: apps/chatarra/main/ch_parts.c
+De una maquina que ya no existe.	De uma maquina que nao existe.
+
+#: apps/chatarra/main/ch_parts.c
+Repelente	Repelente
+
+#: apps/chatarra/main/ch_parts.c
+200 pasos sin encuentros.	200 passos sem encontros.
+
+#: apps/chatarra/main/ch_parts.c
+Orugas	Esteira
+
+#: apps/chatarra/main/ch_parts.c
+Caminas al doble. Para siempre.	Anda o dobro. Para sempre.
+
+#: apps/chatarra/main/ch_parts.c
+Bolsa Grande	Bolsa Grande
+
+#: apps/chatarra/main/ch_parts.c
++2 lugares en la mochila.	+2 espacos na mochila.
+
+#: apps/chatarra/main/ch_parts.c
+Ojo Simple	Olho Comum
+
+#: apps/chatarra/main/ch_parts.c
+Visor	Visor
+
+#: apps/chatarra/main/ch_parts.c
+Casco	Elmo
+
+#: apps/chatarra/main/ch_parts.c
+Cupula	Cupula
+
+#: apps/chatarra/main/ch_parts.c
+Antena	Antena
+
+#: apps/chatarra/main/ch_parts.c
+Radar	Radar
+
+#: apps/chatarra/main/ch_parts.c
+Ciclope	Ciclope
+
+#: apps/chatarra/main/ch_parts.c
+Faro	Farol
+
+#: apps/chatarra/main/ch_parts.c
+Craneo	Cranio
+
+#: apps/chatarra/main/ch_parts.c
+Tri-Ojo	Tri-Olho
+
+#: apps/chatarra/main/ch_parts.c
+Yelmo	Grande Elmo
+
+#: apps/chatarra/main/ch_parts.c
+Sensor	Sensor
+
+#: apps/chatarra/main/ch_parts.c
+Farola	Lampiao
+
+#: apps/chatarra/main/ch_parts.c
+Mascara	Mascara
+
+#: apps/chatarra/main/ch_parts.c
+Torreta	Torreta
+
+#: apps/chatarra/main/ch_parts.c
+Nucleo	Nucleo
+
+#: apps/chatarra/main/ch_parts.c
+Caja	Caixa
+
+#: apps/chatarra/main/ch_parts.c
+Barril	Barril
+
+#: apps/chatarra/main/ch_parts.c
+Coraza	Couraca
+
+#: apps/chatarra/main/ch_parts.c
+Reactor	Reator
+
+#: apps/chatarra/main/ch_parts.c
+Panel	Painel
+
+#: apps/chatarra/main/ch_parts.c
+Blindado	Blindado
+
+#: apps/chatarra/main/ch_parts.c
+Cofre	Cofre
+
+#: apps/chatarra/main/ch_parts.c
+Nucleo V	Nucleo V
+
+#: apps/chatarra/main/ch_parts.c
+Chasis	Chassi
+
+#: apps/chatarra/main/ch_parts.c
+Fragua	Forja
+
+#: apps/chatarra/main/ch_parts.c
+Celda	Celula
+
+#: apps/chatarra/main/ch_parts.c
+Boveda	Abobada
+
+#: apps/chatarra/main/ch_parts.c
+Turbina	Turbina
+
+#: apps/chatarra/main/ch_parts.c
+Placa Madre	Placa-mae
+
+#: apps/chatarra/main/ch_parts.c
+Motor	Motor
+
+#: apps/chatarra/main/ch_parts.c
+Prisma	Prisma
+
+#: apps/chatarra/main/ch_parts.c
+Garras	Garras
+
+#: apps/chatarra/main/ch_parts.c
+Pinzas	Pincas
+
+#: apps/chatarra/main/ch_parts.c
+Martillos	Martelos
+
+#: apps/chatarra/main/ch_parts.c
+Canones	Canhoes
+
+#: apps/chatarra/main/ch_parts.c
+Muelles	Bobinas
+
+#: apps/chatarra/main/ch_parts.c
+Tenazas	Tenazes
+
+#: apps/chatarra/main/ch_parts.c
+Sierras	Serras
+
+#: apps/chatarra/main/ch_parts.c
+Puas	Espinhos
+
+#: apps/chatarra/main/ch_parts.c
+Guantes	Luvas
+
+#: apps/chatarra/main/ch_parts.c
+Taladros	Brocas
+
+#: apps/chatarra/main/ch_parts.c
+Latigos	Chicotes
+
+#: apps/chatarra/main/ch_parts.c
+Escudos	Escudos
+
+#: apps/chatarra/main/ch_parts.c
+Lanzas	Lancas
+
+#: apps/chatarra/main/ch_parts.c
+Imanes	Imas
+
+#: apps/chatarra/main/ch_parts.c
+Sopletes	Macaricos
+
+#: apps/chatarra/main/ch_parts.c
+Rotores	Rotores
+
+#: apps/chatarra/main/ch_parts.c
+Patas	Patas
+
+#: apps/chatarra/main/ch_parts.c
+Zancos	Andas
+
+#: apps/chatarra/main/ch_parts.c
+Rueda	Roda
+
+#: apps/chatarra/main/ch_parts.c
+Triciclo	Triciclo
+
+#: apps/chatarra/main/ch_parts.c
+Flotador	Flutuador
+
+#: apps/chatarra/main/ch_parts.c
+Aracnidas	Aracnideas
+
+#: apps/chatarra/main/ch_parts.c
+Resortes	Molas
+
+#: apps/chatarra/main/ch_parts.c
+Botas	Botas
+
+#: apps/chatarra/main/ch_parts.c
+Cadenas	Correntes
+
+#: apps/chatarra/main/ch_parts.c
+Monociclo	Monociclo
+
+#: apps/chatarra/main/ch_parts.c
+Cuadrupedas	Quadrupedes
+
+#: apps/chatarra/main/ch_parts.c
+Cohetes	Foguetes
+
+#: apps/chatarra/main/ch_parts.c
+Garras Sup.	Garras Fix.
+
+#: apps/chatarra/main/ch_parts.c
+Pistones	Pistoes
+
+#: apps/chatarra/main/ch_parts.c
+Deslizador	Deslizador
+
+#: apps/chatarra/main/ch_parts.c
+JUEGO PURO	JOGO PURO
+
+#: apps/chatarra/main/ch_parts.c
+TRIO	TRIO
+
+#: apps/chatarra/main/ch_parts.c
+DUO	DUO
+
+#: apps/chatarra/main/ch_ui.c
+%dC	%dC
+
+#: apps/chatarra/main/ch_ui.c
+VID	VID
+
+#: apps/chatarra/main/ch_ui.c
+ENE	ENE
+
+#: apps/chatarra/main/ch_ui.c
+EXP	EXP
+
+#: apps/chatarra/main/ch_ui.c
+%s  N%d	%s  N%d
+
+#: apps/chatarra/main/ch_ui.c
+LO TUYO	O SEU
+
+#: apps/chatarra/main/ch_ui.c
+EL JUEGO	O JOGO
+
+#: apps/chatarra/main/ch_ui.c
+#: apps/chatarra/main/ch_zonas.c
+TALLER	OFICINA
+
+#: apps/chatarra/main/ch_ui.c
+OBJETOS	ITENS
+
+#: apps/chatarra/main/ch_ui.c
+EQUIPO	EQUIPE
+
+#: apps/chatarra/main/ch_ui.c
+REGISTRO	REGISTRO
+
+#: apps/chatarra/main/ch_ui.c
+MAPA	MAPA
+
+#: apps/chatarra/main/ch_ui.c
+DIARIO	DIARIO
+
+#: apps/chatarra/main/ch_ui.c
+AYUDA	AJUDA
+
+#: apps/chatarra/main/ch_ui.c
+SONIDO	SOM
+
+#: apps/chatarra/main/ch_ui.c
+DIFICULTAD	DIFICULDADE
+
+#: apps/chatarra/main/ch_ui.c
+GUARDAR	SALVAR
+
+#: apps/chatarra/main/ch_ui.c
+CERRAR	FECHAR
+
+#: apps/chatarra/main/ch_ui.c
+NORMAL	NORMAL
+
+#: apps/chatarra/main/ch_ui.c
+FACIL	FACIL
+
+#: apps/chatarra/main/ch_ui.c
+DURO	DIFICIL
+
+#: apps/chatarra/main/ch_ui.c
+MUDO	MUDO
+
+#: apps/chatarra/main/ch_ui.c
+EFECTOS	EFEITOS
+
+#: apps/chatarra/main/ch_ui.c
+TODO	TUDO
+
+#: apps/chatarra/main/ch_ui.c
+MENU	MENU
+
+#: apps/chatarra/main/ch_ui.c
+DESLIZA PARA VOLVER	DESLIZE PARA VOLTAR
+
+#: apps/chatarra/main/ch_ui.c
+CAB	CAB
+
+#: apps/chatarra/main/ch_ui.c
+TOR	TOR
+
+#: apps/chatarra/main/ch_ui.c
+BRA	BRA
+
+#: apps/chatarra/main/ch_ui.c
+PIE	PER
+
+#: apps/chatarra/main/ch_ui.c
+%s  %s +%d%%	%s  %s +%d%%
+
+#: apps/chatarra/main/ch_ui.c
+TIPO %s	TIPO %s
+
+#: apps/chatarra/main/ch_ui.c
+GANA COMBATES	VENCA COMBATES
+
+#: apps/chatarra/main/ch_ui.c
+PARA PIEZAS	PARA PECAS
+
+#: apps/chatarra/main/ch_ui.c
+TOCA 2 VECES	TOQUE 2 VEZES
+
+#: apps/chatarra/main/ch_ui.c
+NO TENES OTRA DE ESTE TIPO	NAO TEM OUTRA DESTE TIPO
+
+#: apps/chatarra/main/ch_ui.c
+TOCA 2X	TOQUE 2X
+
+#: apps/chatarra/main/ch_ui.c
+JUEGO %d>%d	JOGO %d>%d
+
+#: apps/chatarra/main/ch_ui.c
+PV%d E%d	PV%d E%d
+
+#: apps/chatarra/main/ch_ui.c
+PUESTA	MONTADA
+
+#: apps/chatarra/main/ch_ui.c
+TOCA UNO PARA USARLO	TOQUE UM PARA USAR
+
+#: apps/chatarra/main/ch_ui.c
+NO TENES NADA.	NAO TEM NADA.
+
+#: apps/chatarra/main/ch_ui.c
+NADA SE TE ACERCA	NADA SE APROXIMA
+
+#: apps/chatarra/main/ch_ui.c
+AHORA CAMINAS AL DOBLE	AGORA ANDA O DOBRO
+
+#: apps/chatarra/main/ch_ui.c
+MOCHILA: %d LUGARES	MOCHILA: %d ESPACOS
+
+#: apps/chatarra/main/ch_ui.c
++%d DE VIDA	+%d DE VIDA
+
+#: apps/chatarra/main/ch_ui.c
++%d DE ENERGIA	+%d DE ENERGIA
+
+#: apps/chatarra/main/ch_ui.c
+NIVEL %d	NIVEL %d
+
+#: apps/chatarra/main/ch_ui.c
+NIVEL %d   TIPO %s	NIVEL %d   TIPO %s
+
+#: apps/chatarra/main/ch_ui.c
+VACIO	VAZIO
+
+#: apps/chatarra/main/ch_ui.c
+SALE	SAI
+
+#: apps/chatarra/main/ch_ui.c
+ROTO	KO
+
+#: apps/chatarra/main/ch_ui.c
+NUMEROS	NUMEROS
+
+#: apps/chatarra/main/ch_ui.c
+GOLPES	GOLPES
+
+#: apps/chatarra/main/ch_ui.c
+VIDA	VIDA
+
+#: apps/chatarra/main/ch_ui.c
+ENER	ENER
+
+#: apps/chatarra/main/ch_ui.c
+ATAQ	ATAQ
+
+#: apps/chatarra/main/ch_ui.c
+DEFE	DEFE
+
+#: apps/chatarra/main/ch_ui.c
+VELO	VELO
+
+#: apps/chatarra/main/ch_ui.c
+%d/%dE	%d/%dE
+
+#: apps/chatarra/main/ch_ui.c
+ARMAR OTRO	MONTAR OUTRO
+
+#: apps/chatarra/main/ch_ui.c
+QUE SALGA ESTE	QUE SAIA ESTE
+
+#: apps/chatarra/main/ch_ui.c
+DESARMAR	DESMONTAR
+
+#: apps/chatarra/main/ch_ui.c
+ROBOT ARMADO!	ROBO MONTADO!
+
+#: apps/chatarra/main/ch_ui.c
+FALTAN PIEZAS SUELTAS	FALTAM PECAS SOLTAS
+
+#: apps/chatarra/main/ch_ui.c
+ESTA ROTO: AL TALLER	QUEBRADO: VA A OFICINA
+
+#: apps/chatarra/main/ch_ui.c
+CAMBIASTE DE ROBOT	TROCOU DE ROBO
+
+#: apps/chatarra/main/ch_ui.c
+PIEZAS A LA MOCHILA	PECAS PARA A MOCHILA
+
+#: apps/chatarra/main/ch_ui.c
+TIENDA	LOJA
+
+#: apps/chatarra/main/ch_ui.c
+TENES %d CREDITOS	TEM %d CREDITOS
+
+#: apps/chatarra/main/ch_ui.c
+%dC x%d	%dC x%d
+
+#: apps/chatarra/main/ch_ui.c
+NO TE ALCANZA	NAO TEM O BASTANTE
+
+#: apps/chatarra/main/ch_ui.c
+COMPRADO	COMPRADO
+
+#: apps/chatarra/main/ch_ui.c
+SIN DATOS	SEM DADOS
+
+#: apps/chatarra/main/ch_ui.c
+PV%d A%d D%d V%d E%d	PV%d A%d D%d V%d E%d
+
+#: apps/chatarra/main/ch_ui.c
+CAMPEON	CAMPEAO
+
+#: apps/chatarra/main/ch_ui.c
+COMBATES %d	COMBATES %d
+
+#: apps/chatarra/main/ch_ui.c
+PIEZAS %d/%d	PECAS %d/%d
+
+#: apps/chatarra/main/ch_ui.c
+PASOS %d	PASSOS %d
+
+#: apps/chatarra/main/ch_ui.c
+NI UNA PIEZA TE LA REGALARON	NENHUMA PECA FOI DE PRESENTE
+
+#: apps/chatarra/main/ch_ui.c
+TU ROBOT SON CUATRO PIEZAS:\nCABEZA, TORSO, BRAZOS Y\nPIERNAS.\n\nCADA UNA APORTA VIDA,\nATAQUE, DEFENSA, VELOCIDAD\nY ENERGIA, Y TRAE SUS\nPROPIOS ATAQUES.\n\nEL TORSO ADEMAS DECIDE EL\nTIPO DE TU ROBOT.	SEU ROBO SAO QUATRO PECAS:\nCABECA, TORSO, BRACOS E\nPERNAS.\n\nCADA UMA DA VIDA, ATAQUE,\nDEFESA, VELOCIDADE E\nENERGIA, E TRAZ SEUS\nPROPRIOS ATAQUES.\n\nO TORSO TAMBEM DEFINE O\nTIPO DO SEU ROBO.
+
+#: apps/chatarra/main/ch_ui.c
+AL GANAR UN COMBATE PODES\nARRANCARLE UNA PIEZA AL\nRIVAL.\n\nVA A LA MOCHILA Y SE MONTA\nEN EL MENU, EN TALLER.\n\nLA QUE TENIAS PUESTA VUELVE\nA LA MOCHILA: NUNCA SE\nPIERDE NADA.	AO VENCER UM COMBATE VOCE\nPODE ARRANCAR UMA PECA DO\nRIVAL.\n\nELA VAI PARA A MOCHILA E SE\nMONTA NO MENU, EM OFICINA.\n\nA QUE ESTAVA MONTADA VOLTA\nPARA A MOCHILA: NUNCA SE\nPERDE NADA.
+
+#: apps/chatarra/main/ch_ui.c
+HAY SEIS TIPOS Y SE GANAN\nENTRE ELLOS:\n\nIMPACTO > CRIO Y ACIDO\nPLASMA  > IMPACTO Y VOLT\nFUEGO   > CRIO Y ACIDO\nCRIO    > PLASMA Y VOLT\nVOLT    > FUEGO E IMPACTO\nACIDO   > VOLT Y PLASMA\n\nPEGAR CON TU PROPIO TIPO\nHACE MAS DANO.	HA SEIS TIPOS E UNS VENCEM\nOS OUTROS:\n\nIMPACTO > CRIO E ACIDO\nPLASMA  > IMPACTO E VOLT\nFOGO    > CRIO E ACIDO\nCRIO    > PLASMA E VOLT\nVOLT    > FOGO E IMPACTO\nACIDO   > VOLT E PLASMA\n\nBATER COM SEU PROPRIO TIPO\nCAUSA MAIS DANO.
+
+#: apps/chatarra/main/ch_ui.c
+CADA ZONA TIENE UN DUNGEON\nY UN SUBJEFE AL FONDO.\n\nVENCERLO TE DA UN PASE DE\nSECTOR, Y ESE PASE ABRE EL\nCONTROL DE LA ZONA QUE\nSIGUE.\n\nTOCA DONDE QUERES CAMINAR.\nEL BOTON DE LA PLACA, O\nTOCAR TU ROBOT, ABRE ESTE\nMENU.	CADA ZONA TEM UM DUNGEON\nCOM UM SUBCHEFE NO FUNDO.\n\nVENCE-LO TE DA UM PASSE\nDE SETOR, E ESSE PASSE\nABRE O CONTROLE DA ZONA\nSEGUINTE.\n\nTOQUE ONDE QUER ANDAR.\nO BOTAO DA PLACA, OU\nTOCAR SEU ROBO, ABRE ESTE\nMENU.
+
+#: apps/chatarra/main/ch_ui.c
+CHATARRERO	SUCATEIRO
+
+#: apps/chatarra/main/ch_ui.c
+NO TENES PIEZAS SUELTAS	NAO TEM PECAS SOLTAS
+
+#: apps/chatarra/main/ch_ui.c
++%dC	+%dC
+
+#: apps/chatarra/main/ch_ui.c
+LO QUE TE PIDIERON	O QUE TE PEDIRAM
+
+#: apps/chatarra/main/ch_ui.c
+NADIE TE PIDIO NADA	NINGUEM TE PEDIU NADA
+
+#: apps/chatarra/main/ch_ui.c
+ENTREGADO	ENTREGUE
+
+#: apps/chatarra/main/ch_ui.c
+LO TENES: VOLVE	JA TEM: VOLTE
+
+#: apps/chatarra/main/ch_ui.c
+TRAE: %s	TRAGA: %s
+
+#: apps/chatarra/main/ch_ui.c
+PENDIENTE	PENDENTE
+
+#: apps/chatarra/main/ch_ui.c
+TOCA PARA SEGUIR	TOQUE PARA SEGUIR
+
+#: apps/chatarra/main/ch_ui.c
+TODAVIA NO ESTUVISTE AHI	AINDA NAO ESTEVE LA
+
+#: apps/chatarra/main/ch_ui.c
+YA ESTAS AHI	JA ESTA LA
+
+#: apps/chatarra/main/ch_ui.c
+VIAJANDO...	VIAJANDO...
+
+#: apps/chatarra/main/ch_ui.c
+TOCA PARA VIAJAR	TOQUE PARA VIAJAR
+
+#: apps/chatarra/main/ch_ui.c
+SIN EXPLORAR	INEXPLORADO
+
+#: apps/chatarra/main/ch_ui.c
+ESTAS AQUI	ESTA AQUI
+
+#: apps/chatarra/main/ch_ui.c
+VENCIDA - VIAJAR	VENCIDA - VIAJAR
+
+#: apps/chatarra/main/ch_ui.c
+VIAJAR	VIAJAR
+
+#: apps/chatarra/main/ch_ui.c
+RPG DE ROBOTS	RPG DE ROBOS
+
+#: apps/chatarra/main/ch_ui.c
+EMPEZAR	COMECAR
+
+#: apps/chatarra/main/ch_ui.c
+TOCA DONDE QUERES CAMINAR	TOQUE ONDE QUER ANDAR
+
+#: apps/chatarra/main/ch_ui.c
+EL BOTON DE LA PLACA: MENU	O BOTAO DA PLACA: MENU
+
+#: apps/chatarra/main/ch_ui.c
+O TOCA TU PROPIO ROBOT	OU TOQUE SEU PROPRIO ROBO
+
+#: apps/chatarra/main/ch_ui.c
+PARTIDA GUARDADA	JOGO SALVO
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: BUEN DIA,\nDORMILON.\nTE ARME UN ROBOT CON LO\nQUE HABIA EN EL GALPON.\nNO ES GRAN COSA, PERO\nCAMINA Y PEGA.\nANDA AL TALLER Y TE\nEXPLICO COMO SE CAMBIAN\nLAS PIEZAS.	VOVO PORCA: BOM DIA,\nDORMINHOCO.\nMONTEI UM ROBO COM O QUE\nTINHA NO GALPAO.\nNAO E GRANDE COISA, MAS\nANDA E BATE.\nVA A OFICINA QUE EU TE\nEXPLICO COMO SE TROCAM\nAS PECAS.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA FOTO VIEJA: TU\nABUELA JOVEN, AL LADO\nDE UN ROBOT ENORME.\nABAJO DICE:\nCAMPEONA, ANO 12.	UMA FOTO VELHA: SUA\nAVO JOVEM, AO LADO\nDE UM ROBO ENORME.\nEMBAIXO DIZ:\nCAMPEA, ANO 12.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA ESTANTERIA DE\nREPUESTOS.\nTODO ETIQUETADO A MANO.	UMA ESTANTE DE\nPECAS.\nTUDO ETIQUETADO A MAO.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA PLANTA EN UN RINCON.\nSOBREVIVE AL ACEITE.	UMA PLANTA NUM CANTO.\nSOBREVIVE AO OLEO.
+
+#: apps/chatarra/main/ch_zonas.c
+UN PLANO DE UN ROBOT,\nCLAVADO A LA PARED.\nTIENE CORRECCIONES DE\nTRES LETRAS DISTINTAS.	UM PROJETO DE ROBO,\nPREGADO NA PAREDE.\nTEM CORRECOES EM\nTRES LETRAS DIFERENTES.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA VASIJA CON RETAZOS\nDE CHAPA.	UM POTE COM RETALHOS\nDE CHAPA.
+
+#: apps/chatarra/main/ch_zonas.c
+VECINO: SE ME CAYERON\nLOS TORNILLOS EN EL\nDEPOSITO DEL DESGUACE.\nESTA AL NORTE, PASANDO\nEL SENDERO.\nSI ME LOS TRAES TE DOY\nALGO QUE TE VA A SERVIR.	VIZINHO: DEIXEI CAIR\nOS PARAFUSOS NO\nDEPOSITO DO FERRO-VELHO.\nFICA AO NORTE, DEPOIS\nDA TRILHA.\nSE ME TROUXER, TE DOU\nALGO QUE VAI SERVIR.
+
+#: apps/chatarra/main/ch_zonas.c
+VECINO: MIS TORNILLOS!\nTOMA, ESTE SOLDADOR ERA\nDE MI PADRE.	VIZINHO: MEUS PARAFUSOS!\nTOME, ESTE SOLDADOR ERA\nDO MEU PAI.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO DE PLAZA.\nMIRA AL ESTANQUE.	UM BANCO DE PRACA.\nOLHA PARA O LAGO.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA MACETA DE LA VEREDA.\nALGUIEN LE PUSO UN\nCARTELITO: NO PISAR.	UM VASO DA CALCADA.\nALGUEM POS UMA\nPLAQUINHA: NAO PISE.
+
+#: apps/chatarra/main/ch_zonas.c
+UN GATO NEGRO.\nTE MIRA, BOSTEZA, Y\nSIGUE EN LO SUYO.	UM GATO PRETO.\nTE OLHA, BOCEJA, E\nVOLTA AO QUE FAZIA.
+
+#: apps/chatarra/main/ch_zonas.c
+MECANICO: EL TALLER ES\nDE LA ABUELA TUERCA.\nSI TE ROMPEN EL ROBOT,\nTE LO DEJA COMO NUEVO\nY NO TE COBRA.	MECANICO: A OFICINA E\nDA VOVO PORCA.\nSE QUEBRAREM SEU ROBO,\nELA DEIXA COMO NOVO\nE NAO COBRA.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO GASTADO.\nACA ESPERAN LOS QUE\nDEJAN EL ROBOT EN EL\nTALLER.	UM BANCO GASTO.\nAQUI ESPERAM OS QUE\nDEIXAM O ROBO NA\nOFICINA.
+
+#: apps/chatarra/main/ch_zonas.c
+UN PAJARO PICOTEA\nTORNILLOS DEL PISO.\nNO PARECE UNA BUENA\nDIETA.	UM PASSARO BICA\nPARAFUSOS DO CHAO.\nNAO PARECE UMA BOA\nDIETA.
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA TUERCA\nPOBLACION: 34 PERSONAS\nY UNOS CUANTOS ROBOTS.	VILA PORCA\nPOPULACAO: 34 PESSOAS\nE ALGUNS ROBOS.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: MI HERMANA DICE\nQUE EN EL DESGUACE HAY\nPIEZAS BUENISIMAS.\nYO NO ENTRARIA. HAY\nROBOTS SUELTOS.	MENINO: MINHA IRMA DIZ\nQUE NO FERRO-VELHO HA\nPECAS OTIMAS.\nEU NAO ENTRARIA. TEM\nROBOS SOLTOS.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO FRENTE A LA\nFUENTE.\nABAJO HAY ALGO.	UM BANCO DIANTE DA\nFONTE.\nEMBAIXO TEM ALGO.
+
+#: apps/chatarra/main/ch_zonas.c
+OTRO GATO. O EL MISMO,\nQUE SE MUEVE MAS RAPIDO\nDE LO QUE PARECE.	OUTRO GATO. OU O MESMO,\nQUE SE MOVE MAIS RAPIDO\nDO QUE PARECE.
+
+#: apps/chatarra/main/ch_zonas.c
+UN BANCO AL LADO DE LA\nCABINA.\nPARA ESPERAR TURNO.	UM BANCO AO LADO DA\nCABINE.\nPARA ESPERAR A VEZ.
+
+#: apps/chatarra/main/ch_zonas.c
+UN PAJARO EN EL CANTERO.\nSE VA APENAS TE ACERCAS.	UM PASSARO NO CANTEIRO.\nVOA ASSIM QUE VOCE CHEGA.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERO: TRAEME LO\nQUE NO USES.\nTE LO PAGO POR LO QUE\nPESA, NO POR LO QUE FUE.	SUCATEIRO: ME TRAGA O\nQUE NAO USAR.\nPAGO PELO QUE\nPESA, NAO PELO QUE FOI.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE TRABAJO DE\nLA ABUELA.\nTU ROBOT QUEDA COMO\nNUEVO.	A BANCADA DE TRABALHO\nDA VOVO.\nSEU ROBO FICA COMO\nNOVO.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: TENGO\nACEITE, BATERIAS Y\nALGUNA COSA MAS.\nMIRA TRANQUILO.	VOVO PORCA: TENHO\nOLEO, BATERIAS E\nMAIS ALGUMA COISA.\nOLHE COM CALMA.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: UN ROBOT\nSON CUATRO PIEZAS:\nCABEZA, TORSO, BRAZOS\nY PIERNAS.\nCADA UNA CAMBIA LAS\nESTADISTICAS Y TRAE SUS\nPROPIOS ATAQUES.\nCUANDO GANES UN COMBATE\nA VECES PODES ARRANCARLE\nUNA PIEZA AL RIVAL.\nESAS VAN A LA MOCHILA\nY SE MONTAN DESDE EL\nMENU, EN TALLER.	VOVO PORCA: UM ROBO\nSAO QUATRO PECAS:\nCABECA, TORSO, BRACOS\nE PERNAS.\nCADA UMA MUDA AS\nESTATISTICAS E TRAZ SEUS\nPROPRIOS ATAQUES.\nQUANDO VENCER UM COMBATE\nAS VEZES PODE ARRANCAR\nUMA PECA DO RIVAL.\nESSAS VAO PARA A MOCHILA\nE SE MONTAM PELO\nMENU, EM OFICINA.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CUADRO DE UN LAGO.\nLA FIRMA DICE: TUERCA,\nANO 9.	UM QUADRO DE UM LAGO.\nA ASSINATURA DIZ: PORCA,\nANO 9.
+
+#: apps/chatarra/main/ch_zonas.c
+LA FOTO DE UN ROBOT\nVIEJO, CON UNA MEDALLA.\nATRAS ALGUIEN ESCRIBIO:\nSIEMPRE VOLVIA.	A FOTO DE UM ROBO\nVELHO, COM UMA MEDALHA.\nATRAS ALGUEM ESCREVEU:\nSEMPRE VOLTAVA.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA BIBLIOTECA LLENA DE\nMANUALES.\nATRAS DE UN TOMO HAY\nALGO GUARDADO.	UMA ESTANTE CHEIA DE\nMANUAIS.\nATRAS DE UM VOLUME TEM\nALGO GUARDADO.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA TERMINAL VIEJA.\nEN LA PANTALLA PARPADEA\nUNA PARTIDA DE AJEDREZ\nSIN TERMINAR.	UM TERMINAL VELHO.\nNA TELA PISCA\nUMA PARTIDA DE XADREZ\nSEM TERMINAR.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA VASIJA DE BARRO.\nADENTRO HAY TORNILLOS\nDE TODAS LAS MEDIDAS.	UM POTE DE BARRO.\nDENTRO HA PARAFUSOS\nDE TODOS OS TAMANHOS.
+
+#: apps/chatarra/main/ch_zonas.c
+LA MESA, PUESTA PARA\nDOS.\nHACE RATO QUE ESPERA.	A MESA, POSTA PARA\nDOIS.\nFAZ TEMPO QUE ESPERA.
+
+#: apps/chatarra/main/ch_zonas.c
+LA CAMA, TENDIDA.\nMEJOR NO.	A CAMA, ARRUMADA.\nMELHOR NAO.
+
+#: apps/chatarra/main/ch_zonas.c
+UNA PLANTA DE INTERIOR.\nALGUIEN LA RIEGA TODOS\nLOS DIAS.	UMA PLANTA DE INTERIOR.\nALGUEM A REGA TODOS\nOS DIAS.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CONTROL BAJADO.\nCARTEL: PROHIBIDO PASAR AL\nESTE SIN PASE DE SECTOR.\nEL PASE LO DA EL GUARDIAN\nDEL DESGUACE.	UMA CANCELA ABAIXADA.\nPLACA: PROIBIDO PASSAR AO\nLESTE SEM PASSE DE SETOR.\nQUEM DA O PASSE E O\nGUARDIAO DO FERRO-VELHO.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA LEVANTADO.\nAL ESTE: PUERTO BUJIA.	A CANCELA ESTA LEVANTADA.\nAO LESTE: PORTO VELA.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CONTROL BAJADO.\nAL ESTE NO SE PASA SIN\nPASE DE SECTOR.	UMA CANCELA ABAIXADA.\nAO LESTE NAO SE PASSA SEM\nPASSE DE SETOR.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA LEVANTADO.	A CANCELA ESTA LEVANTADA.
+
+#: apps/chatarra/main/ch_zonas.c
+SENDERO NORTE\nAL DESGUACE.\nCUIDADO: HAY ROBOTS\nSUELTOS ENTRE LOS\nYUYOS.	TRILHA NORTE\nPARA O FERRO-VELHO.\nCUIDADO: HA ROBOS\nSOLTOS NO\nMATO.
+
+#: apps/chatarra/main/ch_zonas.c
+UN CARTEL TORCIDO:\nDESGUACE MUNICIPAL\nNO ALIMENTE A LOS\nROBOTS.	UMA PLACA TORTA:\nFERRO-VELHO MUNICIPAL\nNAO ALIMENTE OS\nROBOS.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIAN DEL DESGUACE:\nALTO AHI.\nNADIE SE LLEVA CHATARRA\nDE ACA SIN PASAR POR\nENCIMA MIO.\nA VER QUE TRAJISTE.	GUARDIAO DO FERRO-VELHO:\nPARADO AI.\nNINGUEM LEVA SUCATA\nDAQUI SEM PASSAR POR\nCIMA DE MIM.\nVAMOS VER O QUE TROUXE.
+
+#: apps/chatarra/main/ch_zonas.c
+PLAYA DEL CANGREJO.\nNO SE PERMITE OXIDARSE\nEN LA ARENA.	PRAIA DO CARANGUEJO.\nNAO E PERMITIDO OXIDAR\nNA AREIA.
+
+#: apps/chatarra/main/ch_zonas.c
+PUERTO BUJIA\nAQUI SE DESCARGA TODO LO\nQUE SE OXIDA DESPUES.\nAL NORTE: LA BODEGA.	PORTO VELA\nAQUI SE DESCARREGA TUDO O\nQUE ENFERRUJA DEPOIS.\nAO NORTE: O PORAO.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: EN LA BODEGA HAY\nAGUA HASTA LAS RODILLAS\nY ROBOTS QUE NO SALEN\nNUNCA DE AHI.	MENINO: NO PORAO TEM\nAGUA ATE OS JOELHOS\nE ROBOS QUE NUNCA\nSAEM DE LA.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DEL PUERTO.\nAL ESTE SUBE LA CUESTA\nHACIA ALTO VOLTIO.\nNO SE PASA SIN PASE.	CONTROLE DO PORTO.\nAO LESTE SOBE A LADEIRA\nRUMO A ALTA TENSAO.\nSEM PASSE NAO SE PASSA.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA ABIERTO.\nAL ESTE: LA CUESTA.	O CONTROLE ESTA ABERTO.\nAO LESTE: A LADEIRA.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DEL PUERTO.\nAL ESTE SUBE LA CUESTA.	CONTROLE DO PORTO.\nAO LESTE SOBE A LADEIRA.
+
+#: apps/chatarra/main/ch_zonas.c
+EL CONTROL ESTA ABIERTO.	O CONTROLE ESTA ABERTO.
+
+#: apps/chatarra/main/ch_zonas.c
+PESCADORA: EL AGUA SALADA\nSE COME LOS CIRCUITOS.\nPOR ESO ACA TODO PEGA\nCON ACIDO.	PESCADORA: A AGUA SALGADA\nCOME OS CIRCUITOS.\nPOR ISSO AQUI TUDO BATE\nCOM ACIDO.
+
+#: apps/chatarra/main/ch_zonas.c
+CAPITAN: PERDI EL ANCLA\nDE MI BARCO EN LA BODEGA.\nTRAEMELA Y TE DOY LA\nMEJOR BATERIA QUE TENGO.	CAPITAO: PERDI A ANCORA\nDO MEU BARCO NO PORAO.\nME TRAGA E TE DOU A\nMELHOR BATERIA QUE TENHO.
+
+#: apps/chatarra/main/ch_zonas.c
+CAPITAN: EL ANCLA! AHORA\nSI PUEDO SALIR A PESCAR.\nTOMA, TE LA GANASTE.	CAPITAO: A ANCORA! AGORA\nSIM POSSO IR PESCAR.\nTOME, VOCE MERECEU.
+
+#: apps/chatarra/main/ch_zonas.c
+FERIANTE: PASA, PASA.\nLA CINTA TRAE CHATARRA\nDE TODO EL PUERTO.\nAGARRA LAS VERDES Y\nDEJA PASAR LAS OXIDADAS.\nTE PAGO POR PIEZA.	FEIRANTE: VEM, VEM.\nA ESTEIRA TRAZ SUCATA\nDE TODO O PORTO.\nPEGUE AS VERDES E\nDEIXE PASSAR AS OXIDADAS.\nPAGO POR PECA.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DEL PUERTO.\nHUELE A SALITRE PERO\nDEJA EL ROBOT COMO NUEVO.	A BANCADA DO PORTO.\nCHEIRA A SALITRE MAS\nDEIXA O ROBO COMO NOVO.
+
+#: apps/chatarra/main/ch_zonas.c
+MECANICO: TENGO DE TODO,\nY TODO UN POCO OXIDADO.\nMIRA TRANQUILO.	MECANICO: TENHO DE TUDO,\nE TUDO UM POUCO OXIDADO.\nOLHE COM CALMA.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: TE SEGUI\nHASTA ACA PARA DECIRTE\nUNA COSA.\nEL TIPO DEL TORSO MANDA:\nSI PEGAS CON TU PROPIO\nTIPO, HACES MAS DANO.\nACA TODOS PEGAN CON\nACIDO. LLEVA ALGO QUE\nRESISTA.	VOVO PORCA: TE SEGUI\nATE AQUI PARA TE DIZER\nUMA COISA.\nO TIPO DO TORSO MANDA:\nSE BATER COM SEU PROPRIO\nTIPO, CAUSA MAIS DANO.\nAQUI TODOS BATEM COM\nACIDO. LEVE ALGO QUE\nRESISTA.
+
+#: apps/chatarra/main/ch_zonas.c
+BODEGA MUNICIPAL\nNIVEL DEL AGUA: ALTO.\nNO RESPONDEMOS POR\nCIRCUITOS MOJADOS.	PORAO MUNICIPAL\nNIVEL DA AGUA: ALTO.\nNAO RESPONDEMOS POR\nCIRCUITOS MOLHADOS.
+
+#: apps/chatarra/main/ch_zonas.c
+CAPATAZ DE LA BODEGA:\nASI QUE VOS SOS EL QUE\nANDA LEVANTANDO PIEZAS.\nACA ABAJO TODO SE OXIDA,\nPIBE. TAMBIEN VOS.	CAPATAZ DO PORAO:\nENTAO VOCE E QUEM\nANDA PEGANDO PECAS.\nAQUI EMBAIXO TUDO OXIDA,\nGAROTO. VOCE TAMBEM.
+
+#: apps/chatarra/main/ch_zonas.c
+LA CUESTA.\nARRIBA: ALTO VOLTIO.\nNO TOQUE LOS CABLES\nCON LAS MANOS.	A LADEIRA.\nNO ALTO: ALTA TENSAO.\nNAO TOQUE OS CABOS\nCOM AS MAOS.
+
+#: apps/chatarra/main/ch_zonas.c
+ALTO VOLTIO\nALTURA: 900 METROS\nCONSUMO: TODO EL QUE\nHAGA FALTA.	ALTA TENSAO\nALTITUDE: 900 METROS\nCONSUMO: TODO O QUE\nFOR PRECISO.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: SI TOCAS UN CABLE\nPELADO se te frien los\nCIRCUITOS.\nA MI HERMANO LE PASO.	MENINO: SE TOCAR UM CABO\nDESENCAPADO, fritam os\nCIRCUITOS.\nACONTECEU COM MEU IRMAO.
+
+#: apps/chatarra/main/ch_zonas.c
+SENORA: LA SUBESTACION\nSE LLENO DE ROBOTS Y\nNADIE PUEDE ENTRAR.\nSIN ELLA NO HAY LUZ.	SENHORA: A SUBESTACAO\nSE ENCHEU DE ROBOS E\nNINGUEM CONSEGUE ENTRAR.\nSEM ELA NAO HA LUZ.
+
+#: apps/chatarra/main/ch_zonas.c
+TECNICO: NECESITO UN\nFUSIBLE GRUESO DE LOS\nQUE HAY EN LA SUBESTACION.\nSI ME LO TRAES TE DOY\nUN CHIP DE DATOS.	TECNICO: PRECISO DE UM\nFUSIVEL GROSSO DOS\nQUE HA NA SUBESTACAO.\nSE ME TROUXER TE DOU\nUM CHIP DE DADOS.
+
+#: apps/chatarra/main/ch_zonas.c
+TECNICO: EL FUSIBLE!\nAHORA SI PUEDO ARREGLAR\nEL TABLERO. TOMA.	TECNICO: O FUSIVEL!\nAGORA SIM POSSO CONSERTAR\nO QUADRO. TOME.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE ALTO VOLTIO.\nAca la corriente sobra.	A BANCADA DE ALTA TENSAO.\nAqui corrente nao falta.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERA: BATERIAS,\nACEITE Y LO DE SIEMPRE.\nTODO CON GARANTIA DE\nTRES DIAS.	VENDEDORA: BATERIAS,\nOLEO E O DE SEMPRE.\nTUDO COM GARANTIA DE\nTRES DIAS.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: PRESTA\nATENCION A LA VELOCIDAD.\nEL QUE PEGA PRIMERO PEGA\nDOS VECES, PORQUE EL OTRO\nPUEDE NO LLEGAR A PEGAR.\nUNAS PIERNAS BUENAS VALEN\nMAS QUE UN BRAZO CARO.	VOVO PORCA: PRESTE\nATENCAO NA VELOCIDADE.\nQUEM BATE PRIMEIRO BATE\nDUAS VEZES, PORQUE O OUTRO\nPODE NEM CHEGAR A BATER.\nBOAS PERNAS VALEM\nMAIS QUE UM BRACO CARO.
+
+#: apps/chatarra/main/ch_zonas.c
+TABLERO GENERAL.\nNO OPERAR SIN GUANTES.\n(ALGUIEN TACHO LO DE\nLOS GUANTES.)	QUADRO GERAL.\nNAO OPERAR SEM LUVAS.\n(ALGUEM RISCOU A PARTE\nDAS LUVAS.)
+
+#: apps/chatarra/main/ch_zonas.c
+INGENIERA JEFA:\nASI QUE VENIS A ARREGLAR\nLA SUBESTACION.\nPRIMERO ARREGLA ESTO:\nMI ROBOT CONTRA EL TUYO.	ENGENHEIRA-CHEFE:\nENTAO VEIO CONSERTAR\nA SUBESTACAO.\nPRIMEIRO CONSERTE ISTO:\nMEU ROBO CONTRA O SEU.
+
+#: apps/chatarra/main/ch_zonas.c
+VALLE DEL HUMO.\nNO SE DETENGA.\nEL AIRE NO ES BUENO\nPARA NADIE.	VALE DA FUMACA.\nNAO PARE.\nO AR NAO FAZ BEM\nA NINGUEM.
+
+#: apps/chatarra/main/ch_zonas.c
+FUNDICION\nAQUI SE FUNDE TODO LO\nQUE EL PUERTO OXIDA.\nAL NORTE: EL HORNO.	FUNDICAO\nAQUI SE FUNDE TUDO O\nQUE O PORTO OXIDA.\nAO NORTE: O FORNO.
+
+#: apps/chatarra/main/ch_zonas.c
+FUNDIDOR: EL METAL\nCALIENTE NO PERDONA.\nSI TU ROBOT ES DE HIELO,\nACA LA VAS A PASAR MAL.	FUNDIDOR: O METAL\nQUENTE NAO PERDOA.\nSE SEU ROBO E DE GELO,\nAQUI VAI SE DAR MAL.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICA: DICEN QUE EN EL\nHORNO VIVE UN ROBOT\nHECHO DE LAVA.\nYO NO LO VI, EH.	MENINA: DIZEM QUE NO\nFORNO VIVE UM ROBO\nFEITO DE LAVA.\nEU NAO VI, HEIN.
+
+#: apps/chatarra/main/ch_zonas.c
+MOLDEADORA: SE ME QUEDO\nUN MOLDE ADENTRO DEL\nHORNO Y NO PIENSO IR.\nTRAEMELO Y ARREGLAMOS.	MOLDADORA: FICOU UM\nMOLDE DENTRO DO\nFORNO E NAO VOU LA.\nME TRAGA E A GENTE ACERTA.
+
+#: apps/chatarra/main/ch_zonas.c
+MOLDEADORA: EL MOLDE!\nSOS DE FIERRO, PIBE.\nTOMA ESTO PARA EL CAMINO.	MOLDADORA: O MOLDE!\nVOCE E DE FERRO.\nLEVE ISTO PARA A ESTRADA.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE LA FUNDICION.\nSe suelda todo de una.	A BANCADA DA FUNDICAO.\nSolda tudo de uma vez.
+
+#: apps/chatarra/main/ch_zonas.c
+HERRERO: LO QUE NECESITES\nPARA AGUANTAR EL CALOR.	FERREIRO: O QUE PRECISAR\nPARA AGUENTAR O CALOR.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: ACORDATE\nDE MIRAR LOS TIPOS.\nEL FUEGO DERRITE EL HIELO\nY CORROE EL ACIDO, PERO\nCONTRA EL VOLT NO HACE\nNADA.\nMIRA LA FICHA ANTES DE\nPEGAR.	VOVO PORCA: LEMBRE-SE\nDE OLHAR OS TIPOS.\nO FOGO DERRETE O GELO\nE CORROI O ACIDO, MAS\nCONTRA O VOLT NAO FAZ\nNADA.\nOLHE A FICHA ANTES DE\nBATER.
+
+#: apps/chatarra/main/ch_zonas.c
+MAESTRO FUNDIDOR:\nTREINTA ANOS METIENDO\nCHATARRA EN ESE HORNO.\nSE CUANDO UNA PIEZA\nSIRVE Y CUANDO NO.\nLA TUYA TODAVIA NO SE.	MESTRE FUNDIDOR:\nTRINTA ANOS JOGANDO\nSUCATA NESSE FORNO.\nSEI QUANDO UMA PECA\nSERVE E QUANDO NAO.\nA SUA AINDA NAO SEI.
+
+#: apps/chatarra/main/ch_zonas.c
+PASO HELADO.\nSI SE LE CONGELAN LOS\nSERVOS, NO INSISTA.\nESPERE AL DESHIELO.	PASSO GELADO.\nSE OS SERVOS CONGELAREM,\nNAO INSISTA.\nESPERE O DEGELO.
+
+#: apps/chatarra/main/ch_zonas.c
+CRIOVALLE\nTEMPERATURA MEDIA: -12.\nLOS CIRCUITOS DURAN MAS\nPERO LAS BATERIAS MENOS.	CRIOVALE\nTEMPERATURA MEDIA: -12.\nOS CIRCUITOS DURAM MAIS\nMAS AS BATERIAS MENOS.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: EN LA CUEVA EL\nPISO ES DE HIELO PURO.\nMI PAPA DICE QUE ADENTRO\nHAY ALGO QUE NO SE\nDERRITE NUNCA.	MENINO: NA CAVERNA O\nCHAO E DE GELO PURO.\nMEU PAI DIZ QUE DENTRO\nTEM ALGO QUE NAO\nDERRETE NUNCA.
+
+#: apps/chatarra/main/ch_zonas.c
+LENADOR: LOS BICHOS DE\nACA PEGAN CON CRIO.\nSI LLEVAS ALGO DE FUEGO\nLA VAS A PASAR MEJOR.	LENHADOR: OS BICHOS\nDAQUI BATEM COM CRIO.\nSE LEVAR ALGO DE FOGO\nVAI SE DAR MELHOR.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA DEL VALLE: SE ME\nQUEDO EL TERMO EN LA\nCUEVA Y SIN EL NO HAY\nMATE.\nTRAEMELO, SI?	VOVO DO VALE: ESQUECI\nA TERMICA NA\nCAVERNA E SEM ELA NAO HA\nCHIMARRAO.\nME TRAZ, VAI?
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA DEL VALLE: MI\nTERMO! GRACIAS, HIJO.\nTOMA ESTE SOLDADOR QUE\nERA DE MI MARIDO.	VOVO DO VALE: MINHA\nTERMICA! OBRIGADA, FILHO.\nTOME ESTE SOLDADOR QUE\nERA DO MEU MARIDO.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE CRIOVALLE.\nHay que soplarle el hielo\nantes de usarlo.	A BANCADA DE CRIOVALE.\nTem que soprar o gelo\nantes de usar.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERO: ACEITE QUE NO\nSE CONGELA. LO DEMAS SI.	VENDEDOR: OLEO QUE NAO\nCONGELA. O RESTO SIM.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: TE VOY A\nDECIR LO ULTIMO Y DESPUES\nTE DEJO EN PAZ.\nNO TE ENAMORES DE UNA\nPIEZA. LA MEJOR CABEZA\nDEL MUNDO NO SIRVE SI EL\nTORSO NO LE DA ENERGIA.\nMIRA EL CONJUNTO.	VOVO PORCA: VOU TE DIZER\nA ULTIMA COISA E DEPOIS\nTE DEIXO EM PAZ.\nNAO SE APAIXONE POR UMA\nPECA. A MELHOR CABECA\nDO MUNDO NAO SERVE SE O\nTORSO NAO LHE DA ENERGIA.\nOLHE O CONJUNTO.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDABOSQUE:\nTE VI SUBIR DESDE EL\nPASO. TARDASTE MENOS DE\nLO QUE PENSE.\nVEAMOS SI TU ROBOT\nAGUANTA EL FRIO.	GUARDA-FLORESTAL:\nTE VI SUBIR DESDE O\nPASSO. DEMOROU MENOS DO\nQUE EU PENSEI.\nVAMOS VER SE SEU ROBO\nAGUENTA O FRIO.
+
+#: apps/chatarra/main/ch_zonas.c
+AUTOPISTA A MALLA.\nVELOCIDAD MAXIMA: LA QUE\nTE DEN LAS PIERNAS.	RODOVIA PARA MALHA.\nVELOCIDADE MAXIMA: A QUE\nSUAS PERNAS DEREM.
+
+#: apps/chatarra/main/ch_zonas.c
+CIUDAD MALLA\nAQUI NO SE FABRICA NADA.\nSOLO SE PIENSA.	CIDADE MALHA\nAQUI NAO SE FABRICA NADA.\nSO SE PENSA.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICA: TODO EL PUEBLO\nCORRE SOBRE EL SERVIDOR\nDE ABAJO.\nSI SE APAGA, SE APAGA\nTODO.	MENINA: A CIDADE TODA\nRODA SOBRE O SERVIDOR\nLA DE BAIXO.\nSE ELE APAGAR, APAGA\nTUDO.
+
+#: apps/chatarra/main/ch_zonas.c
+PROGRAMADOR: LOS BICHOS\nDE ACA PEGAN CON PLASMA.\nEL PLASMA NO PUEDE CON\nEL CRIO. PENSALO.	PROGRAMADOR: OS BICHOS\nDAQUI BATEM COM PLASMA.\nO PLASMA NAO PODE COM\nO CRIO. PENSE NISSO.
+
+#: apps/chatarra/main/ch_zonas.c
+ARCHIVISTA: PERDI LA\nCLAVE MAESTRA EN EL\nSERVIDOR.\nSIN ELLA NO PUEDO ENTRAR\nA MI PROPIA OFICINA.	ARQUIVISTA: PERDI A\nCHAVE MESTRA NO\nSERVIDOR.\nSEM ELA NAO CONSIGO ENTRAR\nNO MEU PROPRIO ESCRITORIO.
+
+#: apps/chatarra/main/ch_zonas.c
+ARCHIVISTA: LA CLAVE!\nTOMA UN CHIP, TE LO\nGANASTE.	ARQUIVISTA: A CHAVE!\nTOME UM CHIP, VOCE\nMERECEU.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE MALLA.\nTe lo diagnostica solo.	A BANCADA DE MALHA.\nEla se autodiagnostica.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERA: TODO CARO, TODO\nBUENO. Es una ciudad.	VENDEDORA: TUDO CARO, TUDO\nBOM. E uma cidade.
+
+#: apps/chatarra/main/ch_zonas.c
+TECNICO: DEJAME VER TU\nROBOT... MIRA, LE SOBRA\nATAQUE Y LE FALTA VIDA.\nUN TORSO GRANDE TE\nSALVARIA MAS DE UN\nCOMBATE.	TECNICO: DEIXA EU VER SEU\nROBO... OLHA, SOBRA\nATAQUE E FALTA VIDA.\nUM TORSO GRANDE TE\nSALVARIA DE MAIS DE UM\nCOMBATE.
+
+#: apps/chatarra/main/ch_zonas.c
+ADMINISTRADORA:\nTE ESTUVE MIRANDO DESDE\nQUE ENTRASTE AL PUEBLO.\nSE QUE PIEZAS LLEVAS Y\nSE COMO PELEAS.\nIGUAL VENIS, CLARO.	ADMINISTRADORA:\nESTOU TE VENDO DESDE\nQUE ENTROU NA CIDADE.\nSEI QUE PECAS VOCE LEVA E\nSEI COMO LUTA.\nVEIO MESMO ASSIM, CLARO.
+
+#: apps/chatarra/main/ch_zonas.c
+EL PARAMO.\nACA TERMINA TODO LO QUE\nNO SIRVE.\nUSTED TAMBIEN, SI SE\nDESCUIDA.	O ERMO.\nAQUI ACABA TUDO O QUE\nNAO SERVE.\nVOCE TAMBEM, SE SE\nDESCUIDAR.
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA OXIDO\nEL PUEBLO MAS VIEJO Y EL\nMAS CERCANO A LA TORRE.\nNADIE SABE CUAL DE LAS\nDOS COSAS ES PEOR.	VILA OXIDO\nA CIDADE MAIS VELHA E A\nMAIS PERTO DA TORRE.\nNINGUEM SABE QUAL DAS\nDUAS COISAS E PIOR.
+
+#: apps/chatarra/main/ch_zonas.c
+VIEJO: YO SUBI A LA TORRE\nUNA VEZ. HACE MUCHO.\nNO TE VOY A CONTAR COMO\nME FUE.	VELHO: EU SUBI NA TORRE\nUMA VEZ. FAZ TEMPO.\nNAO VOU TE CONTAR COMO\nFOI.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: EN EL CEMENTERIO\nLOS ROBOTS SE ARMAN SOLOS\nCON LO QUE ENCUENTRAN.\nPOR ESO SON TAN RAROS.	MENINO: NO CEMITERIO OS\nROBOS SE MONTAM SOZINHOS\nCOM O QUE ENCONTRAM.\nPOR ISSO SAO ESQUISITOS.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERA: BUSCO UN\nENGRANAJE GRANDE, DE LOS\nVIEJOS. EN EL CEMENTERIO\nTIENE QUE HABER.\nTE PAGO BIEN.	SUCATEIRA: PROCURO UMA\nENGRENAGEM GRANDE, DAS\nVELHAS. NO CEMITERIO\nTEM QUE TER.\nPAGO BEM.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERA: MIRA ESO.\nHACIA VEINTE ANOS QUE NO\nVEIA UNO ENTERO.\nTOMA, TE LO GANASTE.	SUCATEIRA: OLHA SO.\nFAZIA VINTE ANOS QUE NAO\nVIA UMA INTEIRA.\nTOME, VOCE MERECEU.
+
+#: apps/chatarra/main/ch_zonas.c
+EL BANCO DE VILLA OXIDO.\nViejo pero impecable.	A BANCADA DE VILA OXIDO.\nVelha mas impecavel.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERO: LO QUE VES\nes lo que hay. Alcanza.	SUCATEIRO: O QUE VOCE VE\ne o que tem. Basta.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: LLEGASTE\nLEJOS, EH.\nARRIBA DE LA TORRE ESTA\nEL CAMPEON. NO TE VOY A\nMENTIR: SU ROBOT ES MEJOR\nQUE EL TUYO.\nPERO EL NO ARMO EL SUYO.\nSE LO ARMARON.	VOVO PORCA: CHEGOU\nLONGE, HEIN.\nNO ALTO DA TORRE ESTA O\nCAMPEAO. NAO VOU MENTIR:\nO ROBO DELE E MELHOR\nQUE O SEU.\nMAS ELE NAO MONTOU O DELE.\nMONTARAM PARA ELE.
+
+#: apps/chatarra/main/ch_zonas.c
+CHATARRERO MAYOR:\nTODO ESTO ERAN ROBOTS\nCOMO EL TUYO.\nCADA UNO CREYO QUE ERA\nDISTINTO.\nA VER VOS.	SUCATEIRO-MOR:\nTUDO ISTO ERAM ROBOS\nCOMO O SEU.\nCADA UM ACHOU QUE ERA\nDIFERENTE.\nVAMOS VER VOCE.
+
+#: apps/chatarra/main/ch_zonas.c
+ULTIMO TRAMO.\nDE ACA NO SE VUELVE\nIGUAL QUE COMO SE VINO.	ULTIMO TRECHO.\nDAQUI NAO SE VOLTA\nIGUAL A COMO SE VEIO.
+
+#: apps/chatarra/main/ch_zonas.c
+PRISMA\nAL NORTE: LA TORRE.\nSUBEN MUCHOS. BAJAN\nBASTANTES MENOS.	PRISMA\nAO NORTE: A TORRE.\nSOBEM MUITOS. DESCEM\nBEM MENOS.
+
+#: apps/chatarra/main/ch_zonas.c
+CHICO: MI HERMANA SUBIO\nAYER. TODAVIA NO BAJO.\nDICE MAMA QUE NO ME\nPREOCUPE.	MENINO: MINHA IRMA SUBIU\nONTEM. AINDA NAO DESCEU.\nMAMAE DIZ PARA EU NAO\nME PREOCUPAR.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIA: DOS PISOS Y LA\nCUMBRE.\nREPARA ANTES DE SUBIR.\nARRIBA NO HAY BANCO.	GUARDA: DOIS ANDARES E O\nCUME.\nREPARE ANTES DE SUBIR.\nNO ALTO NAO HA BANCADA.
+
+#: apps/chatarra/main/ch_zonas.c
+EL ULTIMO BANCO ANTES\nDE LA TORRE.\nUsalo bien.	A ULTIMA BANCADA ANTES\nDA TORRE.\nUse bem.
+
+#: apps/chatarra/main/ch_zonas.c
+TENDERO: LLEVA TODO LO\nQUE PUEDAS PAGAR.\nArriba no se compra nada.	VENDEDOR: LEVE TUDO O\nQUE PUDER PAGAR.\nNo alto nada se vende.
+
+#: apps/chatarra/main/ch_zonas.c
+ABUELA TUERCA: BUENO.\nHASTA ACA TE ACOMPANO.\nACORDATE DE UNA COSA\nSOLA: EL ROBOT QUE VAS A\nPELEAR ES EL QUE VOS\nARMASTE.\nNINGUNA PIEZA TE LA\nREGALARON.\nANDA.	VOVO PORCA: BOM.\nATE AQUI TE ACOMPANHO.\nLEMBRE-SE DE UMA COISA\nSO: O ROBO COM QUE VAI\nLUTAR E O QUE VOCE\nMONTOU.\nNENHUMA PECA FOI\nDE PRESENTE.\nVA.
+
+#: apps/chatarra/main/ch_zonas.c
+CAMPEON:\nTE VI SUBIR PISO POR\nPISO. NO SALTEASTE\nNINGUNO.\nESO YA TE HACE DISTINTO\nA CASI TODOS.\nAHORA VEAMOS EL ROBOT.	CAMPEAO:\nTE VI SUBIR ANDAR POR\nANDAR. NAO PULOU\nNENHUM.\nISSO JA TE FAZ DIFERENTE\nDE QUASE TODOS.\nAGORA VAMOS VER O ROBO.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIANA DE LA CUMBRE:\nESE SILLON DE METAL ES\nDEL CAMPEON.\nTODAVIA NO ES TUYO.	GUARDIA DO CUME:\nESSA POLTRONA DE METAL E\nDO CAMPEAO.\nAINDA NAO E SUA.
+
+#: apps/chatarra/main/ch_zonas.c
+GUARDIANA: SENTATE, DALE.\nTE LO GANASTE.\nDESDE ACA SE VE TODO:\nEL PARAMO, LA CIUDAD,\nEL VALLE, EL PUERTO.\nY ALLA LEJOS, CHIQUITO,\nVILLA TUERCA.\nTU ROBOT NO SE PARECE EN\nNADA AL QUE TE ARMO LA\nABUELA.\nNI UNA PIEZA.\nFIN.	GUARDIA: SENTE, VAI.\nVOCE MERECEU.\nDAQUI SE VE TUDO:\nO ERMO, A CIDADE,\nO VALE, O PORTO.\nE LA LONGE, PEQUENINA,\nVILA PORCA.\nSEU ROBO NAO SE PARECE EM\nNADA COM O QUE A VOVO\nTE MONTOU.\nNEM UMA PECA.\nFIM.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE ALTO VOLTIO.\nAL ESTE BAJA AL VALLE\nDEL HUMO. CERRADO HASTA\nQUE ALGUIEN ARREGLE LA\nSUBESTACION.	CONTROLE DE ALTA TENSAO.\nAO LESTE DESCE AO VALE\nDA FUMACA. FECHADO ATE\nQUE ALGUEM CONSERTE A\nSUBESTACAO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: EL VALLE DEL\nHUMO.	CONTROLE ABERTO.\nAO LESTE: O VALE DA\nFUMACA.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE ALTO VOLTIO.\nCERRADO.	CONTROLE DE ALTA TENSAO.\nFECHADO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.	CONTROLE ABERTO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE LA FUNDICION.\nAL ESTE EMPIEZA EL PASO\nHELADO. NO SE PASA SIN\nPASE DE SECTOR.	CONTROLE DA FUNDICAO.\nAO LESTE COMECA O PASSO\nGELADO. NAO SE PASSA SEM\nPASSE DE SETOR.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: EL PASO HELADO.	CONTROLE ABERTO.\nAO LESTE: O PASSO GELADO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE LA FUNDICION.\nCERRADO.	CONTROLE DA FUNDICAO.\nFECHADO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE CRIOVALLE.\nAL ESTE BAJA LA AUTOPISTA\nA CIUDAD MALLA.\nCERRADO POR NIEVE.	CONTROLE DE CRIOVALE.\nAO LESTE DESCE A RODOVIA\nPARA CIDADE MALHA.\nFECHADO POR NEVE.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: LA AUTOPISTA.	CONTROLE ABERTO.\nAO LESTE: A RODOVIA.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE CRIOVALLE.\nCERRADO POR NIEVE.	CONTROLE DE CRIOVALE.\nFECHADO POR NEVE.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE MALLA.\nAL ESTE EMPIEZA EL\nPARAMO. NO SE PASA SIN\nPASE DE SECTOR.	CONTROLE DE MALHA.\nAO LESTE COMECA O\nERMO. NAO SE PASSA SEM\nPASSE DE SETOR.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: EL PARAMO.	CONTROLE ABERTO.\nAO LESTE: O ERMO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE MALLA.\nCERRADO.	CONTROLE DE MALHA.\nFECHADO.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE VILLA OXIDO.\nAL ESTE SOLO QUEDA LA\nTORRE PRISMA.\nNO SE PASA SIN PASE.	CONTROLE DE VILA OXIDO.\nAO LESTE SO RESTA A\nTORRE PRISMA.\nSEM PASSE NAO SE PASSA.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL ABIERTO.\nAL ESTE: LA TORRE.	CONTROLE ABERTO.\nAO LESTE: A TORRE.
+
+#: apps/chatarra/main/ch_zonas.c
+CONTROL DE VILLA OXIDO.\nCERRADO.	CONTROLE DE VILA OXIDO.\nFECHADO.
+
+#: apps/chatarra/main/ch_zonas.c
+TU CASA	SUA CASA
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA TUERCA	VILA PORCA
+
+#: apps/chatarra/main/ch_zonas.c
+TUERCA NORTE	PORCA NORTE
+
+#: apps/chatarra/main/ch_zonas.c
+PLAZA DE LA FUENTE	PRACA DA FONTE
+
+#: apps/chatarra/main/ch_zonas.c
+TUERCA ESTE	PORCA LESTE
+
+#: apps/chatarra/main/ch_zonas.c
+CASA VECINA	CASA VIZINHA
+
+#: apps/chatarra/main/ch_zonas.c
+SENDERO NORTE	TRILHA NORTE
+
+#: apps/chatarra/main/ch_zonas.c
+DESGUACE	FERRO-VELHO
+
+#: apps/chatarra/main/ch_zonas.c
+DESGUACE -2	FERRO-VELHO -2
+
+#: apps/chatarra/main/ch_zonas.c
+DEPOSITO	DEPOSITO
+
+#: apps/chatarra/main/ch_zonas.c
+SALA DEL GUARDIAN	SALA DO GUARDIAO
+
+#: apps/chatarra/main/ch_zonas.c
+COSTA DEL CANGREJO	COSTA DO CARANGUEJO
+
+#: apps/chatarra/main/ch_zonas.c
+PUERTO BUJIA	PORTO VELA
+
+#: apps/chatarra/main/ch_zonas.c
+MUELLES DE BUJIA	DOCAS DE VELA
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DEL PUERTO	OFICINA DO PORTO
+
+#: apps/chatarra/main/ch_zonas.c
+LA BODEGA	O PORAO
+
+#: apps/chatarra/main/ch_zonas.c
+BODEGA -2	PORAO -2
+
+#: apps/chatarra/main/ch_zonas.c
+MUELLE HUNDIDO	CAIS AFUNDADO
+
+#: apps/chatarra/main/ch_zonas.c
+LA CUESTA	A LADEIRA
+
+#: apps/chatarra/main/ch_zonas.c
+ALTO VOLTIO	ALTA TENSAO
+
+#: apps/chatarra/main/ch_zonas.c
+ALTO VOLTIO ESTE	ALTA TENSAO LESTE
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE ALTO VOLTIO	OFICINA DE ALTA TENSAO
+
+#: apps/chatarra/main/ch_zonas.c
+LA SUBESTACION	A SUBESTACAO
+
+#: apps/chatarra/main/ch_zonas.c
+SUBESTACION -2	SUBESTACAO -2
+
+#: apps/chatarra/main/ch_zonas.c
+SALA DE BARRAS	SALA DE BARRAS
+
+#: apps/chatarra/main/ch_zonas.c
+VALLE DEL HUMO	VALE DA FUMACA
+
+#: apps/chatarra/main/ch_zonas.c
+FUNDICION	FUNDICAO
+
+#: apps/chatarra/main/ch_zonas.c
+PLAZA DEL HORNO	PRACA DO FORNO
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE FUNDICION	OFICINA DA FUNDICAO
+
+#: apps/chatarra/main/ch_zonas.c
+EL HORNO	O FORNO
+
+#: apps/chatarra/main/ch_zonas.c
+HORNO -2	FORNO -2
+
+#: apps/chatarra/main/ch_zonas.c
+BOCA DE COLADA	FURO DE CORRIDA
+
+#: apps/chatarra/main/ch_zonas.c
+PASO HELADO	PASSO GELADO
+
+#: apps/chatarra/main/ch_zonas.c
+CRIOVALLE	CRIOVALE
+
+#: apps/chatarra/main/ch_zonas.c
+CRIOVALLE ESTE	CRIOVALE LESTE
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE CRIOVALLE	OFICINA DE CRIOVALE
+
+#: apps/chatarra/main/ch_zonas.c
+CUEVA DE HIELO	CAVERNA DE GELO
+
+#: apps/chatarra/main/ch_zonas.c
+CUEVA -2	CAVERNA -2
+
+#: apps/chatarra/main/ch_zonas.c
+EL NUCLEO HELADO	O NUCLEO GELADO
+
+#: apps/chatarra/main/ch_zonas.c
+AUTOPISTA	RODOVIA
+
+#: apps/chatarra/main/ch_zonas.c
+CIUDAD MALLA	CIDADE MALHA
+
+#: apps/chatarra/main/ch_zonas.c
+MALLA ESTE	MALHA LESTE
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE MALLA	OFICINA DE MALHA
+
+#: apps/chatarra/main/ch_zonas.c
+EL SERVIDOR	O SERVIDOR
+
+#: apps/chatarra/main/ch_zonas.c
+SERVIDOR -2	SERVIDOR -2
+
+#: apps/chatarra/main/ch_zonas.c
+SALA DE MAQUINAS	SALA DE MAQUINAS
+
+#: apps/chatarra/main/ch_zonas.c
+LLANURA MUERTA	PLANICIE MORTA
+
+#: apps/chatarra/main/ch_zonas.c
+VILLA OXIDO	VILA OXIDO
+
+#: apps/chatarra/main/ch_zonas.c
+PLAZA DEL OXIDO	PRACA DO OXIDO
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE VILLA OXIDO	OFICINA DE VILA OXIDO
+
+#: apps/chatarra/main/ch_zonas.c
+CEMENTERIO DE ROBOTS	CEMITERIO DE ROBOS
+
+#: apps/chatarra/main/ch_zonas.c
+CEMENTERIO -2	CEMITERIO -2
+
+#: apps/chatarra/main/ch_zonas.c
+LA FOSA	A FOSSA
+
+#: apps/chatarra/main/ch_zonas.c
+ULTIMO TRAMO	ULTIMO TRECHO
+
+#: apps/chatarra/main/ch_zonas.c
+PRISMA	PRISMA
+
+#: apps/chatarra/main/ch_zonas.c
+PRISMA ESTE	PRISMA LESTE
+
+#: apps/chatarra/main/ch_zonas.c
+TALLER DE PRISMA	OFICINA DE PRISMA
+
+#: apps/chatarra/main/ch_zonas.c
+LA TORRE	A TORRE
+
+#: apps/chatarra/main/ch_zonas.c
+TORRE -2	TORRE -2
+
+#: apps/chatarra/main/ch_zonas.c
+LA CUMBRE	O CUME
+
+#: apps/chatarra/main/chatarra.c
+OTRO RELOJ	OUTRO RELOGIO

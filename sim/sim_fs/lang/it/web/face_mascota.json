@@ -1,0 +1,18 @@
+{
+ "titulo": "Cucciolo",
+ "bajada": "Un animaletto sotto l'ora: accarezzalo ed è contento, scuoti l'orologio e gli gira la testa, di notte dorme e mangia mentre l'orologio si carica.",
+ "t_elegir": "Quale",
+ "lbl_animal": "Animale",
+ "lbl_nombre": "Nome",
+ "ph_nombre": "vuoto: quello dell'animale",
+ "lbl_color": "Colore",
+ "guardar": "Salva",
+ "pie": "Sull'orologio, anche un tocco sull'ora lo cambia: a sinistra l'animale, a destra il colore.",
+ "guardado": "salvato: si vede alla prossima accensione dello schermo",
+ "a0": "Gatto",
+ "a1": "Cane",
+ "a2": "Coniglio",
+ "a3": "Orso",
+ "a4": "Rana",
+ "a5": "Pinguino"
+}

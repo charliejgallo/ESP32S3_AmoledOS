@@ -1,0 +1,126 @@
+# amoledos-lang 1   es -> fr
+# aos.vuelos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/vuelos/main/vuelos.c
+N	N
+
+#: apps/vuelos/main/vuelos.c
+NE	NE
+
+#: apps/vuelos/main/vuelos.c
+E	E
+
+#: apps/vuelos/main/vuelos.c
+SE	SE
+
+#: apps/vuelos/main/vuelos.c
+S	S
+
+#: apps/vuelos/main/vuelos.c
+SO	SO
+
+#: apps/vuelos/main/vuelos.c
+O	O
+
+#: apps/vuelos/main/vuelos.c
+NO	NO
+
+#: apps/vuelos/main/vuelos.c
+en tierra	au sol
+
+#: apps/vuelos/main/vuelos.c
+altura	altitude
+
+#: apps/vuelos/main/vuelos.c
+Sin ubicación	Pas de position
+
+#: apps/vuelos/main/vuelos.c
+Elegí tu ciudad en Clima	Choisis ta ville dans Météo
+
+#: apps/vuelos/main/vuelos.c
+Sin wifi	Sans Wi-Fi
+
+#: apps/vuelos/main/vuelos.c
+Los aviones llegan con la red	Les avions arrivent avec le réseau
+
+#: apps/vuelos/main/vuelos.c
+Buscando aviones...	Recherche...
+
+#: apps/vuelos/main/vuelos.c
+Esperando la hora	En attente de l'heure
+
+#: apps/vuelos/main/vuelos.c
+adsb.fi pide esperar	Attente demandée
+
+#: apps/vuelos/main/vuelos.c
+Demasiadas consultas	Trop de requêtes
+
+#: apps/vuelos/main/vuelos.c
+Sin memoria	Mémoire pleine
+
+#: apps/vuelos/main/vuelos.c
+adsb.fi no responde	Pas de réponse
+
+#: apps/vuelos/main/vuelos.c
+Error %d, reintentando	Erreur %d, nouvel essai
+
+#: apps/vuelos/main/vuelos.c
+Reintentando...	Nouvel essai...
+
+#: apps/vuelos/main/vuelos.c
+Ningún avión cerca	Aucun avion proche
+
+#: apps/vuelos/main/vuelos.c
+1 avión	1 avion
+
+#: apps/vuelos/main/vuelos.c
+%d aviones	%d avions
+
+#: apps/vuelos/main/vuelos.c
+ahora	maintenant
+
+#: apps/vuelos/main/vuelos.c
+hace %u s	il y a %u s
+
+#: apps/vuelos/main/vuelos.c
+hace %u min	il y a %u min
+
+#: apps/vuelos/main/vuelos.c
+sin red	sans réseau
+
+#: apps/vuelos/main/vuelos.c
+sin respuesta	pas de réponse
+
+#: apps/vuelos/main/vuelos.c
+militar	militaire
+
+#: apps/vuelos/main/vuelos.c
+Buscando la ruta...	Recherche de la route...
+
+#: apps/vuelos/main/vuelos.c
+Ruta desconocida	Route inconnue
+
+#: apps/vuelos/main/vuelos.c
+emergencia	urgence
+
+#: apps/vuelos/main/vuelos.c
+sin radio	panne radio
+
+#: apps/vuelos/main/vuelos.c
+secuestro	détournement
+
+#: apps/vuelos/main/vuelos.c
+Pasa encima	Au-dessus
+
+#: apps/vuelos/main/vuelos.c
+velocidad	vitesse
+
+#: apps/vuelos/main/vuelos.c
+distancia	distance
+
+#: apps/vuelos/main/vuelos.c
+Aviones	Avions

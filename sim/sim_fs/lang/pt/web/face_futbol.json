@@ -1,0 +1,21 @@
+{
+ "titulo": "Futebol",
+ "bajada": "O campo visto de cima, com a hora no placar do estádio: as horas são os gols do time da casa e os minutos, os do visitante. Um toque afasta a bola do dedo (quanto mais perto, mais forte), inclinar o relógio faz ela rolar, e quando ela entra no gol o placar grita.",
+ "l_local": "O time da casa (ataca para cima)",
+ "l_visita": "O visitante",
+ "l_cancha": "O campo",
+ "o_dia": "De dia",
+ "o_noche": "De noite, sob os refletores",
+ "d_liso": "Liso",
+ "d_rayas": "Listras",
+ "d_franja": "Uma faixa horizontal",
+ "d_banda": "Uma faixa diagonal",
+ "d_mitades": "Metades",
+ "g_arquero": "Goleiros: um em cada gol, andando de trave a trave enquanto a bola está em jogo",
+ "g_sonido": "Som: o chute, a trave e a torcida no gol",
+ "g_relator": "Narrador: o relógio grita o gol com sua voz",
+ "nota_relator": "O narrador precisa de uma voz no cartão (/tts, desde a v0.25.0); sem ela, não diz nada.",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: "
+}

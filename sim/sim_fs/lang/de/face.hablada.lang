@@ -1,0 +1,15 @@
+# amoledos-lang 1   es -> de
+# face.hablada.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_hablada/main/face_hablada.c
+Sin voz: se baja de la Tienda del portal	Keine Stimme: lade sie aus dem Store des Portals
+
+#: faces/face_hablada/main/face_hablada.c
+Sin voz para este idioma: la hora en tonos	Keine Stimme für diese Sprache: die Uhrzeit in Tönen
+
+#: faces/face_hablada/main/face_hablada.c
+Hablada	Sprechend

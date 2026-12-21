@@ -1,0 +1,21 @@
+{
+ "titulo": "Ferrofluide",
+ "bajada": "Une goutte de liquide magnétique, noire et brillante, derrière l'heure. Elle glisse et s'étire vers le sol quand tu inclines la montre, et le son ambiant lui fait pousser des pointes qui battent. La montre n'écoute qu'avec l'écran allumé et le cadran visible ; atténuée ou éteinte, le micro est fermé et il ne reste que l'heure.",
+ "ver_silencio": "En silence",
+ "ver_quieta": "Immobile",
+ "l_brillo": "La couleur du reflet",
+ "l_forma": "La forme",
+ "o_erizo": "Hérisson : beaucoup de pointes fines",
+ "o_corona": "Couronne : quelques grandes pointes",
+ "o_gota": "Goutte : sans pointes, le bord ondule avec le son",
+ "l_sens": "Sensibilité",
+ "o_baja": "Basse : seulement les voix et les bruits forts",
+ "o_media": "Moyenne",
+ "o_alta": "Haute : même une pièce calme la fait se hérisser",
+ "c_fecha": "Afficher la date",
+ "c_fluida": "Plus fluide : 20 images par seconde au lieu de 12, consomme plus de batterie",
+ "fluida_nota": "Effectif la prochaine fois que le cadran revient à l'écran : en quittant une app, ou en le choisissant à nouveau.",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : "
+}

@@ -1,0 +1,19 @@
+{
+ "titulo": "Parlant",
+ "bajada": "L'heure en très grand et, d'un toucher n'importe où, la montre la dit à voix haute dans sa langue : « Il est dix heures et quart ». Fait pour ceux qui voient peu.",
+ "ver_aod": "Voir atténué",
+ "l_color": "Les couleurs",
+ "l_hora": "L'heure",
+ "o_24": "24 heures",
+ "o_12": "12 heures, avec AM et PM (elle dit aussi « du soir »)",
+ "c_hora": "Dire l'heure toute seule à chaque heure (pas en Ne pas déranger)",
+ "c_fecha": "Dire aussi la date",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : ",
+ "nota": "Sur la montre, <b>un toucher</b> n'importe où dit l'heure ; un autre toucher pendant qu'elle parle la coupe. La voix est celle de la langue de la montre (espagnol, anglais, allemand, français ou italien) et vient de la <b>Boutique</b> du portail ; sans elle, ou en portugais, la montre donne l'heure en tons, comme une montre à répétition minutes : des graves pour les heures et des aigus pour chaque tranche de cinq minutes.",
+ "p_normal": "Normal",
+ "p_amarillo": "Jaune",
+ "p_blanco": "Tout blanc",
+ "p_invertido": "Inversé"
+}

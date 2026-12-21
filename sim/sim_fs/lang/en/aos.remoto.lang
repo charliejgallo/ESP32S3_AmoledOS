@@ -1,0 +1,139 @@
+# amoledos-lang 1   es -> en
+# aos.remoto.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/remoto/main/rc_ha.c
+falta la direccion de Home Assistant	Home Assistant address missing
+
+#: apps/remoto/main/rc_ha.c
+falta el token	token missing
+
+#: apps/remoto/main/rc_ha.c
+sin configurar	not set up
+
+#: apps/remoto/main/rc_ha.c
+#: apps/remoto/main/remoto.c
+sin wifi	no Wi-Fi
+
+#: apps/remoto/main/rc_ha.c
+servicio invalido: %s	invalid service: %s
+
+#: apps/remoto/main/rc_ha.c
+no se pudo mandar (%d)	could not send (%d)
+
+#: apps/remoto/main/rc_ha.c
+listo	done
+
+#: apps/remoto/main/rc_ha.c
+token rechazado (%d)	token rejected (%d)
+
+#: apps/remoto/main/rc_ha.c
+Home Assistant no entendio la llamada	Home Assistant did not understand the call
+
+#: apps/remoto/main/rc_ha.c
+ese servicio no existe	that service does not exist
+
+#: apps/remoto/main/rc_ha.c
+no llegue a Home Assistant (%d)	could not reach Home Assistant (%d)
+
+#: apps/remoto/main/rc_ha.c
+error %d	error %d
+
+#: apps/remoto/main/rc_model.c
+archivo vacio	empty file
+
+#: apps/remoto/main/rc_model.c
+no empieza con {	does not start with {
+
+#: apps/remoto/main/rc_model.c
+falta la lista 'pages'	the 'pages' list is missing
+
+#: apps/remoto/main/rc_model.c
+no hay ninguna pagina	no pages at all
+
+#: apps/remoto/main/rc_model.c
+sin memoria	out of memory
+
+#: apps/remoto/main/rc_model.c
+sin memoria para %d paginas	out of memory for %d pages
+
+#: apps/remoto/main/rc_model.c
+no encontre %s	could not find %s
+
+#: apps/remoto/main/rc_model.c
+tamano raro: %ld bytes	odd size: %ld bytes
+
+#: apps/remoto/main/rc_model.c
+sin memoria para %ld bytes	out of memory for %ld bytes
+
+#: apps/remoto/main/rc_model.c
+a la izquierda	to the left
+
+#: apps/remoto/main/rc_model.c
+a la derecha	to the right
+
+#: apps/remoto/main/rc_model.c
+hacia adelante	forward
+
+#: apps/remoto/main/rc_model.c
+hacia atras	backward
+
+#: apps/remoto/main/rc_model.c
+boca abajo	face down
+
+#: apps/remoto/main/remoto.c
+poner la placa de pie	stand the board upright
+
+#: apps/remoto/main/remoto.c
+girar - soltar para fijar	turn - release to set
+
+#: apps/remoto/main/remoto.c
+mantener y girar la muneca	hold and turn your wrist
+
+#: apps/remoto/main/remoto.c
+Remoto	Remote
+
+#: apps/remoto/main/remoto.c
+Todavia no esta configurado.\n\nAbri desde la compu\n\n  http://%s/remoto\n\ny arma ahi las paginas, los botones y los gestos.\n\n%s%s\n%s	Not set up yet.\n\nOpen from your computer\n\n  http://%s/remoto\n\nand build the pages, buttons and gestures there.\n\n%s%s\n%s
+
+#: apps/remoto/main/remoto.c
+<ip de la placa>	<board ip>
+
+#: apps/remoto/main/remoto.c
+Perfil: 	Profile: 
+
+#: apps/remoto/main/remoto.c
+el acelerometro no contesta	the accelerometer is not answering
+
+#: apps/remoto/main/remoto.c
+%s  hace %u s	%s  %u s ago
+
+#: apps/remoto/main/remoto.c
+todavia ninguno	none yet
+
+#: apps/remoto/main/remoto.c
+acel  %+.2f  %+.2f  %+.2f g\nmodulo %.2f g   %s\n\ngiro     %+6.1f   %s\ncabeceo  %+6.1f   %s\nreposo   %+6.1f  %+6.1f\n\nsacudida %5d  de %d\numbral inclinacion %d grados\ntiempo muerto %d ms\n\nultimo gesto: %s\n\ninclinala hasta que aparezca el gesto.\nmanten el titulo para volver.	accel  %+.2f  %+.2f  %+.2f g\nmagnitude %.2f g   %s\n\nroll     %+6.1f   %s\npitch    %+6.1f   %s\nrest     %+6.1f  %+6.1f\n\nshake %5d  of %d\ntilt threshold %d degrees\ndead time %d ms\n\nlast gesture: %s\n\ntilt it until the gesture shows up.\nhold the title to go back.
+
+#: apps/remoto/main/remoto.c
+quieta	still
+
+#: apps/remoto/main/remoto.c
+en movimiento	moving
+
+#: apps/remoto/main/remoto.c
+sirve	usable
+
+#: apps/remoto/main/remoto.c
+de canto no	too edge-on
+
+#: apps/remoto/main/remoto.c
+Sensor	Sensor
+
+#: apps/remoto/main/remoto.c
+configuracion recargada	configuration reloaded
+
+#: apps/remoto/main/remoto.c
+leyendo estados...	reading states...

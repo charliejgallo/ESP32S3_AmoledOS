@@ -1,0 +1,120 @@
+# amoledos-lang 1   es -> fr
+# demo.gameboy.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/gameboy/main
+Cargando...	Chargement...
+
+#: apps/gameboy/main
+Cargar	Charger
+
+#: apps/gameboy/main
+Color	Couleur
+
+#: apps/gameboy/main
+Continuar	Continuer
+
+#: apps/gameboy/main
+Copiá archivos .gb o .gbc a la carpeta	Copie des fichiers .gb ou .gbc dans le dossier
+
+#: apps/gameboy/main
+El parlante está ocupado	Le haut-parleur est occupé
+
+#: apps/gameboy/main
+Este juego es solo de color	Ce jeu est en couleur uniquement
+
+#: apps/gameboy/main
+Gris	Gris
+
+#: apps/gameboy/main
+Guardado rápido	Sauvegarde rapide
+
+#: apps/gameboy/main
+Guardando...	Enregistrement...
+
+#: apps/gameboy/main
+Guardar	Enregistrer
+
+#: apps/gameboy/main
+La app no trae juegos: usá los tuyos.	L'app ne contient aucun jeu : utilise les tiens.
+
+#: apps/gameboy/main
+No hay juegos	Aucun jeu
+
+#: apps/gameboy/main
+No hay nada guardado	Rien n'est sauvegardé
+
+#: apps/gameboy/main
+No hay tarjeta	Pas de carte SD
+
+#: apps/gameboy/main
+No se pudo abrir el juego	Impossible d'ouvrir le jeu
+
+#: apps/gameboy/main
+No se pudo guardar	Impossible d'enregistrer
+
+#: apps/gameboy/main
+Paleta	Palette
+
+#: apps/gameboy/main
+Para este juego vale al volver a abrirlo	Pour ce jeu, ça s'applique à sa prochaine ouverture
+
+#: apps/gameboy/main
+Partida guardada	Partie sauvegardée
+
+#: apps/gameboy/main
+Pocket	Pocket
+
+#: apps/gameboy/main
+Reiniciar	Réinit.
+
+#: apps/gameboy/main
+Salir	Quitter
+
+#: apps/gameboy/main
+Seguir	Reprendre
+
+#: apps/gameboy/main
+Sonido	Son
+
+#: apps/gameboy/main
+Tocá otra vez para reiniciar	Touche encore pour réinitialiser
+
+#: apps/gameboy/main
+Tocá para volver	Touche pour revenir
+
+#: apps/gameboy/main
+Verde	Vert
+
+#: apps/gameboy/main
+No	Non
+
+#: apps/gameboy/main
+Sí	Oui
+
+#: apps/gameboy/main
+¿Seguro?	Sûr ?
+
+#: apps/gameboy/main
+El archivo es demasiado grande	Le fichier est trop gros
+
+#: apps/gameboy/main
+Este tipo de cartucho no está soportado	Type de cartouche non pris en charge
+
+#: apps/gameboy/main
+No es un juego de Game Boy	Pas un jeu Game Boy
+
+#: apps/gameboy/main
+No hay memoria	Plus de mémoire
+
+#: apps/gameboy/main
+No se pudo abrir el archivo	Impossible d'ouvrir le fichier
+
+#: apps/gameboy/main
+No se pudo cargar el juego	Impossible de charger le jeu
+
+#: apps/gameboy/main
+No se pudo leer el juego	Impossible de lire le jeu

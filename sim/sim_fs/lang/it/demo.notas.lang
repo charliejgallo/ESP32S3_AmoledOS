@@ -1,0 +1,84 @@
+# amoledos-lang 1   es -> it
+# demo.notas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/notas/main/notas.c
+Sin título	Senza titolo
+
+#: apps/notas/main/notas.c
+Súper	Spesa
+
+#: apps/notas/main/notas.c
+Leche	Latte
+
+#: apps/notas/main/notas.c
+Pan	Pan
+
+#: apps/notas/main/notas.c
+Yerba	Tè
+
+#: apps/notas/main/notas.c
+Tomates	Pomodori
+
+#: apps/notas/main/notas.c
+Café	Caffè
+
+#: apps/notas/main/notas.c
+Cómo se usa	Come si usa
+
+#: apps/notas/main/notas.c
+Tocá un ítem de una lista para tacharlo, y otra vez para destacharlo.	Tocca una voce di una lista per spuntarla, e di nuovo per togliere la spunta.
+
+#: apps/notas/main/notas.c
+Las notas y las listas se escriben en el portal:	Note e liste si scrivono nel portale:
+
+#: apps/notas/main/notas.c
+Lista vacía	Lista vuota
+
+#: apps/notas/main/notas.c
+Todo tachado (%d)	Tutto spuntato (%d)
+
+#: apps/notas/main/notas.c
+Quedan %d de %d	Ne restano %d di %d
+
+#: apps/notas/main/notas.c
+Nota vacía	Nota vuota
+
+#: apps/notas/main/notas.c
+Todavía no hay notas ni listas.	Ancora nessuna nota o lista.
+
+#: apps/notas/main/notas.c
+Escribilas desde el portal:	Scrivile dal portale:
+
+#: apps/notas/main/notas.c
+Lista vacía: agregá ítems en el portal	Lista vuota: aggiungi voci nel portale
+
+#: apps/notas/main/notas.c
+¡Todo tachado!	Tutto spuntato!
+
+#: apps/notas/main/notas.c
+¿Borrar 1? Tocá otra vez	Eliminare 1? Tocca di nuovo
+
+#: apps/notas/main/notas.c
+¿Borrar %d? Tocá otra vez	Eliminare %d? Tocca di nuovo
+
+#: apps/notas/main/notas.c
+Limpiar tachados (%d)	Togli spuntate (%d)
+
+#: apps/notas/main/notas.c
+y %d más: el reloj muestra %d	e altre %d: l'orologio ne mostra %d
+
+#: apps/notas/main/notas.c
+(nota vacía)	(nota vuota)
+
+#: apps/notas/main/notas.c
+La nota es muy larga: se ve el principio	La nota è molto lunga: si vede l'inizio
+
+#: apps/notas/main/notas.c
+La borraron desde el portal	È stata eliminata dal portale
+
+#: apps/notas/main/notas.c
+No se pudo guardar en la tarjeta	Impossibile salvare sulla microSD

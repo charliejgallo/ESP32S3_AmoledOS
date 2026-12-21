@@ -1,0 +1,18 @@
+{
+ "titulo": "Casa",
+ "bajada": "O mostrador com quatro coisas da sua casa: um sensor mostra seu valor, uma luz ou tomada mostra se está ligada, e tocá-la no relógio liga ou desliga.",
+ "conex_ayuda": "A mesma conexão que Controle remoto e Sensores usam.",
+ "lbl_url": "Endereço",
+ "lbl_token": "Token de longa duração",
+ "ph_token": "vazio: mantém o atual",
+ "btn_conf": "Salvar conexão",
+ "btn_probar": "Testar",
+ "t_lista": "O que mostra",
+ "lista_ayuda": "Até quatro. Sem nome, usa o do Home Assistant. Sem nenhuma, o mostrador exibe os sensores do app Sensores.",
+ "entidad": "Entidade",
+ "nombre": "Nome (opcional)",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 30 s",
+ "conex_ok": "conexão salva",
+ "preguntando": "consultando..."
+}

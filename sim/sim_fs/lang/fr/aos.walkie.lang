@@ -1,0 +1,45 @@
+# amoledos-lang 1   es -> fr
+# aos.walkie.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/walkie/main/walkie.c
+El enlace no arrancó: la radio tiene que estar encendida	La liaison n'a pas démarré : la radio doit être allumée
+
+#: apps/walkie/main/walkie.c
+Sin pareja: apareá los relojes en Enlace	Pas de partenaire : jumelle les montres dans Liaison
+
+#: apps/walkie/main/walkie.c
+un momento...	un instant...
+
+#: apps/walkie/main/walkie.c
+HABLÁS	TU PARLES
+
+#: apps/walkie/main/walkie.c
+soltá para escuchar	relâche pour écouter
+
+#: apps/walkie/main/walkie.c
+habla	parle
+
+#: apps/walkie/main/walkie.c
+Buscando a	On cherche
+
+#: apps/walkie/main/walkie.c
+escucha	écoute
+
+#: apps/walkie/main/walkie.c
+mantené para hablar	maintiens pour parler
+
+#: apps/walkie/main/walkie.c
+enviados	envoyés
+
+#: apps/walkie/main/walkie.c
+recibidos	reçus
+
+#: apps/walkie/main/walkie.c
+perdidos	perdus
+
+#: apps/walkie/main/walkie.c
+Walkie	Walkie

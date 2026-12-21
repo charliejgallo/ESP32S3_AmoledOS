@@ -1,0 +1,15 @@
+{
+ "titulo": "Se connecter à un réseau",
+ "bajada": "Choisis ton réseau Wi-Fi et tape son mot de passe. La montre se reconnecte toute seule.",
+ "btn_buscar": "Rechercher des réseaux",
+ "btn_buscar_ando": "Recherche...",
+ "btn_buscar_otra": "Rechercher à nouveau",
+ "lbl_clave_de": "Mot de passe de",
+ "btn_guardar": "Enregistrer et connecter",
+ "ph_clave": "Mot de passe du réseau",
+ "ph_abierta": "Réseau ouvert, sans mot de passe",
+ "sin_redes": "Aucun réseau n'est apparu. Réessaie.",
+ "fallo": "Impossible de rechercher : ",
+ "ok": "Réseau enregistré. La montre se connecte à <b>%s</b>.<br><br>Si tu utilisais le réseau de configuration, il s'éteint tout seul : reviens à ton Wi-Fi habituel et regarde sur l'écran de la montre l'adresse qu'elle a obtenue.",
+ "ok_corte": "Réseau envoyé. La montre se reconnecte et ce réseau s'est coupé."
+}

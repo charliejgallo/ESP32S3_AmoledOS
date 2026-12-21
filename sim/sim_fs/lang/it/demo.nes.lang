@@ -1,0 +1,88 @@
+# amoledos-lang 1   es -> it
+# demo.nes.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/nes/main/na_pad.c
+MENÚ	MENU
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo abrir el archivo	Impossibile aprire il file
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No es un juego de NES	Non è un gioco NES
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+El archivo es demasiado grande	Il file è troppo grande
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/na_run.c
+#: apps/nes/main/core/nes_core.c
+No hay memoria	Memoria esaurita
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+Mapper %d no soportado	Mapper %d non supportato
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo cargar el juego	Impossibile caricare il gioco
+
+#: apps/nes/main/na_pad.c
+Tocá para volver	Tocca per tornare
+
+#: apps/nes/main/na_pad.c
+Sonido: sí	Suono: sì
+
+#: apps/nes/main/na_pad.c
+Sonido: no	Suono: no
+
+#: apps/nes/main/na_pad.c
+Seguir	Riprendi
+
+#: apps/nes/main/na_pad.c
+Guardar partida	Salva partita
+
+#: apps/nes/main/na_pad.c
+Cargar partida	Carica partita
+
+#: apps/nes/main/na_pad.c
+Reiniciar	Azzera
+
+#: apps/nes/main/na_pad.c
+Salir del juego	Esci dal gioco
+
+#: apps/nes/main/na_pad.c
+Cargando...	Caricamento...
+
+#: apps/nes/main/na_pad.c
+Partida guardada	Partita salvata
+
+#: apps/nes/main/na_pad.c
+No se pudo guardar	Impossibile salvare
+
+#: apps/nes/main/na_pad.c
+Partida cargada	Partita caricata
+
+#: apps/nes/main/na_pad.c
+No se pudo cargar	Impossibile caricare
+
+#: apps/nes/main/na_pad.c
+Juego reiniciado	Gioco riavviato
+
+#: apps/nes/main/nes.c
+No hay juegos	Nessun gioco
+
+#: apps/nes/main/nes.c
+Copiá archivos .nes a la carpeta	Copia file .nes nella cartella
+
+#: apps/nes/main/nes.c
+1 juego	1 gioco
+
+#: apps/nes/main/nes.c
+%d juegos	%d giochi

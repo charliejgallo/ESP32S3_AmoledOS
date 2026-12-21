@@ -1,0 +1,56 @@
+# amoledos-lang 1   es -> pt
+# demo.adivina.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Escrito a mano (sesion Adiviná).
+
+Animales	Animais
+Profesiones	Profissões
+Objetos	Objetos
+Comidas	Comidas
+Deportes	Esportes
+Personajes	Personagens
+Mímica	Mímica
+De todo un poco	Um pouco de tudo
+Jugador %d	Jogador %d
+Adiviná quién soy	Quem sou eu?
+1 jugador	1 jogador
+%d jugadores	%d jogadores
+Le toca a %s	Vez de %s
+Falta adivina.pak en la tarjeta	Falta adivina.pak no cartão
+¡Bien!	Acertou!
+Ajustes	Ajustes
+Hacia abajo: acierto	Para baixo: acerto
+Hacia arriba: paso	Para cima: passo
+La palabra en la frente	A palavra na testa
+Automática	Automática
+Normal	Normal
+Invertida	Invertida
+Voz	Voz
+No hay voz en la tarjeta	Sem voz no cartão
+Récords de una ronda	Recordes de uma rodada
+%d palabras	%d palavras
+Ponete el reloj en la frente, con la pantalla hacia los demás.	Coloque o relógio na testa, com a tela virada para os outros.
+¡Listo!	Pronto!
+Ponelo de pie en la frente	Segure-o em pé na testa
+¡Preparados!	Preparem-se!
+Paso	Passo
+¡Tiempo!	Tempo!
+acierto	acerto
+aciertos	acertos
+¡Récord!	Recorde!
+Ninguna palabra	Nenhuma palavra
+Seguir	Continuar
+Otra	De novo
+Menú	Menu
+Un acierto	Um acerto
+%d aciertos	%d acertos
+Puntos	Pontos
+Vuelta %d	Rodada %d
+Otra categoría	Outra categoria
+Terminar	Terminar
+¡Ganó %s!	%s venceu!
+¡Empate!	Empate!
+%d en 1 ronda	%d em 1 rodada
+%d en %d rondas	%d em %d rodadas
+Nueva partida	Novo jogo

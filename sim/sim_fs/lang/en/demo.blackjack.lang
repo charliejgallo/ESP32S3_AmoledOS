@@ -1,0 +1,108 @@
+# amoledos-lang 1   es -> en
+# demo.blackjack.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/blackjack/main/blackjack.c
+BLACKJACK PAGA 3 A 2	BLACKJACK PAYS 3 TO 2
+
+#: apps/blackjack/main/blackjack.c
+LA BANCA SE PLANTA EN 17	DEALER STANDS ON ALL 17S
+
+#: apps/blackjack/main/blackjack.c
+Blackjack	Blackjack
+
+#: apps/blackjack/main/blackjack.c
+Ganás	Win
+
+#: apps/blackjack/main/blackjack.c
+Empate	Push
+
+#: apps/blackjack/main/blackjack.c
+Perdés	Lose
+
+#: apps/blackjack/main/blackjack.c
+Te pasaste	Bust
+
+#: apps/blackjack/main/blackjack.c
+Banca	Bank
+
+#: apps/blackjack/main/blackjack.c
+Seguro	Insure
+
+#: apps/blackjack/main/blackjack.c
+La banca muestra un as. ¿Seguro?	The dealer shows an ace. Insurance?
+
+#: apps/blackjack/main/blackjack.c
+Apuesta	Bet
+
+#: apps/blackjack/main/blackjack.c
+Mezclando el sabot	Shuffling the shoe
+
+#: apps/blackjack/main/blackjack.c
+El seguro paga	Insurance pays
+
+#: apps/blackjack/main/blackjack.c
+Seguro perdido	Insurance lost
+
+#: apps/blackjack/main/blackjack.c
+Banca nueva: 1000	New bank: 1000
+
+#: apps/blackjack/main/blackjack.c
+Manos	Hands
+
+#: apps/blackjack/main/blackjack.c
+Ganadas	Won
+
+#: apps/blackjack/main/blackjack.c
+Blackjacks	Blackjacks
+
+#: apps/blackjack/main/blackjack.c
+Mejor banca	Best bank
+
+#: apps/blackjack/main/blackjack.c
+Sonido	Sound
+
+#: apps/blackjack/main/blackjack.c
+Mudo	Muted
+
+#: apps/blackjack/main/blackjack.c
+Consejo	Hint
+
+#: apps/blackjack/main/blackjack.c
+Borrar	Clear
+
+#: apps/blackjack/main/blackjack.c
+Repartir	Deal
+
+#: apps/blackjack/main/blackjack.c
+No	No
+
+#: apps/blackjack/main/blackjack.c
+Pedir	Hit
+
+#: apps/blackjack/main/blackjack.c
+Plantarse	Stand
+
+#: apps/blackjack/main/blackjack.c
+Doblar	Double
+
+#: apps/blackjack/main/blackjack.c
+Dividir	Split
+
+#: apps/blackjack/main/blackjack.c
+Otra mano	Deal again
+
+#: apps/blackjack/main/blackjack.c
+Banca nueva	New bank
+
+#: apps/blackjack/main/blackjack.c
+Seguir	Resume
+
+#: apps/blackjack/main/blackjack.c
+Salir	Exit
+
+#: apps/blackjack/main/blackjack.c
+La estrategia básica marca en dorado la jugada que sugiere.	Basic strategy rings its suggested play in gold.

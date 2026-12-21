@@ -1,0 +1,24 @@
+# amoledos-lang 1   es -> de
+# face.mundo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_mundo/main/face_mundo.c
+Madrid	Madrid
+
+#: faces/face_mundo/main/face_mundo.c
+Tokio	Tokio
+
+#: faces/face_mundo/main/face_mundo.c
+misma hora	gleiche Zeit
+
+#: faces/face_mundo/main/face_mundo.c
+mañana	morgen
+
+#: faces/face_mundo/main/face_mundo.c
+ayer	gestern
+
+#: faces/face_mundo/main/face_mundo.c
+Mundo	Welt

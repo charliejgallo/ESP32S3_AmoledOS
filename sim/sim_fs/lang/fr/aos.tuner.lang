@@ -1,0 +1,75 @@
+# amoledos-lang 1   es -> fr
+# aos.tuner.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/afinador/main/afinador.c
+referencia	référence
+
+#: apps/afinador/main/afinador.c
+sonando	lecture
+
+#: apps/afinador/main/afinador.c
+soltando el codec	libération du codec
+
+#: apps/afinador/main/afinador.c
+no abrio el microfono	le micro ne s'est pas ouvert
+
+#: apps/afinador/main/afinador.c
+abriendo el microfono	ouverture du micro
+
+#: apps/afinador/main/afinador.c
+satura: alejate del microfono	saturation : éloigne-toi du micro
+
+#: apps/afinador/main/afinador.c
+toca una cuerda	joue une corde
+
+#: apps/afinador/main/afinador.c
+bajala	baisse-la
+
+#: apps/afinador/main/afinador.c
+afinada	accordée
+
+#: apps/afinador/main/afinador.c
+casi: subila un poco	presque : monte un peu
+
+#: apps/afinador/main/afinador.c
+casi: bajala un poco	presque : baisse un peu
+
+#: apps/afinador/main/afinador.c
+subila	monte-la
+
+#: apps/afinador/main/afinador.c
+satura	sature
+
+#: apps/afinador/main/afinador.c
+abriendo...	ouverture...
+
+#: apps/afinador/main/afinador.c
+max %d   ahora %.1f	crête %d   actuel %.1f
+
+#: apps/afinador/main/afinador.c
+SATURA: el numero no vale	SATURÉ : mesure non valable
+
+#: apps/afinador/main/afinador.c
+a %u Hz la curva A vale hasta 4 kHz	à %u Hz la courbe A vaut jusqu'à 4 kHz
+
+#: apps/afinador/main/afinador.c
+dB relativo hasta que lo calibres	dB relatifs tant que non calibré
+
+#: apps/afinador/main/afinador.c
+TONO	TON
+
+#: apps/afinador/main/afinador.c
+escuchar y sonar no van juntos	écouter et jouer ne vont pas ensemble
+
+#: apps/afinador/main/afinador.c
+sin memoria	plus de mémoire
+
+#: apps/afinador/main/afinador.c
+AFINAR	ACCORDER
+
+#: apps/afinador/main/afinador.c
+RUIDO	BRUIT

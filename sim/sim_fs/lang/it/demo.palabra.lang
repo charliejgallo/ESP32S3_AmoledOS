@@ -1,0 +1,114 @@
+# amoledos-lang 1   es -> it
+# demo.palabra.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/palabra/main/palabra.c
+Palabra	Parola
+
+#: apps/palabra/main/palabra.c
+%s · racha %d	%s · serie %d
+
+#: apps/palabra/main/palabra.c
+Faltan las palabras: palabra.pak no está en la tarjeta.	Mancano le parole: palabra.pak non è sulla microSD.
+
+#: apps/palabra/main/palabra.c
+Se instala con la app desde la Tienda del portal.	Si installa con l'app dallo Store del portale.
+
+#: apps/palabra/main/palabra.c
+Palabra del día #%d	Parola del giorno #%d
+
+#: apps/palabra/main/palabra.c
+Palabra del día	Parola del giorno
+
+#: apps/palabra/main/palabra.c
+Seguir la partida libre	Continua la partita libera
+
+#: apps/palabra/main/palabra.c
+Partida libre	Partita libera
+
+#: apps/palabra/main/palabra.c
+Idioma	Lingua
+
+#: apps/palabra/main/palabra.c
+Del reloj	Come l'orologio
+
+#: apps/palabra/main/palabra.c
+Teclado	Tastiera
+
+#: apps/palabra/main/palabra.c
+Estadísticas	Statistiche
+
+#: apps/palabra/main/palabra.c
+Sin la hora no hay palabra del día.	Senza l'ora non c'è parola del giorno.
+
+#: apps/palabra/main/palabra.c
+Palabras: LibreOffice y OpenSubtitles	Parole: LibreOffice e OpenSubtitles
+
+#: apps/palabra/main/palabra.c
+Faltan letras	Mancano lettere
+
+#: apps/palabra/main/palabra.c
+No está en la lista	Non è nella lista
+
+#: apps/palabra/main/palabra.c
+libre	libero
+
+#: apps/palabra/main/palabra.c
+¡Increíble!	Incredibile!
+
+#: apps/palabra/main/palabra.c
+¡Magnífico!	Magnifico!
+
+#: apps/palabra/main/palabra.c
+¡Muy bien!	Benissimo!
+
+#: apps/palabra/main/palabra.c
+¡Bien!	Bene!
+
+#: apps/palabra/main/palabra.c
+¡Justo!	Ce l'hai fatta!
+
+#: apps/palabra/main/palabra.c
+¡Por poco!	Per un pelo!
+
+#: apps/palabra/main/palabra.c
+Otra vez será	Sarà per la prossima
+
+#: apps/palabra/main/palabra.c
+%s en %d de 6	%s in %d di 6
+
+#: apps/palabra/main/palabra.c
+Era %s	Era %s
+
+#: apps/palabra/main/palabra.c
+Racha %d · mejor %d	Serie %d · record %d
+
+#: apps/palabra/main/palabra.c
+Libres ganadas: %d de %d	Libere vinte: %d di %d
+
+#: apps/palabra/main/palabra.c
+Otra libre	Un'altra libera
+
+#: apps/palabra/main/palabra.c
+Mañana hay otra	Domani ce n'è un'altra
+
+#: apps/palabra/main/palabra.c
+Jugadas	Giocate
+
+#: apps/palabra/main/palabra.c
+% ganadas	% vinte
+
+#: apps/palabra/main/palabra.c
+Racha	Serie
+
+#: apps/palabra/main/palabra.c
+Mejor	Record
+
+#: apps/palabra/main/palabra.c
+Volver	Indietro
+
+#: apps/palabra/main/palabra.c
+Solo cuenta la palabra del día	Conta solo la parola del giorno

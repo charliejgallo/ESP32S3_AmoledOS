@@ -1,0 +1,266 @@
+# amoledos-lang 1   es -> de
+# demo.mila.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/mila/main/mila.c
+Tocá para empezar	Tippen zum Starten
+
+#: apps/mila/main/mila.c
+Par	Par
+
+#: apps/mila/main/mila.c
+¡Muy bien!	Sehr gut!
+
+#: apps/mila/main/mila.c
+Jugar	Spielen
+
+#: apps/mila/main/mila.c
+#: apps/mila/main/ml_ui.c
+Tienda	Laden
+
+#: apps/mila/main/mila.c
+#: apps/mila/main/ml_ui.c
+Ajustes	Einstellungen
+
+#: apps/mila/main/mila.c
+Amigo	Freund
+
+#: apps/mila/main/mila.c
+Próximamente	Demnächst
+
+#: apps/mila/main/mila.c
+Falta mila.pak en la tarjeta	mila.pak fehlt auf der Karte
+
+#: apps/mila/main/mila.c
+No se pudo cargar el nivel	Level konnte nicht geladen werden
+
+#: apps/mila/main/ml_link.c
+El otro reloj tiene otra versión de Mila.	Die andere Uhr hat eine andere Mila-Version.
+
+#: apps/mila/main/ml_link.c
+Actualizá los dos para jugar juntos.	Aktualisiere beide, um zusammen zu spielen.
+
+#: apps/mila/main/ml_link.c
+Buscando a	Suche nach
+
+#: apps/mila/main/ml_link.c
+está listo. ¿Qué hacemos?	ist bereit. Was machen wir?
+
+#: apps/mila/main/ml_link.c
+está eligiendo...	wählt gerade...
+
+#: apps/mila/main/ml_link.c
+El enlace no arrancó	Die Verbindung startete nicht
+
+#: apps/mila/main/ml_link.c
+Primero emparejá los relojes en Enlace	Kopple zuerst die Uhren unter Verbindung
+
+#: apps/mila/main/ml_link.c
+No hay un nivel abierto en los dos	Kein Level ist auf beiden offen
+
+#: apps/mila/main/ml_link.c
+Preparando...	Vorbereiten...
+
+#: apps/mila/main/ml_link.c
+%s se fue a su casa	%s ist nach Hause gegangen
+
+#: apps/mila/main/ml_link.c
+%s se desconectó	%s hat die Verbindung getrennt
+
+#: apps/mila/main/ml_link.c
+Sin señal de %s	Kein Signal von %s
+
+#: apps/mila/main/ml_shop.c
+Moño	Schleife
+
+#: apps/mila/main/ml_shop.c
+Gorrito de fiesta	Partyhut
+
+#: apps/mila/main/ml_shop.c
+Gorro de lana	Strickmütze
+
+#: apps/mila/main/ml_shop.c
+Flor	Blume
+
+#: apps/mila/main/ml_shop.c
+Boina	Baskenmütze
+
+#: apps/mila/main/ml_shop.c
+Orejas de conejo	Hasenohren
+
+#: apps/mila/main/ml_shop.c
+Sombrero de bruja	Hexenhut
+
+#: apps/mila/main/ml_shop.c
+Corona	Krone
+
+#: apps/mila/main/ml_shop.c
+Collar con cascabel	Halsband mit Glöckchen
+
+#: apps/mila/main/ml_shop.c
+Collar con pescadito	Halsband mit Fischchen
+
+#: apps/mila/main/ml_shop.c
+Moño al cuello	Fliege
+
+#: apps/mila/main/ml_shop.c
+Pañuelo	Halstuch
+
+#: apps/mila/main/ml_shop.c
+Pañuelo a lunares	Gepunktetes Halstuch
+
+#: apps/mila/main/ml_shop.c
+Collar de perlas	Perlenkette
+
+#: apps/mila/main/ml_shop.c
+Ratoncito	Spielmaus
+
+#: apps/mila/main/ml_shop.c
+Ovillo	Wollknäuel
+
+#: apps/mila/main/ml_shop.c
+Pelota con cascabel	Ball mit Glöckchen
+
+#: apps/mila/main/ml_shop.c
+Caña con pluma	Federangel
+
+#: apps/mila/main/ml_shop.c
+Caja de cartón	Karton
+
+#: apps/mila/main/ml_shop.c
+Plantita de catnip	Katzenminze
+
+#: apps/mila/main/ml_shop.c
+Túnel	Tunnel
+
+#: apps/mila/main/ml_shop.c
+Rascador	Kratzbaum
+
+#: apps/mila/main/ml_shop.c
+Hamaca de ventana	Fensterhängematte
+
+#: apps/mila/main/ml_shop.c
+Pecera	Goldfischglas
+
+#: apps/mila/main/ml_ui.c
+Mantené el dedo sobre Mila para ver todo el nivel.	Halte den Finger auf Mila, um das ganze Level zu sehen.
+
+#: apps/mila/main/ml_ui.c
+Tocá una casilla y Mila camina sola hasta ahí.	Tippe auf ein Feld und Mila läuft allein dorthin.
+
+#: apps/mila/main/ml_ui.c
+El botón BOOT deshace el último paso.	Die BOOT-Taste macht den letzten Schritt rückgängig.
+
+#: apps/mila/main/ml_ui.c
+Arrastrá el ratoncito y Mila lo va a perseguir.	Zieh die Spielmaus und Mila jagt ihr nach.
+
+#: apps/mila/main/ml_ui.c
+Terminar un mundo le regala algo a Mila.	Eine Welt zu beenden bringt Mila ein Geschenk.
+
+#: apps/mila/main/ml_ui.c
+Cada día hay un regalito junto a la cucha.	Jeden Tag liegt ein kleines Geschenk am Körbchen.
+
+#: apps/mila/main/ml_ui.c
+Cargando...	Laden...
+
+#: apps/mila/main/ml_ui.c
+Seguir	Weiter
+
+#: apps/mila/main/ml_ui.c
+Empezar de nuevo	Neu starten
+
+#: apps/mila/main/ml_ui.c
+Mapa	Karte
+
+#: apps/mila/main/ml_ui.c
+Casita	Zuhause
+
+#: apps/mila/main/ml_ui.c
+¡Nivel completo!	Level geschafft!
+
+#: apps/mila/main/ml_ui.c
+Siguiente	Nächstes
+
+#: apps/mila/main/ml_ui.c
+Otra vez	Nochmal
+
+#: apps/mila/main/ml_ui.c
+Movimientos: %d   (par %d)	Züge: %d   (Par %d)
+
+#: apps/mila/main/ml_ui.c
++%d monedas	+%d Münzen
+
+#: apps/mila/main/ml_ui.c
+¡Perfecto!	Perfekt!
+
+#: apps/mila/main/ml_ui.c
+Probá llegar al par	Versuch das Par zu schaffen
+
+#: apps/mila/main/ml_ui.c
+¡Regalo: %s!	Geschenk: %s!
+
+#: apps/mila/main/ml_ui.c
+¡Ganaste la carrera!	Du hast das Rennen gewonnen!
+
+#: apps/mila/main/ml_ui.c
+Ganó tu amigo	Dein Freund hat gewonnen
+
+#: apps/mila/main/ml_ui.c
+Vos: %d movimientos   %s: %d	Du: %d Züge   %s: %d
+
+#: apps/mila/main/ml_ui.c
+En la casita	Zu Hause
+
+#: apps/mila/main/ml_ui.c
+Sacar	Ausziehen
+
+#: apps/mila/main/ml_ui.c
+Ponérselo	Anziehen
+
+#: apps/mila/main/ml_ui.c
+Premio por terminar %s	Preis für %s
+
+#: apps/mila/main/ml_ui.c
+Bloqueado	Gesperrt
+
+#: apps/mila/main/ml_ui.c
+Comprar  %d	Kaufen  %d
+
+#: apps/mila/main/ml_ui.c
+Te faltan monedas	Nicht genug Münzen
+
+#: apps/mila/main/ml_ui.c
+Gorros	Hüte
+
+#: apps/mila/main/ml_ui.c
+Cuello	Hals
+
+#: apps/mila/main/ml_ui.c
+Juguetes	Spielzeug
+
+#: apps/mila/main/ml_ui.c
+Niveles resueltos: %d\nMovimientos: %d\nCaricias: %d\nEstrellas: %d	Gelöste Level: %d\nZüge: %d\nStreicheleinheiten: %d\nSterne: %d
+
+#: apps/mila/main/ml_ui.c
+Efectos	Effekte
+
+#: apps/mila/main/ml_ui.c
+Música	Musik
+
+#: apps/mila/main/ml_ui.c
+Volver	Zurück
+
+#: apps/mila/main/ml_ui.c
+Con un amigo	Mit einem Freund
+
+#: apps/mila/main/ml_ui.c
+Visitar su casita	Besuch bei ihr
+
+#: apps/mila/main/ml_ui.c
+Carrera en un nivel	Wettrennen in einem Level
+
+#: apps/mila/main/ml_ui.c
+Cancelar	Abbrechen

@@ -1,0 +1,1885 @@
+# amoledos-lang 1   es -> de
+# aos.ble.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/ble/main/bl_air.c
+paq/s (máx. %d)	Pak./s (max. %d)
+
+#: apps/ble/main/bl_air.c
+equipos/s (máx. %d)	Geräte/s (max. %d)
+
+#: apps/ble/main/bl_air.c
+Sin datos de fabricante	Keine Herstellerdaten
+
+#: apps/ble/main/bl_air.c
+Conectable	Verbindbar
+
+#: apps/ble/main/bl_air.c
+Dirigido	Gerichtet
+
+#: apps/ble/main/bl_air.c
+Escaneable	Scanbar
+
+#: apps/ble/main/bl_air.c
+No conectable	Nicht verbindbar
+
+#: apps/ble/main/bl_air.c
+Responde al escaneo	Scan-Antwort
+
+#: apps/ble/main/bl_air.c
+La memoria guarda %d equipos: %u se olvidaron para hacer lugar (los que hacía más que no se oían). Los favoritos no se olvidan.	Der Speicher behält %d Geräte: %u wurden vergessen, um Platz zu machen (die am längsten nicht gehörten). Favoriten werden nie vergessen.
+
+#: apps/ble/main/bl_air.c
+cerca ahora	jetzt in der Nähe
+
+#: apps/ble/main/bl_air.c
+paquetes por seg.	Pakete pro Sek.
+
+#: apps/ble/main/bl_air.c
+vistos en total	insgesamt gesehen
+
+#: apps/ble/main/bl_air.c
+paquetes perdidos	verlorene Pakete
+
+#: apps/ble/main/bl_air.c
+Los últimos dos minutos	Die letzten zwei Minuten
+
+#: apps/ble/main/bl_air.c
+Qué son	Was sie sind
+
+#: apps/ble/main/bl_air.c
+Por lo que anuncian: servicios, apariencia, mensajes de Apple, Microsoft y Google, formatos de sensores.	Nach dem, was sie senden: Dienste, Erscheinungsbild, Nachrichten von Apple, Microsoft und Google, Sensorformate.
+
+#: apps/ble/main/bl_air.c
+Fabricantes	Hersteller
+
+#: apps/ble/main/bl_air.c
+Por el identificador de compañía de sus datos de fabricante.	Nach der Firmenkennung in ihren Herstellerdaten.
+
+#: apps/ble/main/bl_air.c
+Direcciones	Adressen
+
+#: apps/ble/main/bl_air.c
+Las privadas resolubles cambian cada pocos minutos: así los teléfonos evitan que los sigan. Las públicas y las estáticas son siempre las mismas.	Auflösbare private Adressen wechseln alle paar Minuten: So entgehen Handys der Verfolgung. Öffentliche und statische bleiben immer gleich.
+
+#: apps/ble/main/bl_air.c
+Tipos de anuncio	Advertising-Typen
+
+#: apps/ble/main/bl_air.c
+Señal (dBm)	Signal (dBm)
+
+#: apps/ble/main/bl_decode.c
+Pública	Öffentlich
+
+#: apps/ble/main/bl_decode.c
+Aleatoria estática	Zufällig statisch
+
+#: apps/ble/main/bl_decode.c
+Privada resoluble	Privat auflösbar
+
+#: apps/ble/main/bl_decode.c
+Privada no resoluble	Privat nicht auflösbar
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Desconocido	Unbekannt
+
+#: apps/ble/main/bl_decode.c
+Sensor BTHome	BTHome-Sensor
+
+#: apps/ble/main/bl_decode.c
+Termómetro (pvvx)	Thermometer (pvvx)
+
+#: apps/ble/main/bl_decode.c
+Termómetro (ATC)	Thermometer (ATC)
+
+#: apps/ble/main/bl_decode.c
+Sensor Xiaomi	Xiaomi-Sensor
+
+#: apps/ble/main/bl_decode.c
+Termómetro SwitchBot	SwitchBot-Thermometer
+
+#: apps/ble/main/bl_decode.c
+Sensor Qingping	Qingping-Sensor
+
+#: apps/ble/main/bl_decode.c
+Termómetro Inkbird	Inkbird-Thermometer
+
+#: apps/ble/main/bl_decode.c
+Termómetro Govee	Govee-Thermometer
+
+#: apps/ble/main/bl_decode.c
+Otro	Andere
+
+#: apps/ble/main/bl_decode.c
+cargando	lädt
+
+#: apps/ble/main/bl_decode.c
+modelo	Modell
+
+#: apps/ble/main/bl_decode.c
+izq.	links
+
+#: apps/ble/main/bl_decode.c
+der.	rechts
+
+#: apps/ble/main/bl_decode.c
+estuche	Case
+
+#: apps/ble/main/bl_decode.c
+Equipo Apple	Apple-Gerät
+
+#: apps/ble/main/bl_decode.c
+Accesorio Find My	Find-My-Zubehör
+
+#: apps/ble/main/bl_decode.c
+batería llena	Akku voll
+
+#: apps/ble/main/bl_decode.c
+batería media	Akku mittel
+
+#: apps/ble/main/bl_decode.c
+batería baja	Akku schwach
+
+#: apps/ble/main/bl_decode.c
+batería muy baja	Akku kritisch
+
+#: apps/ble/main/bl_decode.c
+lejos del dueño	fern vom Besitzer
+
+#: apps/ble/main/bl_decode.c
+cerca del dueño	beim Besitzer
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Teléfono	Telefon
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Computadora	Computer
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Tableta	Tablet
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Reloj	Uhr
+
+#: apps/ble/main/bl_decode.c
+Audio	Audio
+
+#: apps/ble/main/bl_decode.c
+Rastreador	Tracker
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_detail.c
+#: apps/ble/main/bl_names.c
+Sensor	Sensor
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_detail.c
+#: apps/ble/main/bl_scan.c
+Baliza	Beacon
+
+#: apps/ble/main/bl_decode.c
+Teclado o mouse	Tastatur oder Maus
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Joystick	Joystick
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Tele	TV
+
+#: apps/ble/main/bl_decode.c
+Salud	Gesundheit
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_detail.c
+Luz	Licht
+
+#: apps/ble/main/bl_decode.c
+Deporte	Sport
+
+#: apps/ble/main/bl_decode.c
+Placa de desarrollo	Entwicklerboard
+
+#: apps/ble/main/bl_decode.c
+AirTag (lejos del dueño)	AirTag (fern vom Besitzer)
+
+#: apps/ble/main/bl_decode.c
+Find My (lejos del dueño)	Find My (fern vom Besitzer)
+
+#: apps/ble/main/bl_decode.c
+iPhone (punto de acceso)	iPhone (Hotspot)
+
+#: apps/ble/main/bl_decode.c
+Accesorio HomeKit	HomeKit-Zubehör
+
+#: apps/ble/main/bl_decode.c
+Impresora AirPrint	AirPrint-Drucker
+
+#: apps/ble/main/bl_decode.c
+Teclado (Swift Pair)	Tastatur (Swift Pair)
+
+#: apps/ble/main/bl_decode.c
+Mouse (Swift Pair)	Maus (Swift Pair)
+
+#: apps/ble/main/bl_decode.c
+Joystick (Swift Pair)	Joystick (Swift Pair)
+
+#: apps/ble/main/bl_decode.c
+Audio (Swift Pair)	Audio (Swift Pair)
+
+#: apps/ble/main/bl_decode.c
+PC con Windows	Windows-PC
+
+#: apps/ble/main/bl_decode.c
+Teléfono con Windows	Windows-Telefon
+
+#: apps/ble/main/bl_decode.c
+Notebook con Windows	Windows-Laptop
+
+#: apps/ble/main/bl_decode.c
+Tableta con Windows	Windows-Tablet
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Teclado	Tastatur
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Mouse	Maus
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Control remoto	Fernbedienung
+
+#: apps/ble/main/bl_decode.c
+Termómetro	Thermometer
+
+#: apps/ble/main/bl_decode.c
+UART de Nordic	Nordic UART
+
+#: apps/ble/main/bl_decode.c
+Auriculares (Fast Pair)	Kopfhörer (Fast Pair)
+
+#: apps/ble/main/bl_decode.c
+Teléfono (exposición)	Telefon (Exposure)
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Sensor de pulso	Pulssensor
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Tensiómetro	Blutdruckmessgerät
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Glucómetro	Blutzuckermessgerät
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Balanza	Waage
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_names.c
+Oxímetro	Oximeter
+
+#: apps/ble/main/bl_decode.c
+nada	nichts
+
+#: apps/ble/main/bl_decode.c
+pulsado	gedrückt
+
+#: apps/ble/main/bl_decode.c
+doble	doppelt
+
+#: apps/ble/main/bl_decode.c
+triple	dreifach
+
+#: apps/ble/main/bl_decode.c
+largo	lang
+
+#: apps/ble/main/bl_decode.c
+largo doble	lang doppelt
+
+#: apps/ble/main/bl_decode.c
+largo triple	lang dreifach
+
+#: apps/ble/main/bl_decode.c
+cifrado, sin lecturas	verschlüsselt, keine Werte
+
+#: apps/ble/main/bl_decode.c
+rocío	Tau
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_scan.c
+suelo	Boden
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_scan.c
+#: apps/ble/main/bl_sensors.c
+abierto	offen
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_scan.c
+#: apps/ble/main/bl_sensors.c
+cerrado	geschlossen
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_scan.c
+movimiento	Bewegung
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_scan.c
+quieto	ruhig
+
+#: apps/ble/main/bl_decode.c
+botón	Taste
+
+#: apps/ble/main/bl_decode.c
+mantenido	gehalten
+
+#: apps/ble/main/bl_decode.c
+batería	Akku
+
+#: apps/ble/main/bl_decode.c
+contador	Zähler
+
+#: apps/ble/main/bl_decode.c
+lpm	bpm
+
+#: apps/ble/main/bl_decode.c
+(sobran bytes)	(überzählige Bytes)
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_detail.c
+Datos	Daten
+
+#: apps/ble/main/bl_decode.c
+mayor	Major
+
+#: apps/ble/main/bl_decode.c
+menor	Minor
+
+#: apps/ble/main/bl_decode.c
+a 1 m	bei 1 m
+
+#: apps/ble/main/bl_decode.c
+a 0 m	bei 0 m
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_detail.c
+Fabricante	Hersteller
+
+#: apps/ble/main/bl_decode.c
+demasiado corto	zu kurz
+
+#: apps/ble/main/bl_decode.c
+desconocido	unbekannt
+
+#: apps/ble/main/bl_decode.c
+tipo	Typ
+
+#: apps/ble/main/bl_decode.c
+Datos de servicio	Dienstdaten
+
+#: apps/ble/main/bl_decode.c
+emparejado, no visible	gekoppelt, nicht sichtbar
+
+#: apps/ble/main/bl_decode.c
+aleatoria	zufällig
+
+#: apps/ble/main/bl_decode.c
+pública	öffentlich
+
+#: apps/ble/main/bl_decode.c
+LE Limited Discoverable	LE Limited Discoverable
+
+#: apps/ble/main/bl_decode.c
+LE General Discoverable	LE General Discoverable
+
+#: apps/ble/main/bl_decode.c
+sin BR/EDR	kein BR/EDR
+
+#: apps/ble/main/bl_decode.c
+LE y BR/EDR a la vez (controlador)	LE und BR/EDR gleichzeitig (Controller)
+
+#: apps/ble/main/bl_decode.c
+LE y BR/EDR a la vez (host)	LE und BR/EDR gleichzeitig (Host)
+
+#: apps/ble/main/bl_decode.c
+Flags	Flags
+
+#: apps/ble/main/bl_decode.c
+vacío	leer
+
+#: apps/ble/main/bl_decode.c
+ninguno	keine
+
+#: apps/ble/main/bl_decode.c
+Servicios (16 bits)	Dienste (16 Bit)
+
+#: apps/ble/main/bl_decode.c
+Servicios (32 bits)	Dienste (32 Bit)
+
+#: apps/ble/main/bl_decode.c
+Servicio 128 bits	128-Bit-Dienst
+
+#: apps/ble/main/bl_decode.c
+incompleto	unvollständig
+
+#: apps/ble/main/bl_decode.c
+Nombre corto	Kurzname
+
+#: apps/ble/main/bl_decode.c
+#: apps/ble/main/bl_detail.c
+Nombre	Name
+
+#: apps/ble/main/bl_decode.c
+Potencia TX	Sendeleistung
+
+#: apps/ble/main/bl_decode.c
+Clase de dispositivo	Geräteklasse
+
+#: apps/ble/main/bl_decode.c
+Varios	Verschiedenes
+
+#: apps/ble/main/bl_decode.c
+Red	Netzwerk
+
+#: apps/ble/main/bl_decode.c
+Audio y video	Audio/Video
+
+#: apps/ble/main/bl_decode.c
+Periférico	Peripherie
+
+#: apps/ble/main/bl_decode.c
+Imagen	Bildgebung
+
+#: apps/ble/main/bl_decode.c
+Vestible	Wearable
+
+#: apps/ble/main/bl_decode.c
+Juguete	Spielzeug
+
+#: apps/ble/main/bl_decode.c
+Sin categoría	Ohne Kategorie
+
+#: apps/ble/main/bl_decode.c
+Hash C (SSP)	Hash C (SSP)
+
+#: apps/ble/main/bl_decode.c
+Aleatorio R (SSP)	Zufallswert R (SSP)
+
+#: apps/ble/main/bl_decode.c
+ID de dispositivo	Geräte-ID
+
+#: apps/ble/main/bl_decode.c
+producto	Produkt
+
+#: apps/ble/main/bl_decode.c
+versión	Version
+
+#: apps/ble/main/bl_decode.c
+Clave TK	TK-Wert
+
+#: apps/ble/main/bl_decode.c
+Flags OOB	OOB-Flags
+
+#: apps/ble/main/bl_decode.c
+Intervalo de conexión	Verbindungsintervall
+
+#: apps/ble/main/bl_decode.c
+Pide servicios (16 bits)	Fragt Dienste an (16 Bit)
+
+#: apps/ble/main/bl_decode.c
+Pide servicios (32 bits)	Fragt Dienste an (32 Bit)
+
+#: apps/ble/main/bl_decode.c
+Pide servicio 128 bits	Fragt 128-Bit-Dienst an
+
+#: apps/ble/main/bl_decode.c
+Destino	Ziel
+
+#: apps/ble/main/bl_decode.c
+Apariencia	Erscheinungsbild
+
+#: apps/ble/main/bl_decode.c
+Intervalo de anuncios	Advertising-Intervall
+
+#: apps/ble/main/bl_decode.c
+Dirección LE	LE-Adresse
+
+#: apps/ble/main/bl_decode.c
+sólo periférico	nur Peripherie
+
+#: apps/ble/main/bl_decode.c
+sólo central	nur Central
+
+#: apps/ble/main/bl_decode.c
+periférico y central, prefiere periférico	Peripherie und Central, bevorzugt Peripherie
+
+#: apps/ble/main/bl_decode.c
+periférico y central, prefiere central	Peripherie und Central, bevorzugt Central
+
+#: apps/ble/main/bl_decode.c
+Rol LE	LE-Rolle
+
+#: apps/ble/main/bl_decode.c
+Hash C-256	Hash C-256
+
+#: apps/ble/main/bl_decode.c
+Aleatorio R-256	Zufallswert R-256
+
+#: apps/ble/main/bl_decode.c
+Confirmación LE SC	LE-SC-Bestätigung
+
+#: apps/ble/main/bl_decode.c
+Aleatorio LE SC	LE-SC-Zufallswert
+
+#: apps/ble/main/bl_decode.c
+Posicionamiento en interiores	Indoor-Positionierung
+
+#: apps/ble/main/bl_decode.c
+Descubrimiento de transporte	Transport-Erkennung
+
+#: apps/ble/main/bl_decode.c
+Funciones LE	LE-Funktionen
+
+#: apps/ble/main/bl_decode.c
+Mapa de canales	Kanalkarte
+
+#: apps/ble/main/bl_decode.c
+Mensaje mesh	Mesh-Nachricht
+
+#: apps/ble/main/bl_decode.c
+Baliza mesh	Mesh-Beacon
+
+#: apps/ble/main/bl_decode.c
+Identificador de conjunto	Set-Kennung
+
+#: apps/ble/main/bl_decode.c
+Nombre de difusión	Broadcast-Name
+
+#: apps/ble/main/bl_decode.c
+Datos cifrados	Verschlüsselte Daten
+
+#: apps/ble/main/bl_decode.c
+Tipo	Typ
+
+#: apps/ble/main/bl_decode.c
+Error	Fehler
+
+#: apps/ble/main/bl_decode.c
+la longitud se pasa del paquete	Länge reicht über das Paket hinaus
+
+#: apps/ble/main/bl_decode.c
+sin dato	keine Angabe
+
+#: apps/ble/main/bl_decode.c
+axila	Achsel
+
+#: apps/ble/main/bl_decode.c
+cuerpo	Körper
+
+#: apps/ble/main/bl_decode.c
+oído	Ohr
+
+#: apps/ble/main/bl_decode.c
+dedo	Finger
+
+#: apps/ble/main/bl_decode.c
+tracto digestivo	Verdauungstrakt
+
+#: apps/ble/main/bl_decode.c
+boca	Mund
+
+#: apps/ble/main/bl_decode.c
+recto	Rektum
+
+#: apps/ble/main/bl_decode.c
+dedo del pie	Zeh
+
+#: apps/ble/main/bl_decode.c
+tímpano	Trommelfell
+
+#: apps/ble/main/bl_decode.c
+contacto	Kontakt
+
+#: apps/ble/main/bl_decode.c
+sin contacto	kontaktlos
+
+#: apps/ble/main/bl_decode.c
+Pecho	Brust
+
+#: apps/ble/main/bl_decode.c
+Muñeca	Handgelenk
+
+#: apps/ble/main/bl_decode.c
+Dedo	Finger
+
+#: apps/ble/main/bl_decode.c
+Mano	Hand
+
+#: apps/ble/main/bl_decode.c
+Lóbulo de la oreja	Ohrläppchen
+
+#: apps/ble/main/bl_decode.c
+Pie	Fuß
+
+#: apps/ble/main/bl_decode.c
+latencia	Latenz
+
+#: apps/ble/main/bl_decode.c
+supervisión	Timeout
+
+#: apps/ble/main/bl_decode.c
+medición fallida	Messung fehlgeschlagen
+
+#: apps/ble/main/bl_decode.c
+rueda	Rad
+
+#: apps/ble/main/bl_decode.c
+vueltas	Umdr.
+
+#: apps/ble/main/bl_decode.c
+pedal	Kurbel
+
+#: apps/ble/main/bl_decode.c
+balance	Balance
+
+#: apps/ble/main/bl_decode.c
+pasos/min	Schritte/min
+
+#: apps/ble/main/bl_decode.c
+corriendo	laufend
+
+#: apps/ble/main/bl_decode.c
+caminando	gehend
+
+#: apps/ble/main/bl_decode.c
+notificaciones e indicaciones	Benachrichtigungen und Indikationen
+
+#: apps/ble/main/bl_decode.c
+notificaciones	Benachrichtigungen
+
+#: apps/ble/main/bl_decode.c
+indicaciones	Indikationen
+
+#: apps/ble/main/bl_decode.c
+apagado	aus
+
+#: apps/ble/main/bl_decode.c
+difusión	Broadcast
+
+#: apps/ble/main/bl_decode.c
+escritura confiable	zuverlässiges Schreiben
+
+#: apps/ble/main/bl_decode.c
+descripción escribible	beschreibbare Beschreibung
+
+#: apps/ble/main/bl_decode.c
+ninguna	keine
+
+#: apps/ble/main/bl_decode.c
+unidad	Einheit
+
+#: apps/ble/main/bl_decode.c
+entrada	Eingabe
+
+#: apps/ble/main/bl_decode.c
+salida	Ausgabe
+
+#: apps/ble/main/bl_decode.c
+característica	Feature
+
+#: apps/ble/main/bl_decode.c
+reporte	Report
+
+#: apps/ble/main/bl_detail.c
+Favorito	Favorit
+
+#: apps/ble/main/bl_detail.c
+Marcar	Merken
+
+#: apps/ble/main/bl_detail.c
+Un nombre para este equipo	Ein Name für dieses Gerät
+
+#: apps/ble/main/bl_detail.c
+bytes	Bytes
+
+#: apps/ble/main/bl_detail.c
+Con la clave	Mit dem Schlüssel
+
+#: apps/ble/main/bl_detail.c
+sin lecturas en este paquete	keine Messwerte in diesem Paket
+
+#: apps/ble/main/bl_detail.c
+no coincide	passt nicht
+
+#: apps/ble/main/bl_detail.c
+Anuncio	Advertisement
+
+#: apps/ble/main/bl_detail.c
+Respuesta al escaneo	Scan-Antwort
+
+#: apps/ble/main/bl_detail.c
+Todavía no se lo oyó esta vez.	Diesmal noch nicht gehört.
+
+#: apps/ble/main/bl_detail.c
+Tienen que ser 32 cifras hexadecimales	Es müssen 32 Hex-Ziffern sein
+
+#: apps/ble/main/bl_detail.c
+La clave del equipo (32 cifras)	Der Schlüssel des Geräts (32 Ziffern)
+
+#: apps/ble/main/bl_detail.c
+Cifra sus lecturas. Con su clave (en Xiaomi, la «bindkey»: 32 cifras hexadecimales) la app las descifra.	Es verschlüsselt seine Messwerte. Mit seinem Schlüssel (bei Xiaomi der »Bindkey«: 32 Hex-Ziffern) entschlüsselt die App sie.
+
+#: apps/ble/main/bl_detail.c
+Clave correcta: las lecturas se descifran.	Schlüssel stimmt: die Messwerte werden entschlüsselt.
+
+#: apps/ble/main/bl_detail.c
+La clave no coincide con lo que anuncia.	Der Schlüssel passt nicht zu dem, was es sendet.
+
+#: apps/ble/main/bl_detail.c
+Usa un cifrado viejo (MiBeacon v2/v3) que la app no descifra.	Es nutzt eine alte Verschlüsselung (MiBeacon v2/v3), die die App nicht entschlüsselt.
+
+#: apps/ble/main/bl_detail.c
+Clave cargada: esperando un paquete cifrado para probarla.	Schlüssel geladen: warte auf ein verschlüsseltes Paket, um ihn zu prüfen.
+
+#: apps/ble/main/bl_detail.c
+Cambiar la clave	Schlüssel ändern
+
+#: apps/ble/main/bl_detail.c
+Cargar la clave	Schlüssel eingeben
+
+#: apps/ble/main/bl_detail.c
+Borrar la clave	Schlüssel löschen
+
+#: apps/ble/main/bl_detail.c
+La bindkey de un sensor Xiaomi sale de su cuenta de Mi Home (por ejemplo con «Xiaomi Cloud Tokens Extractor»), o de Home Assistant si ya lo lee. También se puede escribir en ble/claves.txt de la tarjeta, desde el portal.	Den Bindkey eines Xiaomi-Sensors liefert sein Mi-Home-Konto (zum Beispiel mit »Xiaomi Cloud Tokens Extractor«) oder Home Assistant, falls es ihn schon liest. Er kann auch über das Portal in ble/claves.txt auf der Karte eingetragen werden.
+
+#: apps/ble/main/bl_detail.c
+descifrado	entschlüsselt
+
+#: apps/ble/main/bl_detail.c
+cifrados: hace falta la clave del equipo	verschlüsselt: Geräteschlüssel nötig
+
+#: apps/ble/main/bl_detail.c
+Temperatura	Temperatur
+
+#: apps/ble/main/bl_detail.c
+Humedad	Luftfeuchte
+
+#: apps/ble/main/bl_detail.c
+Presión	Luftdruck
+
+#: apps/ble/main/bl_detail.c
+Punto de rocío	Taupunkt
+
+#: apps/ble/main/bl_detail.c
+Humedad del suelo	Bodenfeuchte
+
+#: apps/ble/main/bl_detail.c
+Conductividad	Leitfähigkeit
+
+#: apps/ble/main/bl_detail.c
+Peso	Gewicht
+
+#: apps/ble/main/bl_detail.c
+Potencia	Leistung
+
+#: apps/ble/main/bl_detail.c
+Energía	Energie
+
+#: apps/ble/main/bl_detail.c
+Distancia	Entfernung
+
+#: apps/ble/main/bl_detail.c
+Giro	Drehung
+
+#: apps/ble/main/bl_detail.c
+Abertura	Öffnung
+
+#: apps/ble/main/bl_detail.c
+abierta	offen
+
+#: apps/ble/main/bl_detail.c
+cerrada	geschlossen
+
+#: apps/ble/main/bl_detail.c
+Movimiento	Bewegung
+
+#: apps/ble/main/bl_detail.c
+sí	ja
+
+#: apps/ble/main/bl_detail.c
+no	nein
+
+#: apps/ble/main/bl_detail.c
+#: apps/ble/main/bl_names.c
+Botón	Taste
+
+#: apps/ble/main/bl_detail.c
+evento %d	Ereignis %d
+
+#: apps/ble/main/bl_detail.c
+Pulso	Puls
+
+#: apps/ble/main/bl_detail.c
+Aceleración	Beschleunigung
+
+#: apps/ble/main/bl_detail.c
+Batería	Akku
+
+#: apps/ble/main/bl_detail.c
+Tensión	Spannung
+
+#: apps/ble/main/bl_detail.c
+Contador	Zähler
+
+#: apps/ble/main/bl_detail.c
+Mayor / menor	Major / Minor
+
+#: apps/ble/main/bl_detail.c
+Espacio	Namespace
+
+#: apps/ble/main/bl_detail.c
+Instancia	Instanz
+
+#: apps/ble/main/bl_detail.c
+Potencia a 1 m	Leistung bei 1 m
+
+#: apps/ble/main/bl_detail.c
+Potencia a 0 m	Leistung bei 0 m
+
+#: apps/ble/main/bl_detail.c
+Mín. %d · prom. %s · máx. %d dBm · ~%s m\nCada %s · %u anuncios, %u respuestas · cambió %u veces\nOído %s · desde hace %s	Min. %d · Mittel %s · max. %d dBm · ~%s m\nAlle %s · %u Anzeigen, %u Antworten · %u-mal geändert\nGehört %s · seit %s
+
+#: apps/ble/main/bl_detail.c
+Compañía	Firma
+
+#: apps/ble/main/bl_detail.c
+Nombre propio	Gesendeter Name
+
+#: apps/ble/main/bl_detail.c
+Su dirección es privada y cambia cada pocos minutos: cuando cambie, va a aparecer como otro equipo.	Seine Adresse ist privat und wechselt alle paar Minuten: Danach erscheint es als anderes Gerät.
+
+#: apps/ble/main/bl_detail.c
+Buscar	Suchen
+
+#: apps/ble/main/bl_detail.c
+Conectar	Verbinden
+
+#: apps/ble/main/bl_detail.c
+Señal	Signal
+
+#: apps/ble/main/bl_gatt.c
+pide un enlace autenticado (emparejar)	braucht eine authentifizierte Verbindung (koppeln)
+
+#: apps/ble/main/bl_gatt.c
+pide un enlace cifrado (emparejar)	braucht eine verschlüsselte Verbindung (koppeln)
+
+#: apps/ble/main/bl_gatt.c
+pide autorización	braucht eine Autorisierung
+
+#: apps/ble/main/bl_gatt.c
+no se puede leer	nicht lesbar
+
+#: apps/ble/main/bl_gatt.c
+no se puede escribir	nicht beschreibbar
+
+#: apps/ble/main/bl_gatt.c
+atributo inexistente	Attribut existiert nicht
+
+#: apps/ble/main/bl_gatt.c
+largo no válido	ungültige Länge
+
+#: apps/ble/main/bl_gatt.c
+pedido no soportado	Anfrage nicht unterstützt
+
+#: apps/ble/main/bl_gatt.c
+no contestó a tiempo	Zeitüberschreitung
+
+#: apps/ble/main/bl_gatt.c
+desconectado	getrennt
+
+#: apps/ble/main/bl_gatt.c
+error de ATT	ATT-Fehler
+
+#: apps/ble/main/bl_gatt.c
+error	Fehler
+
+#: apps/ble/main/bl_gatt.c
+no contestó: puede que no acepte conexiones o esté lejos	keine Antwort: nimmt vielleicht keine Verbindungen an oder ist zu weit weg
+
+#: apps/ble/main/bl_gatt.c
+se perdió la señal	Signal verloren
+
+#: apps/ble/main/bl_gatt.c
+el equipo cortó	das Gerät hat getrennt
+
+#: apps/ble/main/bl_gatt.c
+cortado desde acá	von hier getrennt
+
+#: apps/ble/main/bl_gatt.c
+la conexión no llegó a armarse	die Verbindung kam nicht zustande
+
+#: apps/ble/main/bl_gatt.c
+no hay lugar para otra conexión	kein Platz für eine weitere Verbindung
+
+#: apps/ble/main/bl_gatt.c
+falló	fehlgeschlagen
+
+#: apps/ble/main/bl_gatt.c
+(vacío)	(leer)
+
+#: apps/ble/main/bl_gatt.c
+Hex incompleto: van de a dos cifras	Hex unvollständig: immer zwei Ziffern
+
+#: apps/ble/main/bl_gatt.c
+No se pudo escribir	Schreiben fehlgeschlagen
+
+#: apps/ble/main/bl_gatt.c
+escrito en %s: %s bytes	in %s geschrieben: %s Bytes
+
+#: apps/ble/main/bl_gatt.c
+Escribir: texto, o bytes con 0x (0x01 A0)	Schreiben: Text oder Bytes mit 0x (0x01 A0)
+
+#: apps/ble/main/bl_gatt.c
+leyendo %s atributos	%s Attribute werden gelesen
+
+#: apps/ble/main/bl_gatt.c
+#: apps/ble/main/ble.c
+Bluetooth apagado	Bluetooth aus
+
+#: apps/ble/main/bl_gatt.c
+conectando...	verbinden...
+
+#: apps/ble/main/bl_gatt.c
+lee	liest
+
+#: apps/ble/main/bl_gatt.c
+escribe	schreibt
+
+#: apps/ble/main/bl_gatt.c
+escribe sin respuesta	schreibt ohne Antwort
+
+#: apps/ble/main/bl_gatt.c
+notifica	benachrichtigt
+
+#: apps/ble/main/bl_gatt.c
+indica	indiziert
+
+#: apps/ble/main/bl_gatt.c
+difunde	sendet Broadcast
+
+#: apps/ble/main/bl_gatt.c
+firma	signiert
+
+#: apps/ble/main/bl_gatt.c
+Servicio %s · handles %u a %u	Dienst %s · Handles %u bis %u
+
+#: apps/ble/main/bl_gatt.c
+Leer	Lesen
+
+#: apps/ble/main/bl_gatt.c
+Escribir	Schreiben
+
+#: apps/ble/main/bl_gatt.c
+Dejar de escuchar	Nicht mehr mithören
+
+#: apps/ble/main/bl_gatt.c
+Notificaciones	Benachrichtigungen
+
+#: apps/ble/main/bl_gatt.c
+Indicaciones	Indikationen
+
+#: apps/ble/main/bl_gatt.c
+Nada todavía.	Noch nichts.
+
+#: apps/ble/main/bl_gatt.c
+Conectando...	Verbinden...
+
+#: apps/ble/main/bl_gatt.c
+Conectado, listando servicios...	Verbunden, Dienste werden aufgelistet...
+
+#: apps/ble/main/bl_gatt.c
+Conectado · %d servicios, %d características	Verbunden · %d Dienste, %d Charakteristiken
+
+#: apps/ble/main/bl_gatt.c
+Señal %d dBm · MTU %u	Signal %d dBm · MTU %u
+
+#: apps/ble/main/bl_gatt.c
+ · leyendo %d de %d	 · lese %d von %d
+
+#: apps/ble/main/bl_gatt.c
+Sin conexión	Keine Verbindung
+
+#: apps/ble/main/bl_gatt.c
+Desconectado	Getrennt
+
+#: apps/ble/main/bl_gatt.c
+servicios listados	Dienste aufgelistet
+
+#: apps/ble/main/bl_gatt.c
+sin conexión:	keine Verbindung:
+
+#: apps/ble/main/bl_gatt.c
+leer %s: %s	lesen %s: %s
+
+#: apps/ble/main/bl_gatt.c
+suscribir %s: %s	abonnieren %s: %s
+
+#: apps/ble/main/bl_gatt.c
+escuchando %s%s	hört mit: %s%s
+
+#: apps/ble/main/bl_gatt.c
+ya no escucha %s%s	hört nicht mehr: %s%s
+
+#: apps/ble/main/bl_gatt.c
+escribir %s: %s	schreiben %s: %s
+
+#: apps/ble/main/bl_gatt.c
+escritura aceptada en %s%s	Schreiben akzeptiert: %s%s
+
+#: apps/ble/main/bl_gatt.c
+Leer todo	Alles lesen
+
+#: apps/ble/main/bl_gatt.c
+Desconectar	Trennen
+
+#: apps/ble/main/bl_gatt.c
+Conectar de nuevo	Neu verbinden
+
+#: apps/ble/main/bl_gatt.c
+Si tarda, puede que el equipo no acepte conexiones o que ya esté conectado a otro (muchos aceptan uno solo).	Dauert es lange, nimmt das Gerät vielleicht keine Verbindungen an oder ist schon mit einem anderen verbunden (viele erlauben nur eine).
+
+#: apps/ble/main/bl_gatt.c
+Lo último	Zuletzt
+
+#: apps/ble/main/bl_list.c
+#: apps/ble/main/ble.c
+Todos	Alle
+
+#: apps/ble/main/bl_list.c
+Con nombre	Mit Namen
+
+#: apps/ble/main/bl_list.c
+Favoritos	Favoriten
+
+#: apps/ble/main/bl_list.c
+Conectables	Verbindbar
+
+#: apps/ble/main/bl_list.c
+Sensores	Sensoren
+
+#: apps/ble/main/bl_list.c
+Balizas	Beacons
+
+#: apps/ble/main/bl_list.c
+Por señal	Nach Signal
+
+#: apps/ble/main/bl_list.c
+Por nombre	Nach Name
+
+#: apps/ble/main/bl_list.c
+Nuevos primero	Neueste zuerst
+
+#: apps/ble/main/bl_list.c
+hace %s · %s	vor %s · %s
+
+#: apps/ble/main/bl_list.c
+y %d más (filtrá o subí la señal mínima)	und %d weitere (filtere oder heb das Mindestsignal an)
+
+#: apps/ble/main/bl_list.c
+En pausa.	Pausiert.
+
+#: apps/ble/main/bl_list.c
+Nadie con este filtro.	Nichts passt zu diesem Filter.
+
+#: apps/ble/main/bl_list.c
+Escuchando... los equipos aparecen a medida que anuncian.	Höre zu... Geräte erscheinen, sobald sie senden.
+
+#: apps/ble/main/bl_names.c
+Computadora de escritorio	Desktop-Computer
+
+#: apps/ble/main/bl_names.c
+Servidor	Server
+
+#: apps/ble/main/bl_names.c
+Notebook	Notebook
+
+#: apps/ble/main/bl_names.c
+Computadora de mano	Handheld-Computer
+
+#: apps/ble/main/bl_names.c
+Computadora de bolsillo	Palmtop
+
+#: apps/ble/main/bl_names.c
+Computadora vestible	Wearable-Computer
+
+#: apps/ble/main/bl_names.c
+Base de acoplamiento	Dockingstation
+
+#: apps/ble/main/bl_names.c
+Computadora todo en uno	All-in-One-Computer
+
+#: apps/ble/main/bl_names.c
+Servidor blade	Blade-Server
+
+#: apps/ble/main/bl_names.c
+Notebook convertible	Convertible-Notebook
+
+#: apps/ble/main/bl_names.c
+Notebook desmontable	Detachable-Notebook
+
+#: apps/ble/main/bl_names.c
+Gateway IoT	IoT-Gateway
+
+#: apps/ble/main/bl_names.c
+Mini PC	Mini-PC
+
+#: apps/ble/main/bl_names.c
+PC en un stick	Stick-PC
+
+#: apps/ble/main/bl_names.c
+Reloj deportivo	Sportuhr
+
+#: apps/ble/main/bl_names.c
+Reloj inteligente	Smartwatch
+
+#: apps/ble/main/bl_names.c
+Reloj de mesa o de pared	Tisch- oder Wanduhr
+
+#: apps/ble/main/bl_names.c
+Pantalla	Display
+
+#: apps/ble/main/bl_names.c
+Anteojos	Brille
+
+#: apps/ble/main/bl_names.c
+Etiqueta	Anhänger
+
+#: apps/ble/main/bl_names.c
+Llavero	Schlüsselanhänger
+
+#: apps/ble/main/bl_names.c
+Reproductor multimedia	Mediaplayer
+
+#: apps/ble/main/bl_names.c
+Lector de códigos de barras	Barcodescanner
+
+#: apps/ble/main/bl_names.c
+Termómetro de oído	Ohrthermometer
+
+#: apps/ble/main/bl_names.c
+Banda de pulso	Pulsgurt
+
+#: apps/ble/main/bl_names.c
+Tensiómetro de brazo	Oberarm-Blutdruckmesser
+
+#: apps/ble/main/bl_names.c
+Tensiómetro de muñeca	Handgelenk-Blutdruckmesser
+
+#: apps/ble/main/bl_names.c
+Dispositivo HID	HID-Gerät
+
+#: apps/ble/main/bl_names.c
+Control de juegos	Gamepad
+
+#: apps/ble/main/bl_names.c
+Tableta digitalizadora	Grafiktablett
+
+#: apps/ble/main/bl_names.c
+Lector de tarjetas	Kartenleser
+
+#: apps/ble/main/bl_names.c
+Lápiz digital	Digitaler Stift
+
+#: apps/ble/main/bl_names.c
+Touchpad	Touchpad
+
+#: apps/ble/main/bl_names.c
+Control de presentaciones	Präsentations-Fernbedienung
+
+#: apps/ble/main/bl_names.c
+Sensor para correr o caminar	Lauf- oder Gehsensor
+
+#: apps/ble/main/bl_names.c
+Sensor dentro del calzado	Sensor im Schuh
+
+#: apps/ble/main/bl_names.c
+Sensor sobre el calzado	Sensor am Schuh
+
+#: apps/ble/main/bl_names.c
+Sensor de cadera	Hüftsensor
+
+#: apps/ble/main/bl_names.c
+Ciclismo	Radsport
+
+#: apps/ble/main/bl_names.c
+Computadora de bicicleta	Fahrradcomputer
+
+#: apps/ble/main/bl_names.c
+Sensor de velocidad	Geschwindigkeitssensor
+
+#: apps/ble/main/bl_names.c
+Sensor de cadencia	Trittfrequenzsensor
+
+#: apps/ble/main/bl_names.c
+Medidor de potencia	Leistungsmesser
+
+#: apps/ble/main/bl_names.c
+Sensor de velocidad y cadencia	Tempo- und Trittfrequenzsensor
+
+#: apps/ble/main/bl_names.c
+Dispositivo de control	Steuergerät
+
+#: apps/ble/main/bl_names.c
+Interruptor	Schalter
+
+#: apps/ble/main/bl_names.c
+Interruptor múltiple	Mehrfachschalter
+
+#: apps/ble/main/bl_names.c
+Deslizador	Schieberegler
+
+#: apps/ble/main/bl_names.c
+Perilla	Drehknopf
+
+#: apps/ble/main/bl_names.c
+Panel táctil	Touch-Panel
+
+#: apps/ble/main/bl_names.c
+Interruptor simple	Einfachschalter
+
+#: apps/ble/main/bl_names.c
+Interruptor doble	Doppelschalter
+
+#: apps/ble/main/bl_names.c
+Interruptor triple	Dreifachschalter
+
+#: apps/ble/main/bl_names.c
+Interruptor a pila	Batterieschalter
+
+#: apps/ble/main/bl_names.c
+Interruptor sin pila	Batterieloser Schalter
+
+#: apps/ble/main/bl_names.c
+Pulsador	Taster
+
+#: apps/ble/main/bl_names.c
+Dial	Drehregler
+
+#: apps/ble/main/bl_names.c
+Equipo de red	Netzwerkgerät
+
+#: apps/ble/main/bl_names.c
+Punto de acceso	Access Point
+
+#: apps/ble/main/bl_names.c
+Equipo mesh	Mesh-Gerät
+
+#: apps/ble/main/bl_names.c
+Proxy de red mesh	Mesh-Netzwerk-Proxy
+
+#: apps/ble/main/bl_names.c
+Sensor de movimiento	Bewegungssensor
+
+#: apps/ble/main/bl_names.c
+Sensor de calidad del aire	Luftqualitätssensor
+
+#: apps/ble/main/bl_names.c
+Sensor de temperatura	Temperatursensor
+
+#: apps/ble/main/bl_names.c
+Sensor de humedad	Feuchtesensor
+
+#: apps/ble/main/bl_names.c
+Sensor de pérdidas de agua	Wassermelder
+
+#: apps/ble/main/bl_names.c
+Sensor de humo	Rauchmelder
+
+#: apps/ble/main/bl_names.c
+Sensor de presencia	Präsenzsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de contacto	Kontaktsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de monóxido de carbono	Kohlenmonoxidsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de CO2	CO2-Sensor
+
+#: apps/ble/main/bl_names.c
+Sensor de luz ambiente	Umgebungslichtsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de energía	Energiesensor
+
+#: apps/ble/main/bl_names.c
+Sensor de color de luz	Lichtfarbsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de lluvia	Regensensor
+
+#: apps/ble/main/bl_names.c
+Sensor de fuego	Brandsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de viento	Windsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de proximidad	Näherungssensor
+
+#: apps/ble/main/bl_names.c
+Sensor múltiple	Mehrfachsensor
+
+#: apps/ble/main/bl_names.c
+Sensor empotrado	Unterputzsensor
+
+#: apps/ble/main/bl_names.c
+Sensor de techo	Deckensensor
+
+#: apps/ble/main/bl_names.c
+Sensor de pared	Wandsensor
+
+#: apps/ble/main/bl_names.c
+Multisensor	Multisensor
+
+#: apps/ble/main/bl_names.c
+Medidor de energía	Energiezähler
+
+#: apps/ble/main/bl_names.c
+Detector de llama	Flammenmelder
+
+#: apps/ble/main/bl_names.c
+Sensor de presión de neumáticos	Reifendrucksensor
+
+#: apps/ble/main/bl_names.c
+Luminaria	Leuchte
+
+#: apps/ble/main/bl_names.c
+Aplique de pared	Wandleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de techo	Deckenleuchte
+
+#: apps/ble/main/bl_names.c
+Lámpara de pie	Stehleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de mueble	Schrankleuchte
+
+#: apps/ble/main/bl_names.c
+Lámpara de escritorio	Schreibtischleuchte
+
+#: apps/ble/main/bl_names.c
+Plafón empotrado	Rasterleuchte
+
+#: apps/ble/main/bl_names.c
+Lámpara colgante	Pendelleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de piso	Bodeneinbauleuchte
+
+#: apps/ble/main/bl_names.c
+Reflector	Fluter
+
+#: apps/ble/main/bl_names.c
+Luz subacuática	Unterwasserleuchte
+
+#: apps/ble/main/bl_names.c
+Baliza con luz	Pollerleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de camino	Wegeleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de jardín	Gartenleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de poste	Mastaufsatzleuchte
+
+#: apps/ble/main/bl_names.c
+Spot	Spot
+
+#: apps/ble/main/bl_names.c
+Luz lineal	Linearleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de calle	Straßenleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de estante	Regalleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de nave	Hallenleuchte
+
+#: apps/ble/main/bl_names.c
+Luz de salida de emergencia	Notausgangsleuchte
+
+#: apps/ble/main/bl_names.c
+Controlador de luz	Lichtsteuerung
+
+#: apps/ble/main/bl_names.c
+Driver de luz	Leuchtentreiber
+
+#: apps/ble/main/bl_names.c
+Lámpara	Lampe
+
+#: apps/ble/main/bl_names.c
+Luz de nave baja	Low-Bay-Leuchte
+
+#: apps/ble/main/bl_names.c
+Luz de nave alta	High-Bay-Leuchte
+
+#: apps/ble/main/bl_names.c
+Ventilador	Ventilator
+
+#: apps/ble/main/bl_names.c
+Climatización	Klimatisierung
+
+#: apps/ble/main/bl_names.c
+Aire acondicionado	Klimaanlage
+
+#: apps/ble/main/bl_names.c
+Humidificador	Luftbefeuchter
+
+#: apps/ble/main/bl_names.c
+Calefacción	Heizung
+
+#: apps/ble/main/bl_names.c
+Control de acceso	Zutrittskontrolle
+
+#: apps/ble/main/bl_names.c
+Dispositivo motorizado	Motorisiertes Gerät
+
+#: apps/ble/main/bl_names.c
+Equipo de energía	Energiegerät
+
+#: apps/ble/main/bl_names.c
+Fuente de luz	Lichtquelle
+
+#: apps/ble/main/bl_names.c
+Lámpara incandescente	Glühlampe
+
+#: apps/ble/main/bl_names.c
+Lámpara LED	LED-Lampe
+
+#: apps/ble/main/bl_names.c
+Lámpara de descarga	Entladungslampe
+
+#: apps/ble/main/bl_names.c
+Lámpara fluorescente	Leuchtstofflampe
+
+#: apps/ble/main/bl_names.c
+Arreglo de LED	LED-Array
+
+#: apps/ble/main/bl_names.c
+Arreglo de LED de colores	Mehrfarb-LED-Array
+
+#: apps/ble/main/bl_names.c
+Halógena de bajo voltaje	Niedervolt-Halogen
+
+#: apps/ble/main/bl_names.c
+OLED	OLED
+
+#: apps/ble/main/bl_names.c
+Cortina o persiana	Vorhang oder Rollo
+
+#: apps/ble/main/bl_names.c
+Equipo de audio	Audiogerät
+
+#: apps/ble/main/bl_names.c
+Parlante	Lautsprecher
+
+#: apps/ble/main/bl_names.c
+Barra de sonido	Soundbar
+
+#: apps/ble/main/bl_names.c
+Parlante de estante	Regallautsprecher
+
+#: apps/ble/main/bl_names.c
+Parlante de pie	Standlautsprecher
+
+#: apps/ble/main/bl_names.c
+Manos libres	Freisprecher
+
+#: apps/ble/main/bl_names.c
+Fuente de audio	Audioquelle
+
+#: apps/ble/main/bl_names.c
+Micrófono	Mikrofon
+
+#: apps/ble/main/bl_names.c
+Alarma	Alarm
+
+#: apps/ble/main/bl_names.c
+Campana	Glocke
+
+#: apps/ble/main/bl_names.c
+Bocina	Hupe
+
+#: apps/ble/main/bl_names.c
+Equipo de difusión	Beschallungsgerät
+
+#: apps/ble/main/bl_names.c
+Mostrador de atención	Serviceschalter
+
+#: apps/ble/main/bl_names.c
+Kiosco	Kiosk
+
+#: apps/ble/main/bl_names.c
+Sala de difusión	Beschallungsraum
+
+#: apps/ble/main/bl_names.c
+Auditorio	Auditorium
+
+#: apps/ble/main/bl_names.c
+Vehículo	Fahrzeug
+
+#: apps/ble/main/bl_names.c
+Electrodoméstico	Haushaltsgerät
+
+#: apps/ble/main/bl_names.c
+Audio vestible	Wearable-Audio
+
+#: apps/ble/main/bl_names.c
+Auriculares in-ear	In-Ear-Kopfhörer
+
+#: apps/ble/main/bl_names.c
+Auriculares con micrófono	Headset
+
+#: apps/ble/main/bl_names.c
+Auriculares	Kopfhörer
+
+#: apps/ble/main/bl_names.c
+Auriculares de cuello	Nackenbügel-Hörer
+
+#: apps/ble/main/bl_names.c
+Aeronave	Luftfahrzeug
+
+#: apps/ble/main/bl_names.c
+Equipo de audio y video	AV-Gerät
+
+#: apps/ble/main/bl_names.c
+Amplificador	Verstärker
+
+#: apps/ble/main/bl_names.c
+Receptor	Receiver
+
+#: apps/ble/main/bl_names.c
+Radio	Radio
+
+#: apps/ble/main/bl_names.c
+Sintonizador	Tuner
+
+#: apps/ble/main/bl_names.c
+Tocadiscos	Plattenspieler
+
+#: apps/ble/main/bl_names.c
+Reproductor de CD	CD-Player
+
+#: apps/ble/main/bl_names.c
+Reproductor de DVD	DVD-Player
+
+#: apps/ble/main/bl_names.c
+Reproductor de Blu-ray	Blu-ray-Player
+
+#: apps/ble/main/bl_names.c
+Reproductor de discos	Disc-Player
+
+#: apps/ble/main/bl_names.c
+Decodificador	Set-Top-Box
+
+#: apps/ble/main/bl_names.c
+Equipo de imagen	Anzeigegerät
+
+#: apps/ble/main/bl_names.c
+Monitor	Monitor
+
+#: apps/ble/main/bl_names.c
+Proyector	Beamer
+
+#: apps/ble/main/bl_names.c
+Audífono	Hörgerät
+
+#: apps/ble/main/bl_names.c
+Audífono intrauricular	Im-Ohr-Hörgerät
+
+#: apps/ble/main/bl_names.c
+Audífono retroauricular	Hinter-dem-Ohr-Hörgerät
+
+#: apps/ble/main/bl_names.c
+Implante coclear	Cochlea-Implantat
+
+#: apps/ble/main/bl_names.c
+Videojuegos	Gaming
+
+#: apps/ble/main/bl_names.c
+Consola de videojuegos	Spielkonsole
+
+#: apps/ble/main/bl_names.c
+Consola portátil	Handheld-Konsole
+
+#: apps/ble/main/bl_names.c
+Cartelería	Digital Signage
+
+#: apps/ble/main/bl_names.c
+Oxímetro de dedo	Finger-Oximeter
+
+#: apps/ble/main/bl_names.c
+Oxímetro de muñeca	Handgelenk-Oximeter
+
+#: apps/ble/main/bl_names.c
+Vehículo de movilidad personal	Persönliches Mobilitätsgerät
+
+#: apps/ble/main/bl_names.c
+Silla de ruedas eléctrica	Elektrorollstuhl
+
+#: apps/ble/main/bl_names.c
+Scooter de movilidad	Elektromobil
+
+#: apps/ble/main/bl_names.c
+Monitor continuo de glucosa	Glukose-Dauermessung
+
+#: apps/ble/main/bl_names.c
+Bomba de insulina	Insulinpumpe
+
+#: apps/ble/main/bl_names.c
+Bomba de insulina durable	Langzeit-Insulinpumpe
+
+#: apps/ble/main/bl_names.c
+Bomba de insulina de parche	Patch-Insulinpumpe
+
+#: apps/ble/main/bl_names.c
+Lapicera de insulina	Insulinpen
+
+#: apps/ble/main/bl_names.c
+Administración de medicamentos	Medikamentengabe
+
+#: apps/ble/main/bl_names.c
+Espirómetro	Spirometer
+
+#: apps/ble/main/bl_names.c
+Espirómetro portátil	Hand-Spirometer
+
+#: apps/ble/main/bl_names.c
+Deporte al aire libre	Outdoor-Sport
+
+#: apps/ble/main/bl_names.c
+Pantalla de ubicación	Positionsanzeige
+
+#: apps/ble/main/bl_names.c
+Pantalla de ubicación y navegación	Positions- und Navigationsanzeige
+
+#: apps/ble/main/bl_names.c
+Módulo de ubicación	Positionsmodul
+
+#: apps/ble/main/bl_names.c
+Módulo de ubicación y navegación	Positions- und Navigationsmodul
+
+#: apps/ble/main/bl_radar.c
+Tocá un punto	Einen Punkt antippen
+
+#: apps/ble/main/bl_radar.c
+Distancia estimada por la señal; el ángulo no dice nada.	Entfernung aus dem Signal geschätzt; der Winkel sagt nichts.
+
+#: apps/ble/main/bl_radar.c
+~%s m · %s	~%s m · %s
+
+#: apps/ble/main/bl_radar.c
+Con sonido	Mit Ton
+
+#: apps/ble/main/bl_radar.c
+Sin sonido	Ohne Ton
+
+#: apps/ble/main/bl_radar.c
+Detalle	Details
+
+#: apps/ble/main/bl_radar.c
+Más cerca	Näher
+
+#: apps/ble/main/bl_radar.c
+Más lejos	Weiter weg
+
+#: apps/ble/main/bl_radar.c
+Igual	Gleich
+
+#: apps/ble/main/bl_radar.c
+~%s m	~%s m
+
+#: apps/ble/main/bl_radar.c
+Sin señal hace %s	Kein Signal seit %s
+
+#: apps/ble/main/bl_scan.c
+ahora	jetzt
+
+#: apps/ble/main/bl_scan.c
+Sin nombre	Ohne Namen
+
+#: apps/ble/main/bl_scan.c
+#: apps/ble/main/bl_sensors.c
+cifrado	verschlüsselt
+
+#: apps/ble/main/bl_scan.c
+bat.	Akku
+
+#: apps/ble/main/bl_sensors.c
+tocá para cargar su clave	antippen, um den Schlüssel einzugeben
+
+#: apps/ble/main/bl_sensors.c
+%s · %d dBm · 2 h	%s · %d dBm · 2 Std.
+
+#: apps/ble/main/bl_sensors.c
+guardando en CSV	speichert in CSV
+
+#: apps/ble/main/bl_sensors.c
+sin CSV	kein CSV
+
+#: apps/ble/main/bl_sensors.c
+se cambia en Ajustes del escaneo	änderbar in den Scan-Einstellungen
+
+#: apps/ble/main/bl_sensors.c
+Ningún sensor a la vista	Keine Sensoren in Sicht
+
+#: apps/ble/main/bl_sensors.c
+Aparecen solos los que anuncian sus lecturas en un formato conocido: BTHome (Shelly y firmwares abiertos), pvvx y ATC (los termómetros de Xiaomi con firmware cambiado), MiBeacon sin cifrar, Govee, Ruuvi, SwitchBot, Qingping, Inkbird y la telemetría de Eddystone.	Von selbst erscheinen die, die ihre Werte in einem bekannten Format senden: BTHome (Shelly und offene Firmwares), pvvx und ATC (Xiaomi-Thermometer mit geänderter Firmware), unverschlüsseltes MiBeacon, Govee, Ruuvi, SwitchBot, Qingping, Inkbird und Eddystone-Telemetrie.
+
+#: apps/ble/main/ble.c
+%d cerca · en pausa	%d in der Nähe · pausiert
+
+#: apps/ble/main/ble.c
+%d cerca · %s paq/s · %d %%	%d in der Nähe · %s Pak./s · %d %%
+
+#: apps/ble/main/ble.c
+Prendiendo Bluetooth...	Bluetooth wird eingeschaltet...
+
+#: apps/ble/main/ble.c
+Bluetooth está apagado	Bluetooth ist aus
+
+#: apps/ble/main/ble.c
+Para escuchar lo que anuncian los equipos de alrededor hace falta el Bluetooth. Se puede apagar de nuevo en Ajustes.	Um zu hören, was die Geräte in der Umgebung senden, braucht es Bluetooth. In den Einstellungen kannst du es wieder ausschalten.
+
+#: apps/ble/main/ble.c
+Prender Bluetooth	Bluetooth einschalten
+
+#: apps/ble/main/ble.c
+Lista vaciada (los favoritos quedan)	Liste geleert (Favoriten bleiben)
+
+#: apps/ble/main/ble.c
+Ajustes del escaneo	Scan-Einstellungen
+
+#: apps/ble/main/ble.c
+Escuchando	Hört zu
+
+#: apps/ble/main/ble.c
+En pausa	Pausiert
+
+#: apps/ble/main/ble.c
+Escaneo	Scan
+
+#: apps/ble/main/ble.c
+Activo	Aktiv
+
+#: apps/ble/main/ble.c
+Pasivo	Passiv
+
+#: apps/ble/main/ble.c
+Modo	Modus
+
+#: apps/ble/main/ble.c
+Activo le pide a cada equipo su respuesta de escaneo, donde muchos dicen su nombre. Pasivo sólo escucha: no se anuncia ante nadie.	Aktiv fragt jedes Gerät nach seiner Scan-Antwort, in der viele ihren Namen nennen. Passiv hört nur zu: Es gibt sich niemandem zu erkennen.
+
+#: apps/ble/main/ble.c
+Tiempo escuchando	Empfangszeit
+
+#: apps/ble/main/ble.c
+La radio es una sola para el Wi-Fi, el teléfono y el Enlace: escuchar todo el tiempo oye más paquetes. Si algo de eso se corta, bajalo.	Ein einziges Funkmodul bedient WLAN, Telefon und Verbindung: Dauerhaftes Zuhören empfängt mehr Pakete. Bricht etwas davon ab, verringere es.
+
+#: apps/ble/main/ble.c
+Al aire libre	Im Freien
+
+#: apps/ble/main/ble.c
+Casa	Zuhause
+
+#: apps/ble/main/ble.c
+Oficina	Büro
+
+#: apps/ble/main/ble.c
+Entorno, para la distancia	Umgebung, für die Entfernung
+
+#: apps/ble/main/ble.c
+La distancia sale de cuánto se debilita la señal, y eso depende de las paredes y la gente: es una estimación.	Die Entfernung ergibt sich daraus, wie stark das Signal abnimmt, und das hängt von Wänden und Menschen ab: Es ist eine Schätzung.
+
+#: apps/ble/main/ble.c
+Señal mínima (dBm)	Mindestsignal (dBm)
+
+#: apps/ble/main/ble.c
+Esconde los que están lejos (los favoritos se ven siempre).	Blendet die weit entfernten aus (Favoriten sind immer sichtbar).
+
+#: apps/ble/main/ble.c
+Sí	Ja
+
+#: apps/ble/main/ble.c
+No	Nein
+
+#: apps/ble/main/ble.c
+Esconder los que se fueron	Verschwundene ausblenden
+
+#: apps/ble/main/ble.c
+Los que no se oyen hace 30 segundos.	Die seit 30 Sekunden nicht mehr gehörten.
+
+#: apps/ble/main/ble.c
+Sonido del buscador	Ton der Suche
+
+#: apps/ble/main/ble.c
+Guardar los sensores en CSV	Sensoren als CSV speichern
+
+#: apps/ble/main/ble.c
+Una línea por minuto y por sensor en ble/sensores-<día>.csv de la tarjeta, mientras la app está abierta.	Eine Zeile pro Minute und Sensor in ble/sensores-<Tag>.csv auf der Karte, solange die App offen ist.
+
+#: apps/ble/main/ble.c
+Lista	Liste
+
+#: apps/ble/main/ble.c
+Olvida lo escuchado hasta ahora. Los favoritos y sus nombres quedan.	Vergisst alles bisher Gehörte. Favoriten und ihre Namen bleiben.
+
+#: apps/ble/main/ble.c
+Vaciar la lista	Liste leeren
+
+#: apps/ble/main/ble.c
+el teléfono	das Telefon
+
+#: apps/ble/main/ble.c
+el Wi-Fi	das WLAN
+
+#: apps/ble/main/ble.c
+ y 	 und 
+
+#: apps/ble/main/ble.c
+recién	gerade eben
+
+#: apps/ble/main/ble.c
+hace %s	vor %s
+
+#: apps/ble/main/ble.c
+Mientras escaneaba se desconectó %s (%s). La radio es una sola: escuchar menos tiempo (en los ajustes) les deja más aire.	Während des Scannens wurde %s getrennt (%s). Es gibt nur ein Funkmodul: Weniger Zuhören (in den Einstellungen) lässt ihnen mehr Luft.
+
+#: apps/ble/main/ble.c
+Entendido	Verstanden
+
+#: apps/ble/main/ble.c
+No hay memoria para abrir BLE	Nicht genug Speicher, um BLE zu öffnen

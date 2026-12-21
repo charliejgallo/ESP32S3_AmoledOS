@@ -1,0 +1,27 @@
+# amoledos-lang 1   es -> de
+# aos.mines.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/buscaminas/main/buscaminas.c
+   GANASTE	   GEWONNEN
+
+#: apps/buscaminas/main/buscaminas.c
+   BOOM	   BUMM
+
+#: apps/buscaminas/main/buscaminas.c
+   mejor %d\"	   best %d\"
+
+#: apps/buscaminas/main/buscaminas.c
+Sin memoria	Kein Speicher
+
+#: apps/buscaminas/main/buscaminas.c
+BANDERA	FLAGGE
+
+#: apps/buscaminas/main/buscaminas.c
+CAVAR	GRABEN
+
+#: apps/buscaminas/main/buscaminas.c
+NUEVO	NEU

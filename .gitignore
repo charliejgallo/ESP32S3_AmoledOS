@@ -25,7 +25,16 @@ faces/*/sdkconfig.old
 # ---- Simulator ------------------------------------------------------------
 # Vendored LVGL checkout and the fake SD card the simulator writes into.
 sim/lvgl/
-sim/sim_fs/
+# All of the card but the translations: those are source, and live only here.
+!sim/sim_fs/
+sim/sim_fs/*
+!sim/sim_fs/lang/
+sim/sim_fs/lang/*
+!sim/sim_fs/lang/en/
+!sim/sim_fs/lang/de/
+!sim/sim_fs/lang/fr/
+!sim/sim_fs/lang/it/
+!sim/sim_fs/lang/pt/
 sim_fs/prefs.txt
 sim_fs/recordings/*
 sim_fs/photos/*

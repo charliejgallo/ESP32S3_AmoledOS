@@ -1,0 +1,24 @@
+# amoledos-lang 1   es -> de
+# aos.pong.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/pong/main/pong.c
+El enlace no arrancó	Die Verbindung startete nicht
+
+#: apps/pong/main/pong.c
+Sin pareja: apareá los relojes en Enlace	Kein Partner: die Uhren in Verbindung koppeln
+
+#: apps/pong/main/pong.c
+Esperando al otro reloj...	Warte auf die andere Uhr...
+
+#: apps/pong/main/pong.c
+Ganaste	Gewonnen
+
+#: apps/pong/main/pong.c
+Perdiste	Verloren
+
+#: apps/pong/main/pong.c
+Sin señal del otro reloj	Kein Signal von der anderen Uhr

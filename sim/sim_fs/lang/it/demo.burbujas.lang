@@ -1,0 +1,93 @@
+# amoledos-lang 1   es -> it
+# demo.burbujas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/burbujas/main/burbujas.c
+Clásico	Classico
+
+#: apps/burbujas/main/burbujas.c
+Niveles	Livelli
+
+#: apps/burbujas/main/burbujas.c
+Contrarreloj	A tempo
+
+#: apps/burbujas/main/burbujas.c
+Sin fin	Infinito
+
+#: apps/burbujas/main/burbujas.c
+Despejá el tablero	Svuota il campo
+
+#: apps/burbujas/main/burbujas.c
+Dos minutos	Due minuti
+
+#: apps/burbujas/main/burbujas.c
+Nivel	Liv.
+
+#: apps/burbujas/main/burbujas.c
+Sonido	Suono
+
+#: apps/burbujas/main/burbujas.c
+¡Un color más!	Un colore in più!
+
+#: apps/burbujas/main/burbujas.c
+¡Tablero limpio!	Campo libero!
+
+#: apps/burbujas/main/burbujas.c
+¡Bomba!	Bomba!
+
+#: apps/burbujas/main/burbujas.c
+¡Comodín!	Jolly!
+
+#: apps/burbujas/main/burbujas.c
+¡Últimos 10 segundos!	Ultimi 10 secondi!
+
+#: apps/burbujas/main/burbujas.c
+¡Tiempo!	Tempo!
+
+#: apps/burbujas/main/burbujas.c
+¡Nivel superado!	Livello superato!
+
+#: apps/burbujas/main/burbujas.c
+¡Se acabó!	Finita!
+
+#: apps/burbujas/main/burbujas.c
+¡Nuevo récord!	Nuovo record!
+
+#: apps/burbujas/main/burbujas.c
+Reventadas	Scoppiate
+
+#: apps/burbujas/main/burbujas.c
+Mejor caída	Miglior cascata
+
+#: apps/burbujas/main/burbujas.c
+Mejor nivel	Liv. migliore
+
+#: apps/burbujas/main/burbujas.c
+Récord	Record
+
+#: apps/burbujas/main/burbujas.c
+Siguiente	Avanti
+
+#: apps/burbujas/main/burbujas.c
+Otra vez	Ancora
+
+#: apps/burbujas/main/burbujas.c
+Burbujas	Bolle
+
+#: apps/burbujas/main/burbujas.c
+Arrastrá para apuntar y soltá para tirar. Tocá abajo para cambiar la burbuja.	Trascina per mirare e rilascia per tirare. Tocca in basso per cambiare bolla.
+
+#: apps/burbujas/main/burbujas.c
+Pausa	Pausa
+
+#: apps/burbujas/main/burbujas.c
+Seguir	Riprendi
+
+#: apps/burbujas/main/burbujas.c
+Menú	Menu
+
+#: apps/burbujas/main/burbujas.c
+Salir	Esci

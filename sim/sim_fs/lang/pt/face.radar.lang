@@ -1,0 +1,13 @@
+# amoledos-lang 1   es -> pt
+# face.radar.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+
+Buscando...	Buscando...
+WiFi y Bluetooth apagados	Wi-Fi e Bluetooth desligados
+WiFi apagado	Wi-Fi desligado
+Bluetooth apagado	Bluetooth desligado
+Recién	Agora
+Hace %d min	Há %d min
+Radar de redes	Radar de redes

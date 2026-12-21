@@ -1,0 +1,412 @@
+# amoledos-lang 1   es -> en
+# demo.golf.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/golf/main/gf_game.c
+¡Hoyo en uno!	Hole in one!
+
+#: apps/golf/main/gf_game.c
+¡Albatros!	Albatross!
+
+#: apps/golf/main/gf_game.c
+¡Águila!	Eagle!
+
+#: apps/golf/main/gf_game.c
+¡Birdie!	Birdie!
+
+#: apps/golf/main/gf_game.c
+#: apps/golf/main/gf_play.c
+#: apps/golf/main/golf.c
+Par	Par
+
+#: apps/golf/main/gf_game.c
+Bogey	Bogey
+
+#: apps/golf/main/gf_game.c
+Doble bogey	Double bogey
+
+#: apps/golf/main/gf_game.c
+Triple bogey	Triple bogey
+
+#: apps/golf/main/gf_game.c
+¡Increíble!	Incredible!
+
+#: apps/golf/main/gf_game.c
+#: apps/golf/main/gf_play.c
+#: apps/golf/main/golf.c
+Recogida	Picked up
+
+#: apps/golf/main/gf_link.c
+Contra el otro reloj	Against the other watch
+
+#: apps/golf/main/gf_link.c
+El enlace no arrancó	The link did not start
+
+#: apps/golf/main/gf_link.c
+Esperando a	Waiting for
+
+#: apps/golf/main/gf_link.c
+%s salió del juego	%s left the game
+
+#: apps/golf/main/gf_link.c
+Sin señal de %s	No signal from %s
+
+#: apps/golf/main/gf_outfit.c
+Polo blanco	White polo
+
+#: apps/golf/main/gf_outfit.c
+Polo azul marino	Navy polo
+
+#: apps/golf/main/gf_outfit.c
+Polo verde	Green polo
+
+#: apps/golf/main/gf_outfit.c
+Polo amarillo	Yellow polo
+
+#: apps/golf/main/gf_outfit.c
+Polo rosa	Pink polo
+
+#: apps/golf/main/gf_outfit.c
+Rayas rojas	Red stripes
+
+#: apps/golf/main/gf_outfit.c
+Rayas lila	Lilac stripes
+
+#: apps/golf/main/gf_outfit.c
+Celeste y blanco	Sky blue and white
+
+#: apps/golf/main/gf_outfit.c
+Naranja fuego	Fire orange
+
+#: apps/golf/main/gf_outfit.c
+Negro y dorado	Black and gold
+
+#: apps/golf/main/gf_outfit.c
+Pantalón caqui	Khaki trousers
+
+#: apps/golf/main/gf_outfit.c
+Pantalón blanco	White trousers
+
+#: apps/golf/main/gf_outfit.c
+Pantalón azul	Blue trousers
+
+#: apps/golf/main/gf_outfit.c
+Pantalón gris	Grey trousers
+
+#: apps/golf/main/gf_outfit.c
+Pantalón negro	Black trousers
+
+#: apps/golf/main/gf_outfit.c
+Escocés rojo	Red tartan
+
+#: apps/golf/main/gf_outfit.c
+Escocés azul	Blue tartan
+
+#: apps/golf/main/gf_outfit.c
+Sin gorro	No hat
+
+#: apps/golf/main/gf_outfit.c
+Gorra blanca	White cap
+
+#: apps/golf/main/gf_outfit.c
+Gorra roja	Red cap
+
+#: apps/golf/main/gf_outfit.c
+Visera azul	Blue visor
+
+#: apps/golf/main/gf_outfit.c
+Piluso	Bucket hat
+
+#: apps/golf/main/gf_outfit.c
+Gorro de lana	Bobble hat
+
+#: apps/golf/main/gf_outfit.c
+Boina	Flat cap
+
+#: apps/golf/main/gf_outfit.c
+Sombrero de ala	Wide-brim hat
+
+#: apps/golf/main/gf_outfit.c
+Gorra dorada	Golden cap
+
+#: apps/golf/main/gf_outfit.c
+Zapatos blancos	White shoes
+
+#: apps/golf/main/gf_outfit.c
+Negros y blancos	Black and white
+
+#: apps/golf/main/gf_outfit.c
+Marrones clásicos	Classic brown
+
+#: apps/golf/main/gf_outfit.c
+Rojos	Red
+
+#: apps/golf/main/gf_outfit.c
+Dorados	Golden
+
+#: apps/golf/main/gf_outfit.c
+Palos de acero	Steel clubs
+
+#: apps/golf/main/gf_outfit.c
+Palos negros	Black clubs
+
+#: apps/golf/main/gf_outfit.c
+Palos azules	Blue clubs
+
+#: apps/golf/main/gf_outfit.c
+Palos dorados	Golden clubs
+
+#: apps/golf/main/gf_outfit.c
+Piel clara, pelo castaño	Fair skin, brown hair
+
+#: apps/golf/main/gf_outfit.c
+Piel clara, pelo rubio	Fair skin, blond hair
+
+#: apps/golf/main/gf_outfit.c
+Piel trigueña, pelo negro	Olive skin, black hair
+
+#: apps/golf/main/gf_outfit.c
+Piel morena, pelo negro	Dark skin, black hair
+
+#: apps/golf/main/gf_outfit.c
+Piel clara, pelo colorado	Fair skin, red hair
+
+#: apps/golf/main/gf_outfit.c
+Canoso	Grey hair
+
+#: apps/golf/main/gf_outfit.c
+Remeras	Shirts
+
+#: apps/golf/main/gf_outfit.c
+Pantalones	Trousers
+
+#: apps/golf/main/gf_outfit.c
+Gorros	Hats
+
+#: apps/golf/main/gf_outfit.c
+Zapatos	Shoes
+
+#: apps/golf/main/gf_outfit.c
+Palos	Clubs
+
+#: apps/golf/main/gf_outfit.c
+Aspecto	Looks
+
+#: apps/golf/main/gf_play.c
+Rough	Rough
+
+#: apps/golf/main/gf_play.c
+Fairway	Fairway
+
+#: apps/golf/main/gf_play.c
+Primer corte	First cut
+
+#: apps/golf/main/gf_play.c
+Salida	Tee
+
+#: apps/golf/main/gf_play.c
+Antegreen	Fringe
+
+#: apps/golf/main/gf_play.c
+Green	Green
+
+#: apps/golf/main/gf_play.c
+Búnker	Bunker
+
+#: apps/golf/main/gf_play.c
+Agua	Water
+
+#: apps/golf/main/gf_play.c
+Camino	Cart path
+
+#: apps/golf/main/gf_play.c
+Rough alto	Deep rough
+
+#: apps/golf/main/gf_play.c
+Bosque	Woods
+
+#: apps/golf/main/gf_play.c
+Arena y matas	Waste area
+
+#: apps/golf/main/gf_play.c
+Fuera de límites	Out of bounds
+
+#: apps/golf/main/gf_play.c
+#: apps/golf/main/golf.c
+Hoyo	Hole
+
+#: apps/golf/main/gf_play.c
+J	P
+
+#: apps/golf/main/gf_play.c
+Golpe	Shot
+
+#: apps/golf/main/gf_play.c
+Putter	Putter
+
+#: apps/golf/main/gf_play.c
+#: apps/golf/main/golf.c
+Tocá: carga, potencia, precisión	Tap: swing, power, accuracy
+
+#: apps/golf/main/gf_play.c
+Juega	Playing:
+
+#: apps/golf/main/gf_play.c
+Turno del jugador	Player's turn:
+
+#: apps/golf/main/gf_play.c
+¡Al agua! +1	In the water! +1
+
+#: apps/golf/main/gf_play.c
+Fuera de límites +1	Out of bounds +1
+
+#: apps/golf/main/gf_shop.c
+Puesto	Wearing
+
+#: apps/golf/main/gf_shop.c
+Tuyo	Owned
+
+#: apps/golf/main/gf_shop.c
+Usar	Wear
+
+#: apps/golf/main/gf_shop.c
+Comprar	Buy
+
+#: apps/golf/main/gf_shop.c
+#: apps/golf/main/golf.c
+Tienda	Shop
+
+#: apps/golf/main/golf.c
+Golpear	Swing
+
+#: apps/golf/main/golf.c
+Pegar	Putt
+
+#: apps/golf/main/golf.c
+Juego rápido	Quick game
+
+#: apps/golf/main/golf.c
+Torneo	Tournament
+
+#: apps/golf/main/golf.c
+Práctica	Practice
+
+#: apps/golf/main/golf.c
+Multijugador	Multiplayer
+
+#: apps/golf/main/golf.c
+Fácil	Easy
+
+#: apps/golf/main/golf.c
+Normal	Normal
+
+#: apps/golf/main/golf.c
+Profesional	Pro
+
+#: apps/golf/main/golf.c
+Poco viento, medidor lento, ves dónde cae	Light wind, slow meter, see where it lands
+
+#: apps/golf/main/golf.c
+Viento real, medidor ágil	Real wind, quick meter
+
+#: apps/golf/main/golf.c
+Viento fuerte, medidor rápido, sin ayudas	Strong wind, fast meter, no help
+
+#: apps/golf/main/golf.c
+En este reloj, pasándolo	On this watch, passing it around
+
+#: apps/golf/main/golf.c
+jugadores	players
+
+#: apps/golf/main/golf.c
+Contra	Against
+
+#: apps/golf/main/golf.c
+Aparea otro reloj en Enlace para jugar a distancia	Pair another watch in Link to play at a distance
+
+#: apps/golf/main/golf.c
+Metros	Metres
+
+#: apps/golf/main/golf.c
+Yardas	Yards
+
+#: apps/golf/main/golf.c
+Sonido: sí	Sound: on
+
+#: apps/golf/main/golf.c
+Sonido: no	Sound: off
+
+#: apps/golf/main/golf.c
+Vos	You
+
+#: apps/golf/main/golf.c
+Jugador	Player
+
+#: apps/golf/main/golf.c
+golpes	shots
+
+#: apps/golf/main/golf.c
+Monedas	Coins
+
+#: apps/golf/main/golf.c
+Terminaste	Place
+
+#: apps/golf/main/golf.c
+¡Campeón!	Champion!
+
+#: apps/golf/main/golf.c
+¡Ganaste!	You won!
+
+#: apps/golf/main/golf.c
+Empate	Tie
+
+#: apps/golf/main/golf.c
+Perdiste	You lost
+
+#: apps/golf/main/golf.c
+¡Nuevo récord!	New best!
+
+#: apps/golf/main/golf.c
+Fin de la vuelta	Round over
+
+#: apps/golf/main/golf.c
+monedas	coins
+
+#: apps/golf/main/golf.c
+Total	Total
+
+#: apps/golf/main/golf.c
+Ajustes	Settings
+
+#: apps/golf/main/golf.c
+Distancias en	Distances in
+
+#: apps/golf/main/golf.c
+Ganás monedas al jugar: más en torneo, en difícil y con birdies. Gastalas en la tienda.	You earn coins by playing: more in tournaments, on harder levels and with birdies. Spend them in the shop.
+
+#: apps/golf/main/golf.c
+Cargando	Loading
+
+#: apps/golf/main/golf.c
+Preparando la cancha	Getting the course ready
+
+#: apps/golf/main/golf.c
+Pausa	Paused
+
+#: apps/golf/main/golf.c
+Seguir	Resume
+
+#: apps/golf/main/golf.c
+Menú	Menu
+
+#: apps/golf/main/golf.c
+Salir	Exit
+
+#: apps/golf/main/golf.c
+Continuar	Continue
+
+#: apps/golf/main/golf.c
+Otra vez	Again

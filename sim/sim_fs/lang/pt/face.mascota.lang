@@ -1,0 +1,27 @@
+# amoledos-lang 1   es -> pt
+# face.mascota.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_mascota/main/face_mascota.c
+Michi	Mimi
+
+#: faces/face_mascota/main/face_mascota.c
+Firulais	Totó
+
+#: faces/face_mascota/main/face_mascota.c
+Copito	Floquinho
+
+#: faces/face_mascota/main/face_mascota.c
+Osito	Ursinho
+
+#: faces/face_mascota/main/face_mascota.c
+Sapo	Sapinho
+
+#: faces/face_mascota/main/face_mascota.c
+Pingu	Pingu
+
+#: faces/face_mascota/main/face_mascota.c
+Mascota	Bichinho

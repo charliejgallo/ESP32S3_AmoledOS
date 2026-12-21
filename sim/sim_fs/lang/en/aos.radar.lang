@@ -1,0 +1,51 @@
+# amoledos-lang 1   es -> en
+# aos.radar.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/radar/main/radar.c
+El enlace no arrancó: la radio tiene que estar encendida	The link did not start: the radio has to be on
+
+#: apps/radar/main/radar.c
+Sin pareja: apareá los relojes en Enlace	No partner: pair the watches in Link
+
+#: apps/radar/main/radar.c
+Buscando a	Looking for
+
+#: apps/radar/main/radar.c
+te ve a	sees you at
+
+#: apps/radar/main/radar.c
+sin soporte en esta placa	not supported on this board
+
+#: apps/radar/main/radar.c
+respondo	responding
+
+#: apps/radar/main/radar.c
+el otro reloj no lo tiene	the other watch lacks it
+
+#: apps/radar/main/radar.c
+respondo, esperando la medida	responding, waiting for the measurement
+
+#: apps/radar/main/radar.c
+esperando al respondedor	waiting for the responder
+
+#: apps/radar/main/radar.c
+crudo	raw
+
+#: apps/radar/main/radar.c
+sin respuesta	no answer
+
+#: apps/radar/main/radar.c
+midiendo...	measuring...
+
+#: apps/radar/main/radar.c
+Un metro	One metre
+
+#: apps/radar/main/radar.c
+Radar	Radar
+
+#: apps/radar/main/radar.c
+Calibrar a 1 m	Calibrate at 1 m

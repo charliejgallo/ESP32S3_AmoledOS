@@ -1,0 +1,63 @@
+# amoledos-lang 1   es -> it
+# app.recorder.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/recorder/main/rec_files.c
+sin fecha	senza data
+
+#: apps/recorder/main/recorder.c
+grabacion	registrazione
+
+#: apps/recorder/main/recorder.c
+grabaciones	registrazioni
+
+#: apps/recorder/main/recorder.c
+Borrar	Elimina
+
+#: apps/recorder/main/recorder.c
+en pausa	in pausa
+
+#: apps/recorder/main/recorder.c
+grabando	registra
+
+#: apps/recorder/main/recorder.c
+PAUSA	PAUSA
+
+#: apps/recorder/main/recorder.c
+tocar para grabar	tocca per registrare
+
+#: apps/recorder/main/recorder.c
+No hay tarjeta	Nessuna microSD
+
+#: apps/recorder/main/recorder.c
+No se pudo grabar	Impossibile registrare
+
+#: apps/recorder/main/recorder.c
+No se pudo reproducir	Impossibile riprodurre
+
+#: apps/recorder/main/recorder.c
+Seguro?	Sicuro?
+
+#: apps/recorder/main/recorder.c
+No se pudo borrar	Impossibile eliminare
+
+#: apps/recorder/main/recorder.c
+Borrada	Eliminata
+
+#: apps/recorder/main/recorder.c
+Se corto la grabacion	La registrazione si è interrotta
+
+#: apps/recorder/main/recorder.c
+GRABACIONES	REGISTRAZIONI
+
+#: apps/recorder/main/recorder.c
+todas	tutte
+
+#: apps/recorder/main/recorder.c
+todavia no grabaste nada	non hai ancora registrato nulla
+
+#: apps/recorder/main/recorder.c
+Grabaciones	Registrazioni

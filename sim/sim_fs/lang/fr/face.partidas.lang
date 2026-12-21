@@ -1,0 +1,81 @@
+# amoledos-lang 1   es -> fr
+# face.partidas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_partidas/main/face_partidas.c
+A horario	À l'heure
+
+#: faces/face_partidas/main/face_partidas.c
+Embarcando	Embarquement
+
+#: faces/face_partidas/main/face_partidas.c
+Demorado	Retardé
+
+#: faces/face_partidas/main/face_partidas.c
+En andén	À quai
+
+#: faces/face_partidas/main/face_partidas.c
+ENE	JAN
+
+#: faces/face_partidas/main/face_partidas.c
+FEB	FÉV
+
+#: faces/face_partidas/main/face_partidas.c
+MAR	MAR
+
+#: faces/face_partidas/main/face_partidas.c
+ABR	AVR
+
+#: faces/face_partidas/main/face_partidas.c
+MAY	MAI
+
+#: faces/face_partidas/main/face_partidas.c
+JUN	JUN
+
+#: faces/face_partidas/main/face_partidas.c
+JUL	JUL
+
+#: faces/face_partidas/main/face_partidas.c
+AGO	AOÛ
+
+#: faces/face_partidas/main/face_partidas.c
+SEP	SEP
+
+#: faces/face_partidas/main/face_partidas.c
+OCT	OCT
+
+#: faces/face_partidas/main/face_partidas.c
+NOV	NOV
+
+#: faces/face_partidas/main/face_partidas.c
+DIC	DÉC
+
+#: faces/face_partidas/main/face_partidas.c
+Madrid	Madrid
+
+#: faces/face_partidas/main/face_partidas.c
+Londres	Londres
+
+#: faces/face_partidas/main/face_partidas.c
+Nueva York	New York
+
+#: faces/face_partidas/main/face_partidas.c
+Tokio	Tokyo
+
+#: faces/face_partidas/main/face_partidas.c
+Sídney	Sydney
+
+#: faces/face_partidas/main/face_partidas.c
+Dubái	Dubaï
+
+#: faces/face_partidas/main/face_partidas.c
+PARTIDAS	DÉPARTS
+
+#: faces/face_partidas/main/face_partidas.c
+SALIDAS	DÉPARTS
+
+#: faces/face_partidas/main/face_partidas.c
+Partidas	Départs

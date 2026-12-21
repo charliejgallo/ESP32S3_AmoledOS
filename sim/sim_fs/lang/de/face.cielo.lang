@@ -1,0 +1,390 @@
+# amoledos-lang 1   es -> de
+# face.cielo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_cielo/main/cielo_sky.inc
+Andrómeda	Andromeda
+
+#: faces/face_cielo/main/cielo_sky.inc
+Máquina Neumática	Antlia
+
+#: faces/face_cielo/main/cielo_sky.inc
+Ave del Paraíso	Paradiesvogel
+
+#: faces/face_cielo/main/cielo_sky.inc
+Acuario	Wassermann
+
+#: faces/face_cielo/main/cielo_sky.inc
+Águila	Adler
+
+#: faces/face_cielo/main/cielo_sky.inc
+Altar	Altar
+
+#: faces/face_cielo/main/cielo_sky.inc
+Carnero	Widder
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cochero	Fuhrmann
+
+#: faces/face_cielo/main/cielo_sky.inc
+Boyero	Bärenhüter
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cincel	Grabstichel
+
+#: faces/face_cielo/main/cielo_sky.inc
+Jirafa	Giraffe
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cangrejo	Krebs
+
+#: faces/face_cielo/main/cielo_sky.inc
+Lebreles	Jagdhunde
+
+#: faces/face_cielo/main/cielo_sky.inc
+Perro Mayor	Großer Hund
+
+#: faces/face_cielo/main/cielo_sky.inc
+Perro Menor	Kleiner Hund
+
+#: faces/face_cielo/main/cielo_sky.inc
+Capricornio	Steinbock
+
+#: faces/face_cielo/main/cielo_sky.inc
+Quilla	Carina
+
+#: faces/face_cielo/main/cielo_sky.inc
+Casiopea	Kassiopeia
+
+#: faces/face_cielo/main/cielo_sky.inc
+Centauro	Zentaur
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cefeo	Kepheus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Ballena	Walfisch
+
+#: faces/face_cielo/main/cielo_sky.inc
+Camaleón	Chamäleon
+
+#: faces/face_cielo/main/cielo_sky.inc
+Compás	Zirkel
+
+#: faces/face_cielo/main/cielo_sky.inc
+Paloma	Taube
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pelo de Berenice	Coma Berenices
+
+#: faces/face_cielo/main/cielo_sky.inc
+Corona Austral	Südliche Krone
+
+#: faces/face_cielo/main/cielo_sky.inc
+Corona Boreal	Nördliche Krone
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cuervo	Rabe
+
+#: faces/face_cielo/main/cielo_sky.inc
+Copa	Becher
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cruz del Sur	Kreuz des Südens
+
+#: faces/face_cielo/main/cielo_sky.inc
+Cisne	Schwan
+
+#: faces/face_cielo/main/cielo_sky.inc
+Delfín	Delphin
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pez dorado	Goldfisch
+
+#: faces/face_cielo/main/cielo_sky.inc
+Dragón	Drache
+
+#: faces/face_cielo/main/cielo_sky.inc
+Caballito	Füllen
+
+#: faces/face_cielo/main/cielo_sky.inc
+Erídano	Eridanus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Horno	Fornax
+
+#: faces/face_cielo/main/cielo_sky.inc
+Gemelos	Zwillinge
+
+#: faces/face_cielo/main/cielo_sky.inc
+Grulla	Kranich
+
+#: faces/face_cielo/main/cielo_sky.inc
+Hércules	Herkules
+
+#: faces/face_cielo/main/cielo_sky.inc
+Reloj	Horologium
+
+#: faces/face_cielo/main/cielo_sky.inc
+Hidra	Wasserschlange
+
+#: faces/face_cielo/main/cielo_sky.inc
+Hidra Macho	Hydrus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Indio	Inder
+
+#: faces/face_cielo/main/cielo_sky.inc
+Lagarto	Eidechse
+
+#: faces/face_cielo/main/cielo_sky.inc
+León	Löwe
+
+#: faces/face_cielo/main/cielo_sky.inc
+León Menor	Kleiner Löwe
+
+#: faces/face_cielo/main/cielo_sky.inc
+Conejo	Hase
+
+#: faces/face_cielo/main/cielo_sky.inc
+Balanza	Waage
+
+#: faces/face_cielo/main/cielo_sky.inc
+Lobo	Wolf
+
+#: faces/face_cielo/main/cielo_sky.inc
+Lince	Luchs
+
+#: faces/face_cielo/main/cielo_sky.inc
+Lira	Leier
+
+#: faces/face_cielo/main/cielo_sky.inc
+Mesa	Tafelberg
+
+#: faces/face_cielo/main/cielo_sky.inc
+Microscopio	Microscopium
+
+#: faces/face_cielo/main/cielo_sky.inc
+Unicornio	Einhorn
+
+#: faces/face_cielo/main/cielo_sky.inc
+Mosca	Fliege
+
+#: faces/face_cielo/main/cielo_sky.inc
+Escuadra	Winkelmaß
+
+#: faces/face_cielo/main/cielo_sky.inc
+Octante	Oktant
+
+#: faces/face_cielo/main/cielo_sky.inc
+Ofiuco	Schlangenträger
+
+#: faces/face_cielo/main/cielo_sky.inc
+Orión	Orion
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pavo	Pfau
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pegaso	Pegasus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Perseo	Perseus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Fénix	Phoenix
+
+#: faces/face_cielo/main/cielo_sky.inc
+Paleta del Pintor	Pictor
+
+#: faces/face_cielo/main/cielo_sky.inc
+Peces	Fische
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pez Austral	Südlicher Fisch
+
+#: faces/face_cielo/main/cielo_sky.inc
+Popa	Achterdeck
+
+#: faces/face_cielo/main/cielo_sky.inc
+Brújula	Schiffskompass
+
+#: faces/face_cielo/main/cielo_sky.inc
+Retículo	Netz
+
+#: faces/face_cielo/main/cielo_sky.inc
+Flecha	Pfeil
+
+#: faces/face_cielo/main/cielo_sky.inc
+Sagitario	Schütze
+
+#: faces/face_cielo/main/cielo_sky.inc
+Escorpión	Skorpion
+
+#: faces/face_cielo/main/cielo_sky.inc
+Escultor	Bildhauer
+
+#: faces/face_cielo/main/cielo_sky.inc
+Escudo	Schild
+
+#: faces/face_cielo/main/cielo_sky.inc
+Serpiente	Schlange
+
+#: faces/face_cielo/main/cielo_sky.inc
+Sextante	Sextant
+
+#: faces/face_cielo/main/cielo_sky.inc
+Toro	Stier
+
+#: faces/face_cielo/main/cielo_sky.inc
+Telescopio	Teleskop
+
+#: faces/face_cielo/main/cielo_sky.inc
+Triángulo	Dreieck
+
+#: faces/face_cielo/main/cielo_sky.inc
+Triángulo Austral	Südliches Dreieck
+
+#: faces/face_cielo/main/cielo_sky.inc
+Tucán	Tukan
+
+#: faces/face_cielo/main/cielo_sky.inc
+Osa Mayor	Großer Bär
+
+#: faces/face_cielo/main/cielo_sky.inc
+Osa Menor	Kleiner Bär
+
+#: faces/face_cielo/main/cielo_sky.inc
+Vela	Segel
+
+#: faces/face_cielo/main/cielo_sky.inc
+Virgen	Jungfrau
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pez Volador	Fliegender Fisch
+
+#: faces/face_cielo/main/cielo_sky.inc
+Zorro	Fuchs
+
+#: faces/face_cielo/main/cielo_sky.inc
+Sirio	Sirius
+
+#: faces/face_cielo/main/cielo_sky.inc
+Canopo	Canopus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Arturo	Arktur
+
+#: faces/face_cielo/main/cielo_sky.inc
+Alfa Centauri	Alpha Centauri
+
+#: faces/face_cielo/main/cielo_sky.inc
+Vega	Wega
+
+#: faces/face_cielo/main/cielo_sky.inc
+Capella	Kapella
+
+#: faces/face_cielo/main/cielo_sky.inc
+Rigel	Rigel
+
+#: faces/face_cielo/main/cielo_sky.inc
+Proción	Prokyon
+
+#: faces/face_cielo/main/cielo_sky.inc
+Achernar	Achernar
+
+#: faces/face_cielo/main/cielo_sky.inc
+Betelgeuse	Beteigeuze
+
+#: faces/face_cielo/main/cielo_sky.inc
+Hadar	Hadar
+
+#: faces/face_cielo/main/cielo_sky.inc
+Altair	Altair
+
+#: faces/face_cielo/main/cielo_sky.inc
+Ácrux	Acrux
+
+#: faces/face_cielo/main/cielo_sky.inc
+Aldebarán	Aldebaran
+
+#: faces/face_cielo/main/cielo_sky.inc
+Antares	Antares
+
+#: faces/face_cielo/main/cielo_sky.inc
+Espiga	Spica
+
+#: faces/face_cielo/main/cielo_sky.inc
+Pólux	Pollux
+
+#: faces/face_cielo/main/cielo_sky.inc
+Fomalhaut	Fomalhaut
+
+#: faces/face_cielo/main/cielo_sky.inc
+Deneb	Deneb
+
+#: faces/face_cielo/main/cielo_sky.inc
+Mimosa	Mimosa
+
+#: faces/face_cielo/main/cielo_sky.inc
+Régulo	Regulus
+
+#: faces/face_cielo/main/cielo_sky.inc
+Polaris	Polarstern
+
+#: faces/face_cielo/main/face_cielo.c
+Mercurio	Merkur
+
+#: faces/face_cielo/main/face_cielo.c
+Venus	Venus
+
+#: faces/face_cielo/main/face_cielo.c
+Marte	Mars
+
+#: faces/face_cielo/main/face_cielo.c
+Júpiter	Jupiter
+
+#: faces/face_cielo/main/face_cielo.c
+Saturno	Saturn
+
+#: faces/face_cielo/main/face_cielo.c
+N	N
+
+#: faces/face_cielo/main/face_cielo.c
+NE	NO
+
+#: faces/face_cielo/main/face_cielo.c
+E	O
+
+#: faces/face_cielo/main/face_cielo.c
+SE	SO
+
+#: faces/face_cielo/main/face_cielo.c
+S	S
+
+#: faces/face_cielo/main/face_cielo.c
+SO	SW
+
+#: faces/face_cielo/main/face_cielo.c
+O	W
+
+#: faces/face_cielo/main/face_cielo.c
+NO	NW
+
+#: faces/face_cielo/main/face_cielo.c
+Luna	Mond
+
+#: faces/face_cielo/main/face_cielo.c
+Sol	Sonne
+
+#: faces/face_cielo/main/face_cielo.c
+Cenit	Zenit
+
+#: faces/face_cielo/main/face_cielo.c
+Elegí tu ciudad en Clima	Wähle deine Stadt in Wetter
+
+#: faces/face_cielo/main/face_cielo.c
+Cielo de hoy	Himmel heute

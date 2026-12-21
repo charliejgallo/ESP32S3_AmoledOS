@@ -1,0 +1,15 @@
+# amoledos-lang 1   es -> de
+# face.sismografo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_sismografo/main/face_sismografo.c
+1 paso	1 Schritt
+
+#: faces/face_sismografo/main/face_sismografo.c
+%u pasos	%u Schritte
+
+#: faces/face_sismografo/main/face_sismografo.c
+Sismógrafo	Seismograf

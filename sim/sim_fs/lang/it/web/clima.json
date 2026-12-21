@@ -1,0 +1,18 @@
+{
+ "titulo": "Località meteo",
+ "bajada": "Scrivi il nome della città e sceglila dall'elenco. L'orologio ricorda il luogo anche quando lo spegni.",
+ "cargando": "caricamento...",
+ "lbl_buscar": "Cerca una città",
+ "ph_buscar": "Cerca una città",
+ "pie_1": "La ricerca avviene in questo browser tramite",
+ "pie_2": "l'orologio riceve solo il nome e le coordinate.",
+ "sin_lugar": "Nessun luogo scelto",
+ "busca_aca": "cerca la tua città qui sotto e toccala",
+ "sin_conexion": "nessuna connessione con l'orologio",
+ "lat": "latitudine",
+ "lon": "longitudine",
+ "sin_ciudad": "Nessuna città con quel nome",
+ "err_buscar": "Impossibile cercare: ",
+ "err_guardar": "Impossibile salvare: ",
+ "ok": "Fatto: l'orologio mostrerà il meteo di <b>%s</b>."
+}

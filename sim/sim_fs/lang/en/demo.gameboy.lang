@@ -1,0 +1,120 @@
+# amoledos-lang 1   es -> en
+# demo.gameboy.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/gameboy/main
+Cargando...	Loading...
+
+#: apps/gameboy/main
+Cargar	Load
+
+#: apps/gameboy/main
+Color	Colour
+
+#: apps/gameboy/main
+Continuar	Continue
+
+#: apps/gameboy/main
+Copiá archivos .gb o .gbc a la carpeta	Copy .gb or .gbc files to the folder
+
+#: apps/gameboy/main
+El parlante está ocupado	The speaker is busy
+
+#: apps/gameboy/main
+Este juego es solo de color	This game is colour only
+
+#: apps/gameboy/main
+Gris	Grey
+
+#: apps/gameboy/main
+Guardado rápido	Quick save
+
+#: apps/gameboy/main
+Guardando...	Saving...
+
+#: apps/gameboy/main
+Guardar	Save
+
+#: apps/gameboy/main
+La app no trae juegos: usá los tuyos.	The app brings no games: use your own.
+
+#: apps/gameboy/main
+No hay juegos	No games
+
+#: apps/gameboy/main
+No hay nada guardado	Nothing saved yet
+
+#: apps/gameboy/main
+No hay tarjeta	No card
+
+#: apps/gameboy/main
+No se pudo abrir el juego	The game could not be opened
+
+#: apps/gameboy/main
+No se pudo guardar	Could not save
+
+#: apps/gameboy/main
+Paleta	Palette
+
+#: apps/gameboy/main
+Para este juego vale al volver a abrirlo	For this game it applies when you open it again
+
+#: apps/gameboy/main
+Partida guardada	Game saved
+
+#: apps/gameboy/main
+Pocket	Pocket
+
+#: apps/gameboy/main
+Reiniciar	Reset
+
+#: apps/gameboy/main
+Salir	Quit
+
+#: apps/gameboy/main
+Seguir	Resume
+
+#: apps/gameboy/main
+Sonido	Sound
+
+#: apps/gameboy/main
+Tocá otra vez para reiniciar	Tap again to reset
+
+#: apps/gameboy/main
+Tocá para volver	Tap to go back
+
+#: apps/gameboy/main
+Verde	Green
+
+#: apps/gameboy/main
+No	Off
+
+#: apps/gameboy/main
+Sí	On
+
+#: apps/gameboy/main
+¿Seguro?	Sure?
+
+#: apps/gameboy/main
+El archivo es demasiado grande	The file is too big
+
+#: apps/gameboy/main
+Este tipo de cartucho no está soportado	This kind of cartridge is not supported
+
+#: apps/gameboy/main
+No es un juego de Game Boy	It is not a Game Boy game
+
+#: apps/gameboy/main
+No hay memoria	Out of memory
+
+#: apps/gameboy/main
+No se pudo abrir el archivo	The file could not be opened
+
+#: apps/gameboy/main
+No se pudo cargar el juego	The game could not be loaded
+
+#: apps/gameboy/main
+No se pudo leer el juego	The game could not be read

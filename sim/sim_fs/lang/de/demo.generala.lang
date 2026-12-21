@@ -1,0 +1,219 @@
+# amoledos-lang 1   es -> de
+# demo.generala.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Generala).
+
+#: apps/generala/main/generala.c
+Unos	Einser
+
+#: apps/generala/main/generala.c
+Doses	Zweier
+
+#: apps/generala/main/generala.c
+Treses	Dreier
+
+#: apps/generala/main/generala.c
+Cuatros	Vierer
+
+#: apps/generala/main/generala.c
+Cincos	Fünfer
+
+#: apps/generala/main/generala.c
+Seises	Sechser
+
+#: apps/generala/main/generala.c
+Escalera	Straße
+
+#: apps/generala/main/generala.c
+Full	Full
+
+#: apps/generala/main/generala.c
+Póker	Poker
+
+#: apps/generala/main/generala.c
+Generala	Generala
+
+#: apps/generala/main/generala.c
+Doble	Doppel
+
+#: apps/generala/main/generala.c
+Vos	Du
+
+#: apps/generala/main/generala.c
+Reloj	Uhr
+
+#: apps/generala/main/generala.c
+Jugador %d	Spieler %d
+
+#: apps/generala/main/generala.c
+J%d	S%d
+
+#: apps/generala/main/generala.c
+turno %d de %d  ·  %d puntos	Zug %d von %d  ·  %d Punkte
+
+#: apps/generala/main/generala.c
+ANOTAR	EINTRAGEN
+
+#: apps/generala/main/generala.c
+TIRAR	WERFEN
+
+#: apps/generala/main/generala.c
+Anotar	Eintragen
+
+#: apps/generala/main/generala.c
+Planilla	Block
+
+#: apps/generala/main/generala.c
+juega el reloj...	die Uhr spielt...
+
+#: apps/generala/main/generala.c
+agitá el reloj o tocá TIRAR	Uhr schütteln oder WERFEN tippen
+
+#: apps/generala/main/generala.c
+tocá un dado para guardarlo	Würfel antippen zum Behalten
+
+#: apps/generala/main/generala.c
+elegí dónde anotar	wähle, wo du einträgst
+
+#: apps/generala/main/generala.c
+récord solo: %d	Rekord allein: %d
+
+#: apps/generala/main/generala.c
+sin récord todavía	noch kein Rekord
+
+#: apps/generala/main/generala.c
+contra el reloj: %d ganadas, %d perdidas	gegen die Uhr: %d gewonnen, %d verloren
+
+#: apps/generala/main/generala.c
+generalas servidas: %d	Generala im ersten Wurf: %d
+
+#: apps/generala/main/generala.c
+Te toca	Du bist dran
+
+#: apps/generala/main/generala.c
+¡GENERALA SERVIDA!	GENERALA IM ERSTEN!
+
+#: apps/generala/main/generala.c
+El reloj anota %s: %d	Die Uhr trägt %s ein: %d
+
+#: apps/generala/main/generala.c
+El reloj tacha %s	Die Uhr streicht %s
+
+#: apps/generala/main/generala.c
+%s: ¿dónde anotás?	%s: wo eintragen?
+
+#: apps/generala/main/generala.c
+Planilla de %s	Block von %s
+
+#: apps/generala/main/generala.c
+dados: %d %d %d %d %d%s	Würfel: %d %d %d %d %d%s
+
+#: apps/generala/main/generala.c
+  (servido)	  (im ersten Wurf)
+
+#: apps/generala/main/generala.c
+todavía no tiraste	du hast noch nicht gewürfelt
+
+#: apps/generala/main/generala.c
+Mesa	Tisch
+
+#: apps/generala/main/generala.c
+Anotar %d	%d eintragen
+
+#: apps/generala/main/generala.c
+Tachar	Streichen
+
+#: apps/generala/main/generala.c
+elegí casilla	Feld wählen
+
+#: apps/generala/main/generala.c
+Volver	Zurück
+
+#: apps/generala/main/generala.c
+Ver todos	Alle
+
+#: apps/generala/main/generala.c
+¡Generala servida!	Generala im ersten Wurf!
+
+#: apps/generala/main/generala.c
+Servida del reloj	Die Uhr im ersten Wurf
+
+#: apps/generala/main/generala.c
+¡Ganaste con servida!	Gewonnen im ersten Wurf!
+
+#: apps/generala/main/generala.c
+¡Servida! Ganó %s	Im ersten Wurf! %s gewinnt
+
+#: apps/generala/main/generala.c
+¡Récord! %d puntos	Rekord! %d Punkte
+
+#: apps/generala/main/generala.c
+Terminaste: %d puntos	Fertig: %d Punkte
+
+#: apps/generala/main/generala.c
+¡Empate!	Unentschieden!
+
+#: apps/generala/main/generala.c
+¡Ganaste!	Gewonnen!
+
+#: apps/generala/main/generala.c
+Ganó el reloj	Die Uhr gewinnt
+
+#: apps/generala/main/generala.c
+Ganó %s	%s gewinnt
+
+#: apps/generala/main/generala.c
+Menú	Menü
+
+#: apps/generala/main/generala.c
+Otra partida	Noch eine
+
+#: apps/generala/main/generala.c
+Continuar partida	Partie fortsetzen
+
+#: apps/generala/main/generala.c
+Solo	Allein
+
+#: apps/generala/main/generala.c
+Contra el reloj	Gegen die Uhr
+
+#: apps/generala/main/generala.c
+2 a 4 jugadores	2 bis 4 Spieler
+
+#: apps/generala/main/generala.c
+Reglas	Regeln
+
+#: apps/generala/main/generala.c
+¿Cuántos juegan?	Wie viele spielen?
+
+#: apps/generala/main/generala.c
+se pasan el reloj de mano en mano	die Uhr geht von Hand zu Hand
+
+#: apps/generala/main/generala.c
+Hasta tres tiros por turno: guardá los dados que te sirven y tirá el resto.	Bis zu drei Würfe pro Zug: behalte die Würfel, die dir helfen, und wirf den Rest.
+
+#: apps/generala/main/generala.c
+1 al 6	1 bis 6
+
+#: apps/generala/main/generala.c
+la suma	die Summe
+
+#: apps/generala/main/generala.c
+Escalera: 1-2-3-4-5, 2-3-4-5-6 o 3-4-5-6-1. Servido (en el primer tiro): 5 más; la generala servida gana. La doble pide la generala anotada. Tachar una casilla la deja en 0.	Straße: 1-2-3-4-5, 2-3-4-5-6 oder 3-4-5-6-1. Im ersten Wurf: 5 mehr; Generala im ersten Wurf gewinnt. Doppel nur mit eingetragener Generala. Gestrichen zählt 0.
+
+#: apps/generala/main/generala.c
+Total	Summe
+
+#: apps/generala/main/generala.c
+Le toca a	Jetzt ist dran
+
+#: apps/generala/main/generala.c
+pasale el reloj y tocá Listo	Uhr weitergeben, dann Fertig
+
+#: apps/generala/main/generala.c
+Listo	Fertig
+
+#: apps/generala/main/generala.c
+Sin memoria	Kein Speicher

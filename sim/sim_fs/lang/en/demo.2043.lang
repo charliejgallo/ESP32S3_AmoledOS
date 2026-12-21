@@ -1,0 +1,150 @@
+# amoledos-lang 1   es -> en
+# demo.2043.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/g2043/main/g2043.c
+DOBLE	DOUBLE
+
+#: apps/g2043/main/g2043.c
+TRIPLE	TRIPLE
+
+#: apps/g2043/main/g2043.c
+LASER	LASER
+
+#: apps/g2043/main/g2043.c
+ONDA	WAVE
+
+#: apps/g2043/main/g2043.c
+ENERGIA	ENERGY
+
+#: apps/g2043/main/g2043.c
+ESCUDO	SHIELD
+
+#: apps/g2043/main/g2043.c
+NAVE EXTRA	EXTRA SHIP
+
+#: apps/g2043/main/g2043.c
+PUNTOS  %lu\nRECORD  %lu	SCORE  %lu\nBEST  %lu
+
+#: apps/g2043/main/g2043.c
+ALERTA	ALERT
+
+#: apps/g2043/main/g2043.c
+PLANETA LIBERADO	PLANET FREED
+
+#: apps/g2043/main/g2043.c
+SISTEMA LIBERADO	SYSTEM FREED
+
+#: apps/g2043/main/g2043.c
+GRACIAS POR JUGAR	THANKS FOR PLAYING
+
+#: apps/g2043/main/g2043.c
+RECORD  %lu	BEST  %lu
+
+#: apps/g2043/main/g2043.c
+AUTO SI	AUTO ON
+
+#: apps/g2043/main/g2043.c
+AUTO NO	AUTO OFF
+
+#: apps/g2043/main/g2043.c
+INV X	INV X
+
+#: apps/g2043/main/g2043.c
+INV Y	INV Y
+
+#: apps/g2043/main/g2043.c
+EJES XY	AXES XY
+
+#: apps/g2043/main/g2043.c
+SONIDO SI	SOUND ON
+
+#: apps/g2043/main/g2043.c
+SONIDO NO	SOUND OFF
+
+#: apps/g2043/main/g2043.c
+FPS SI	FPS ON
+
+#: apps/g2043/main/g2043.c
+FPS NO	FPS OFF
+
+#: apps/g2043/main/g2043.c
+LA BATALLA DE CERES	THE BATTLE OF CERES
+
+#: apps/g2043/main/g2043.c
+COMO QUERES JUGAR	HOW DO YOU WANT TO PLAY
+
+#: apps/g2043/main/g2043.c
+TACTIL	TOUCH
+
+#: apps/g2043/main/g2043.c
+arrastra el dedo para volar	drag your finger to fly
+
+#: apps/g2043/main/g2043.c
+SENSOR	SENSOR
+
+#: apps/g2043/main/g2043.c
+inclina la placa para volar	tilt the board to fly
+
+#: apps/g2043/main/g2043.c
+EL BOTON LATERAL DISPARA	THE SIDE BUTTON FIRES
+
+#: apps/g2043/main/g2043.c
+EJES: SOLO EN MODO SENSOR	AXES: SENSOR MODE ONLY
+
+#: apps/g2043/main/g2043.c
+RECORD 0	BEST 0
+
+#: apps/g2043/main/g2043.c
+MANTENE EL MARCADOR PARA PAUSAR	HOLD THE SCORE TO PAUSE
+
+#: apps/g2043/main/g2043.c
+PAUSA	PAUSED
+
+#: apps/g2043/main/g2043.c
+SEGUIR	RESUME
+
+#: apps/g2043/main/g2043.c
+SALIR AL RELOJ	EXIT TO CLOCK
+
+#: apps/g2043/main/g2043.c
+FIN DEL JUEGO	GAME OVER
+
+#: apps/g2043/main/g2043.c
+OTRA VEZ	AGAIN
+
+#: apps/g2043/main/g2043.c
+MENU	MENU
+
+#: apps/g2043/main/g2043.c
+SALIR	EXIT
+
+#: apps/g2043/main/gx_foe.c
+GUARDIAN CARMESI	CRIMSON GUARDIAN
+
+#: apps/g2043/main/gx_foe.c
+KRAKEN ORBITAL	ORBITAL KRAKEN
+
+#: apps/g2043/main/gx_foe.c
+NUCLEO DEL CINTURON	BELT CORE
+
+#: apps/g2043/main/gx_world.c
+TITAN ROJO	RED TITAN
+
+#: apps/g2043/main/gx_world.c
+LLANURAS DE OXIDO	RUST PLAINS
+
+#: apps/g2043/main/gx_world.c
+MAR DE NEPTUNO	SEA OF NEPTUNE
+
+#: apps/g2043/main/gx_world.c
+OCEANO DE METANO	METHANE OCEAN
+
+#: apps/g2043/main/gx_world.c
+CINTURON DE CERES	BELT OF CERES
+
+#: apps/g2043/main/gx_world.c
+CAMPO DE ESCOMBROS	DEBRIS FIELD

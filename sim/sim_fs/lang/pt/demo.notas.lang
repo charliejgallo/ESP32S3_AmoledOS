@@ -1,0 +1,84 @@
+# amoledos-lang 1   es -> pt
+# demo.notas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/notas/main/notas.c
+Sin título	Sem título
+
+#: apps/notas/main/notas.c
+Súper	Mercado
+
+#: apps/notas/main/notas.c
+Leche	Leite
+
+#: apps/notas/main/notas.c
+Pan	Pan
+
+#: apps/notas/main/notas.c
+Yerba	Café
+
+#: apps/notas/main/notas.c
+Tomates	Tomates
+
+#: apps/notas/main/notas.c
+Café	Café
+
+#: apps/notas/main/notas.c
+Cómo se usa	Como usar
+
+#: apps/notas/main/notas.c
+Tocá un ítem de una lista para tacharlo, y otra vez para destacharlo.	Toque num item de uma lista para riscá-lo, e de novo para desmarcá-lo.
+
+#: apps/notas/main/notas.c
+Las notas y las listas se escriben en el portal:	As notas e as listas são escritas no portal:
+
+#: apps/notas/main/notas.c
+Lista vacía	Lista vazia
+
+#: apps/notas/main/notas.c
+Todo tachado (%d)	Tudo riscado (%d)
+
+#: apps/notas/main/notas.c
+Quedan %d de %d	Restam %d de %d
+
+#: apps/notas/main/notas.c
+Nota vacía	Nota vazia
+
+#: apps/notas/main/notas.c
+Todavía no hay notas ni listas.	Ainda não há notas nem listas.
+
+#: apps/notas/main/notas.c
+Escribilas desde el portal:	Escreva-as no portal:
+
+#: apps/notas/main/notas.c
+Lista vacía: agregá ítems en el portal	Lista vazia: adicione itens no portal
+
+#: apps/notas/main/notas.c
+¡Todo tachado!	Tudo riscado!
+
+#: apps/notas/main/notas.c
+¿Borrar 1? Tocá otra vez	Apagar 1? Toque de novo
+
+#: apps/notas/main/notas.c
+¿Borrar %d? Tocá otra vez	Apagar %d? Toque de novo
+
+#: apps/notas/main/notas.c
+Limpiar tachados (%d)	Limpar riscados (%d)
+
+#: apps/notas/main/notas.c
+y %d más: el reloj muestra %d	e mais %d: o relógio mostra %d
+
+#: apps/notas/main/notas.c
+(nota vacía)	(nota vazia)
+
+#: apps/notas/main/notas.c
+La nota es muy larga: se ve el principio	A nota é muito longa: mostra-se o início
+
+#: apps/notas/main/notas.c
+La borraron desde el portal	Foi apagada no portal
+
+#: apps/notas/main/notas.c
+No se pudo guardar en la tarjeta	Não foi possível salvar no cartão

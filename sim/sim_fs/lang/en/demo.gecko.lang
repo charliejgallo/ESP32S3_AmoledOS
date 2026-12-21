@@ -1,0 +1,60 @@
+# amoledos-lang 1   es -> en
+# demo.gecko.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+¡NUEVO RÉCORD!	NEW RECORD!
+
+¡GIRÁ!	TURN!
+
+La selva	The jungle
+
+El templo	The temple
+
+El desierto	The desert
+
+Récord: %d m	Record: %d m
+
+Monedas: %d	Coins: %d
+
+Giro: %s	Twist: %s
+
+Sonido: sí	Sound: on
+
+Sonido: no	Sound: off
+
+¡Te caíste!	You fell!
+
+¡Chocaste!	Crash!
+
+%d m\n%d monedas	%d m\n%d coins
+
+¡Nuevo récord!	New record!
+
+Correr	Run
+
+Ajustes	Settings
+
+Para girar en las esquinas: el eje y el sentido del giro de la muñeca. Y- es inclinar a la derecha para girar a la derecha.	For the corners: the axis and the direction of the wrist's twist. Y- is tilting right to turn right.
+
+Volver	Back
+
+Pausa	Pause
+
+Seguir	Resume
+
+Salir	Quit
+
+Otra vez	Again
+
+Menú	Menu
+
+Piel: leopardo	Skin: leopard
+
+Piel: verde	Skin: green
+
+Piel: naranja	Skin: orange
+
+Piel: azul	Skin: blue

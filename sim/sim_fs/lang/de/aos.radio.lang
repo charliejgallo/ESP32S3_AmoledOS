@@ -1,0 +1,117 @@
+# amoledos-lang 1   es -> de
+# aos.radio.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/radio/main/radio.c
+La tecla %d está libre: elegí una radio en %s.local/radio	Taste %d ist frei: wähle ein Radio unter %s.local/radio
+
+#: apps/radio/main/radio.c
+Elegí tus radios en %s.local/radio	Wähle deine Radios unter %s.local/radio
+
+#: apps/radio/main/radio.c
+Sin WiFi	Kein WLAN
+
+#: apps/radio/main/radio.c
+Formato no soportado: sólo MP3 y AAC	Format nicht unterstützt: nur MP3 und AAC
+
+#: apps/radio/main/radio.c
+La radio no está en esa dirección	Das Radio ist nicht unter dieser Adresse
+
+#: apps/radio/main/radio.c
+Falta la hora para https	Keine Uhrzeit für https
+
+#: apps/radio/main/radio.c
+No se encontró el servidor	Server nicht gefunden
+
+#: apps/radio/main/radio.c
+No se pudo conectar	Keine Verbindung möglich
+
+#: apps/radio/main/radio.c
+Sin memoria	Kein Speicher
+
+#: apps/radio/main/radio.c
+No se pudo sintonizar	Sender nicht empfangbar
+
+#: apps/radio/main/radio.c
+No suena ninguna radio.	Es läuft kein Radio.
+
+#: apps/radio/main/radio.c
+Tema	Titel
+
+#: apps/radio/main/radio.c
+Álbum	Album
+
+#: apps/radio/main/radio.c
+La emisora dice	Der Sender sagt
+
+#: apps/radio/main/radio.c
+Formato	Format
+
+#: apps/radio/main/radio.c
+estéreo	Stereo
+
+#: apps/radio/main/radio.c
+mono	Mono
+
+#: apps/radio/main/radio.c
+Servidor	Server
+
+#: apps/radio/main/radio.c
+Web	Web
+
+#: apps/radio/main/radio.c
+Buffer	Puffer
+
+#: apps/radio/main/radio.c
+Reconexiones	Neuverbindungen
+
+#: apps/radio/main/radio.c
+Escuchando	Hört seit
+
+#: apps/radio/main/radio.c
+Recibido	Empfangen
+
+#: apps/radio/main/radio.c
+Tapa	Cover
+
+#: apps/radio/main/radio.c
+Motivo	Grund
+
+#: apps/radio/main/radio.c
+Radio	Radio
+
+#: apps/radio/main/radio.c
+Elegí tus radios en	Wähle deine Radios unter
+
+#: apps/radio/main/radio.c
+Tocá una tecla	Drück eine Taste
+
+#: apps/radio/main/radio.c
+Sintonizando...	Stelle ein...
+
+#: apps/radio/main/radio.c
+Cargando...	Lade...
+
+#: apps/radio/main/radio.c
+Conectando con %.60s	Verbinde mit %.60s
+
+#: apps/radio/main/radio.c
+Llenando el buffer	Puffer wird gefüllt
+
+#: apps/radio/main/radio.c
+Reconectando (%u)	Verbinde neu (%u)
+
+#: apps/radio/main/radio.c
+En pausa	Pausiert
+
+#: apps/radio/main/radio.c
+En vivo  -  buffer %u s	Live  -  Puffer %u s
+
+#: apps/radio/main/radio.c
+Suena la música de la tarjeta	Die Musik der Karte läuft
+
+#: apps/radio/main/radio_ui.c
+Tocá para volver	Tippen zum Zurückgehen

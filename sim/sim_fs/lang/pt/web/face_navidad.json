@@ -1,0 +1,22 @@
+{
+ "titulo": "Natal",
+ "bajada": "Uma árvore com luzes piscando numa noite de neve, com a hora em cima. A neve cai e se acumula no chão e nos galhos; incline o relógio e ela desliza para aquele lado, sacuda e ela voa e cai de novo. Embaixo da hora, quanto falta para o Natal, e depois para o Ano-Novo.",
+ "l_luces": "As luzes",
+ "l_nieve": "A neve",
+ "o_poca": "Pouca",
+ "o_normal": "Normal",
+ "o_mucha": "Muita",
+ "l_escena": "A cena",
+ "o_auto": "Pela data: a árvore de 1º de dezembro a 6 de janeiro, depois a noite de inverno",
+ "o_arbol": "Sempre a árvore",
+ "o_invierno": "Sempre a noite de inverno (uma cabana e pinheiros, sem árvore)",
+ "g_cuenta": "Mostrar a contagem (com a árvore): \"faltam 4 dias para o Natal\", na noite do dia 24 as horas até a meia-noite, e depois o mesmo para o Ano-Novo",
+ "luz_multi": "Coloridas",
+ "luz_calidas": "Branco quente",
+ "luz_frias": "Azul frio",
+ "luz_rojas": "Vermelho e dourado",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: ",
+ "falta": "faltam 4 dias para o Natal"
+}

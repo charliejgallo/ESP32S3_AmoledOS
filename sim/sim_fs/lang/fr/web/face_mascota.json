@@ -1,0 +1,18 @@
+{
+ "titulo": "Compagnon",
+ "bajada": "Un petit animal sous l'heure : caresse-le et il est content, secoue la montre et il a le tournis, il dort la nuit et mange pendant que la montre charge.",
+ "t_elegir": "Lequel",
+ "lbl_animal": "Animal",
+ "lbl_nombre": "Nom",
+ "ph_nombre": "vide : celui de l'animal",
+ "lbl_color": "Couleur",
+ "guardar": "Enregistrer",
+ "pie": "Sur la montre, une touche sur l'heure le change aussi : l'animal à gauche, la couleur à droite.",
+ "guardado": "enregistré : visible au prochain allumage de l'écran",
+ "a0": "Chat",
+ "a1": "Chien",
+ "a2": "Lapin",
+ "a3": "Ours",
+ "a4": "Grenouille",
+ "a5": "Manchot"
+}

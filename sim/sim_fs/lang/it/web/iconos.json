@@ -1,0 +1,23 @@
+{
+ "titulo": "Icone",
+ "bajada": "L'icona di ogni app nel launcher, disegnata qui dagli stessi byte che ha l'orologio. Un file .aic caricato sulla microSD sostituisce quella dell'app, o del firmware, senza riflashare né ricompilare.",
+ "f_todas": "Tutte",
+ "f_archivo": "Con un file",
+ "f_sin": "Senza anteprima",
+ "o_archivo": "file",
+ "o_app": "app",
+ "o_firmware": "firmware",
+ "o_glifo": "glifo",
+ "btn_subir": "Carica .aic",
+ "btn_quitar": "Rimuovi file",
+ "btn_bajar": "Scarica",
+ "nota_fw": "Le icone segnate firmware sono le tabelle proprie dell'orologio; quelle segnate glifo non hanno byte (sono una lettera del font) e appaiono come un anello tratteggiato. Entrambe si possono sostituire con un file.",
+ "nota_formato": "Formato: aos_icon_ops.h nel firmware e docs/ICONS.md. Un .aic è un blob di massimo 256 byte scritto in C con le macro AIC_*; tools/aic.py dump lo rilegge. Il file prende il nome dall'id dell'app, e l'orologio lo legge all'avvio e ogni volta che se ne carica o elimina uno da qui.",
+ "subido": "Caricato: l'orologio sta ridisegnando il launcher",
+ "quitado": "Rimosso: è tornata l'icona propria dell'app",
+ "err_placa": "Nessuna risposta dall'orologio",
+ "err_formato": "Non è un file AIC (magic o dimensione)",
+ "conf_quitar": "Rimuovere questo file di icona dalla microSD?",
+ "bytes": "byte",
+ "sin_apps": "Nessuna app nell'elenco"
+}

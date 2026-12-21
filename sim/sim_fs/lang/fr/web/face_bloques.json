@@ -1,0 +1,14 @@
+{
+ "titulo": "Blocs",
+ "bajada": "L'heure faite de blocs de quatre carrés. Quand la minute tourne, les chiffres qui changent se défont et tombent, et de nouvelles pièces descendent d'en haut, pivotent et s'emboîtent jusqu'à former le nouveau chiffre. Entre deux changements, l'heure reste immobile. Une touche sur le cadran reconstruit toute l'heure.",
+ "l_paleta": "Les couleurs",
+ "l_velocidad": "Vitesse de chute",
+ "o_lenta": "Lente",
+ "o_normal": "Normale",
+ "o_rapida": "Rapide",
+ "g_segundos": "Les secondes, dans une petite rangée de blocs en dessous (change une fois par seconde)",
+ "nota": "Une touche sur l'aperçu la reconstruit, comme une touche sur la montre.",
+ "guardar": "Enregistrer",
+ "guardado": "enregistré : la montre le prend en compte sous 10 s, ou au prochain allumage de l'écran",
+ "fallo": "échec : "
+}

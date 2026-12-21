@@ -1,0 +1,18 @@
+{
+ "titulo": "Bichinho",
+ "bajada": "Um bichinho embaixo da hora: faça carinho e ele fica feliz, sacuda o relógio e ele fica tonto, dorme à noite e come enquanto o relógio carrega.",
+ "t_elegir": "Qual",
+ "lbl_animal": "Animal",
+ "lbl_nombre": "Nome",
+ "ph_nombre": "vazio: o do próprio animal",
+ "lbl_color": "Cor",
+ "guardar": "Salvar",
+ "pie": "No relógio, um toque na hora também o troca: o animal à esquerda, a cor à direita.",
+ "guardado": "salvo: aparece quando a tela acender de novo",
+ "a0": "Gato",
+ "a1": "Cachorro",
+ "a2": "Coelho",
+ "a3": "Urso",
+ "a4": "Sapo",
+ "a5": "Pinguim"
+}

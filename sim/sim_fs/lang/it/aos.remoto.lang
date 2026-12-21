@@ -1,0 +1,139 @@
+# amoledos-lang 1   es -> it
+# aos.remoto.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/remoto/main/rc_ha.c
+falta la direccion de Home Assistant	manca l'indirizzo di Home Assistant
+
+#: apps/remoto/main/rc_ha.c
+falta el token	manca il token
+
+#: apps/remoto/main/rc_ha.c
+sin configurar	non configurato
+
+#: apps/remoto/main/rc_ha.c
+#: apps/remoto/main/remoto.c
+sin wifi	senza Wi-Fi
+
+#: apps/remoto/main/rc_ha.c
+servicio invalido: %s	servizio non valido: %s
+
+#: apps/remoto/main/rc_ha.c
+no se pudo mandar (%d)	invio non riuscito (%d)
+
+#: apps/remoto/main/rc_ha.c
+listo	fatto
+
+#: apps/remoto/main/rc_ha.c
+token rechazado (%d)	token rifiutato (%d)
+
+#: apps/remoto/main/rc_ha.c
+Home Assistant no entendio la llamada	Home Assistant non ha capito la chiamata
+
+#: apps/remoto/main/rc_ha.c
+ese servicio no existe	quel servizio non esiste
+
+#: apps/remoto/main/rc_ha.c
+no llegue a Home Assistant (%d)	Home Assistant non raggiungibile (%d)
+
+#: apps/remoto/main/rc_ha.c
+error %d	errore %d
+
+#: apps/remoto/main/rc_model.c
+archivo vacio	file vuoto
+
+#: apps/remoto/main/rc_model.c
+no empieza con {	non inizia con {
+
+#: apps/remoto/main/rc_model.c
+falta la lista 'pages'	manca la lista 'pages'
+
+#: apps/remoto/main/rc_model.c
+no hay ninguna pagina	nessuna pagina
+
+#: apps/remoto/main/rc_model.c
+sin memoria	no memoria
+
+#: apps/remoto/main/rc_model.c
+sin memoria para %d paginas	memoria insufficiente per %d pagine
+
+#: apps/remoto/main/rc_model.c
+no encontre %s	%s non trovato
+
+#: apps/remoto/main/rc_model.c
+tamano raro: %ld bytes	dimensione strana: %ld byte
+
+#: apps/remoto/main/rc_model.c
+sin memoria para %ld bytes	memoria insufficiente per %ld byte
+
+#: apps/remoto/main/rc_model.c
+a la izquierda	a sinistra
+
+#: apps/remoto/main/rc_model.c
+a la derecha	a destra
+
+#: apps/remoto/main/rc_model.c
+hacia adelante	in avanti
+
+#: apps/remoto/main/rc_model.c
+hacia atras	indietro
+
+#: apps/remoto/main/rc_model.c
+boca abajo	capovolto
+
+#: apps/remoto/main/remoto.c
+poner la placa de pie	metti l'orologio in verticale
+
+#: apps/remoto/main/remoto.c
+girar - soltar para fijar	ruota - rilascia per fissare
+
+#: apps/remoto/main/remoto.c
+mantener y girar la muneca	tieni premuto e ruota il polso
+
+#: apps/remoto/main/remoto.c
+Remoto	Telecomando
+
+#: apps/remoto/main/remoto.c
+Todavia no esta configurado.\n\nAbri desde la compu\n\n  http://%s/remoto\n\ny arma ahi las paginas, los botones y los gestos.\n\n%s%s\n%s	Non ancora configurato.\n\nApri dal computer\n\n  http://%s/remoto\n\ne crea lì le pagine, i tasti e i gesti.\n\n%s%s\n%s
+
+#: apps/remoto/main/remoto.c
+<ip de la placa>	<ip dell'orologio>
+
+#: apps/remoto/main/remoto.c
+Perfil: 	Profilo: 
+
+#: apps/remoto/main/remoto.c
+el acelerometro no contesta	l'accelerometro non risponde
+
+#: apps/remoto/main/remoto.c
+%s  hace %u s	%s  %u s fa
+
+#: apps/remoto/main/remoto.c
+todavia ninguno	ancora nessuno
+
+#: apps/remoto/main/remoto.c
+acel  %+.2f  %+.2f  %+.2f g\nmodulo %.2f g   %s\n\ngiro     %+6.1f   %s\ncabeceo  %+6.1f   %s\nreposo   %+6.1f  %+6.1f\n\nsacudida %5d  de %d\numbral inclinacion %d grados\ntiempo muerto %d ms\n\nultimo gesto: %s\n\ninclinala hasta que aparezca el gesto.\nmanten el titulo para volver.	accel  %+.2f  %+.2f  %+.2f g\nmodulo %.2f g   %s\n\nrollio   %+6.1f   %s\nbeccheggio %+6.1f   %s\nriposo   %+6.1f  %+6.1f\n\nscossa %5d  di %d\nsoglia inclinazione %d gradi\ntempo morto %d ms\n\nultimo gesto: %s\n\ninclinalo finché appare il gesto.\ntieni il titolo per tornare.
+
+#: apps/remoto/main/remoto.c
+quieta	ferma
+
+#: apps/remoto/main/remoto.c
+en movimiento	in movimento
+
+#: apps/remoto/main/remoto.c
+sirve	va bene
+
+#: apps/remoto/main/remoto.c
+de canto no	troppo di taglio
+
+#: apps/remoto/main/remoto.c
+Sensor	Sensore
+
+#: apps/remoto/main/remoto.c
+configuracion recargada	configurazione ricaricata
+
+#: apps/remoto/main/remoto.c
+leyendo estados...	lettura stati...

@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> de
+# demo.cjump.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/cjump/main/cj_skins.c
+Clásico	Klassisch
+
+#: apps/cjump/main/cj_skins.c
+Nerd	Nerd
+
+#: apps/cjump/main/cj_skins.c
+Café	Kaffee
+
+#: apps/cjump/main/cj_skins.c
+Idea	Idee
+
+#: apps/cjump/main/cj_skins.c
+Auriculares	Kopfhörer
+
+#: apps/cjump/main/cj_skins.c
+Obrero	Bauarbeiter
+
+#: apps/cjump/main/cj_skins.c
+Dormilón	Schlafmütze
+
+#: apps/cjump/main/cj_skins.c
+Graduado	Absolvent
+
+#: apps/cjump/main/cj_skins.c
+Hipnótico	Hypnotisch
+
+#: apps/cjump/main/cj_skins.c
+Navegador	Browser
+
+#: apps/cjump/main/cj_skins.c
+Forzudo	Muskelprotz
+
+#: apps/cjump/main/cj_skins.c
+Mago	Zauberer
+
+#: apps/cjump/main/cj_skins.c
+Ninja	Ninja
+
+#: apps/cjump/main/cj_skins.c
+Rey	König
+
+#: apps/cjump/main/cj_skins.c
+Astronauta	Astronaut
+
+#: apps/cjump/main/cj_skins.c
+Fiesta	Party
+
+#: apps/cjump/main/cjump.c
+EJE Y-	ACHSE Y-
+
+#: apps/cjump/main/cjump.c
+EJE Y+	ACHSE Y+
+
+#: apps/cjump/main/cjump.c
+EJE X-	ACHSE X-
+
+#: apps/cjump/main/cjump.c
+EJE X+	ACHSE X+
+
+#: apps/cjump/main/cjump.c
+INCLINAR	NEIGEN
+
+#: apps/cjump/main/cjump.c
+DEDO	FINGER
+
+#: apps/cjump/main/cjump.c
+SONIDO	TON
+
+#: apps/cjump/main/cjump.c
+Incliná el reloj para moverte	Uhr neigen zum Bewegen
+
+#: apps/cjump/main/cjump.c
+Arrastrá el dedo para moverte	Finger ziehen zum Bewegen
+
+#: apps/cjump/main/cjump.c
+Récord	Rekord
+
+#: apps/cjump/main/cjump.c
+Monedas	Münzen
+
+#: apps/cjump/main/cjump.c
+monedas	Münzen
+
+#: apps/cjump/main/cjump.c
+Comprar	Kaufen
+
+#: apps/cjump/main/cjump.c
+No alcanza	Zu wenig
+
+#: apps/cjump/main/cjump.c
+Puesto	Getragen
+
+#: apps/cjump/main/cjump.c
+Comprado	Gekauft
+
+#: apps/cjump/main/cjump.c
+Ponerme este	Anziehen
+
+#: apps/cjump/main/cjump.c
+Todavía no alcanza	Noch nicht genug Münzen
+
+#: apps/cjump/main/cjump.c
+Disfraz desbloqueado	Kostüm freigeschaltet
+
+#: apps/cjump/main/cjump.c
+Nuevo récord	Neuer Rekord
+
+#: apps/cjump/main/cjump.c
+Se acabó	Vorbei
+
+#: apps/cjump/main/cjump.c
+Juntadas	Gesammelt
+
+#: apps/cjump/main/cjump.c
+por altura	für Höhe
+
+#: apps/cjump/main/cjump.c
+Jugar	Spielen
+
+#: apps/cjump/main/cjump.c
+Tienda	Laden
+
+#: apps/cjump/main/cjump.c
+Deslizá para ver los demás	Wischen für die anderen
+
+#: apps/cjump/main/cjump.c
+Pausa	Pause
+
+#: apps/cjump/main/cjump.c
+Seguir	Weiter
+
+#: apps/cjump/main/cjump.c
+Menú	Menü
+
+#: apps/cjump/main/cjump.c
+Salir	Beenden
+
+#: apps/cjump/main/cjump.c
+Otra vez	Nochmal

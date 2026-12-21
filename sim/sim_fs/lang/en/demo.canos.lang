@@ -1,0 +1,183 @@
+# amoledos-lang 1   es -> en
+# demo.canos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/canos/main/canos.c
+Completar	Complete
+
+#: apps/canos/main/canos.c
+Girar	Turn
+
+#: apps/canos/main/canos.c
+Difícil	Hard
+
+#: apps/canos/main/canos.c
+Normal	Normal
+
+#: apps/canos/main/canos.c
+Fácil	Easy
+
+#: apps/canos/main/canos.c
+Tocá los caños para girarlos hasta unir el tanque con el desagüe.	Tap the pipes to turn them until the tank meets the drain.
+
+#: apps/canos/main/canos.c
+Faltan caños: poné los que ofrece la bandeja, tal como vienen.	Pipes are missing: lay the ones the tray offers, as they come.
+
+#: apps/canos/main/canos.c
+Sin reloj: abrís la llave cuando el recorrido esté listo.	No clock: you open the valve when the run is ready.
+
+#: apps/canos/main/canos.c
+Cuando se acaba el tiempo, la llave se abre sola.	When time runs out, the valve opens by itself.
+
+#: apps/canos/main/canos.c
+Menos tiempo, y el líquido corre más rápido.	Less time, and the liquid runs faster.
+
+#: apps/canos/main/canos.c
+Pasá 5 del anterior	5 of the previous one
+
+#: apps/canos/main/canos.c
+Completá 5 niveles del mundo anterior	Complete 5 levels of the previous world
+
+#: apps/canos/main/canos.c
+Caños	Pipes
+
+#: apps/canos/main/canos.c
+Primero pasá el nivel anterior	Beat the previous level first
+
+#: apps/canos/main/canos.c
+Estrellas: %d de %d	Stars: %d of %d
+
+#: apps/canos/main/canos.c
+Elegí un caño de la bandeja	Pick a pipe from the tray
+
+#: apps/canos/main/canos.c
+Giros	Turns
+
+#: apps/canos/main/canos.c
+La llave se abre en %d:%02d	The valve opens in %d:%02d
+
+#: apps/canos/main/canos.c
+Poné los caños y abrí la llave	Lay the pipes and open the valve
+
+#: apps/canos/main/canos.c
+Girá los caños y abrí la llave	Turn the pipes and open the valve
+
+#: apps/canos/main/canos.c
+Abrir llave	Open valve
+
+#: apps/canos/main/canos.c
+Abriendo la llave...	Opening the valve...
+
+#: apps/canos/main/canos.c
+Corre el líquido: %d caños	The liquid runs: %d pipes
+
+#: apps/canos/main/canos.c
+¡Llegó al desagüe!	It reached the drain!
+
+#: apps/canos/main/canos.c
+¡Fuga!	Leak!
+
+#: apps/canos/main/canos.c
+Más despacio	Slower
+
+#: apps/canos/main/canos.c
+Acelerar	Speed up
+
+#: apps/canos/main/canos.c
+Armando la planta...	Building the plant...
+
+#: apps/canos/main/canos.c
+Pausa	Paused
+
+#: apps/canos/main/canos.c
+nivel	level
+
+#: apps/canos/main/canos.c
+Seguir	Resume
+
+#: apps/canos/main/canos.c
+Otra vez	Again
+
+#: apps/canos/main/canos.c
+Niveles	Levels
+
+#: apps/canos/main/canos.c
+Puntos	Points
+
+#: apps/canos/main/canos.c
+Récord	Best
+
+#: apps/canos/main/canos.c
+Piezas	Pieces
+
+#: apps/canos/main/canos.c
+Caños llenos	Pipes filled
+
+#: apps/canos/main/canos.c
+Menú	Menu
+
+#: apps/canos/main/canos.c
+Siguiente	Next
+
+#: apps/canos/main/canos.c
+No hay memoria para el tablero	Not enough memory for the board
+
+#: apps/canos/main/canos.c
+¡Se abrió la llave!	The valve opened!
+
+#: apps/canos/main/cn_world.c
+Agua	Water
+
+#: apps/canos/main/cn_world.c
+Planta de agua	Waterworks
+
+#: apps/canos/main/cn_world.c
+¡Se inundó la planta!	The plant is flooded!
+
+#: apps/canos/main/cn_world.c
+Combustible	Fuel
+
+#: apps/canos/main/cn_world.c
+Refinería	Refinery
+
+#: apps/canos/main/cn_world.c
+¡Combustible por todos lados!	Fuel everywhere!
+
+#: apps/canos/main/cn_world.c
+Ácido	Acid
+
+#: apps/canos/main/cn_world.c
+Laboratorio	Laboratory
+
+#: apps/canos/main/cn_world.c
+¡El ácido se está comiendo el piso!	The acid is eating the floor!
+
+#: apps/canos/main/cn_world.c
+Petróleo	Crude oil
+
+#: apps/canos/main/cn_world.c
+Yacimiento	Oil field
+
+#: apps/canos/main/cn_world.c
+¡Derrame de petróleo!	Oil spill!
+
+#: apps/canos/main/cn_world.c
+Lava	Lava
+
+#: apps/canos/main/cn_world.c
+Fundición	Foundry
+
+#: apps/canos/main/cn_world.c
+¡La lava se escapó del canal!	The lava got out of the channel!
+
+#: apps/canos/main/cn_world.c
+Nitrógeno	Nitrogen
+
+#: apps/canos/main/cn_world.c
+Criogenia	Cryogenics
+
+#: apps/canos/main/cn_world.c
+¡Una nube de nitrógeno helado!	A cloud of frozen nitrogen!

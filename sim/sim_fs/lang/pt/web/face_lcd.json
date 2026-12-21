@@ -1,0 +1,20 @@
+{
+ "titulo": "LCD retrô",
+ "bajada": "Um relógio digital de cristal líquido dos anos oitenta: dígitos de sete segmentos, os segmentos apagados levemente visíveis, a luz esverdeada com um toque e seu cronômetro.",
+ "ver_luz": "Mostrar com a luz acesa",
+ "ver_aod": "Mostrar atenuado",
+ "l_color": "O visor",
+ "l_hora": "A hora",
+ "o_24": "24 horas",
+ "o_12": "12 horas, com AM e PM",
+ "c_segundos": "Os segundos, pequenos ao lado da hora",
+ "c_bisel": "A caixa impressa em volta (sem ela, o visor ocupa a tela)",
+ "guardar": "Salvar",
+ "guardado": "salvo: o relógio aplica em até 10 s, ou quando a tela acender de novo",
+ "fallo": "falhou: ",
+ "nota": "No relógio, quatro zonas fazem de botões: <b>MODE</b> (embaixo à esquerda) passa da hora para a data e o cronômetro; <b>START/STOP</b> (embaixo à direita) inicia e para; <b>ADJUST</b> (em cima à direita) zera, e no modo hora liga ou desliga o bipe de hora cheia; qualquer outro toque é <b>LIGHT</b>, a luz por três segundos.",
+ "p_clasico": "Clássico",
+ "p_negativo": "Negativo",
+ "p_ambar": "Âmbar",
+ "p_azul": "Azul"
+}

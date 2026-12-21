@@ -1,0 +1,15 @@
+# amoledos-lang 1   es -> en
+# face.jardin.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_jardin/main/face_jardin.c
+%s: %u pasos	%s: %u steps
+
+#: faces/face_jardin/main/face_jardin.c
+%u de %u pasos	%u of %u steps
+
+#: faces/face_jardin/main/face_jardin.c
+Jardín de pasos	Step garden

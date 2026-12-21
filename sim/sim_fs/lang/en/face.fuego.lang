@@ -1,0 +1,18 @@
+# amoledos-lang 1   es -> en
+# face.fuego.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_fuego/main/face_fuego.c
+Naranja	Orange
+
+#: faces/face_fuego/main/face_fuego.c
+Gas	Gas
+
+#: faces/face_fuego/main/face_fuego.c
+Verde	Green
+
+#: faces/face_fuego/main/face_fuego.c
+Fuego	Fire

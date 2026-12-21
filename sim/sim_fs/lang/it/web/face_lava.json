@@ -1,0 +1,23 @@
+{
+ "titulo": "Lampada lava",
+ "bajada": "Bolle di cera che salgono lente, si allungano, si fondono tra loro e tornano a scendere dietro l'ora. Il fondo di cera va dove pende l'orologio, e le bolle salgono dal lato opposto. Toccare una bolla la scalda e la fa salire.",
+ "l_pares": "I colori",
+ "l_propios": "O i tuoi",
+ "c_cera": "La cera",
+ "c_liquido": "Il liquido",
+ "p_violeta": "Arancio su viola",
+ "p_original": "Rosso su giallo, l'originale",
+ "p_azul": "Bianco su blu",
+ "p_turquesa": "Rosa su verde acqua",
+ "p_noche": "Verde su blu notte",
+ "p_brasa": "Brace su nero (consuma meno)",
+ "nota_claro": "Un liquido chiaro accende quasi tutto lo schermo AMOLED: a schermo acceso consuma parecchio più di uno scuro. Attenuato, è uguale con qualsiasi colore.",
+ "l_velocidad": "La velocità",
+ "o_lenta": "Lenta",
+ "o_normal": "Normale",
+ "o_rapida": "Veloce",
+ "g_fluida": "Più fluido: 25 fotogrammi al secondo invece di 12 (consuma più batteria; attivarlo vale dalla prossima volta che appare il quadrante)",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: "
+}

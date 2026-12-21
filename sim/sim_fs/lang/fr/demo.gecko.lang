@@ -1,0 +1,60 @@
+# amoledos-lang 1   es -> fr
+# demo.gecko.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+¡NUEVO RÉCORD!	RECORD BATTU !
+
+¡GIRÁ!	TOURNE !
+
+La selva	La jungle
+
+El templo	Le temple
+
+El desierto	Le désert
+
+Récord: %d m	Record : %d m
+
+Monedas: %d	Pièces : %d
+
+Giro: %s	Rotation : %s
+
+Sonido: sí	Son : oui
+
+Sonido: no	Son : non
+
+¡Te caíste!	Tu es tombé !
+
+¡Chocaste!	Collision !
+
+%d m\n%d monedas	%d m\n%d pièces
+
+¡Nuevo récord!	Record battu !
+
+Correr	Courir
+
+Ajustes	Réglages
+
+Para girar en las esquinas: el eje y el sentido del giro de la muñeca. Y- es inclinar a la derecha para girar a la derecha.	Pour les virages : l'axe et le sens de rotation du poignet. Y- veut dire incliner à droite pour tourner à droite.
+
+Volver	Retour
+
+Pausa	Pause
+
+Seguir	Reprendre
+
+Salir	Quitter
+
+Otra vez	Rejouer
+
+Menú	Menu
+
+Piel: leopardo	Peau : léopard
+
+Piel: verde	Peau : verte
+
+Piel: naranja	Peau : orange
+
+Piel: azul	Peau : bleue

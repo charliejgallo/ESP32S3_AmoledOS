@@ -1,0 +1,21 @@
+{
+ "titulo": "Ferrofluido",
+ "bajada": "Una goccia di liquido magnetico, nera e lucida, dietro l'ora. Scivola e si allunga verso terra quando inclini l'orologio, e il suono dell'ambiente le fa crescere punte che pulsano. L'orologio ascolta solo con lo schermo acceso e il quadrante in vista; attenuato o spento, il microfono è chiuso e resta solo l'ora.",
+ "ver_silencio": "In silenzio",
+ "ver_quieta": "Ferma",
+ "l_brillo": "Il colore del riflesso",
+ "l_forma": "La forma",
+ "o_erizo": "Riccio: tante punte sottili",
+ "o_corona": "Corona: poche punte grandi",
+ "o_gota": "Goccia: niente punte, il bordo si increspa con il suono",
+ "l_sens": "Sensibilità",
+ "o_baja": "Bassa: solo voci e rumori forti",
+ "o_media": "Media",
+ "o_alta": "Alta: anche una stanza silenziosa la fa rizzare",
+ "c_fecha": "Mostra la data",
+ "c_fluida": "Più fluido: 20 fotogrammi al secondo invece di 12, consuma più batteria",
+ "fluida_nota": "Si vede la prossima volta che il quadrante torna sullo schermo: uscendo da un'app o scegliendolo di nuovo.",
+ "guardar": "Salva",
+ "guardado": "salvato: l'orologio lo applica entro 10 s o alla prossima accensione dello schermo",
+ "fallo": "errore: "
+}

@@ -1,0 +1,18 @@
+{
+ "titulo": "Lieu de la météo",
+ "bajada": "Tape le nom de la ville et choisis-la dans la liste. La montre garde le lieu même quand tu l'éteins.",
+ "cargando": "chargement...",
+ "lbl_buscar": "Chercher une ville",
+ "ph_buscar": "Chercher une ville",
+ "pie_1": "La recherche se fait dans ce navigateur auprès de",
+ "pie_2": "la montre ne reçoit que le nom et les coordonnées.",
+ "sin_lugar": "Aucun lieu choisi",
+ "busca_aca": "cherche ta ville ci-dessous et touche-la",
+ "sin_conexion": "pas de connexion à la montre",
+ "lat": "latitude",
+ "lon": "longitude",
+ "sin_ciudad": "Aucune ville de ce nom",
+ "err_buscar": "Impossible de chercher : ",
+ "err_guardar": "Impossible d'enregistrer : ",
+ "ok": "C'est fait : la montre affichera la météo de <b>%s</b>."
+}

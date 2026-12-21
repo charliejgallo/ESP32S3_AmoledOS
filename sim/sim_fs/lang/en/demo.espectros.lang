@@ -1,0 +1,123 @@
+# amoledos-lang 1   es -> en
+# demo.espectros.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Escrito a mano (sesion Espectros).
+
+#: apps/espectros/main/espectros.c
+Nivel	Level
+
+#: apps/espectros/main/espectros.c
+Oleada	Wave
+
+#: apps/espectros/main/espectros.c
+Atrapá	Catch
+
+#: apps/espectros/main/espectros.c
+¡El grande!	The big one!
+
+#: apps/espectros/main/espectros.c
+¡Nivel superado!	Level cleared!
+
+#: apps/espectros/main/espectros.c
+¡Se acabó el tiempo!	Time's up!
+
+#: apps/espectros/main/espectros.c
+Se escaparon demasiados	Too many got away
+
+#: apps/espectros/main/espectros.c
+Mirá alrededor: girá y mové el reloj	Look around: turn and move the watch
+
+#: apps/espectros/main/espectros.c
+¡Enganchado! Tocá la pantalla	Locked on! Tap the screen
+
+#: apps/espectros/main/espectros.c
+Sostenelo en la mira	Hold it in the sight
+
+#: apps/espectros/main/espectros.c
+Dejá el dedo apoyado	Keep your finger down
+
+#: apps/espectros/main/espectros.c
+Quedate quieto	Stay still
+
+#: apps/espectros/main/espectros.c
+¡Es tímido! Seguilo hasta que se canse	It's shy! Follow it until it tires
+
+#: apps/espectros/main/espectros.c
+Recentrado	Recentred
+
+#: apps/espectros/main/espectros.c
+¡Se escapó!	It got away!
+
+#: apps/espectros/main/espectros.c
+Récord	Best
+
+#: apps/espectros/main/espectros.c
+Sin récord todavía	No record yet
+
+#: apps/espectros/main/espectros.c
+atrapados	caught
+
+#: apps/espectros/main/espectros.c
+¡Récord nuevo!	New record!
+
+#: apps/espectros/main/espectros.c
+Espectros	Specters
+
+#: apps/espectros/main/espectros.c
+Llenando el cielo de fantasmas...	Filling the sky with ghosts...
+
+#: apps/espectros/main/espectros.c
+Niveles	Levels
+
+#: apps/espectros/main/espectros.c
+Sin fin	Endless
+
+#: apps/espectros/main/espectros.c
+Parado	Standing
+
+#: apps/espectros/main/espectros.c
+Sentado	Seated
+
+#: apps/espectros/main/espectros.c
+Fácil	Easy
+
+#: apps/espectros/main/espectros.c
+Normal	Normal
+
+#: apps/espectros/main/espectros.c
+Zumbido	Hum
+
+#: apps/espectros/main/espectros.c
+Silencio	Silent
+
+#: apps/espectros/main/espectros.c
+Jugar	Play
+
+#: apps/espectros/main/espectros.c
+La pantalla es una ventana: girá el cuerpo y mové el reloj para mirar alrededor. Lo que apuntás al empezar es adelante.\n\nLa flecha del borde señala el fantasma más cercano a la mira, aunque esté a tu espalda, y el zumbido sube cuando te acercás.\n\nFácil: con un fantasma en la mira, se engancha; tocá la pantalla en cualquier lado.\nNormal: sostenelo en la mira hasta que se cargue.\n\nTímido: se aleja si lo apuntás; seguilo hasta que se canse. Parpadeante: atrapalo cuando se ve. Violeta: solo aparece si te quedás quieto. El grande, al final de cada nivel, pide sostenerlo más.\n\nSentado: los fantasmas quedan adelante y a los costados.\n\nEl botón recentra la vista; apretado largo, pausa.	The screen is a window: turn your body and move the watch to look around. Wherever it points when you start is ahead.\n\nThe arrow on the rim points to the ghost nearest the sight, even behind you, and the hum rises as you get closer.\n\nEasy: a ghost in the sight locks on; tap anywhere on the screen.\nNormal: hold it in the sight until it charges.\n\nShy: it moves away when you aim at it; follow it until it tires. Blinking: catch it while it shows. Violet: it only appears if you keep still. The big one, at the end of each level, takes holding longer.\n\nSeated: the ghosts stay ahead and to the sides.\n\nThe button recentres the view; a long press pauses.
+
+#: apps/espectros/main/espectros.c
+Volver	Back
+
+#: apps/espectros/main/espectros.c
+Pausa	Paused
+
+#: apps/espectros/main/espectros.c
+Seguir	Resume
+
+#: apps/espectros/main/espectros.c
+Recentrar	Recentre
+
+#: apps/espectros/main/espectros.c
+Menú	Menu
+
+#: apps/espectros/main/espectros.c
+puntos	points
+
+#: apps/espectros/main/espectros.c
+Otra vez	Again
+
+#: apps/espectros/main/espectros.c
+No hay memoria para el cielo	Not enough memory for the sky

@@ -1,0 +1,139 @@
+# amoledos-lang 1   es -> pt
+# aos.remoto.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/remoto/main/rc_ha.c
+falta la direccion de Home Assistant	falta o endereço do Home Assistant
+
+#: apps/remoto/main/rc_ha.c
+falta el token	falta o token
+
+#: apps/remoto/main/rc_ha.c
+sin configurar	não configurado
+
+#: apps/remoto/main/rc_ha.c
+#: apps/remoto/main/remoto.c
+sin wifi	sem Wi-Fi
+
+#: apps/remoto/main/rc_ha.c
+servicio invalido: %s	serviço inválido: %s
+
+#: apps/remoto/main/rc_ha.c
+no se pudo mandar (%d)	não foi possível enviar (%d)
+
+#: apps/remoto/main/rc_ha.c
+listo	pronto
+
+#: apps/remoto/main/rc_ha.c
+token rechazado (%d)	token rejeitado (%d)
+
+#: apps/remoto/main/rc_ha.c
+Home Assistant no entendio la llamada	O Home Assistant não entendeu a chamada
+
+#: apps/remoto/main/rc_ha.c
+ese servicio no existe	esse serviço não existe
+
+#: apps/remoto/main/rc_ha.c
+no llegue a Home Assistant (%d)	não foi possível acessar o Home Assistant (%d)
+
+#: apps/remoto/main/rc_ha.c
+error %d	erro %d
+
+#: apps/remoto/main/rc_model.c
+archivo vacio	arquivo vazio
+
+#: apps/remoto/main/rc_model.c
+no empieza con {	não começa com {
+
+#: apps/remoto/main/rc_model.c
+falta la lista 'pages'	falta a lista 'pages'
+
+#: apps/remoto/main/rc_model.c
+no hay ninguna pagina	não há nenhuma página
+
+#: apps/remoto/main/rc_model.c
+sin memoria	sem memória
+
+#: apps/remoto/main/rc_model.c
+sin memoria para %d paginas	sem memória para %d páginas
+
+#: apps/remoto/main/rc_model.c
+no encontre %s	não encontrei %s
+
+#: apps/remoto/main/rc_model.c
+tamano raro: %ld bytes	tamanho estranho: %ld bytes
+
+#: apps/remoto/main/rc_model.c
+sin memoria para %ld bytes	sem memória para %ld bytes
+
+#: apps/remoto/main/rc_model.c
+a la izquierda	para a esquerda
+
+#: apps/remoto/main/rc_model.c
+a la derecha	para a direita
+
+#: apps/remoto/main/rc_model.c
+hacia adelante	para a frente
+
+#: apps/remoto/main/rc_model.c
+hacia atras	para trás
+
+#: apps/remoto/main/rc_model.c
+boca abajo	tela para baixo
+
+#: apps/remoto/main/remoto.c
+poner la placa de pie	coloque o relógio em pé
+
+#: apps/remoto/main/remoto.c
+girar - soltar para fijar	girar - soltar para fixar
+
+#: apps/remoto/main/remoto.c
+mantener y girar la muneca	manter e girar o pulso
+
+#: apps/remoto/main/remoto.c
+Remoto	Controle remoto
+
+#: apps/remoto/main/remoto.c
+Todavia no esta configurado.\n\nAbri desde la compu\n\n  http://%s/remoto\n\ny arma ahi las paginas, los botones y los gestos.\n\n%s%s\n%s	Ainda não configurado.\n\nAbra no computador\n\n  http://%s/remoto\n\ne monte lá as páginas, os botões e os gestos.\n\n%s%s\n%s
+
+#: apps/remoto/main/remoto.c
+<ip de la placa>	<ip do relógio>
+
+#: apps/remoto/main/remoto.c
+Perfil: 	Perfil: 
+
+#: apps/remoto/main/remoto.c
+el acelerometro no contesta	o acelerômetro não responde
+
+#: apps/remoto/main/remoto.c
+%s  hace %u s	%s  há %u s
+
+#: apps/remoto/main/remoto.c
+todavia ninguno	nenhum ainda
+
+#: apps/remoto/main/remoto.c
+acel  %+.2f  %+.2f  %+.2f g\nmodulo %.2f g   %s\n\ngiro     %+6.1f   %s\ncabeceo  %+6.1f   %s\nreposo   %+6.1f  %+6.1f\n\nsacudida %5d  de %d\numbral inclinacion %d grados\ntiempo muerto %d ms\n\nultimo gesto: %s\n\ninclinala hasta que aparezca el gesto.\nmanten el titulo para volver.	acel  %+.2f  %+.2f  %+.2f g\nmódulo %.2f g   %s\n\nrolagem  %+6.1f   %s\narfagem  %+6.1f   %s\nrepouso  %+6.1f  %+6.1f\n\nsacudida %5d  de %d\nlimiar de inclinação %d graus\ntempo morto %d ms\n\núltimo gesto: %s\n\nincline até o gesto aparecer.\nmantenha o título para voltar.
+
+#: apps/remoto/main/remoto.c
+quieta	parado
+
+#: apps/remoto/main/remoto.c
+en movimiento	em movimento
+
+#: apps/remoto/main/remoto.c
+sirve	serve
+
+#: apps/remoto/main/remoto.c
+de canto no	de lado, não
+
+#: apps/remoto/main/remoto.c
+Sensor	Sensor
+
+#: apps/remoto/main/remoto.c
+configuracion recargada	configuração recarregada
+
+#: apps/remoto/main/remoto.c
+leyendo estados...	lendo estados...

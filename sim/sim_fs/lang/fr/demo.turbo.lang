@@ -1,0 +1,207 @@
+# amoledos-lang 1   es -> fr
+# demo.turbo.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/turbo/main/tb_link.c
+Esperando a	En attente de
+
+#: apps/turbo/main/tb_link.c
+El tramo lo elige el reloj anfitrión.	La montre hôte choisit l'étape.
+
+#: apps/turbo/main/tb_link.c
+El enlace no arrancó	La liaison n'a pas démarré
+
+#: apps/turbo/main/tb_link.c
+El otro reloj tiene otra versión de Turbo.	L'autre montre a une autre version de Turbo.
+
+#: apps/turbo/main/tb_link.c
+Actualizá los dos para correr juntos.	Mets les deux à jour pour courir ensemble.
+
+#: apps/turbo/main/tb_link.c
+%s salió de la carrera	%s a quitté la course
+
+#: apps/turbo/main/tb_link.c
+Sin señal de %s	Pas de signal de %s
+
+#: apps/turbo/main/turbo.c
+TIEMPO	TEMPS
+
+#: apps/turbo/main/turbo.c
+km/h	km/h
+
+#: apps/turbo/main/turbo.c
+PUNTO DE CONTROL	POINT DE CONTRÔLE
+
+#: apps/turbo/main/turbo.c
+¡TIEMPO EXTRA!	TEMPS BONUS !
+
+#: apps/turbo/main/turbo.c
+¡YA!	GO !
+
+#: apps/turbo/main/turbo.c
+¡LLEGADA!	ARRIVÉE !
+
+#: apps/turbo/main/turbo.c
+SIN TIEMPO	HORS TEMPS
+
+#: apps/turbo/main/turbo.c
+¡APURATE!	VITE !
+
+#: apps/turbo/main/turbo.c
+Cargando	Chargement
+
+#: apps/turbo/main/turbo.c
+Tiempo	Temps
+
+#: apps/turbo/main/turbo.c
+Recorrido	Parcouru
+
+#: apps/turbo/main/turbo.c
+Récord	Record
+
+#: apps/turbo/main/turbo.c
+  ¡nuevo!	  nouveau !
+
+#: apps/turbo/main/turbo.c
+Punta	Pointe
+
+#: apps/turbo/main/turbo.c
+choques	chocs
+
+#: apps/turbo/main/turbo.c
+Gira	Tour
+
+#: apps/turbo/main/turbo.c
+¡Gira completa!	Tour complet !
+
+#: apps/turbo/main/turbo.c
+todavía corre...	court encore...
+
+#: apps/turbo/main/turbo.c
+¡Ganaste!	Gagné !
+
+#: apps/turbo/main/turbo.c
+Ganó el otro reloj	L'autre montre a gagné
+
+#: apps/turbo/main/turbo.c
+monedas	pièces
+
+#: apps/turbo/main/turbo.c
+Siguiente	Suivant
+
+#: apps/turbo/main/turbo.c
+Menú	Menu
+
+#: apps/turbo/main/turbo.c
+Contra	Contre
+
+#: apps/turbo/main/turbo.c
+carreras contra el reloj	courses contre la montre
+
+#: apps/turbo/main/turbo.c
+Gira completa	Tour complet
+
+#: apps/turbo/main/turbo.c
+Contrarreloj	Chrono
+
+#: apps/turbo/main/turbo.c
+Garage	Garage
+
+#: apps/turbo/main/turbo.c
+Ajustes	Réglages
+
+#: apps/turbo/main/turbo.c
+Se abre con una gira	S'ouvre avec un tour
+
+#: apps/turbo/main/turbo.c
+Terminá	Termine
+
+#: apps/turbo/main/turbo.c
+Elegí el tramo	Choisis l'étape
+
+#: apps/turbo/main/turbo.c
+récord	record
+
+#: apps/turbo/main/turbo.c
+Comprar	Acheter
+
+#: apps/turbo/main/turbo.c
+Tu auto	Ta voiture
+
+#: apps/turbo/main/turbo.c
+Elegir	Choisir
+
+#: apps/turbo/main/turbo.c
+No alcanzan las monedas	Pas assez de pièces
+
+#: apps/turbo/main/turbo.c
+Velocidad	Vitesse
+
+#: apps/turbo/main/turbo.c
+Aceleración	Accélération
+
+#: apps/turbo/main/turbo.c
+Agarre	Tenue
+
+#: apps/turbo/main/turbo.c
+Todo terreno	Tout-terrain
+
+#: apps/turbo/main/turbo.c
+Dificultad	Difficulté
+
+#: apps/turbo/main/turbo.c
+Fácil	Facile
+
+#: apps/turbo/main/turbo.c
+Normal	Normal
+
+#: apps/turbo/main/turbo.c
+Difícil	Difficile
+
+#: apps/turbo/main/turbo.c
+Volante (inclinar el reloj)	Volant (incline la montre)
+
+#: apps/turbo/main/turbo.c
+Suave	Doux
+
+#: apps/turbo/main/turbo.c
+Medio	Moyen
+
+#: apps/turbo/main/turbo.c
+Rápido	Rapide
+
+#: apps/turbo/main/turbo.c
+Sonido	Son
+
+#: apps/turbo/main/turbo.c
+El volante se centra solo en la cuenta regresiva: sostené el reloj como vas a manejar.	Le volant se centre seul pendant le compte à rebours : tiens la montre comme pour conduire.
+
+#: apps/turbo/main/turbo.c
+Otra vez	Rejouer
+
+#: apps/turbo/main/turbo.c
+Pausa	Pause
+
+#: apps/turbo/main/turbo.c
+Seguir	Reprendre
+
+#: apps/turbo/main/turbo.c
+Reiniciar	Relancer
+
+#: apps/turbo/main/turbo.c
+Salir al menú	Retour au menu
+
+#: apps/turbo/main/turbo.c
+Contra el otro reloj	Contre l'autre montre
+
+#: apps/turbo/main/turbo.c
+Cancelar	Annuler
+
+#: apps/turbo/main/turbo.c
+Cargando...	Chargement...
+
+#: apps/turbo/main/turbo.c
+No hay memoria para el tramo	Mémoire insuffisante pour l'étape

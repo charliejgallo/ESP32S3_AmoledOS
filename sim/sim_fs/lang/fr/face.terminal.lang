@@ -1,0 +1,93 @@
+# amoledos-lang 1   es -> fr
+# face.terminal.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_terminal/main/face_terminal.c
+batería: sin datos	batterie : aucune donnée
+
+#: faces/face_terminal/main/face_terminal.c
+cargando	en charge
+
+#: faces/face_terminal/main/face_terminal.c
+cargada	chargée
+
+#: faces/face_terminal/main/face_terminal.c
+descargando	en décharge
+
+#: faces/face_terminal/main/face_terminal.c
+pasos: sin datos	pas : aucune donnée
+
+#: faces/face_terminal/main/face_terminal.c
+paso	pas
+
+#: faces/face_terminal/main/face_terminal.c
+pasos	étapes
+
+#: faces/face_terminal/main/face_terminal.c
+ayer:	hier :
+
+#: faces/face_terminal/main/face_terminal.c
+día	jour
+
+#: faces/face_terminal/main/face_terminal.c
+días	jours
+
+#: faces/face_terminal/main/face_terminal.c
+desde	depuis
+
+#: faces/face_terminal/main/face_terminal.c
+Despejado	Dégagé
+
+#: faces/face_terminal/main/face_terminal.c
+Algo nublado	Peu nuageux
+
+#: faces/face_terminal/main/face_terminal.c
+Nublado	Nuageux
+
+#: faces/face_terminal/main/face_terminal.c
+Niebla	Brouillard
+
+#: faces/face_terminal/main/face_terminal.c
+Llovizna	Bruine
+
+#: faces/face_terminal/main/face_terminal.c
+Lluvia	Pluie
+
+#: faces/face_terminal/main/face_terminal.c
+Nieve	Neige
+
+#: faces/face_terminal/main/face_terminal.c
+Tormenta	Orage
+
+#: faces/face_terminal/main/face_terminal.c
+sin lugar: elegilo en Clima	aucun lieu : choisis-en un dans Météo
+
+#: faces/face_terminal/main/face_terminal.c
+sin datos todavía	aucune donnée
+
+#: faces/face_terminal/main/face_terminal.c
+máx	max
+
+#: faces/face_terminal/main/face_terminal.c
+mín	min
+
+#: faces/face_terminal/main/face_terminal.c
+viento	vent
+
+#: faces/face_terminal/main/face_terminal.c
+humedad	humidité
+
+#: faces/face_terminal/main/face_terminal.c
+sin avisos	aucune notification
+
+#: faces/face_terminal/main/face_terminal.c
+aviso	notification
+
+#: faces/face_terminal/main/face_terminal.c
+avisos	notifications
+
+#: faces/face_terminal/main/face_terminal.c
+Terminal	Terminal

@@ -1,0 +1,88 @@
+# amoledos-lang 1   es -> en
+# demo.nes.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/nes/main/na_pad.c
+MENÚ	MENU
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo abrir el archivo	Could not open the file
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No es un juego de NES	Not a NES game
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+El archivo es demasiado grande	The file is too big
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/na_run.c
+#: apps/nes/main/core/nes_core.c
+No hay memoria	Out of memory
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+Mapper %d no soportado	Mapper %d not supported
+
+#: apps/nes/main/na_pad.c
+#: apps/nes/main/core/nes_core.c
+No se pudo cargar el juego	Could not load the game
+
+#: apps/nes/main/na_pad.c
+Tocá para volver	Tap to go back
+
+#: apps/nes/main/na_pad.c
+Sonido: sí	Sound: on
+
+#: apps/nes/main/na_pad.c
+Sonido: no	Sound: off
+
+#: apps/nes/main/na_pad.c
+Seguir	Resume
+
+#: apps/nes/main/na_pad.c
+Guardar partida	Save game
+
+#: apps/nes/main/na_pad.c
+Cargar partida	Load game
+
+#: apps/nes/main/na_pad.c
+Reiniciar	Reset
+
+#: apps/nes/main/na_pad.c
+Salir del juego	Quit game
+
+#: apps/nes/main/na_pad.c
+Cargando...	Loading...
+
+#: apps/nes/main/na_pad.c
+Partida guardada	Game saved
+
+#: apps/nes/main/na_pad.c
+No se pudo guardar	Could not save
+
+#: apps/nes/main/na_pad.c
+Partida cargada	Game loaded
+
+#: apps/nes/main/na_pad.c
+No se pudo cargar	Could not load
+
+#: apps/nes/main/na_pad.c
+Juego reiniciado	Game reset
+
+#: apps/nes/main/nes.c
+No hay juegos	No games
+
+#: apps/nes/main/nes.c
+Copiá archivos .nes a la carpeta	Copy .nes files to the folder
+
+#: apps/nes/main/nes.c
+1 juego	1 game
+
+#: apps/nes/main/nes.c
+%d juegos	%d games

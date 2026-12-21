@@ -1,0 +1,131 @@
+# amoledos-lang 1   es -> pt
+# aos.marcador.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/marcador/main/marcador.c
+Truco	Truco
+
+#: apps/marcador/main/marcador.c
+Porotos	Feijões
+
+#: apps/marcador/main/marcador.c
+Tenis	Tênis
+
+#: apps/marcador/main/marcador.c
+Pádel	Padel
+
+#: apps/marcador/main/marcador.c
+Contador	Contador
+
+#: apps/marcador/main/marcador.c
+fósforos, de a cinco	palitos, de cinco em cinco
+
+#: apps/marcador/main/marcador.c
+en la esterilla	no tapete
+
+#: apps/marcador/main/marcador.c
+15, 30, 40	15, 30, 40
+
+#: apps/marcador/main/marcador.c
+cuentaganado	contador manual
+
+#: apps/marcador/main/marcador.c
+Nosotros	Nós
+
+#: apps/marcador/main/marcador.c
+Ellos	Eles
+
+#: apps/marcador/main/marcador.c
+Yo	Eu
+
+#: apps/marcador/main/marcador.c
+Rival	Rival
+
+#: apps/marcador/main/marcador.c
+Jugador %d	Jogador %d
+
+#: apps/marcador/main/marcador.c
+%s · a %d	%s · até %d
+
+#: apps/marcador/main/marcador.c
+terminado	terminado
+
+#: apps/marcador/main/marcador.c
+tie-break	tie-break
+
+#: apps/marcador/main/marcador.c
+punto de oro	ponto de ouro
+
+#: apps/marcador/main/marcador.c
+%s · set %d	%s · set %d
+
+#: apps/marcador/main/marcador.c
+Partida a	Partida até
+
+#: apps/marcador/main/marcador.c
+Jugadores	Jogadores
+
+#: apps/marcador/main/marcador.c
+sin	sem
+
+#: apps/marcador/main/marcador.c
+Al mejor de (sets)	Melhor de (sets)
+
+#: apps/marcador/main/marcador.c
+ventaja	vantagem
+
+#: apps/marcador/main/marcador.c
+En 40 iguales	Em 40 iguais
+
+#: apps/marcador/main/marcador.c
+Poner en cero	Zerar
+
+#: apps/marcador/main/marcador.c
+Partida nueva	Nova partida
+
+#: apps/marcador/main/marcador.c
+Borrar todo	Apagar tudo
+
+#: apps/marcador/main/marcador.c
+Cambiar saque	Trocar saque
+
+#: apps/marcador/main/marcador.c
+Sonido: sí	Som: sim
+
+#: apps/marcador/main/marcador.c
+Sonido: no	Som: não
+
+#: apps/marcador/main/marcador.c
+Marcadores	Placares
+
+#: apps/marcador/main/marcador.c
+#: apps/marcador/main/mr_fosforos.c
+#: apps/marcador/main/mr_porotos.c
+Ganadas:	Vitórias:
+
+#: apps/marcador/main/marcador.c
+Ganó la partida	Venceu a partida
+
+#: apps/marcador/main/marcador.c
+Deshacer	Desfazer
+
+#: apps/marcador/main/marcador.c
+Revancha	Revanche
+
+#: apps/marcador/main/marcador.c
+sets	sets
+
+#: apps/marcador/main/mr_contador.c
+El botón del costado también suma	O botão lateral também soma
+
+#: apps/marcador/main/mr_fosforos.c
+malas	1ª metade
+
+#: apps/marcador/main/mr_fosforos.c
+buenas	2ª metade
+
+#: apps/marcador/main/mr_tenis.c
+juegos	games

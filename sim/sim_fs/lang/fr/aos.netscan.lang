@@ -1,0 +1,69 @@
+# amoledos-lang 1   es -> fr
+# aos.netscan.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/escaner/main/escaner.c
+listo para buscar	prêt à scanner
+
+#: apps/escaner/main/escaner.c
+buscando redes wifi	recherche des réseaux Wi-Fi
+
+#: apps/escaner/main/escaner.c
+barriendo la red local	balayage du réseau local
+
+#: apps/escaner/main/escaner.c
+probando puertos	test des ports
+
+#: apps/escaner/main/escaner.c
+terminado	terminé
+
+#: apps/escaner/main/escaner.c
+cortado	arrêté
+
+#: apps/escaner/main/escaner.c
+buscando nombres	recherche des noms
+
+#: apps/escaner/main/escaner.c
+trabajando	au travail
+
+#: apps/escaner/main/escaner.c
+terminado en %u s	terminé en %u s
+
+#: apps/escaner/main/escaner.c
+WIFI	WIFI
+
+#: apps/escaner/main/escaner.c
+EQUIPOS	APPAREILS
+
+#: apps/escaner/main/escaner.c
+PARAR	ARRÊT
+
+#: apps/escaner/main/escaner.c
+sin red: solo se ven las wifi de alrededor	pas de réseau : seuls les Wi-Fi proches sont visibles
+
+#: apps/escaner/main/escaner.c
+el detalle, en amoledos.local/red	le détail sur amoledos.local/red
+
+#: apps/escaner/main/escaner.c
+no se pudo arrancar	impossible de démarrer
+
+#: apps/escaner/main/escaner.c
+redes	réseaux
+
+#: apps/escaner/main/escaner.c
+wifi de alrededor	Wi-Fi autour de toi
+
+#: apps/escaner/main/escaner.c
+equipos	appareils
+
+#: apps/escaner/main/escaner.c
+en tu red local	sur ton réseau local
+
+#: apps/escaner/main/escaner.c
+puertos	ports
+
+#: apps/escaner/main/escaner.c
+abiertos, en total	ouverts, au total

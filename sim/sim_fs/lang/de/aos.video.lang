@@ -1,0 +1,27 @@
+# amoledos-lang 1   es -> de
+# aos.video.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/video/main/video.c
+Sin memoria para el cuadro	Kein Speicher für das Bild
+
+#: apps/video/main/video.c
+%s\nno es un AVI de MJPEG	%s\nist keine MJPEG-AVI
+
+#: apps/video/main/video.c
+%s\nes de %dx%d y no de %dx%d\n(tools/video_convert.sh)	%s\nhat %dx%d statt %dx%d\n(tools/video_convert.sh)
+
+#: apps/video/main/video.c
+El decodificador no abrió	Der Decoder ging nicht auf
+
+#: apps/video/main/video.c
+No hay lugar para la tarea de video	Kein Platz für die Video-Aufgabe
+
+#: apps/video/main/video.c
+Videos	Videos
+
+#: apps/video/main/video.c
+No hay videos en\n%s\n\nConvertilos con\ntools/video_convert.sh	Keine Videos in\n%s\n\nUmwandeln mit\ntools/video_convert.sh

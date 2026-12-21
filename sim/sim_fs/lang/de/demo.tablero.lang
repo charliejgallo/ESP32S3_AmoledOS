@@ -1,0 +1,192 @@
+# amoledos-lang 1   es -> de
+# demo.tablero.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/tablero/main/tab_game.c
+Cuatro en línea	Vier gewinnt
+
+#: apps/tablero/main/tab_game.c
+Reversi	Reversi
+
+#: apps/tablero/main/tab_game.c
+Damas	Dame
+
+#: apps/tablero/main/tab_game.c
+El tablero se llenó	Das Brett ist voll
+
+#: apps/tablero/main/tab_game.c
+No quedan jugadas	Keine Züge mehr
+
+#: apps/tablero/main/tab_game.c
+Cincuenta jugadas de damas sin comer	Fünfzig Damenzüge ohne Schlagen
+
+#: apps/tablero/main/tab_game.c
+Sin jugadas	Keine Züge
+
+#: apps/tablero/main/tablero.c
+Contra el reloj	Gegen die Uhr
+
+#: apps/tablero/main/tablero.c
+De a dos	Zu zweit
+
+#: apps/tablero/main/tablero.c
+Principiante	Anfänger
+
+#: apps/tablero/main/tablero.c
+Fácil	Leicht
+
+#: apps/tablero/main/tablero.c
+Medio	Mittel
+
+#: apps/tablero/main/tablero.c
+Difícil	Schwer
+
+#: apps/tablero/main/tablero.c
+Maestro	Meister
+
+#: apps/tablero/main/tablero.c
+El reloj	Die Uhr
+
+#: apps/tablero/main/tablero.c
+el otro reloj	die andere Uhr
+
+#: apps/tablero/main/tablero.c
+Vos	Du
+
+#: apps/tablero/main/tablero.c
+Tenés que comer	Du musst schlagen
+
+#: apps/tablero/main/tablero.c
+Esa no se puede mover	Dieser Stein kann nicht ziehen
+
+#: apps/tablero/main/tablero.c
+No tenés jugadas: pasás	Kein Zug: du passt
+
+#: apps/tablero/main/tablero.c
+Juega solo...	Spielt allein...
+
+#: apps/tablero/main/tablero.c
+Tu turno: tocá una columna	Du bist dran: tippe eine Spalte
+
+#: apps/tablero/main/tablero.c
+Tu turno	Du bist dran
+
+#: apps/tablero/main/tablero.c
+El reloj no tiene jugadas: pasa	Die Uhr hat keinen Zug: sie passt
+
+#: apps/tablero/main/tablero.c
+El reloj piensa	Die Uhr denkt
+
+#: apps/tablero/main/tablero.c
+Juega %s...	%s ist dran...
+
+#: apps/tablero/main/tablero.c
+¡Ganaste!	Gewonnen!
+
+#: apps/tablero/main/tablero.c
+Empate	Unentschieden
+
+#: apps/tablero/main/tablero.c
+Ganó %s	%s hat gewonnen
+
+#: apps/tablero/main/tablero.c
+Ganó el reloj	Die Uhr hat gewonnen
+
+#: apps/tablero/main/tablero.c
+Pausa	Pause
+
+#: apps/tablero/main/tablero.c
+Seguir	Weiter
+
+#: apps/tablero/main/tablero.c
+Abandonar	Aufgeben
+
+#: apps/tablero/main/tablero.c
+Menú	Menü
+
+#: apps/tablero/main/tablero.c
+Sonido: sí	Ton: an
+
+#: apps/tablero/main/tablero.c
+Sonido: no	Ton: aus
+
+#: apps/tablero/main/tablero.c
+Abandonaste	Du hast aufgegeben
+
+#: apps/tablero/main/tablero.c
+%s abandonó	%s hat aufgegeben
+
+#: apps/tablero/main/tablero.c
+Partidas	Partien
+
+#: apps/tablero/main/tablero.c
+%s quiere otra	%s will noch eine
+
+#: apps/tablero/main/tablero.c
+Nivel	Stufe
+
+#: apps/tablero/main/tablero.c
+Revancha	Revanche
+
+#: apps/tablero/main/tablero.c
+Otra	Noch eine
+
+#: apps/tablero/main/tablero.c
+Buscando al otro reloj...	Suche die andere Uhr...
+
+#: apps/tablero/main/tablero.c
+El enlace no arrancó	Die Verbindung startete nicht
+
+#: apps/tablero/main/tablero.c
+Cancelar	Abbrechen
+
+#: apps/tablero/main/tablero.c
+Se cortó	Getrennt
+
+#: apps/tablero/main/tablero.c
+Esperando a %s...	Warte auf %s...
+
+#: apps/tablero/main/tablero.c
+Tocá la pausa para volver	Tippe Pause, um zurückzukehren
+
+#: apps/tablero/main/tablero.c
+%s salió del juego	%s hat das Spiel verlassen
+
+#: apps/tablero/main/tablero.c
+Se desincronizó con %s	Nicht mehr im Takt mit %s
+
+#: apps/tablero/main/tablero.c
+Sin señal de %s	Kein Signal von %s
+
+#: apps/tablero/main/tablero.c
+Sin pareja: apareá los relojes en Enlace	Kein Partner: koppelt die Uhren in Verbindung
+
+#: apps/tablero/main/tablero.c
+Ganadas	Gewonnen
+
+#: apps/tablero/main/tablero.c
+Empates	Remis
+
+#: apps/tablero/main/tablero.c
+Perdidas	Verloren
+
+#: apps/tablero/main/tablero.c
+Le ganaste hasta	Besiegt bis
+
+#: apps/tablero/main/tablero.c
+Con los relojes apareados en Enlace. El juego lo elige el anfitrión; los colores se sortean y se alternan.	Mit den in Verbindung gekoppelten Uhren. Der Gastgeber wählt das Spiel; die Farben werden gelost und wechseln.
+
+#: apps/tablero/main/tablero.c
+Tablero	Brettspiele
+
+#: apps/tablero/main/tablero.c
+Empezás vos	Du beginnst
+
+#: apps/tablero/main/tablero.c
+Empieza el reloj	Die Uhr beginnt
+
+#: apps/tablero/main/tablero.c
+Jugar	Spielen

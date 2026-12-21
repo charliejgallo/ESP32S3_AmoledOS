@@ -1,0 +1,22 @@
+{
+ "titulo": "Cotações",
+ "bajada": "Escolha o que aparece no relógio. Fica salvo no relógio e o app se atualiza sozinho, sem reiniciar.",
+ "h_dolar": "Dólar americano",
+ "h_otras": "Outras moedas",
+ "btn_guardar": "Salvar",
+ "btn_ninguna": "Limpar tudo",
+ "nota_1": "Os valores desta página são obtidos pelo",
+ "nota_navegador": "seu navegador",
+ "nota_2": "em",
+ "nota_3": "e não pelo relógio: servem só para você saber o que está marcando. O relógio os pede sozinho a cada 5 minutos, e tocar na tela os pede na hora.",
+ "nota_4": "O relógio mostra grande o valor de venda, que é o que paga quem compra, e pequeno embaixo o de compra.",
+ "m_eur": "Euro",
+ "m_brl": "Real brasileiro",
+ "m_clp": "Peso chileno",
+ "m_uyu": "Peso uruguaio",
+ "guardando": "salvando...",
+ "guardado": "salvo",
+ "guardado_vacio": "salvo (o relógio mostra o dólar blue)",
+ "err_guardar": "não foi possível salvar",
+ "err_placa": "não foi possível falar com o relógio"
+}

@@ -1,0 +1,170 @@
+# amoledos-lang 1   es -> de
+# demo.solitario.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Escrito a mano desde las fuentes de Solitario.
+
+#: apps/solitario/main/sl_game.c
+TriPeaks	TriPeaks
+
+#: apps/solitario/main/sl_game.c
+Golf	Golf
+
+#: apps/solitario/main/sl_game.c
+FreeCell	FreeCell
+
+#: apps/solitario/main/sl_game.c
+Pirámide	Pyramide
+
+#: apps/solitario/main/sl_ui.c
+Pasá a la pila de abajo una carta destapada que sea uno más o uno menos que la de arriba; el as va con el rey y con el dos. Cuando no haya ninguna, tocá el mazo. Se gana limpiando los tres picos, y cuantas más cartas seguidas sin tocar el mazo, más puntos.	Lege eine aufgedeckte Karte auf den Stapel unten, wenn sie um eins höher oder niedriger ist als die oberste; das Ass passt zum König und zur Zwei. Geht keine, tippe auf den Talon. Gewonnen ist, wenn die drei Gipfel abgeräumt sind; je mehr Karten in Folge ohne den Talon, desto mehr Punkte.
+
+#: apps/solitario/main/sl_ui.c
+Pasá a la pila de abajo la última carta de una columna si es uno más o uno menos que la de arriba; el as no sigue al rey. Cuando no haya ninguna, tocá el mazo. Se gana vaciando las siete columnas.	Lege die letzte Karte einer Spalte auf den Stapel unten, wenn sie um eins höher oder niedriger ist als die oberste; auf den König folgt kein Ass. Geht keine, tippe auf den Talon. Gewonnen ist, wenn die sieben Spalten leer sind.
+
+#: apps/solitario/main/sl_ui.c
+Todas las cartas están a la vista. En las columnas se baja de a una alternando colores; las cuatro celdas de la izquierda guardan una carta cada una y las bases de la derecha se llenan por palo, del as al rey. Tocá una carta para mandarla a su mejor lugar, o dos veces para mandarla a la base; o arrastrala.	Alle Karten liegen offen. In den Spalten wird abwärts in wechselnden Farben gelegt; die vier Zellen links nehmen je eine Karte, die Ablagen rechts werden nach Farbe vom Ass bis zum König gefüllt. Tippe eine Karte an, damit sie an ihren besten Platz geht, zweimal für die Ablage; oder zieh sie.
+
+#: apps/solitario/main/sl_ui.c
+Sacá parejas de cartas libres que sumen 13: la J vale 11, la Q 12, y el rey sale solo. Una carta está libre si no la tapa ninguna de la fila de abajo; la de arriba del descarte también juega. Tocá el mazo para dar vuelta otra. Se gana desarmando la pirámide.	Nimm Paare freier Karten weg, die zusammen 13 ergeben: J zählt 11, Q zählt 12, und der König geht allein. Eine Karte ist frei, wenn keine der Reihe darunter sie bedeckt; die oberste des Ablagestapels spielt mit. Tippe auf den Talon für eine neue. Gewonnen ist, wenn die Pyramide abgebaut ist.
+
+#: apps/solitario/main/sl_ui.c
+del día	Tageshand
+
+#: apps/solitario/main/sl_ui.c
+mov.	Züge
+
+#: apps/solitario/main/sl_ui.c
+pts	Pkt.
+
+#: apps/solitario/main/sl_ui.c
+Estándar	Standard
+
+#: apps/solitario/main/sl_ui.c
+Vegas	Vegas
+
+#: apps/solitario/main/sl_ui.c
+Sin puntaje	Ohne Punkte
+
+#: apps/solitario/main/sl_ui.c
+Sí	Ja
+
+#: apps/solitario/main/sl_ui.c
+No	Nein
+
+#: apps/solitario/main/sl_ui.c
+3 vueltas	3 Runden
+
+#: apps/solitario/main/sl_ui.c
+Sin límite	Unbegrenzt
+
+#: apps/solitario/main/sl_ui.c
+Jugadas	Gespielt
+
+#: apps/solitario/main/sl_ui.c
+Ganadas	Gewonnen
+
+#: apps/solitario/main/sl_ui.c
+Racha	Serie
+
+#: apps/solitario/main/sl_ui.c
+Mejor racha	Beste Serie
+
+#: apps/solitario/main/sl_ui.c
+Mejor tiempo	Bestzeit
+
+#: apps/solitario/main/sl_ui.c
+Mejor puntaje	Bestes Ergebnis
+
+#: apps/solitario/main/sl_ui.c
+Tiempo jugado	Spielzeit
+
+#: apps/solitario/main/sl_ui.c
+movidas	Züge
+
+#: apps/solitario/main/sl_ui.c
+puntos	Punkte
+
+#: apps/solitario/main/sl_ui.c
+de	von
+
+#: apps/solitario/main/sl_ui.c
+racha	Serie
+
+#: apps/solitario/main/sl_ui.c
+Solitario	Solitär
+
+#: apps/solitario/main/sl_ui.c
+Mano del día	Tageshand
+
+#: apps/solitario/main/sl_ui.c
+Reiniciar	Neu starten
+
+#: apps/solitario/main/sl_ui.c
+Con solución	Lösbar
+
+#: apps/solitario/main/sl_ui.c
+Puntaje	Wertung
+
+#: apps/solitario/main/sl_ui.c
+Pirámide: mazo	Pyramide: Talon
+
+#: apps/solitario/main/sl_ui.c
+Sonido	Ton
+
+#: apps/solitario/main/sl_ui.c
+Estadísticas	Statistik
+
+#: apps/solitario/main/sl_ui.c
+Reglas	Regeln
+
+#: apps/solitario/main/sl_ui.c
+Salir	Beenden
+
+#: apps/solitario/main/sl_ui.c
+Seguir	Weiter
+
+#: apps/solitario/main/sl_ui.c
+Volver	Zurück
+
+#: apps/solitario/main/sl_ui.c
+¡Ganaste!	Gewonnen!
+
+#: apps/solitario/main/sl_ui.c
+Otra mano	Neue Runde
+
+#: apps/solitario/main/sl_ui.c
+Menú	Menü
+
+#: apps/solitario/main/sl_ui.c
+No quedan jugadas	Keine Züge mehr
+
+#: apps/solitario/main/sl_ui.c
+La mano está perdida.	Diese Runde ist verloren.
+
+#: apps/solitario/main/sl_ui.c
+Deshacer	Rückgängig
+
+#: apps/solitario/main/sl_ui.c
+Mirar	Ansehen
+
+#: apps/solitario/main/sl_ui.c
+Mano nueva	Neue Runde
+
+#: apps/solitario/main/sl_ui.c
+Pista	Tipp
+
+#: apps/solitario/main/sl_ui.c
+Nueva	Neu
+
+#: apps/solitario/main/solitario.c
+El reloj no tiene la fecha.	Die Uhr kennt das Datum nicht.
+
+#: apps/solitario/main/solitario.c
+Barajando...	Mische...
+
+#: apps/solitario/main/solitario.c
+No hay jugadas.	Keine Züge.
+
+#: apps/solitario/main/solitario.c
+Esta mano ya no tiene solución.	Diese Runde ist nicht mehr lösbar.

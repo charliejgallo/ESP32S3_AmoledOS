@@ -1,0 +1,174 @@
+# amoledos-lang 1   es -> de
+# demo.parejas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/parejas/main/parejas.c
+Contra reloj	Gegen die Zeit
+
+#: apps/parejas/main/parejas.c
+Intentos	Versuche
+
+#: apps/parejas/main/parejas.c
+Máquina	Maschine
+
+#: apps/parejas/main/parejas.c
+De a dos	Zu zweit
+
+#: apps/parejas/main/parejas.c
+Todos los pares, lo antes posible	Alle Paare, so schnell es geht
+
+#: apps/parejas/main/parejas.c
+Todos los pares, con pocos intentos	Alle Paare, mit wenig Versuchen
+
+#: apps/parejas/main/parejas.c
+Contra el otro reloj, por turnos	Gegen die andere Uhr, abwechselnd
+
+#: apps/parejas/main/parejas.c
+Distraída	Verträumt
+
+#: apps/parejas/main/parejas.c
+Atenta	Aufmerksam
+
+#: apps/parejas/main/parejas.c
+Memoriosa	Gedächtnisstark
+
+#: apps/parejas/main/parejas.c
+Infalible	Unfehlbar
+
+#: apps/parejas/main/parejas.c
+el otro reloj	die andere Uhr
+
+#: apps/parejas/main/parejas.c
+Tu turno	Du bist dran
+
+#: apps/parejas/main/parejas.c
+Turno de %s	%s ist dran
+
+#: apps/parejas/main/parejas.c
+La máquina piensa...	Die Maschine denkt...
+
+#: apps/parejas/main/parejas.c
+Encontrá los pares	Finde die Paare
+
+#: apps/parejas/main/parejas.c
+¡Ganaste!	Gewonnen!
+
+#: apps/parejas/main/parejas.c
+¡Listo!	Geschafft!
+
+#: apps/parejas/main/parejas.c
+Empate	Unentschieden
+
+#: apps/parejas/main/parejas.c
+Perdiste	Verloren
+
+#: apps/parejas/main/parejas.c
+¡Par! Seguís vos	Ein Paar! Nochmal du
+
+#: apps/parejas/main/parejas.c
+¡Par! Sigue jugando	Ein Paar! Nochmal
+
+#: apps/parejas/main/parejas.c
+¡Par!	Ein Paar!
+
+#: apps/parejas/main/parejas.c
+Sin memoria	Kein Speicher
+
+#: apps/parejas/main/parejas.c
+Vos	Du
+
+#: apps/parejas/main/parejas.c
+Tiempo	Zeit
+
+#: apps/parejas/main/parejas.c
+Pares	Paare
+
+#: apps/parejas/main/parejas.c
+Pausa	Pause
+
+#: apps/parejas/main/parejas.c
+Seguir	Weiter
+
+#: apps/parejas/main/parejas.c
+Empezar de nuevo	Neu anfangen
+
+#: apps/parejas/main/parejas.c
+Menú	Menü
+
+#: apps/parejas/main/parejas.c
+Sonido: sí	Ton: an
+
+#: apps/parejas/main/parejas.c
+Sonido: no	Ton: aus
+
+#: apps/parejas/main/parejas.c
+¡Récord nuevo!	Neuer Rekord!
+
+#: apps/parejas/main/parejas.c
+Récord	Rekord
+
+#: apps/parejas/main/parejas.c
+Nivel	Stufe
+
+#: apps/parejas/main/parejas.c
+Partidas	Spiele
+
+#: apps/parejas/main/parejas.c
+Revancha	Revanche
+
+#: apps/parejas/main/parejas.c
+Otra	Nochmal
+
+#: apps/parejas/main/parejas.c
+Buscando al otro reloj...	Suche die andere Uhr...
+
+#: apps/parejas/main/parejas.c
+El enlace no arrancó	Die Verbindung startete nicht
+
+#: apps/parejas/main/parejas.c
+Cancelar	Abbrechen
+
+#: apps/parejas/main/parejas.c
+Se cortó	Abgebrochen
+
+#: apps/parejas/main/parejas.c
+Esperando a %s...	Warte auf %s...
+
+#: apps/parejas/main/parejas.c
+%s salió del juego	%s hat das Spiel verlassen
+
+#: apps/parejas/main/parejas.c
+Se desincronizó con %s	Nicht mehr synchron mit %s
+
+#: apps/parejas/main/parejas.c
+%s quiere otra	%s will noch eins
+
+#: apps/parejas/main/parejas.c
+Sin señal de %s	Kein Signal von %s
+
+#: apps/parejas/main/parejas.c
+Sin pareja: apareá los relojes en Enlace	Kein Partner: koppel die Uhren in Verbindung
+
+#: apps/parejas/main/parejas.c
+intentos	Versuche
+
+#: apps/parejas/main/parejas.c
+El tablero lo elige el anfitrión	Die Gastgeber-Uhr wählt das Brett
+
+#: apps/parejas/main/parejas.c
+Parejas	Paare
+
+#: apps/parejas/main/parejas.c
+Jugar	Spielen
+
+#: apps/parejas/main/pj_art.c
+Formas	Formen
+
+#: apps/parejas/main/pj_art.c
+Frutas	Obst
+
+#: apps/parejas/main/pj_art.c
+Animales	Tiere

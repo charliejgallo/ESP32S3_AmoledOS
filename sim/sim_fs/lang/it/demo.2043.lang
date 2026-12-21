@@ -1,0 +1,150 @@
+# amoledos-lang 1   es -> it
+# demo.2043.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/g2043/main/g2043.c
+DOBLE	DOPPIO
+
+#: apps/g2043/main/g2043.c
+TRIPLE	TRIPLO
+
+#: apps/g2043/main/g2043.c
+LASER	LASER
+
+#: apps/g2043/main/g2043.c
+ONDA	ONDA
+
+#: apps/g2043/main/g2043.c
+ENERGIA	ENERGIA
+
+#: apps/g2043/main/g2043.c
+ESCUDO	SCUDO
+
+#: apps/g2043/main/g2043.c
+NAVE EXTRA	NAVE EXTRA
+
+#: apps/g2043/main/g2043.c
+PUNTOS  %lu\nRECORD  %lu	PUNTI  %lu\nRECORD  %lu
+
+#: apps/g2043/main/g2043.c
+ALERTA	ALLERTA
+
+#: apps/g2043/main/g2043.c
+PLANETA LIBERADO	PIANETA LIBERATO
+
+#: apps/g2043/main/g2043.c
+SISTEMA LIBERADO	SISTEMA LIBERATO
+
+#: apps/g2043/main/g2043.c
+GRACIAS POR JUGAR	GRAZIE DI AVER GIOCATO
+
+#: apps/g2043/main/g2043.c
+RECORD  %lu	RECORD  %lu
+
+#: apps/g2043/main/g2043.c
+AUTO SI	AUTO SI
+
+#: apps/g2043/main/g2043.c
+AUTO NO	AUTO NO
+
+#: apps/g2043/main/g2043.c
+INV X	INV X
+
+#: apps/g2043/main/g2043.c
+INV Y	INV Y
+
+#: apps/g2043/main/g2043.c
+EJES XY	ASSI XY
+
+#: apps/g2043/main/g2043.c
+SONIDO SI	SUONO SI
+
+#: apps/g2043/main/g2043.c
+SONIDO NO	SUONO NO
+
+#: apps/g2043/main/g2043.c
+FPS SI	FPS SI
+
+#: apps/g2043/main/g2043.c
+FPS NO	FPS NO
+
+#: apps/g2043/main/g2043.c
+LA BATALLA DE CERES	LA BATTAGLIA DI CERERE
+
+#: apps/g2043/main/g2043.c
+COMO QUERES JUGAR	COME VUOI GIOCARE
+
+#: apps/g2043/main/g2043.c
+TACTIL	TOUCH
+
+#: apps/g2043/main/g2043.c
+arrastra el dedo para volar	trascina il dito per volare
+
+#: apps/g2043/main/g2043.c
+SENSOR	SENSORE
+
+#: apps/g2043/main/g2043.c
+inclina la placa para volar	inclina la scheda per volare
+
+#: apps/g2043/main/g2043.c
+EL BOTON LATERAL DISPARA	IL TASTO LATERALE SPARA
+
+#: apps/g2043/main/g2043.c
+EJES: SOLO EN MODO SENSOR	ASSI: SOLO IN MODO SENSORE
+
+#: apps/g2043/main/g2043.c
+RECORD 0	RECORD 0
+
+#: apps/g2043/main/g2043.c
+MANTENE EL MARCADOR PARA PAUSAR	TIENI IL PUNTEGGIO PER LA PAUSA
+
+#: apps/g2043/main/g2043.c
+PAUSA	PAUSA
+
+#: apps/g2043/main/g2043.c
+SEGUIR	AVANTI
+
+#: apps/g2043/main/g2043.c
+SALIR AL RELOJ	ESCI AL QUADRANTE
+
+#: apps/g2043/main/g2043.c
+FIN DEL JUEGO	FINE PARTITA
+
+#: apps/g2043/main/g2043.c
+OTRA VEZ	ANCORA
+
+#: apps/g2043/main/g2043.c
+MENU	MENU
+
+#: apps/g2043/main/g2043.c
+SALIR	ESCI
+
+#: apps/g2043/main/gx_foe.c
+GUARDIAN CARMESI	GUARDIANO CREMISI
+
+#: apps/g2043/main/gx_foe.c
+KRAKEN ORBITAL	KRAKEN ORBITALE
+
+#: apps/g2043/main/gx_foe.c
+NUCLEO DEL CINTURON	NUCLEO DELLA FASCIA
+
+#: apps/g2043/main/gx_world.c
+TITAN ROJO	TITANO ROSSO
+
+#: apps/g2043/main/gx_world.c
+LLANURAS DE OXIDO	PIANURE DI RUGGINE
+
+#: apps/g2043/main/gx_world.c
+MAR DE NEPTUNO	MARE DI NETTUNO
+
+#: apps/g2043/main/gx_world.c
+OCEANO DE METANO	OCEANO DI METANO
+
+#: apps/g2043/main/gx_world.c
+CINTURON DE CERES	FASCIA DI CERERE
+
+#: apps/g2043/main/gx_world.c
+CAMPO DE ESCOMBROS	CAMPO DI DETRITI

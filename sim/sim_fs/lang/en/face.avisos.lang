@@ -1,0 +1,51 @@
+# amoledos-lang 1   es -> en
+# face.avisos.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_avisos/main/face_avisos.c
+Mensajes	Messages
+
+#: faces/face_avisos/main/face_avisos.c
+Teléfono	Phone
+
+#: faces/face_avisos/main/face_avisos.c
+Calendario	Calendar
+
+#: faces/face_avisos/main/face_avisos.c
+Recordatorios	Reminders
+
+#: faces/face_avisos/main/face_avisos.c
+Noticias	News
+
+#: faces/face_avisos/main/face_avisos.c
+Salud	Health
+
+#: faces/face_avisos/main/face_avisos.c
+Encontrar	Find My
+
+#: faces/face_avisos/main/face_avisos.c
+Sistema	System
+
+#: faces/face_avisos/main/face_avisos.c
+Sin notificaciones	No notifications
+
+#: faces/face_avisos/main/face_avisos.c
+1 notificación	1 notification
+
+#: faces/face_avisos/main/face_avisos.c
+%d notificaciones	%d notifications
+
+#: faces/face_avisos/main/face_avisos.c
+Se leen en Notificaciones	Read them in Notifications
+
+#: faces/face_avisos/main/face_avisos.c
+Batería del teléfono	Phone battery
+
+#: faces/face_avisos/main/face_avisos.c
+El teléfono no está conectado	The phone is not connected
+
+#: faces/face_avisos/main/face_avisos.c
+Órbita de notificaciones	Notification orbit

@@ -1,0 +1,21 @@
+# amoledos-lang 1   es -> de
+# aos.maze.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/laberinto/main/laberinto.c
+nivel %d   %u:%02u   caidas %d   mejor %d	Level %d   %u:%02u   Stürze %d   best %d
+
+#: apps/laberinto/main/laberinto.c
+Inclinacion a cero	Neigung genullt
+
+#: apps/laberinto/main/laberinto.c
+Sin memoria	Kein Speicher
+
+#: apps/laberinto/main/laberinto.c
+CERO	NULL
+
+#: apps/laberinto/main/laberinto.c
+NUEVO	NEU

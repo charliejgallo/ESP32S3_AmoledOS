@@ -1,0 +1,84 @@
+# amoledos-lang 1   es -> de
+# demo.notas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/notas/main/notas.c
+Sin título	Ohne Titel
+
+#: apps/notas/main/notas.c
+Súper	Einkauf
+
+#: apps/notas/main/notas.c
+Leche	Milch
+
+#: apps/notas/main/notas.c
+Pan	Brot
+
+#: apps/notas/main/notas.c
+Yerba	Tee
+
+#: apps/notas/main/notas.c
+Tomates	Tomaten
+
+#: apps/notas/main/notas.c
+Café	Kaffee
+
+#: apps/notas/main/notas.c
+Cómo se usa	So geht's
+
+#: apps/notas/main/notas.c
+Tocá un ítem de una lista para tacharlo, y otra vez para destacharlo.	Tippe auf einen Eintrag einer Liste, um ihn abzuhaken, und noch einmal, um den Haken zu entfernen.
+
+#: apps/notas/main/notas.c
+Las notas y las listas se escriben en el portal:	Notizen und Listen schreibst du im Portal:
+
+#: apps/notas/main/notas.c
+Lista vacía	Leere Liste
+
+#: apps/notas/main/notas.c
+Todo tachado (%d)	Alles abgehakt (%d)
+
+#: apps/notas/main/notas.c
+Quedan %d de %d	%d von %d offen
+
+#: apps/notas/main/notas.c
+Nota vacía	Leere Notiz
+
+#: apps/notas/main/notas.c
+Todavía no hay notas ni listas.	Noch keine Notizen oder Listen.
+
+#: apps/notas/main/notas.c
+Escribilas desde el portal:	Schreib sie im Portal:
+
+#: apps/notas/main/notas.c
+Lista vacía: agregá ítems en el portal	Leere Liste: Einträge im Portal hinzufügen
+
+#: apps/notas/main/notas.c
+¡Todo tachado!	Alles abgehakt!
+
+#: apps/notas/main/notas.c
+¿Borrar 1? Tocá otra vez	1 löschen? Nochmal tippen
+
+#: apps/notas/main/notas.c
+¿Borrar %d? Tocá otra vez	%d löschen? Nochmal tippen
+
+#: apps/notas/main/notas.c
+Limpiar tachados (%d)	Abgehakte löschen (%d)
+
+#: apps/notas/main/notas.c
+y %d más: el reloj muestra %d	und %d weitere: die Uhr zeigt %d
+
+#: apps/notas/main/notas.c
+(nota vacía)	(leere Notiz)
+
+#: apps/notas/main/notas.c
+La nota es muy larga: se ve el principio	Die Notiz ist sehr lang: der Anfang wird gezeigt
+
+#: apps/notas/main/notas.c
+La borraron desde el portal	Sie wurde im Portal gelöscht
+
+#: apps/notas/main/notas.c
+No se pudo guardar en la tarjeta	Konnte nicht auf der Karte speichern

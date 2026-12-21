@@ -1,0 +1,18 @@
+{
+ "titulo": "Local do clima",
+ "bajada": "Digite o nome da cidade e escolha-a na lista. O relógio guarda o lugar mesmo quando você o desliga.",
+ "cargando": "carregando...",
+ "lbl_buscar": "Buscar uma cidade",
+ "ph_buscar": "Buscar uma cidade",
+ "pie_1": "A busca é feita neste navegador, em",
+ "pie_2": "o relógio recebe só o nome e as coordenadas.",
+ "sin_lugar": "Nenhum lugar escolhido",
+ "busca_aca": "busque sua cidade abaixo e toque nela",
+ "sin_conexion": "sem conexão com o relógio",
+ "lat": "latitude",
+ "lon": "longitude",
+ "sin_ciudad": "Nenhuma cidade com esse nome",
+ "err_buscar": "Não foi possível buscar: ",
+ "err_guardar": "Não foi possível salvar: ",
+ "ok": "Pronto: o relógio vai mostrar o clima de <b>%s</b>."
+}

@@ -1,0 +1,15 @@
+{
+ "titulo": "Connetti a una rete",
+ "bajada": "Scegli la tua rete Wi-Fi e scrivi la password. L'orologio si riconnette da solo.",
+ "btn_buscar": "Cerca reti",
+ "btn_buscar_ando": "Scansione...",
+ "btn_buscar_otra": "Cerca di nuovo",
+ "lbl_clave_de": "Password di",
+ "btn_guardar": "Salva e connetti",
+ "ph_clave": "Password della rete",
+ "ph_abierta": "Rete aperta, senza password",
+ "sin_redes": "Nessuna rete trovata. Riprova.",
+ "fallo": "Impossibile cercare: ",
+ "ok": "Rete salvata. L'orologio si sta connettendo a <b>%s</b>.<br><br>Se stavi usando la rete di configurazione, si spegne da sola: torna al tuo Wi-Fi abituale e guarda sullo schermo dell'orologio l'indirizzo che ha ottenuto.",
+ "ok_corte": "Rete inviata. L'orologio si sta riconnettendo e questa rete si è spenta."
+}

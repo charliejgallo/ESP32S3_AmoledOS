@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> it
+# demo.cjump.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/cjump/main/cj_skins.c
+Clásico	Classico
+
+#: apps/cjump/main/cj_skins.c
+Nerd	Nerd
+
+#: apps/cjump/main/cj_skins.c
+Café	Caffè
+
+#: apps/cjump/main/cj_skins.c
+Idea	Idea
+
+#: apps/cjump/main/cj_skins.c
+Auriculares	Cuffie
+
+#: apps/cjump/main/cj_skins.c
+Obrero	Muratore
+
+#: apps/cjump/main/cj_skins.c
+Dormilón	Dormiglione
+
+#: apps/cjump/main/cj_skins.c
+Graduado	Laureato
+
+#: apps/cjump/main/cj_skins.c
+Hipnótico	Ipnotico
+
+#: apps/cjump/main/cj_skins.c
+Navegador	Browser
+
+#: apps/cjump/main/cj_skins.c
+Forzudo	Forzuto
+
+#: apps/cjump/main/cj_skins.c
+Mago	Mago
+
+#: apps/cjump/main/cj_skins.c
+Ninja	Ninja
+
+#: apps/cjump/main/cj_skins.c
+Rey	Re
+
+#: apps/cjump/main/cj_skins.c
+Astronauta	Astronauta
+
+#: apps/cjump/main/cj_skins.c
+Fiesta	Festa
+
+#: apps/cjump/main/cjump.c
+EJE Y-	ASSE Y-
+
+#: apps/cjump/main/cjump.c
+EJE Y+	ASSE Y+
+
+#: apps/cjump/main/cjump.c
+EJE X-	ASSE X-
+
+#: apps/cjump/main/cjump.c
+EJE X+	ASSE X+
+
+#: apps/cjump/main/cjump.c
+INCLINAR	INCLINA
+
+#: apps/cjump/main/cjump.c
+DEDO	DITO
+
+#: apps/cjump/main/cjump.c
+SONIDO	SUONO
+
+#: apps/cjump/main/cjump.c
+Incliná el reloj para moverte	Inclina l'orologio per muoverti
+
+#: apps/cjump/main/cjump.c
+Arrastrá el dedo para moverte	Trascina il dito per muoverti
+
+#: apps/cjump/main/cjump.c
+Récord	Record
+
+#: apps/cjump/main/cjump.c
+Monedas	Monete
+
+#: apps/cjump/main/cjump.c
+monedas	monete
+
+#: apps/cjump/main/cjump.c
+Comprar	Compra
+
+#: apps/cjump/main/cjump.c
+No alcanza	Non basta
+
+#: apps/cjump/main/cjump.c
+Puesto	In uso
+
+#: apps/cjump/main/cjump.c
+Comprado	Comprato
+
+#: apps/cjump/main/cjump.c
+Ponerme este	Indossalo
+
+#: apps/cjump/main/cjump.c
+Todavía no alcanza	Monete insufficienti
+
+#: apps/cjump/main/cjump.c
+Disfraz desbloqueado	Costume sbloccato
+
+#: apps/cjump/main/cjump.c
+Nuevo récord	Nuovo record
+
+#: apps/cjump/main/cjump.c
+Se acabó	Game over
+
+#: apps/cjump/main/cjump.c
+Juntadas	Raccolte
+
+#: apps/cjump/main/cjump.c
+por altura	per altezza
+
+#: apps/cjump/main/cjump.c
+Jugar	Gioca
+
+#: apps/cjump/main/cjump.c
+Tienda	Negozio
+
+#: apps/cjump/main/cjump.c
+Deslizá para ver los demás	Scorri per vedere gli altri
+
+#: apps/cjump/main/cjump.c
+Pausa	Pausa
+
+#: apps/cjump/main/cjump.c
+Seguir	Avanti
+
+#: apps/cjump/main/cjump.c
+Menú	Menu
+
+#: apps/cjump/main/cjump.c
+Salir	Esci
+
+#: apps/cjump/main/cjump.c
+Otra vez	Ancora

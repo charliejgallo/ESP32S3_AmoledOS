@@ -1,0 +1,147 @@
+# amoledos-lang 1   es -> en
+# demo.cjump.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/cjump/main/cj_skins.c
+Clásico	Classic
+
+#: apps/cjump/main/cj_skins.c
+Nerd	Nerd
+
+#: apps/cjump/main/cj_skins.c
+Café	Coffee
+
+#: apps/cjump/main/cj_skins.c
+Idea	Idea
+
+#: apps/cjump/main/cj_skins.c
+Auriculares	Headphones
+
+#: apps/cjump/main/cj_skins.c
+Obrero	Builder
+
+#: apps/cjump/main/cj_skins.c
+Dormilón	Sleepy
+
+#: apps/cjump/main/cj_skins.c
+Graduado	Graduate
+
+#: apps/cjump/main/cj_skins.c
+Hipnótico	Hypnotic
+
+#: apps/cjump/main/cj_skins.c
+Navegador	Browser
+
+#: apps/cjump/main/cj_skins.c
+Forzudo	Strong
+
+#: apps/cjump/main/cj_skins.c
+Mago	Wizard
+
+#: apps/cjump/main/cj_skins.c
+Ninja	Ninja
+
+#: apps/cjump/main/cj_skins.c
+Rey	King
+
+#: apps/cjump/main/cj_skins.c
+Astronauta	Astronaut
+
+#: apps/cjump/main/cj_skins.c
+Fiesta	Party
+
+#: apps/cjump/main/cjump.c
+EJE Y-	AXIS Y-
+
+#: apps/cjump/main/cjump.c
+EJE Y+	AXIS Y+
+
+#: apps/cjump/main/cjump.c
+EJE X-	AXIS X-
+
+#: apps/cjump/main/cjump.c
+EJE X+	AXIS X+
+
+#: apps/cjump/main/cjump.c
+INCLINAR	TILT
+
+#: apps/cjump/main/cjump.c
+DEDO	TOUCH
+
+#: apps/cjump/main/cjump.c
+SONIDO	SOUND
+
+#: apps/cjump/main/cjump.c
+Incliná el reloj para moverte	Tilt the watch to move
+
+#: apps/cjump/main/cjump.c
+Arrastrá el dedo para moverte	Drag your finger to move
+
+#: apps/cjump/main/cjump.c
+Récord	Best
+
+#: apps/cjump/main/cjump.c
+Monedas	Coins
+
+#: apps/cjump/main/cjump.c
+monedas	coins
+
+#: apps/cjump/main/cjump.c
+Comprar	Buy
+
+#: apps/cjump/main/cjump.c
+No alcanza	Not enough
+
+#: apps/cjump/main/cjump.c
+Puesto	Wearing
+
+#: apps/cjump/main/cjump.c
+Comprado	Owned
+
+#: apps/cjump/main/cjump.c
+Ponerme este	Wear this
+
+#: apps/cjump/main/cjump.c
+Todavía no alcanza	Not enough coins yet
+
+#: apps/cjump/main/cjump.c
+Disfraz desbloqueado	Skin unlocked
+
+#: apps/cjump/main/cjump.c
+Nuevo récord	New best
+
+#: apps/cjump/main/cjump.c
+Se acabó	Game over
+
+#: apps/cjump/main/cjump.c
+Juntadas	Picked up
+
+#: apps/cjump/main/cjump.c
+por altura	for height
+
+#: apps/cjump/main/cjump.c
+Jugar	Play
+
+#: apps/cjump/main/cjump.c
+Tienda	Shop
+
+#: apps/cjump/main/cjump.c
+Deslizá para ver los demás	Swipe to see the others
+
+#: apps/cjump/main/cjump.c
+Pausa	Paused
+
+#: apps/cjump/main/cjump.c
+Seguir	Resume
+
+#: apps/cjump/main/cjump.c
+Menú	Menu
+
+#: apps/cjump/main/cjump.c
+Salir	Exit
+
+#: apps/cjump/main/cjump.c
+Otra vez	Again

@@ -1,0 +1,22 @@
+{
+ "titulo": "Tassi di cambio",
+ "bajada": "Scegli cosa mostra l'orologio. Si salva sull'orologio e l'app si aggiorna da sola, senza riavviare.",
+ "h_dolar": "Dollaro USA",
+ "h_otras": "Altre valute",
+ "btn_guardar": "Salva",
+ "btn_ninguna": "Deseleziona tutto",
+ "nota_1": "I valori di questa pagina li recupera",
+ "nota_navegador": "il tuo browser",
+ "nota_2": "da",
+ "nota_3": "non l'orologio: servono solo a farti sapere cosa stai spuntando. L'orologio li chiede da solo ogni 5 minuti, e toccando lo schermo li chiede subito.",
+ "nota_4": "L'orologio mostra in grande il prezzo di vendita, cioè quanto paga chi compra, e in piccolo sotto quello di acquisto.",
+ "m_eur": "Euro",
+ "m_brl": "Real brasiliano",
+ "m_clp": "Peso cileno",
+ "m_uyu": "Peso uruguaiano",
+ "guardando": "salvataggio...",
+ "guardado": "salvato",
+ "guardado_vacio": "salvato (l'orologio mostra il dollaro blue)",
+ "err_guardar": "impossibile salvare",
+ "err_placa": "impossibile parlare con l'orologio"
+}

@@ -1,0 +1,18 @@
+# amoledos-lang 1   es -> en
+# demo.flappy.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/flappy/main/flappy.c
+tocar para empezar\nrecord  %d	tap to start\nbest  %d
+
+#: apps/flappy/main/flappy.c
+Perdiste	You lost
+
+#: apps/flappy/main/flappy.c
+Pausa	Paused
+
+#: apps/flappy/main/flappy.c
+tocar para reiniciar	tap to restart

@@ -1,0 +1,13 @@
+# amoledos-lang 1   es -> it
+# face.basquet.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_basquet/main/face_basquet.c
+Básquet	Basket
+LOCAL	CASA
+VISITA	OSPITI
+¡CANASTA!	CANESTRO!
+¡Canasta!	Canestro!

@@ -1,0 +1,78 @@
+# amoledos-lang 1   es -> it
+# demo.visor3d.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/visor3d/main/v3_mesh.c
+archivo demasiado corto	file troppo corto
+
+#: apps/visor3d/main/v3_mesh.c
+no es un STL	non è un STL
+
+#: apps/visor3d/main/v3_mesh.c
+no tiene triángulos	nessun triangolo
+
+#: apps/visor3d/main/v3_mesh.c
+cancelado	annullato
+
+#: apps/visor3d/main/v3_mesh.c
+error de lectura	errore di lettura
+
+#: apps/visor3d/main/v3_mesh.c
+sin memoria	memoria piena
+
+#: apps/visor3d/main/v3_mesh.c
+no se pudo reducir	impossibile ridurlo
+
+#: apps/visor3d/main/v3_mesh.c
+no es un M3D	non è un M3D
+
+#: apps/visor3d/main/v3_mesh.c
+demasiados triángulos	troppi triangoli
+
+#: apps/visor3d/main/v3_mesh.c
+índice inválido	indice non valido
+
+#: apps/visor3d/main/v3_mesh.c
+archivo incompleto	file incompleto
+
+#: apps/visor3d/main/v3_mesh.c
+no se pudo abrir el archivo	impossibile aprire il file
+
+#: apps/visor3d/main/visor3d.c
+Reduciendo...	Riduzione...
+
+#: apps/visor3d/main/visor3d.c
+Cargando...	Carico...
+
+#: apps/visor3d/main/visor3d.c
+No se pudo abrir	Impossibile aprire
+
+#: apps/visor3d/main/visor3d.c
+Fondo oscuro	Fondo scuro
+
+#: apps/visor3d/main/visor3d.c
+Fondo gris	Fondo grigio
+
+#: apps/visor3d/main/visor3d.c
+Fondo claro	Fondo chiaro
+
+#: apps/visor3d/main/visor3d.c
+alambre	wireframe
+
+#: apps/visor3d/main/visor3d.c
+sólido	solido
+
+#: apps/visor3d/main/visor3d.c
+Visor 3D	Visore 3D
+
+#: apps/visor3d/main/visor3d.c
+No hay modelos.\nCopiá archivos .stl a\n%s\no convertí OBJ y GLB\nen el portal (/3d).	Nessun modello.\nCopia file .stl in\n%s\no converti OBJ e GLB\nnel portale (/3d).
+
+#: apps/visor3d/main/visor3d.c
+Girar	Ruota
+
+#: apps/visor3d/main/visor3d.c
+Sin memoria	Memoria piena

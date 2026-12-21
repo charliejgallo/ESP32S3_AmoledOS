@@ -1,0 +1,60 @@
+# amoledos-lang 1   es -> fr
+# face.casa.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_casa/main/face_casa.c
+Encendido	Allumé
+
+#: faces/face_casa/main/face_casa.c
+Apagado	Arrêt
+
+#: faces/face_casa/main/face_casa.c
+Abierto	Ouvert
+
+#: faces/face_casa/main/face_casa.c
+Cerrado	Fermé
+
+#: faces/face_casa/main/face_casa.c
+En casa	À la maison
+
+#: faces/face_casa/main/face_casa.c
+Fuera	Absent
+
+#: faces/face_casa/main/face_casa.c
+Sonando	Lecture
+
+#: faces/face_casa/main/face_casa.c
+Pausa	Pause
+
+#: faces/face_casa/main/face_casa.c
+Inactivo	Inactif
+
+#: faces/face_casa/main/face_casa.c
+Home Assistant sin configurar	Home Assistant non configuré
+
+#: faces/face_casa/main/face_casa.c
+ahora	à l'instant
+
+#: faces/face_casa/main/face_casa.c
+hace %u min	il y a %u min
+
+#: faces/face_casa/main/face_casa.c
+Elegí qué mostrar en\n%s.local/face_casa	Choisis quoi afficher sur\n%s.local/face_casa
+
+#: faces/face_casa/main/face_casa.c
+sin wifi	sans Wi-Fi
+
+#: faces/face_casa/main/face_casa.c
+token rechazado (%d)	token refusé (%d)
+
+#: faces/face_casa/main/face_casa.c
+Home Assistant no responde (%d)	Home Assistant ne répond pas (%d)
+
+#: faces/face_casa/main/face_casa.c
+no se pudo cambiar (%d)	changement impossible (%d)
+
+#: faces/face_casa/main/face_casa.c
+Casa	Maison

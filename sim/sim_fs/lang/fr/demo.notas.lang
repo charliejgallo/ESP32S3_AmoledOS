@@ -1,0 +1,84 @@
+# amoledos-lang 1   es -> fr
+# demo.notas.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/notas/main/notas.c
+Sin título	Sans titre
+
+#: apps/notas/main/notas.c
+Súper	Courses
+
+#: apps/notas/main/notas.c
+Leche	Lait
+
+#: apps/notas/main/notas.c
+Pan	Pan
+
+#: apps/notas/main/notas.c
+Yerba	Thé
+
+#: apps/notas/main/notas.c
+Tomates	Tomates
+
+#: apps/notas/main/notas.c
+Café	Café
+
+#: apps/notas/main/notas.c
+Cómo se usa	Mode d'emploi
+
+#: apps/notas/main/notas.c
+Tocá un ítem de una lista para tacharlo, y otra vez para destacharlo.	Touche un élément d'une liste pour le cocher, et encore pour le décocher.
+
+#: apps/notas/main/notas.c
+Las notas y las listas se escriben en el portal:	Les notes et les listes s'écrivent dans le portail :
+
+#: apps/notas/main/notas.c
+Lista vacía	Liste vide
+
+#: apps/notas/main/notas.c
+Todo tachado (%d)	Tout coché (%d)
+
+#: apps/notas/main/notas.c
+Quedan %d de %d	Reste %d sur %d
+
+#: apps/notas/main/notas.c
+Nota vacía	Note vide
+
+#: apps/notas/main/notas.c
+Todavía no hay notas ni listas.	Pas encore de notes ni de listes.
+
+#: apps/notas/main/notas.c
+Escribilas desde el portal:	Écris-les dans le portail :
+
+#: apps/notas/main/notas.c
+Lista vacía: agregá ítems en el portal	Liste vide : ajoute des éléments dans le portail
+
+#: apps/notas/main/notas.c
+¡Todo tachado!	Tout est coché !
+
+#: apps/notas/main/notas.c
+¿Borrar 1? Tocá otra vez	Effacer 1 ? Touche encore
+
+#: apps/notas/main/notas.c
+¿Borrar %d? Tocá otra vez	Effacer %d ? Touche encore
+
+#: apps/notas/main/notas.c
+Limpiar tachados (%d)	Effacer les cochés (%d)
+
+#: apps/notas/main/notas.c
+y %d más: el reloj muestra %d	et %d de plus : la montre en affiche %d
+
+#: apps/notas/main/notas.c
+(nota vacía)	(note vide)
+
+#: apps/notas/main/notas.c
+La nota es muy larga: se ve el principio	La note est très longue : on voit le début
+
+#: apps/notas/main/notas.c
+La borraron desde el portal	Supprimée depuis le portail
+
+#: apps/notas/main/notas.c
+No se pudo guardar en la tarjeta	Impossible d'enregistrer sur la carte SD

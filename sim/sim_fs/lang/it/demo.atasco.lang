@@ -1,0 +1,36 @@
+# amoledos-lang 1   es -> it
+# demo.atasco.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/atasco/main/atasco.c
+NIVEL %d/%d - Movs %d	LIVELLO %d/%d - Mosse %d
+
+#: apps/atasco/main/atasco.c
+Estacionamiento despejado	Parcheggio libero
+
+#: apps/atasco/main/atasco.c
+Auto afuera	Auto fuori
+
+#: apps/atasco/main/atasco.c
+Nivel %d completado en %d movimiento	Livello %d completato in %d mossa
+
+#: apps/atasco/main/atasco.c
+Nivel %d completado en %d movimientos	Livello %d completato in %d mosse
+
+#: apps/atasco/main/atasco.c
+ATASCO	INGORGO
+
+#: apps/atasco/main/atasco.c
+saca el auto rojo	fai uscire l'auto rossa
+
+#: apps/atasco/main/atasco.c
+Desliza los autos para sacar al rojo	Fai scorrere le auto per liberare la rossa
+
+#: apps/atasco/main/atasco.c
+Menu	Menu
+
+#: apps/atasco/main/atasco.c
+Siguiente	Avanti

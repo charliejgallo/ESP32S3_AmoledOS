@@ -1,0 +1,2237 @@
+# amoledos-lang 1   es -> pt
+# _sistema.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: components/aos_ui/aos_access_ui.c
+¿Permitir este navegador en el portal?	Permitir este navegador no portal?
+
+#: components/aos_ui/aos_access_ui.c
+desde %s, en %s	de %s, em %s
+
+#: components/aos_ui/aos_access_ui.c
+#: components/aos_ui/aos_notif_ui.c
+Rechazar	Recusar
+
+#: components/aos_ui/aos_access_ui.c
+Permitir	Permitir
+
+#: components/aos_ui/aos_control.c
+Música	Música
+
+#: components/aos_ui/aos_control.c
+#: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_app_settings.c  (nombre de app)
+Ajustes	Ajustes
+
+#: components/aos_ui/aos_face_analog.c
+Analogica	Analógico
+
+#: components/aos_ui/aos_face_binary.c
+Binaria	Binário
+
+#: components/aos_ui/aos_face_digital.c
+#: components/aos_ui/aos_launcher.c
+apps	apps
+
+#: components/aos_ui/aos_face_digital.c
+Digital	Digital
+
+#: components/aos_ui/aos_face_flip.c
+Tarjetas	Cartões
+
+#: components/aos_ui/aos_face_minimal.c
+Minima	Mínimo
+
+#: components/aos_ui/aos_face_nixie.c
+Nixie	Nixie
+
+#: components/aos_ui/aos_face_rings.c
+%u pasos    %d%%	%u passos    %d%%
+
+#: components/aos_ui/aos_face_rings.c
+Anillos	Anéis
+
+#: components/aos_ui/aos_i18n.c
+Español	Espanhol
+
+#: components/aos_ui/aos_launcher.c
+app	app
+
+#: components/aos_ui/aos_notif_ui.c
+y %u mas	e mais %u
+
+#: components/aos_ui/aos_notif_ui.c
+Aceptar	Aceitar
+
+#: components/aos_ui/aos_notif_ui.c
+Borrar	Apagar
+
+#: components/aos_ui/aos_notif_ui.c
+tocá para cerrar	toque para fechar
+
+#: components/aos_ui/aos_pair_ui.c
+#: components/aos_apps/aos_app_settings.c
+¿El telefono muestra este numero?	O telefone mostra este número?
+
+#: components/aos_ui/aos_pair_ui.c
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_pato.c
+#: components/aos_apps/aos_app_settings.c
+Cancelar	Cancelar
+
+#: components/aos_ui/aos_pair_ui.c
+#: components/aos_apps/aos_app_settings.c
+Coincide	Confere
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+Wifi encendida	Wi-Fi ligado
+
+#: components/aos_ui/aos_quick.c
+Wifi apagada, memoria liberada	Wi-Fi desligado, memória liberada
+
+#: components/aos_ui/aos_quick.c
+Bluetooth encendido	Bluetooth ligado
+
+#: components/aos_ui/aos_quick.c
+Bluetooth apagado, memoria liberada	Bluetooth desligado, memória liberada
+
+#: components/aos_ui/aos_quick.c
+No molestar: el telefono sigue conectado	Não perturbe: o telefone continua conectado
+
+#: components/aos_ui/aos_quick.c
+Notificaciones encendidas	Notificações ativadas
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+Siempre encendido	Sempre ligado
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+La pantalla se apaga	A tela se apaga
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+Ahorro de energia	Economia de energia
+
+#: components/aos_ui/aos_quick.c
+Ahorro apagado	Economia desligada
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+Wifi	Wi-Fi
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+Bluetooth	Bluetooth
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_flashlight.c  (nombre de app)
+Linterna	Lanterna
+
+#: components/aos_ui/aos_quick.c
+Ahorro	Economia
+
+#: components/aos_ui/aos_quick.c
+#: components/aos_apps/aos_app_settings.c
+No molestar	Não perturbe
+
+#: components/aos_ui/aos_theme.c
+dia\x04DOM	DOM
+
+#: components/aos_ui/aos_theme.c
+dia\x04LUN	SEG
+
+#: components/aos_ui/aos_theme.c
+dia\x04MAR	TER
+
+#: components/aos_ui/aos_theme.c
+dia\x04MIÉ	QUA
+
+#: components/aos_ui/aos_theme.c
+dia\x04JUE	QUI
+
+#: components/aos_ui/aos_theme.c
+dia\x04VIE	SEX
+
+#: components/aos_ui/aos_theme.c
+dia\x04SÁB	SÁB
+
+#: components/aos_ui/aos_theme.c
+mes\x04ENE	JAN
+
+#: components/aos_ui/aos_theme.c
+mes\x04FEB	FEV
+
+#: components/aos_ui/aos_theme.c
+mes\x04MAR	MAR
+
+#: components/aos_ui/aos_theme.c
+mes\x04ABR	ABR
+
+#: components/aos_ui/aos_theme.c
+mes\x04MAY	MAI
+
+#: components/aos_ui/aos_theme.c
+mes\x04JUN	JUN
+
+#: components/aos_ui/aos_theme.c
+mes\x04JUL	JUL
+
+#: components/aos_ui/aos_theme.c
+mes\x04AGO	AGO
+
+#: components/aos_ui/aos_theme.c
+mes\x04SEP	SET
+
+#: components/aos_ui/aos_theme.c
+mes\x04OCT	OUT
+
+#: components/aos_ui/aos_theme.c
+mes\x04NOV	NOV
+
+#: components/aos_ui/aos_theme.c
+mes\x04DIC	DEZ
+
+#: components/aos_ui/aos_ui.c
+No pude cargar ese idioma	Não foi possível carregar esse idioma
+
+#: components/aos_ui/aos_ui.c
+El telefono no pudo	O telefone não conseguiu
+
+#: components/aos_ui/aos_watchface.c
+Esfera cambiada	Mostrador alterado
+
+#: components/aos_apps/aos_app_activity.c
+boca arriba	tela para cima
+
+#: components/aos_apps/aos_app_activity.c
+boca abajo	tela para baixo
+
+#: components/aos_apps/aos_app_activity.c
+de %u	de %u
+
+#: components/aos_apps/aos_app_activity.c
+%.1f km	%.1f km
+
+#: components/aos_apps/aos_app_activity.c
+acel  %+.2f  %+.2f  %+.2f g	acel  %+.2f  %+.2f  %+.2f g
+
+#: components/aos_apps/aos_app_activity.c
+giro  %+.0f  %+.0f  %+.0f dps	giro  %+.0f  %+.0f  %+.0f dps
+
+#: components/aos_apps/aos_app_activity.c
+#: components/aos_apps/aos_app_pato.c
+pasos	passos
+
+#: components/aos_apps/aos_app_activity.c
+#: components/aos_apps/aos_app_level.c
+#: components/aos_apps/aos_app_stopwatch.c
+Reset	Reset
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+lun\x04L	S
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+mar\x04M	T
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+mie\x04M	Q
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+jue\x04J	Q
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+vie\x04V	S
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+sab\x04S	S
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_calendar.c
+dom\x04D	D
+
+#: components/aos_apps/aos_app_alarm.c
+Alarma	Alarme
+
+#: components/aos_apps/aos_app_alarm.c
+No hay lugar para mas alarmas	Não há espaço para mais alarmes
+
+#: components/aos_apps/aos_app_alarm.c
+Elegi al menos un dia	Escolha pelo menos um dia
+
+#: components/aos_apps/aos_app_alarm.c
+todos los dias	todos os dias
+
+#: components/aos_apps/aos_app_alarm.c
+Sin alarmas	Sem alarmes
+
+#: components/aos_apps/aos_app_alarm.c
+Nueva	Novo
+
+#: components/aos_apps/aos_app_alarm.c
+#: components/aos_apps/aos_app_settings.c
+Guardar	Salvar
+
+#: components/aos_apps/aos_app_calc.c
+Error	Erro
+
+#: components/aos_apps/aos_app_calendar.c
+Enero	Janeiro
+
+#: components/aos_apps/aos_app_calendar.c
+Febrero	Fevereiro
+
+#: components/aos_apps/aos_app_calendar.c
+Marzo	Março
+
+#: components/aos_apps/aos_app_calendar.c
+Abril	Abril
+
+#: components/aos_apps/aos_app_calendar.c
+Mayo	Maio
+
+#: components/aos_apps/aos_app_calendar.c
+Junio	Junho
+
+#: components/aos_apps/aos_app_calendar.c
+Julio	Julho
+
+#: components/aos_apps/aos_app_calendar.c
+Agosto	Agosto
+
+#: components/aos_apps/aos_app_calendar.c
+Septiembre	Setembro
+
+#: components/aos_apps/aos_app_calendar.c
+Octubre	Outubro
+
+#: components/aos_apps/aos_app_calendar.c
+Noviembre	Novembro
+
+#: components/aos_apps/aos_app_calendar.c
+Diciembre	Dezembro
+
+#: components/aos_apps/aos_app_calendar.c
+enero	janeiro
+
+#: components/aos_apps/aos_app_calendar.c
+febrero	fevereiro
+
+#: components/aos_apps/aos_app_calendar.c
+marzo	março
+
+#: components/aos_apps/aos_app_calendar.c
+abril	abril
+
+#: components/aos_apps/aos_app_calendar.c
+mayo	maio
+
+#: components/aos_apps/aos_app_calendar.c
+junio	junho
+
+#: components/aos_apps/aos_app_calendar.c
+julio	julho
+
+#: components/aos_apps/aos_app_calendar.c
+agosto	agosto
+
+#: components/aos_apps/aos_app_calendar.c
+septiembre	setembro
+
+#: components/aos_apps/aos_app_calendar.c
+octubre	outubro
+
+#: components/aos_apps/aos_app_calendar.c
+noviembre	novembro
+
+#: components/aos_apps/aos_app_calendar.c
+diciembre	dezembro
+
+#: components/aos_apps/aos_app_calendar.c
+Domingo	Domingo
+
+#: components/aos_apps/aos_app_calendar.c
+Lunes	Segunda
+
+#: components/aos_apps/aos_app_calendar.c
+Martes	Terça
+
+#: components/aos_apps/aos_app_calendar.c
+Miércoles	Quarta
+
+#: components/aos_apps/aos_app_calendar.c
+Jueves	Quinta
+
+#: components/aos_apps/aos_app_calendar.c
+Viernes	Sexta
+
+#: components/aos_apps/aos_app_calendar.c
+Sábado	Sábado
+
+#: components/aos_apps/aos_app_calendar.c
+domingo	domingo
+
+#: components/aos_apps/aos_app_calendar.c
+lunes	segunda
+
+#: components/aos_apps/aos_app_calendar.c
+martes	terça
+
+#: components/aos_apps/aos_app_calendar.c
+miércoles	quarta
+
+#: components/aos_apps/aos_app_calendar.c
+jueves	quinta
+
+#: components/aos_apps/aos_app_calendar.c
+viernes	sexta
+
+#: components/aos_apps/aos_app_calendar.c
+sábado	sábado
+
+#: components/aos_apps/aos_app_calendar.c
+reloj sin ajustar	relógio não ajustado
+
+#: components/aos_apps/aos_app_calendar.c
+%s %d de %s	%s, %d de %s
+
+#: components/aos_apps/aos_app_calendar.c
+Hoy: %s %d de %s	Hoje: %s, %d de %s
+
+#: components/aos_apps/aos_app_calendar.c
+HOY	HOJE
+
+#: components/aos_apps/aos_app_calendar.c
+tocar un mes	toque em um mês
+
+#: components/aos_apps/aos_app_convert.c
+Longitud	Comprimento
+
+#: components/aos_apps/aos_app_convert.c
+milimetro	milímetro
+
+#: components/aos_apps/aos_app_convert.c
+centimetro	centímetro
+
+#: components/aos_apps/aos_app_convert.c
+metro	metro
+
+#: components/aos_apps/aos_app_convert.c
+kilometro	quilômetro
+
+#: components/aos_apps/aos_app_convert.c
+pulgada	polegada
+
+#: components/aos_apps/aos_app_convert.c
+pie	pé
+
+#: components/aos_apps/aos_app_convert.c
+yarda	jarda
+
+#: components/aos_apps/aos_app_convert.c
+milla	milha
+
+#: components/aos_apps/aos_app_convert.c
+milla naut.	milha náut.
+
+#: components/aos_apps/aos_app_convert.c
+Masa	Massa
+
+#: components/aos_apps/aos_app_convert.c
+miligramo	miligrama
+
+#: components/aos_apps/aos_app_convert.c
+gramo	grama
+
+#: components/aos_apps/aos_app_convert.c
+kilogramo	quilograma
+
+#: components/aos_apps/aos_app_convert.c
+tonelada	tonelada
+
+#: components/aos_apps/aos_app_convert.c
+onza	onça
+
+#: components/aos_apps/aos_app_convert.c
+libra	libra
+
+#: components/aos_apps/aos_app_convert.c
+stone	stone
+
+#: components/aos_apps/aos_app_convert.c
+Temperatura	Temperatura
+
+#: components/aos_apps/aos_app_convert.c
+Celsius	Celsius
+
+#: components/aos_apps/aos_app_convert.c
+Fahrenheit	Fahrenheit
+
+#: components/aos_apps/aos_app_convert.c
+Kelvin	Kelvin
+
+#: components/aos_apps/aos_app_convert.c
+Volumen	Volume
+
+#: components/aos_apps/aos_app_convert.c
+mililitro	mililitro
+
+#: components/aos_apps/aos_app_convert.c
+centilitro	centilitro
+
+#: components/aos_apps/aos_app_convert.c
+litro	litro
+
+#: components/aos_apps/aos_app_convert.c
+metro cubico	metro cúbico
+
+#: components/aos_apps/aos_app_convert.c
+onza liquida	onça líquida
+
+#: components/aos_apps/aos_app_convert.c
+taza	xícara
+
+#: components/aos_apps/aos_app_convert.c
+pinta	pinta
+
+#: components/aos_apps/aos_app_convert.c
+cuarto	quarto
+
+#: components/aos_apps/aos_app_convert.c
+galon	galão
+
+#: components/aos_apps/aos_app_convert.c
+Velocidad	Velocidade
+
+#: components/aos_apps/aos_app_convert.c
+metro/segundo	metro/segundo
+
+#: components/aos_apps/aos_app_convert.c
+kilometro/hora	quilômetro/hora
+
+#: components/aos_apps/aos_app_convert.c
+milla/hora	milha/hora
+
+#: components/aos_apps/aos_app_convert.c
+pie/segundo	pé/segundo
+
+#: components/aos_apps/aos_app_convert.c
+nudo	nó
+
+#: components/aos_apps/aos_app_convert.c
+Area	Área
+
+#: components/aos_apps/aos_app_convert.c
+centimetro2	centímetro2
+
+#: components/aos_apps/aos_app_convert.c
+metro2	metro2
+
+#: components/aos_apps/aos_app_convert.c
+hectarea	hectare
+
+#: components/aos_apps/aos_app_convert.c
+kilometro2	quilômetro2
+
+#: components/aos_apps/aos_app_convert.c
+pulgada2	polegada2
+
+#: components/aos_apps/aos_app_convert.c
+pie2	pé2
+
+#: components/aos_apps/aos_app_convert.c
+yarda2	jarda2
+
+#: components/aos_apps/aos_app_convert.c
+acre	acre
+
+#: components/aos_apps/aos_app_convert.c
+milla2	milha2
+
+#: components/aos_apps/aos_app_convert.c
+Presion	Pressão
+
+#: components/aos_apps/aos_app_convert.c
+pascal	pascal
+
+#: components/aos_apps/aos_app_convert.c
+hectopascal	hectopascal
+
+#: components/aos_apps/aos_app_convert.c
+kilopascal	quilopascal
+
+#: components/aos_apps/aos_app_convert.c
+bar	bar
+
+#: components/aos_apps/aos_app_convert.c
+atmosfera	atmosfera
+
+#: components/aos_apps/aos_app_convert.c
+psi	psi
+
+#: components/aos_apps/aos_app_convert.c
+mm de mercurio	mm de mercúrio
+
+#: components/aos_apps/aos_app_convert.c
+Datos	Dados
+
+#: components/aos_apps/aos_app_convert.c
+byte	byte
+
+#: components/aos_apps/aos_app_convert.c
+kilobyte	kilobyte
+
+#: components/aos_apps/aos_app_convert.c
+megabyte	megabyte
+
+#: components/aos_apps/aos_app_convert.c
+gigabyte	gigabyte
+
+#: components/aos_apps/aos_app_convert.c
+terabyte	terabyte
+
+#: components/aos_apps/aos_app_convert.c
+kibibyte	kibibyte
+
+#: components/aos_apps/aos_app_convert.c
+mebibyte	mebibyte
+
+#: components/aos_apps/aos_app_convert.c
+gibibyte	gibibyte
+
+#: components/aos_apps/aos_app_convert.c
+Energia	Energia
+
+#: components/aos_apps/aos_app_convert.c
+joule	joule
+
+#: components/aos_apps/aos_app_convert.c
+kilojoule	quilojoule
+
+#: components/aos_apps/aos_app_convert.c
+caloria	caloria
+
+#: components/aos_apps/aos_app_convert.c
+kilocaloria	quilocaloria
+
+#: components/aos_apps/aos_app_convert.c
+watt-hora	watt-hora
+
+#: components/aos_apps/aos_app_convert.c
+kilowatt-hora	quilowatt-hora
+
+#: components/aos_apps/aos_app_convert.c
+BTU	BTU
+
+#: components/aos_apps/aos_app_convert.c
+Tiempo	Tempo
+
+#: components/aos_apps/aos_app_convert.c
+milisegundo	milissegundo
+
+#: components/aos_apps/aos_app_convert.c
+segundo	segundo
+
+#: components/aos_apps/aos_app_convert.c
+minuto	minuto
+
+#: components/aos_apps/aos_app_convert.c
+hora	hora
+
+#: components/aos_apps/aos_app_convert.c
+dia	dia
+
+#: components/aos_apps/aos_app_convert.c
+semana	semana
+
+#: components/aos_apps/aos_app_convert.c
+Magnitud	Grandeza
+
+#: components/aos_apps/aos_app_convert.c
+Convertir de	Converter de
+
+#: components/aos_apps/aos_app_convert.c
+Convertir a	Converter para
+
+#: components/aos_apps/aos_app_level.c
+Plano puesto a cero	Plano zerado
+
+#: components/aos_apps/aos_app_level.c
+Lateral puesto a cero	Lateral zerada
+
+#: components/aos_apps/aos_app_level.c
+Referencia de fabrica	Referência de fábrica
+
+#: components/aos_apps/aos_app_level.c
+ancho %+.1f\xC2\xB0   alto %+.1f\xC2\xB0	largura %+.1f\xC2\xB0   altura %+.1f\xC2\xB0
+
+#: components/aos_apps/aos_app_level.c
+Cero	Zero
+
+#: components/aos_apps/aos_app_life.c
+gen %u   celdas %u	ger %u   células %u
+
+#: components/aos_apps/aos_app_life.c
+ANT	ANT
+
+#: components/aos_apps/aos_app_life.c
+VIDA	VIDA
+
+#: components/aos_apps/aos_app_life.c
+Sin memoria	Sem memória
+
+#: components/aos_apps/aos_app_link.c
+El enlace no arrancó: la radio tiene que estar encendida	O link não iniciou: o rádio precisa estar ligado
+
+#: components/aos_apps/aos_app_link.c
+pareja guardada, no está cerca	parceiro salvo, não está por perto
+
+#: components/aos_apps/aos_app_link.c
+pareja cerca, canal cifrado listo	parceiro por perto, canal criptografado pronto
+
+#: components/aos_apps/aos_app_link.c
+pareja cerca	parceiro por perto
+
+#: components/aos_apps/aos_app_link.c
+sin pareja	sem parceiro
+
+#: components/aos_apps/aos_app_link.c
+Chocá los dos relojes para aparearlos	Encoste os dois relógios para pareá-los
+
+#: components/aos_apps/aos_app_link.c
+nadie cerca	ninguém por perto
+
+#: components/aos_apps/aos_app_link.c
+pareja	parceiro
+
+#: components/aos_apps/aos_app_link.c
+cerca	perto
+
+#: components/aos_apps/aos_app_link.c
+Olvidar pareja	Esquecer parceiro
+
+#: components/aos_apps/aos_app_music.c
+Continuar	Continuar
+
+#: components/aos_apps/aos_app_music.c
+No se pudo reproducir	Não foi possível reproduzir
+
+#: components/aos_apps/aos_app_music.c
+En orden	Em ordem
+
+#: components/aos_apps/aos_app_music.c
+Aleatorio	Aleatório
+
+#: components/aos_apps/aos_app_music.c
+No hay musica en\n%s\n\nse aceptan .wav y .mp3	Nenhuma música em\n%s\n\naceita .wav e .mp3
+
+#: components/aos_apps/aos_app_music.c
+Carpeta vacía	Pasta vazia
+
+#: components/aos_apps/aos_app_notifs.c
+No hay notificaciones	Nenhuma notificação
+
+#: components/aos_apps/aos_app_notifs.c
+El telefono no esta conectado	O telefone não está conectado
+
+#: components/aos_apps/aos_app_notifs.c
+Borrar todo	Apagar tudo
+
+#: components/aos_apps/aos_app_pato.c
+Escribiendo	Digitando
+
+#: components/aos_apps/aos_app_pato.c
+Tecla	Tecla
+
+#: components/aos_apps/aos_app_pato.c
+Espera	Espera
+
+#: components/aos_apps/aos_app_pato.c
+Mouse	Mouse
+
+#: components/aos_apps/aos_app_pato.c
+Rueda	Rolagem
+
+#: components/aos_apps/aos_app_pato.c
+Clic	Clique
+
+#: components/aos_apps/aos_app_pato.c
+#: components/aos_apps/aos_app_settings.c
+Listo	OK
+
+#: components/aos_apps/aos_app_pato.c
+Volver	Voltar
+
+#: components/aos_apps/aos_app_pato.c
+Se perdio el teclado USB	Teclado USB perdido
+
+#: components/aos_apps/aos_app_pato.c
+#: components/aos_apps/aos_app_pomodoro.c
+#: components/aos_apps/aos_app_stopwatch.c
+Parar	Parar
+
+#: components/aos_apps/aos_app_pato.c
+Detenido	Parado
+
+#: components/aos_apps/aos_app_pato.c
+Pasa el USB a Teclado	Mude o USB para Teclado
+
+#: components/aos_apps/aos_app_pato.c
+El script esta vacio	O script está vazio
+
+#: components/aos_apps/aos_app_pato.c
+No se pudo leer el script	Não foi possível ler o script
+
+#: components/aos_apps/aos_app_pato.c
+#: components/aos_apps/aos_app_pcremote.c
+#: components/aos_apps/aos_app_settings.c
+El USB esta cambiando de modo	O USB está mudando de modo
+
+#: components/aos_apps/aos_app_pato.c
+No hay scripts.\nCrealos en el portal,\npagina Pato goma.	Nenhum script.\nCrie-os no portal,\npágina Pato goma.
+
+#: components/aos_apps/aos_app_pato.c
+USB: teclado listo	USB: teclado pronto
+
+#: components/aos_apps/aos_app_pato.c
+USB: pasalo a \"Teclado y red\"	USB: mude para \"Teclado e rede\"
+
+#: components/aos_apps/aos_app_pato.c
+Pasar a Teclado	Mudar para Teclado
+
+#: components/aos_apps/aos_app_pato.c
+Se enviara al teclado y mouse de la computadora.	Enviado ao teclado e mouse do computador.
+
+#: components/aos_apps/aos_app_pato.c
+Ejecutar	Executar
+
+#: components/aos_apps/aos_app_pcremote.c
+Sin teclado USB	Sem teclado USB
+
+#: components/aos_apps/aos_app_pcremote.c
+Sin gamepad USB	Sem gamepad USB
+
+#: components/aos_apps/aos_app_pcremote.c
+Sin puerto MIDI	Sem porta MIDI
+
+#: components/aos_apps/aos_app_pcremote.c
+Vel.	Vel.
+
+#: components/aos_apps/aos_app_pcremote.c
+#: components/aos_apps/aos_app_settings.c
+cambiando...	mudando...
+
+#: components/aos_apps/aos_app_pcremote.c
+teclado y red USB listos	teclado e rede USB prontos
+
+#: components/aos_apps/aos_app_pcremote.c
+#: components/aos_apps/aos_app_settings.c
+esperando a la computadora	esperando o computador
+
+#: components/aos_apps/aos_app_pcremote.c
+teclado USB apagado	teclado USB desligado
+
+#: components/aos_apps/aos_app_pcremote.c
+Conecta el reloj a la computadora con el cable USB	Conecte o relógio ao computador com o cabo USB
+
+#: components/aos_apps/aos_app_pcremote.c
+El puerto esta en modo disco. Pasarlo a teclado saca la tarjeta de la computadora.	A porta está em modo disco. Passá-la para teclado tira o cartão do computador.
+
+#: components/aos_apps/aos_app_pcremote.c
+El puerto USB es la consola. Como teclado, el reloj es ademas una red: el portal en http://192.168.7.1	A porta USB é o console. Como teclado, o relógio também é uma rede: o portal em http://192.168.7.1
+
+#: components/aos_apps/aos_app_pcremote.c
+Pantalla negra	Tela preta
+
+#: components/aos_apps/aos_app_pcremote.c
+espacio	espaço
+
+#: components/aos_apps/aos_app_pcremote.c
+Centrar	Centralizar
+
+#: components/aos_apps/aos_app_pcremote.c
+Inclinar	Inclinar
+
+#: components/aos_apps/aos_app_pcremote.c
+Teclas	Teclas
+
+#: components/aos_apps/aos_app_pcremote.c
+Inclina el reloj o desliza el dedo.\nToca: clic. Dos dedos: scroll,\nzoom y clic derecho.	Incline o relógio ou deslize o dedo.\nToque: clique. Dois dedos: rolagem,\nzoom e clique direito.
+
+#: components/aos_apps/aos_app_pcremote.c
+Inv X	Inv X
+
+#: components/aos_apps/aos_app_pcremote.c
+Inv Y	Inv Y
+
+#: components/aos_apps/aos_app_pcremote.c
+Ejes	Eixos
+
+#: components/aos_apps/aos_app_pcremote.c
+Activar teclado USB	Ativar teclado USB
+
+#: components/aos_apps/aos_app_photos.c
+%s\n%dx%d no entra en memoria\n(necesita %u KB)\nAchicala a %dx%d o menos	%s\n%dx%d não cabe na memória\n(precisa de %u KB)\nReduza para %dx%d ou menos
+
+#: components/aos_apps/aos_app_photos.c
+No hay fotos en\n%s	Nenhuma foto em\n%s
+
+#: components/aos_apps/aos_app_pomodoro.c
+ENFOQUE	FOCO
+
+#: components/aos_apps/aos_app_pomodoro.c
+DESCANSO	PAUSA
+
+#: components/aos_apps/aos_app_pomodoro.c
+DESCANSO LARGO	PAUSA LONGA
+
+#: components/aos_apps/aos_app_pomodoro.c
+hoy: %d	hoje: %d
+
+#: components/aos_apps/aos_app_pomodoro.c
+EN PAUSA	EM PAUSA
+
+#: components/aos_apps/aos_app_pomodoro.c
+#: components/aos_apps/aos_app_timer.c
+Seguir	Retomar
+
+#: components/aos_apps/aos_app_pomodoro.c
+#: components/aos_apps/aos_app_timer.c
+Pausa	Pausar
+
+#: components/aos_apps/aos_app_pomodoro.c
+A descansar	Hora da pausa
+
+#: components/aos_apps/aos_app_pomodoro.c
+A enfocar	Hora de focar
+
+#: components/aos_apps/aos_app_pomodoro.c
+#: components/aos_apps/aos_app_pomodoro.c  (nombre de app)
+Pomodoro	Pomodoro
+
+#: components/aos_apps/aos_app_pomodoro.c
+enfoque / descanso	foco / pausa
+
+#: components/aos_apps/aos_app_pomodoro.c
+Empezar	Iniciar
+
+#: components/aos_apps/aos_app_pomodoro.c
+hoy: 0	hoje: 0
+
+#: components/aos_apps/aos_app_pomodoro.c
+Saltar	Pular
+
+#: components/aos_apps/aos_app_remote.c
+Sin telefono conectado	Sem telefone conectado
+
+#: components/aos_apps/aos_app_remote.c
+Control de musica encendido	Controle de música ligado
+
+#: components/aos_apps/aos_app_remote.c
+Control de musica apagado	Controle de música desligado
+
+#: components/aos_apps/aos_app_remote.c
+#: components/aos_apps/aos_app_settings.c
+apagado	desligado
+
+#: components/aos_apps/aos_app_remote.c
+buscando telefono	procurando telefone
+
+#: components/aos_apps/aos_app_remote.c
+Reproduciendo	Reproduzindo
+
+#: components/aos_apps/aos_app_remote.c
+sin datos del tema	sem dados da faixa
+
+#: components/aos_apps/aos_app_remote.c
+prender el bluetooth en Ajustes	ative o Bluetooth em Ajustes
+
+#: components/aos_apps/aos_app_remote.c
+tocar el boton para encender	pressione o botão para ligar
+
+#: components/aos_apps/aos_app_remote.c
+emparejar desde el telefono	pareie pelo telefone
+
+#: components/aos_apps/aos_app_remote.c
+#: components/aos_apps/aos_app_settings.c
+buscando el telefono...	procurando o telefone...
+
+#: components/aos_apps/aos_app_settings.c
+origen del idioma\x04firmware	firmware
+
+#: components/aos_apps/aos_app_settings.c
+origen del idioma\x04tarjeta	cartão
+
+#: components/aos_apps/aos_app_settings.c
+Menu: lista	Menu: lista
+
+#: components/aos_apps/aos_app_settings.c
+Menu: grilla	Menu: grade
+
+#: components/aos_apps/aos_app_settings.c
+Menu: panal	Menu: colmeia
+
+#: components/aos_apps/aos_app_settings.c
+Programa el no molestar para que funcione	Programe o não perturbe para que funcione
+
+#: components/aos_apps/aos_app_settings.c
+Sincronizando hora...	Sincronizando hora...
+
+#: components/aos_apps/aos_app_settings.c
+Sin conexion	Sem conexão
+
+#: components/aos_apps/aos_app_settings.c
+No se pudo levantar la red	Não foi possível ativar a rede
+
+#: components/aos_apps/aos_app_settings.c
+Clave nueva cada vez que se levanta la red	Senha nova cada vez que a rede é ativada
+
+#: components/aos_apps/aos_app_settings.c
+Clave fija	Senha fixa
+
+#: components/aos_apps/aos_app_settings.c
+Red de configuracion	Rede de configuração
+
+#: components/aos_apps/aos_app_settings.c
+clave	senha
+
+#: components/aos_apps/aos_app_settings.c
+Escanea el QR con la camara del celular	Escaneie o QR com a câmera do celular
+
+#: components/aos_apps/aos_app_settings.c
+Red de configuracion apagada	Rede de configuração desligada
+
+#: components/aos_apps/aos_app_settings.c
+Levantando red...	Ativando rede...
+
+#: components/aos_apps/aos_app_settings.c
+Red olvidada	Rede esquecida
+
+#: components/aos_apps/aos_app_settings.c
+Hora ajustada	Hora ajustada
+
+#: components/aos_apps/aos_app_settings.c
+No se pudo ajustar	Não foi possível ajustar
+
+#: components/aos_apps/aos_app_settings.c
+Fecha y hora	Data e hora
+
+#: components/aos_apps/aos_app_settings.c
+Ene\nFeb\nMar\nAbr\nMay\nJun\nJul\nAgo\nSep\nOct\nNov\nDic	Jan\nFev\nMar\nAbr\nMai\nJun\nJul\nAgo\nSet\nOut\nNov\nDez
+
+#: components/aos_apps/aos_app_settings.c
+Calibración descartada, repetila	Calibração descartada, repita-a
+
+#: components/aos_apps/aos_app_settings.c
+Tactil calibrado	Touch calibrado
+
+#: components/aos_apps/aos_app_settings.c
+Tocá el centro de la cruz\n%d de %d	Toque no centro da cruz\n%d de %d
+
+#: components/aos_apps/aos_app_settings.c
+Recorré todo el vidrio con el dedo	Percorra todo o vidro com o dedo
+
+#: components/aos_apps/aos_app_settings.c
+crudo %d,%d  ->  %d,%d\nx %d..%d\ny %d..%d\n%u lecturas	bruto %d,%d  ->  %d,%d\nx %d..%d\ny %d..%d\n%u leituras
+
+#: components/aos_apps/aos_app_settings.c
+sin CST820: no hay registros para ver	sem CST820: não há registradores para ver
+
+#: components/aos_apps/aos_app_settings.c
+g=%02X  dedos=%u (max %u)\nP1 %d,%d   P2 %d,%d\nd = %d\n%.24s\n%s\ncon P2: %u de %u   chip %u Hz	g=%02X  dedos=%u (max %u)\nP1 %d,%d   P2 %d,%d\nd = %d\n%.24s\n%s\ncom P2: %u de %u   chip %u Hz
+
+#: components/aos_apps/aos_app_settings.c
+Escaneo %d ms	Varredura %d ms
+
+#: components/aos_apps/aos_app_settings.c
+Escaneo n/d	Varredura n/d
+
+#: components/aos_apps/aos_app_settings.c
+dedos %d   %u lect/s   %u Hz   x%d.%02d	dedos %d   %u leit/s   %u Hz   x%d.%02d
+
+#: components/aos_apps/aos_app_settings.c
+Tocá, arrastrá, pellizcá\ncon uno o dos dedos	Toque, arraste, pince\ncom um ou dois dedos
+
+#: components/aos_apps/aos_app_settings.c
+Mantene apretado para reiniciar	Mantenha pressionado para reiniciar
+
+#: components/aos_apps/aos_app_settings.c
+teclado y red listos\n192.168.7.1	teclado e rede prontos\n192.168.7.1
+
+#: components/aos_apps/aos_app_settings.c
+la computadora tiene la tarjeta	o computador está com o cartão
+
+#: components/aos_apps/aos_app_settings.c
+la tarjeta volvio al reloj	o cartão voltou ao relógio
+
+#: components/aos_apps/aos_app_settings.c
+esperando un pendrive	esperando um pendrive
+
+#: components/aos_apps/aos_app_settings.c
+consola y grabacion del firmware	console e gravação do firmware
+
+#: components/aos_apps/aos_app_settings.c
+Telefono emparejado	Telefone pareado
+
+#: components/aos_apps/aos_app_settings.c
+Abri Ajustes -> Bluetooth en el telefono y elegi AmoledOS	Abra Ajustes -> Bluetooth no telefone e escolha AmoledOS
+
+#: components/aos_apps/aos_app_settings.c
+Emparejar telefono	Parear telefone
+
+#: components/aos_apps/aos_app_settings.c
+Telefono olvidado	Telefone esquecido
+
+#: components/aos_apps/aos_app_settings.c
+Llamadas	Chamadas
+
+#: components/aos_apps/aos_app_settings.c
+Llamadas perdidas	Chamadas perdidas
+
+#: components/aos_apps/aos_app_settings.c
+Buzon de voz	Correio de voz
+
+#: components/aos_apps/aos_app_settings.c
+Mensajes	Mensagens
+
+#: components/aos_apps/aos_app_settings.c
+Agenda	Agenda
+
+#: components/aos_apps/aos_app_settings.c
+Correo	E-mail
+
+#: components/aos_apps/aos_app_settings.c
+Noticias	Notícias
+
+#: components/aos_apps/aos_app_settings.c
+Salud	Saúde
+
+#: components/aos_apps/aos_app_settings.c
+Finanzas	Finanças
+
+#: components/aos_apps/aos_app_settings.c
+Ubicacion	Local
+
+#: components/aos_apps/aos_app_settings.c
+Entretenimiento	Entretenimento
+
+#: components/aos_apps/aos_app_settings.c
+Otras	Outras
+
+#: components/aos_apps/aos_app_settings.c
+Que notificaciones mostrar	Quais notificações mostrar
+
+#: components/aos_apps/aos_app_settings.c
+Las llamadas pasan igual si esta puesto \"Llamadas siempre\"	As chamadas passam igual se \"Chamadas sempre\" estiver ativo
+
+#: components/aos_apps/aos_app_settings.c
+USB	USB
+
+#: components/aos_apps/aos_app_settings.c
+Pantalla	Tela
+
+#: components/aos_apps/aos_app_settings.c
+Sonido	Som
+
+#: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_app_notifs.c  (nombre de app)
+Notificaciones	Notificações
+
+#: components/aos_apps/aos_app_settings.c
+Menu	Menu
+
+#: components/aos_apps/aos_app_settings.c
+Hora	Hora
+
+#: components/aos_apps/aos_app_settings.c
+Idioma	Idioma
+
+#: components/aos_apps/aos_app_settings.c
+Batería	Bateria
+
+#: components/aos_apps/aos_app_settings.c
+Tactil	Toque
+
+#: components/aos_apps/aos_app_settings.c
+Actualizar	Atualizar
+
+#: components/aos_apps/aos_app_settings.c
+Acerca del reloj	Sobre o relógio
+
+#: components/aos_apps/aos_app_settings.c
+Diagnóstico	Diagnóstico
+
+#: components/aos_apps/aos_app_settings.c
+Conecta el wifi para usar el portal	Conecte o Wi-Fi para usar o portal
+
+#: components/aos_apps/aos_app_settings.c
+Grilla	Grade
+
+#: components/aos_apps/aos_app_settings.c
+Panal	Colmeia
+
+#: components/aos_apps/aos_app_settings.c
+Lista	Lista
+
+#: components/aos_apps/aos_app_settings.c
+Teclado y red	Teclado e rede
+
+#: components/aos_apps/aos_app_settings.c
+Disco (la tarjeta)	Disco (o cartão)
+
+#: components/aos_apps/aos_app_settings.c
+Host (un pendrive)	Host (um pendrive)
+
+#: components/aos_apps/aos_app_settings.c
+Consola	Console
+
+#: components/aos_apps/aos_app_settings.c
+conectando...	conectando...
+
+#: components/aos_apps/aos_app_settings.c
+apagada	desligada
+
+#: components/aos_apps/aos_app_settings.c
+sin conexion	sem conexão
+
+#: components/aos_apps/aos_app_settings.c
+sin red	sem rede
+
+#: components/aos_apps/aos_app_settings.c
+buscando	buscando
+
+#: components/aos_apps/aos_app_settings.c
+sin telefono	sem telefone
+
+#: components/aos_apps/aos_app_settings.c
+emparejando	pareando
+
+#: components/aos_apps/aos_app_settings.c
+programado	programado
+
+#: components/aos_apps/aos_app_settings.c
+activas	ativas
+
+#: components/aos_apps/aos_app_settings.c
+reiniciar	reiniciar
+
+#: components/aos_apps/aos_app_settings.c
+al día	atualizado
+
+#: components/aos_apps/aos_app_settings.c
+CONEXIONES	CONEXÕES
+
+#: components/aos_apps/aos_app_settings.c
+RELOJ	RELÓGIO
+
+#: components/aos_apps/aos_app_settings.c
+SISTEMA	SISTEMA
+
+#: components/aos_apps/aos_app_settings.c
+Configurar red	Configurar rede
+
+#: components/aos_apps/aos_app_settings.c
+ver clave y QR	ver senha e QR
+
+#: components/aos_apps/aos_app_settings.c
+Ya conectado, abri\nhttp://%s/wifi	Já conectado, abra\nhttp://%s/wifi
+
+#: components/aos_apps/aos_app_settings.c
+Olvidar red	Esquecer rede
+
+#: components/aos_apps/aos_app_settings.c
+Sesiones del portal cerradas	Sessões do portal encerradas
+
+#: components/aos_apps/aos_app_settings.c
+PORTAL WEB	PORTAL WEB
+
+#: components/aos_apps/aos_app_settings.c
+esta red: el portal entra sin pedir permiso	esta rede: o portal abre sem pedir permissão
+
+#: components/aos_apps/aos_app_settings.c
+En las demas redes, el reloj pregunta antes de dejar entrar a un navegador.	Nas outras redes, o relógio pergunta antes de deixar um navegador entrar.
+
+#: components/aos_apps/aos_app_settings.c
+Ninguna red de confianza: el reloj pregunta antes de dejar entrar a un navegador.	Nenhuma rede confiável: o relógio pergunta antes de deixar um navegador entrar.
+
+#: components/aos_apps/aos_app_settings.c
+Cerrar sesiones del portal	Encerrar sessões do portal
+
+#: components/aos_apps/aos_app_settings.c
+Olvidar telefono	Esquecer telefone
+
+#: components/aos_apps/aos_app_settings.c
+QUE ES EL PUERTO USB	O QUE É A PORTA USB
+
+#: components/aos_apps/aos_app_settings.c
+Esfera	Mostrador
+
+#: components/aos_apps/aos_app_settings.c
+la hora sigue a la vista, tenue, con la pantalla atenuada	a hora continua à vista, fraca, com a tela atenuada
+
+#: components/aos_apps/aos_app_settings.c
+Levantar la muñeca	Levantar o pulso
+
+#: components/aos_apps/aos_app_settings.c
+girar la muñeca hacia vos enciende la pantalla	girar o pulso na sua direção acende a tela
+
+#: components/aos_apps/aos_app_settings.c
+BRILLO ATENUADA	BRILHO ATENUADO
+
+#: components/aos_apps/aos_app_settings.c
+nunca	nunca
+
+#: components/aos_apps/aos_app_settings.c
+SE ATENUA DESPUES DE	ATENUA DEPOIS DE
+
+#: components/aos_apps/aos_app_settings.c
+ATENUADA, SE APAGA DESPUES DE	ATENUADA, DESLIGA DEPOIS DE
+
+#: components/aos_apps/aos_app_settings.c
+Sin \"Siempre encendido\" la pantalla se apaga en vez de atenuarse. Con la bateria por debajo del 15 % se apaga igual.	Sem \"Sempre ativa\" a tela desliga em vez de atenuar. Com a bateria abaixo de 15 % se desliga igual.
+
+#: components/aos_apps/aos_app_settings.c
+Sonido de los avisos	Som dos avisos
+
+#: components/aos_apps/aos_app_settings.c
+Mezclar música y apps	Misturar música e apps
+
+#: components/aos_apps/aos_app_settings.c
+un juego con sonido suena sobre tu música, más baja, en vez de pausarla	um jogo com som toca sobre sua música, mais baixa, em vez de pausá-la
+
+#: components/aos_apps/aos_app_settings.c
+los avisos quedan en la lista, pero no encienden la pantalla ni suenan	os avisos ficam na lista, mas não acendem a tela nem tocam
+
+#: components/aos_apps/aos_app_settings.c
+Llamadas siempre	Chamadas sempre
+
+#: components/aos_apps/aos_app_settings.c
+una llamada entra aunque este No molestar	uma chamada entra mesmo com Não perturbe
+
+#: components/aos_apps/aos_app_settings.c
+NO MOLESTAR PROGRAMADO	NÃO PERTURBE PROGRAMADO
+
+#: components/aos_apps/aos_app_settings.c
+Todos los días	Todos os dias
+
+#: components/aos_apps/aos_app_settings.c
+Desde	De
+
+#: components/aos_apps/aos_app_settings.c
+Hasta	Até
+
+#: components/aos_apps/aos_app_settings.c
+Categorias	Categorias
+
+#: components/aos_apps/aos_app_settings.c
+No molestar desde	Não perturbe de
+
+#: components/aos_apps/aos_app_settings.c
+No molestar hasta	Não perturbe até
+
+#: components/aos_apps/aos_app_settings.c
+ESTILO	ESTILO
+
+#: components/aos_apps/aos_app_settings.c
+ORDEN Y CARPETAS	ORDEM E PASTAS
+
+#: components/aos_apps/aos_app_settings.c
+Se arman desde el portal: escanea el QR con el telefono	Organizados pelo portal: escaneie o QR com o telefone
+
+#: components/aos_apps/aos_app_settings.c
+Sincronizar ahora	Sincronizar agora
+
+#: components/aos_apps/aos_app_settings.c
+Ajustar a mano	Ajuste manual
+
+#: components/aos_apps/aos_app_settings.c
+La hora llega sola por wifi y por el telefono.	A hora chega sozinha por Wi-Fi e pelo telefone.
+
+#: components/aos_apps/aos_app_settings.c
+La hora todavia no se ajusto: conecta el wifi o el telefono, o ajustala a mano.	A hora ainda não foi ajustada: conecte o Wi-Fi ou o telefone, ou ajuste-a manualmente.
+
+#: components/aos_apps/aos_app_settings.c
+sin packs en la tarjeta	sem packs no cartão
+
+#: components/aos_apps/aos_app_settings.c
+%d cadenas, %d apps cubiertas	%d textos, %d apps cobertos
+
+#: components/aos_apps/aos_app_settings.c
+espanol del codigo fuente	espanhol do código-fonte
+
+#: components/aos_apps/aos_app_settings.c
+goteo	gotejo
+
+#: components/aos_apps/aos_app_settings.c
+precarga	pré-carga
+
+#: components/aos_apps/aos_app_settings.c
+corriente constante	corrente constante
+
+#: components/aos_apps/aos_app_settings.c
+tensión constante	tensão constante
+
+#: components/aos_apps/aos_app_settings.c
+carga completa	carga completa
+
+#: components/aos_apps/aos_app_settings.c
+en espera	em espera
+
+#: components/aos_apps/aos_app_settings.c
+sin datos de la batería	sem dados da bateria
+
+#: components/aos_apps/aos_app_settings.c
+cargando	carregando
+
+#: components/aos_apps/aos_app_settings.c
+conectado	conectado
+
+#: components/aos_apps/aos_app_settings.c
+a batería hace %s	na bateria há %s
+
+#: components/aos_apps/aos_app_settings.c
+a batería	na bateria
+
+#: components/aos_apps/aos_app_settings.c
+quedan ~%s	restam ~%s
+
+#: components/aos_apps/aos_app_settings.c
+midiendo...	medindo...
+
+#: components/aos_apps/aos_app_settings.c
+%.1f %%/h	%.1f %%/h
+
+#: components/aos_apps/aos_app_settings.c
+ÚLTIMAS 24 H	ÚLTIMAS 24 H
+
+#: components/aos_apps/aos_app_settings.c
+una muestra cada 5 minutos: se va llenando	uma amostra a cada 5 minutos: vai se enchendo
+
+#: components/aos_apps/aos_app_settings.c
+-24 h	-24 h
+
+#: components/aos_apps/aos_app_settings.c
+-12 h	-12 h
+
+#: components/aos_apps/aos_app_settings.c
+ahora	agora
+
+#: components/aos_apps/aos_app_settings.c
+Tensión	Tensão
+
+#: components/aos_apps/aos_app_settings.c
+Consumo	Consumo
+
+#: components/aos_apps/aos_app_settings.c
+Cargador	Carregador
+
+#: components/aos_apps/aos_app_settings.c
+Ciclos	Ciclos
+
+#: components/aos_apps/aos_app_settings.c
+Uso a batería	Uso na bateria
+
+#: components/aos_apps/aos_app_settings.c
+AHORRO	ECONOMIA
+
+#: components/aos_apps/aos_app_settings.c
+CPU a 80 MHz y wifi dormida con la pantalla apagada. Se prende sola bajo el 20 %	CPU a 80 MHz e Wi-Fi dormindo com a tela desligada. Liga sozinha abaixo de 20 %
+
+#: components/aos_apps/aos_app_settings.c
+Cuidar la bateria	Cuidar da bateria
+
+#: components/aos_apps/aos_app_settings.c
+carga hasta 4,1 V y a media corriente: llega a un 87 % y la celda dura mas anos	carrega até 4,1 V e a meia corrente: chega a uns 87 %, e a célula dura mais anos
+
+#: components/aos_apps/aos_app_settings.c
+Apagar el panel a fondo	Painel em sono profundo
+
+#: components/aos_apps/aos_app_settings.c
+la pantalla en reposo profundo al apagarse; despierta en una decima	a tela em repouso profundo ao desligar; acorda em um décimo de segundo
+
+#: components/aos_apps/aos_app_settings.c
+Dormir el chip	Dormir o chip
+
+#: components/aos_apps/aos_app_settings.c
+con la pantalla apagada el procesador duerme entre avisos	com a tela desligada o processador dorme entre avisos
+
+#: components/aos_apps/aos_app_settings.c
+Reposo profundo de noche	Repouso profundo à noite
+
+#: components/aos_apps/aos_app_settings.c
+en el horario de no molestar se apaga casi del todo; se despierta al tocarla	no horário de não perturbe desliga quase por completo; acorda ao tocá-la
+
+#: components/aos_apps/aos_app_settings.c
+Calibrar	Calibrar
+
+#: components/aos_apps/aos_app_settings.c
+Ver crudo	Ver bruto
+
+#: components/aos_apps/aos_app_settings.c
+Probar gestos	Testar gestos
+
+#: components/aos_apps/aos_app_settings.c
+Calibrar pide tocar cinco cruces. \"Ver crudo\" muestra lo que lee el chip tactil, sin correccion.	Calibrar pede para tocar cinco cruzes. \"Ver bruto\" mostra o que o chip de toque lê, sem correção.
+
+#: components/aos_apps/aos_app_settings.c
+Tarjeta	Cartão
+
+#: components/aos_apps/aos_app_settings.c
+%.1f de %.1f GB  ·  %d apps	%.1f de %.1f GB  ·  %d apps
+
+#: components/aos_apps/aos_app_settings.c
+PORTAL	PORTAL
+
+#: components/aos_apps/aos_app_settings.c
+Todo esto y mas, desde el navegador	Tudo isso e mais, pelo navegador
+
+#: components/aos_apps/aos_app_settings.c
+Mantene para reiniciar	Mantenha para reiniciar
+
+#: components/aos_apps/aos_app_settings.c
+El reloj no está conectado a una red	O relógio não está conectado a uma rede
+
+#: components/aos_apps/aos_app_settings.c
+La última versión publicada no trae actualización para el reloj	A última versão publicada não traz atualização para o relógio
+
+#: components/aos_apps/aos_app_settings.c
+El reloj todavía no tiene la hora: probá en unos segundos	O relógio ainda não tem a hora: tente em alguns segundos
+
+#: components/aos_apps/aos_app_settings.c
+No se pudo verificar el servidor	Não foi possível verificar o servidor
+
+#: components/aos_apps/aos_app_settings.c
+La información de la versión no se entiende	Não foi possível ler as informações da versão
+
+#: components/aos_apps/aos_app_settings.c
+Está al día	Atualizado
+
+#: components/aos_apps/aos_app_settings.c
+Lo descargado no es lo publicado: no se instaló	O download não é o que foi publicado: não foi instalado
+
+#: components/aos_apps/aos_app_settings.c
+No se pudo escribir la memoria del reloj	Não foi possível gravar a memória do relógio
+
+#: components/aos_apps/aos_app_settings.c
+Cancelado: el reloj sigue como estaba	Cancelado: o relógio continua como estava
+
+#: components/aos_apps/aos_app_settings.c
+Sin memoria para descargar	Sem memória para baixar
+
+#: components/aos_apps/aos_app_settings.c
+No se pudo descargar: probá de nuevo	Falha no download: tente de novo
+
+#: components/aos_apps/aos_app_settings.c
+Mantene apretado para volver a esa versión	Mantenha pressionado para voltar a essa versão
+
+#: components/aos_apps/aos_app_settings.c
+No se pudo: esa versión no está entera	Não foi possível: essa versão não está completa
+
+#: components/aos_apps/aos_app_settings.c
+Buscando...	Verificando...
+
+#: components/aos_apps/aos_app_settings.c
+Descargando %s: %.1f de %.1f MB	Baixando %s: %.1f de %.1f MB
+
+#: components/aos_apps/aos_app_settings.c
+La versión anterior arranca al reiniciar	A versão anterior inicia ao reiniciar
+
+#: components/aos_apps/aos_app_settings.c
+%s está lista: arranca al reiniciar	%s está pronta: inicia ao reiniciar
+
+#: components/aos_apps/aos_app_settings.c
+Buscar de nuevo	Verificar de novo
+
+#: components/aos_apps/aos_app_settings.c
+Hay una versión nueva: %s, %.1f MB	Nova versão: %s, %.1f MB
+
+#: components/aos_apps/aos_app_settings.c
+Descargar e instalar	Baixar e instalar
+
+#: components/aos_apps/aos_app_settings.c
+Está al día. La última publicada es %s	Atualizado. A última publicada é %s
+
+#: components/aos_apps/aos_app_settings.c
+Todavía no se buscó	Ainda não verificado
+
+#: components/aos_apps/aos_app_settings.c
+Buscar actualizaciones	Buscar atualizações
+
+#: components/aos_apps/aos_app_settings.c
+Esta versión necesita apps nuevas: después de reiniciar, las de la tarjeta se ponen al día desde el portal.	Esta versão precisa de apps novos: depois de reiniciar, os do cartão são atualizados pelo portal.
+
+#: components/aos_apps/aos_app_settings.c
+Esta versión está a prueba: se confirma sola a los 30 segundos de andar.	Esta versão está em teste: ela se confirma sozinha após 30 segundos funcionando.
+
+#: components/aos_apps/aos_app_settings.c
+VERSIÓN ANTERIOR	VERSÃO ANTERIOR
+
+#: components/aos_apps/aos_app_settings.c
+Volver a	Voltar para
+
+#: components/aos_apps/aos_app_settings.c
+Fuente de prueba: %s	Fonte de teste: %s
+
+#: components/aos_apps/aos_app_settings.c
+La versión nueva arranca a prueba: si falla al arrancar, el reloj vuelve solo a la anterior. Tus ajustes y tus apps quedan.	A versão nova inicia em teste: se falhar ao iniciar, o relógio volta sozinho à anterior. Seus ajustes e seus apps ficam.
+
+#: components/aos_apps/aos_app_settings.c
+%s libres	%s livres
+
+#: components/aos_apps/aos_app_settings.c
+%d apps cargadas, con el código en PSRAM	%d apps carregados, com o código na PSRAM
+
+#: components/aos_apps/aos_app_settings.c
+reserva apps: %u K libres (mayor %u K, %d en uso)	reserva de apps: %u K livres (maior %u K, %d em uso)
+
+#: components/aos_apps/aos_app_settings.c
+bloque mayor para código: %s\n%s	maior bloco para código: %s\n%s
+
+#: components/aos_apps/aos_app_settings.c
+ahorro	eco
+
+#: components/aos_apps/aos_app_settings.c
+MEMORIA	MEMÓRIA
+
+#: components/aos_apps/aos_app_settings.c
+Interna	Interna
+
+#: components/aos_apps/aos_app_settings.c
+PSRAM	PSRAM
+
+#: components/aos_apps/aos_app_settings.c
+Código de apps	Código de apps
+
+#: components/aos_apps/aos_app_settings.c
+PROCESADOR	PROCESSADOR
+
+#: components/aos_apps/aos_app_settings.c
+Frecuencia	Frequência
+
+#: components/aos_apps/aos_app_settings.c
+Núcleo %d	Núcleo %d
+
+#: components/aos_apps/aos_app_settings.c
+una muestra por minuto: se va llenando	uma amostra por minuto: vai se enchendo
+
+#: components/aos_apps/aos_app_settings.c
+-60 min	-60 min
+
+#: components/aos_apps/aos_app_settings.c
+-30 min	-30 min
+
+#: components/aos_apps/aos_app_settings.c
+TEMPERATURAS	TEMPERATURAS
+
+#: components/aos_apps/aos_app_settings.c
+Procesador	Processador
+
+#: components/aos_apps/aos_app_settings.c
+PMU	PMU
+
+#: components/aos_apps/aos_app_settings.c
+Placa	Placa
+
+#: components/aos_apps/aos_app_settings.c
+Encendido hace	Ligado há
+
+#: components/aos_apps/aos_app_settings.c
+Arranque	Boot
+
+#: components/aos_apps/aos_app_settings.c
+PMU encendido por	PMU ligado por
+
+#: components/aos_apps/aos_app_settings.c
+Último apagado	Último desligamento
+
+#: components/aos_apps/aos_app_settings.c
+fallo la conexion	falha na conexão
+
+#: components/aos_apps/aos_app_settings.c
+wifi apagado	Wi-Fi desligado
+
+#: components/aos_apps/aos_app_settings.c
+sin red configurada	sem rede configurada
+
+#: components/aos_apps/aos_app_settings.c
+emparejando...	pareando...
+
+#: components/aos_apps/aos_app_settings.c
+sin telefono emparejado	sem telefone pareado
+
+#: components/aos_apps/aos_app_settings.c
+bluetooth apagado	bluetooth desligado
+
+#: components/aos_apps/aos_app_stopwatch.c
+Iniciar	Iniciar
+
+#: components/aos_apps/aos_app_stopwatch.c
+Vuelta	Volta
+
+#: components/aos_apps/aos_app_stopwatch.c
+Maximo de vueltas	Máximo de voltas
+
+#: components/aos_apps/aos_app_timer.c
+Se acabo el tiempo	Acabou o tempo
+
+#: components/aos_apps/aos_app_timer.c
+%u min	%u min
+
+#: components/aos_apps/aos_app_timer.c
+%u h	%u h
+
+#: components/aos_apps/aos_app_worldclock.c
+Honolulu	Honolulu
+
+#: components/aos_apps/aos_app_worldclock.c
+Anchorage	Anchorage
+
+#: components/aos_apps/aos_app_worldclock.c
+Los Angeles	Los Angeles
+
+#: components/aos_apps/aos_app_worldclock.c
+Denver	Denver
+
+#: components/aos_apps/aos_app_worldclock.c
+Ciudad de Mexico	Cidade do México
+
+#: components/aos_apps/aos_app_worldclock.c
+Chicago	Chicago
+
+#: components/aos_apps/aos_app_worldclock.c
+Bogota	Bogotá
+
+#: components/aos_apps/aos_app_worldclock.c
+Lima	Lima
+
+#: components/aos_apps/aos_app_worldclock.c
+Nueva York	Nova York
+
+#: components/aos_apps/aos_app_worldclock.c
+Toronto	Toronto
+
+#: components/aos_apps/aos_app_worldclock.c
+Caracas	Caracas
+
+#: components/aos_apps/aos_app_worldclock.c
+Santiago	Santiago
+
+#: components/aos_apps/aos_app_worldclock.c
+Buenos Aires	Buenos Aires
+
+#: components/aos_apps/aos_app_worldclock.c
+Montevideo	Montevidéu
+
+#: components/aos_apps/aos_app_worldclock.c
+Sao Paulo	São Paulo
+
+#: components/aos_apps/aos_app_worldclock.c
+Londres	Londres
+
+#: components/aos_apps/aos_app_worldclock.c
+Lisboa	Lisboa
+
+#: components/aos_apps/aos_app_worldclock.c
+Madrid	Madri
+
+#: components/aos_apps/aos_app_worldclock.c
+Paris	Paris
+
+#: components/aos_apps/aos_app_worldclock.c
+Berlin	Berlim
+
+#: components/aos_apps/aos_app_worldclock.c
+Roma	Roma
+
+#: components/aos_apps/aos_app_worldclock.c
+Lagos	Lagos
+
+#: components/aos_apps/aos_app_worldclock.c
+Atenas	Atenas
+
+#: components/aos_apps/aos_app_worldclock.c
+Helsinki	Helsinque
+
+#: components/aos_apps/aos_app_worldclock.c
+El Cairo	Cairo
+
+#: components/aos_apps/aos_app_worldclock.c
+Johannesburgo	Joanesburgo
+
+#: components/aos_apps/aos_app_worldclock.c
+Estambul	Istambul
+
+#: components/aos_apps/aos_app_worldclock.c
+Moscu	Moscou
+
+#: components/aos_apps/aos_app_worldclock.c
+Nairobi	Nairóbi
+
+#: components/aos_apps/aos_app_worldclock.c
+Dubai	Dubai
+
+#: components/aos_apps/aos_app_worldclock.c
+Nueva Delhi	Nova Délhi
+
+#: components/aos_apps/aos_app_worldclock.c
+Bangkok	Bangkok
+
+#: components/aos_apps/aos_app_worldclock.c
+Yakarta	Jacarta
+
+#: components/aos_apps/aos_app_worldclock.c
+Pekin	Pequim
+
+#: components/aos_apps/aos_app_worldclock.c
+Hong Kong	Hong Kong
+
+#: components/aos_apps/aos_app_worldclock.c
+Singapur	Singapura
+
+#: components/aos_apps/aos_app_worldclock.c
+Tokio	Tóquio
+
+#: components/aos_apps/aos_app_worldclock.c
+Seul	Seul
+
+#: components/aos_apps/aos_app_worldclock.c
+Sidney	Sydney
+
+#: components/aos_apps/aos_app_worldclock.c
+Auckland	Auckland
+
+#: components/aos_apps/aos_app_worldclock.c
+manana	amanhã
+
+#: components/aos_apps/aos_app_worldclock.c
+ayer	ontem
+
+#: components/aos_apps/aos_app_worldclock.c
+hoy	hoje
+
+#: components/aos_apps/aos_app_worldclock.c
+Ya hay ocho ciudades	Já são oito cidades
+
+#: components/aos_apps/aos_app_worldclock.c
+AQUI	AQUI
+
+#: components/aos_apps/aos_app_worldclock.c
+sin ciudades	sem cidades
+
+#: components/aos_apps/aos_app_worldclock.c
+Ciudades	Cidades
+
+#: main/main.c
+USB conectado	USB conectado
+
+#: main/main.c
+Carga completa	Carga completa
+
+#: main/main.c
+Bateria baja: %d%%	Bateria fraca: %d%%
+
+#: main/main.c
+Bateria agotada, apagando	Bateria esgotada, desligando
+
+#: main/main.c
+Temperatura alta	Temperatura alta
+
+#: main/main.c
+Mantene apretado para apagar	Mantenha pressionado para desligar
+
+#: components/aos_apps/aos_app_activity.c  (nombre de app)
+Actividad	Atividade
+
+#: components/aos_apps/aos_app_alarm.c  (nombre de app)
+Alarmas	Alarmes
+
+#: components/aos_apps/aos_app_calc.c  (nombre de app)
+Calculadora	Calculadora
+
+#: components/aos_apps/aos_app_calendar.c  (nombre de app)
+Calendario	Calendário
+
+#: components/aos_apps/aos_app_convert.c  (nombre de app)
+Conversor	Conversor
+
+#: components/aos_apps/aos_app_level.c  (nombre de app)
+Nivel	Nível
+
+#: components/aos_apps/aos_app_life.c  (nombre de app)
+Vida	Vida
+
+#: components/aos_apps/aos_app_link.c  (nombre de app)
+Enlace	Link
+
+#: components/aos_apps/aos_app_music.c  (nombre de app)
+Musica	Música
+
+#: components/aos_apps/aos_app_pato.c  (nombre de app)
+Pato goma	Pato goma
+
+#: components/aos_apps/aos_app_pcremote.c  (nombre de app)
+Control PC	Controle PC
+
+#: components/aos_apps/aos_app_photos.c  (nombre de app)
+Fotos	Fotos
+
+#: components/aos_apps/aos_app_remote.c  (nombre de app)
+Control BT	Controle BT
+
+#: components/aos_apps/aos_app_stopwatch.c  (nombre de app)
+Cronometro	Cronômetro
+
+#: components/aos_apps/aos_app_timer.c  (nombre de app)
+Temporizador	Timer
+
+#: components/aos_apps/aos_app_worldclock.c  (nombre de app)
+Reloj mundial	Relógio mundial
+
+#: apps/afinador  (nombre de app)
+Afinador	Afinador
+
+#: apps/arkanos  (nombre de app)
+ARKANOS	ARKANOS
+
+#: apps/atasco  (nombre de app)
+Atasco	Trânsito
+
+#: apps/blackjack  (nombre de app)
+Blackjack	Blackjack
+
+#: apps/ble  (nombre de app)
+BLE	BLE
+
+#: apps/burbujas  (nombre de app)
+Burbujas	Bolhas
+
+#: apps/buscaminas  (nombre de app)
+Buscaminas	Campo minado
+
+#: apps/camaras  (nombre de app)
+Cámaras	Câmeras
+
+#: apps/chatarra  (nombre de app)
+Chatarra	Chatarra
+
+#: apps/cjump  (nombre de app)
+Claude Jump	Claude Jump
+
+#: apps/claudito  (nombre de app)
+Claudito	Claudito
+
+#: apps/clima  (nombre de app)
+Clima	Clima
+
+#: apps/cotiz  (nombre de app)
+Cotizaciones	Cotações
+
+#: apps/dados  (nombre de app)
+Dados	Dados
+
+#: apps/doom  (nombre de app)
+Doom	Doom
+
+#: apps/escaner  (nombre de app)
+Escaner	Scanner
+
+#: apps/flappy  (nombre de app)
+Flappy	Flappy
+
+#: apps/g2043  (nombre de app)
+2043	2043
+
+#: apps/gemas  (nombre de app)
+Gemas	Gemas
+
+#: apps/golf  (nombre de app)
+Golf	Golf
+
+#: apps/hello_app  (nombre de app)
+#: apps/faces/face_hello  (nombre de app)
+Hola	Olá
+
+#: apps/laberinto  (nombre de app)
+Laberinto	Labirinto
+
+#: apps/lua  (nombre de app)
+Lua	Lua
+
+#: apps/mapas  (nombre de app)
+Mapas	Mapas
+
+#: apps/mila  (nombre de app)
+Mila	Mila
+
+#: apps/monsterhop  (nombre de app)
+Monster Hop	Monster Hop
+
+#: apps/neon  (nombre de app)
+Neon Snakes	Neon Snakes
+
+#: apps/pixel  (nombre de app)
+Pixel Art	Pixel Art
+
+#: apps/pong  (nombre de app)
+Pong	Pong
+
+#: apps/radar  (nombre de app)
+Radar	Radar
+
+#: apps/radio  (nombre de app)
+Radio	Rádio
+
+#: apps/recorder  (nombre de app)
+Grabadora	Gravador
+
+#: apps/remoto  (nombre de app)
+Remoto	Controle remoto
+
+#: apps/sensores  (nombre de app)
+Sensores	Sensores
+
+#: apps/simon  (nombre de app)
+Simon	Simon
+
+#: apps/topos  (nombre de app)
+Topos	Toupeiras
+
+#: apps/truco  (nombre de app)
+Truco	Truco
+
+#: apps/turbo  (nombre de app)
+Turbo	Turbo
+
+#: apps/video  (nombre de app)
+Video	Vídeo
+
+#: apps/visor3d  (nombre de app)
+Visor 3D	Visor 3D
+
+#: apps/walkie  (nombre de app)
+Walkie	Walkie
+
+#: apps/faces/face_acuario  (nombre de app)
+Acuario	Aquário
+
+#: apps/faces/face_agua  (nombre de app)
+Agua	Água
+
+#: apps/faces/face_arena  (nombre de app)
+Arena	Areia
+
+#: apps/faces/face_casa  (nombre de app)
+Casa	Casa
+
+#: apps/faces/face_kaleido  (nombre de app)
+Caleidoscopio	Caleidoscópio
+
+#: apps/faces/face_mascota  (nombre de app)
+Mascota	Bichinho
+
+#: apps/faces/face_orbitas  (nombre de app)
+Órbitas	Órbitas
+
+#: apps/faces/face_paisaje  (nombre de app)
+Paisaje	Paisagem
+
+#: apps/faces/face_palabras  (nombre de app)
+Palabras	Palavras
+
+#: apps/vitral  (nombre de app)
+Vitral	Vitral
+Ruedas	Rodas
+Parejas	Pares
+
+Fusión	Fusão
+
+#: apps/faces/face_luna  (nombre de app)
+Luna	Lua
+
+#: apps/faces/face_lluvia  (nombre de app)
+Lluvia	Chuva
+
+#: apps/cauce/main/cauce.c
+Cauce	Canaleta
+
+#: apps/faces/face_fuego  (nombre de app)
+Fuego	Fogo
+
+#: apps/faces/face_plasma  (nombre de app)
+Plasma	Plasma
+
+#: apps/solitario/main/solitario.c  (nombre de app)
+Solitario	Paciência
+
+#: apps/tablero/main/tablero.c  (nombre de app)
+Tablero	Jogos de tabuleiro
+
+#: apps/metronomo/main/metronomo.c  (nombre de app)
+Metrónomo	Metrônomo
+
+#: apps/respirar/main/respirar.c  (nombre de app)
+Respirar	Respirar
+#: faces/face_foto  (nombre de esfera)
+Foto	Foto
+#: apps/mate/main/mate.c  (nombre de app)
+Mate en dos	Mate em dois
+#: apps/asteroides/main/asteroides.c  (nombre de app)
+Asteroides	Asteroides
+
+#: apps/flipper/main/flipper.c  (nombre de app)
+Flipper	Fliperama
+
+#: apps/canos/main/canos.c  (nombre de app)
+Caños	Canos
+
+#: apps/palabra/main/palabra.c  (nombre de app)
+Palabra	Palavra
+Crucigrama	Palavras cruzadas
+Lumbre	Lumbre
+
+#: apps/bolos/main/bolos.c  (nombre de app)
+Bolos	Boliche
+
+#: faces/face_eco/main/face_eco.c  (nombre de esfera)
+Eco	Eco
+
+#: apps/sorteos/main/sorteos.c  (nombre de app)
+Sorteos	Sorteios
+Agujas	Ponteiros
+
+#: apps/vuelos/main/vuelos.c  (nombre de app)
+Vuelos	Voos
+
+#: apps/marcador/main/marcador.c  (nombre de app)
+Marcador	Placar
+Crono	Crono
+#: apps/gameboy/main/gameboy.c  (nombre de app)
+Game Boy	Game Boy
+
+#: apps/nes  (nombre de app)
+NES	NES
+
+#: apps/faces/face_ferro  (nombre de app)
+Ferrofluido	Ferrofluido
+
+#: faces/face_horizonte/main/face_horizonte.c
+Horizonte	Horizonte
+
+#: faces/face_sismografo  (nombre de esfera)
+Sismógrafo	Sismógrafo
+
+#: faces/face_ojos  (nombre de esfera)
+Ojos	Olhos
+
+#: faces/face_criatura  (nombre de esfera)
+Criatura	Criatura
+
+#: faces/face_pendulo  (nombre de esfera)
+Péndulo	Pêndulo
+
+#: faces/face_lava  (nombre de esfera)
+Lámpara de lava	Lâmpada de lava
+
+#: faces/face_zen  (nombre de esfera)
+Jardín zen	Jardim zen
+
+#: faces/face_esqueleto  (nombre de esfera)
+Esqueleto	Esqueleto
+
+#: faces/face_radar  (nombre de esfera)
+Radar de redes	Radar de redes
+
+#: faces/face_avisos  (nombre de esfera)
+Órbita de notificaciones	Órbita de notificações
+
+#: faces/face_jardin  (nombre de esfera)
+Jardín de pasos	Jardim de passos
+
+#: faces/face_glow  (nombre de esfera)
+Touch glow	Touch glow
+
+#: faces/face_mundo  (nombre de esfera)
+Mundo	Mundo
+
+#: faces/face_cielo  (nombre de esfera)
+Cielo de hoy	Céu esta noite
+Compartir esta red	Compartilhar esta rede
+Escaneá el QR con la cámara para conectarte	Escaneie o QR com a câmera para se conectar
+No hay una red guardada	Nenhuma rede salva
+
+#: apps/qr/main/qr.c
+QR	QR
+
+#: apps/habitos  (nombre de app)
+Hábitos	Hábitos
+Reloj de ajedrez	Relógio de xadrez
+
+#: apps/espectros  (nombre de app)
+Espectros	Espectros
+
+#: faces/face_lcd  (nombre de esfera)
+LCD retro	LCD retrô
+Navidad	Natal
+
+#: apps/notas  (nombre de app)
+Notas	Notas
+
+#: apps/generala  (nombre de app)
+Generala	Generala
+
+#: faces/face_bloques  (nombre de esfera)
+Bloques	Blocos
+Infográfica	Infográfico
+
+#: apps/criaturas  (nombre de app)
+Criaturas	Criaturas
+Esferas (memoria interna)	Mostradores (memória interna)
+%.1f de %.1f MB  ·  %d esferas instaladas	%.1f de %.1f MB  ·  %d mostradores instalados
+
+#: faces/face_generativo  (nombre de esfera)
+Arte generativo	Arte generativa
+Terminal	Terminal
+Fútbol	Futebol
+
+#: apps/preguntas/main/preguntas.c
+Preguntas	Quiz
+Partidas	Partidas
+
+#: apps/ritmo/main/ritmo.c
+Ritmo	Ritmo
+#: faces/face_tocadiscos  (nombre de esfera)
+Tocadiscos	Toca-discos
+Hablada	Falado
+Accesibilidad	Acessibilidade
+Alto contraste	Alto contraste
+los textos grises del sistema, mucho más claros	os textos cinza do sistema, bem mais claros
+Reducir movimiento	Reduzir movimento
+el menú, las carpetas y el centro de control aparecen sin animación	o menu, as pastas e a central de controle aparecem sem animação
+El contraste se ve al volver a abrir cada pantalla.	O contraste aparece ao abrir cada tela de novo.
+CAMPANADA	BADALADA
+Cada hora	A cada hora
+un ding-dong en punto, salvo en No molestar	um dim-dom na hora cheia, exceto em Não perturbe
+También cada cuarto	Também a cada quarto
+un tono corto a y cuarto, y media y menos cuarto	um toque curto no quarto, na meia e quinze para
+Básquet	Basquete
+Adiviná	Quem sou eu
+VOZ	VOZ
+Decir la hora	Dizer a hora
+dos clics en el botón de encendido la dicen en voz alta	dois cliques no botão de energia dizem a hora em voz alta
+Leer las notificaciones	Ler as notificações
+cada aviso que llega, en voz alta, salvo en No molestar	cada notificação que chega, em voz alta, exceto em Não perturbe
+No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen.	Não há voz para este idioma no cartão: a hora é dada por tons e as notificações não são lidas.
+Formato de 12 horas	Formato de 12 horas
+9:05 p. m. en vez de 21:05	9:05 PM em vez de 21:05
+a. m.	AM
+p. m.	PM

@@ -1,0 +1,63 @@
+# amoledos-lang 1   es -> en
+# app.recorder.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/recorder/main/rec_files.c
+sin fecha	no date
+
+#: apps/recorder/main/recorder.c
+grabacion	recording
+
+#: apps/recorder/main/recorder.c
+grabaciones	recordings
+
+#: apps/recorder/main/recorder.c
+Borrar	Delete
+
+#: apps/recorder/main/recorder.c
+en pausa	paused
+
+#: apps/recorder/main/recorder.c
+grabando	recording
+
+#: apps/recorder/main/recorder.c
+PAUSA	PAUSED
+
+#: apps/recorder/main/recorder.c
+tocar para grabar	tap to record
+
+#: apps/recorder/main/recorder.c
+No hay tarjeta	No card
+
+#: apps/recorder/main/recorder.c
+No se pudo grabar	Could not record
+
+#: apps/recorder/main/recorder.c
+No se pudo reproducir	Could not play
+
+#: apps/recorder/main/recorder.c
+Seguro?	Sure?
+
+#: apps/recorder/main/recorder.c
+No se pudo borrar	Could not delete
+
+#: apps/recorder/main/recorder.c
+Borrada	Deleted
+
+#: apps/recorder/main/recorder.c
+Se corto la grabacion	The recording was cut short
+
+#: apps/recorder/main/recorder.c
+GRABACIONES	RECORDINGS
+
+#: apps/recorder/main/recorder.c
+todas	all
+
+#: apps/recorder/main/recorder.c
+todavia no grabaste nada	nothing recorded yet
+
+#: apps/recorder/main/recorder.c
+Grabaciones	Recordings

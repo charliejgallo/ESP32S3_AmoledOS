@@ -170,8 +170,8 @@ python3 tools/gen_lang.py template en      # and de
 writes `sim/sim_fs/lang/<code>/face.mine.lang` (your strings) and adds your
 face's name to `_sistema.lang` (the picker and Settings draw it with the face
 not loaded). Translate them there: one line per string, the Spanish, a TAB,
-the translation. `gen_lang.py check en` says what is missing. On the watch the
-packs go in the card's `/lang/<code>/`.
+the translation, and commit them with the face. `gen_lang.py check en` says
+what is missing. On the watch the packs go in the card's `/lang/<code>/`.
 
 Only Latin-1 is in the fonts (accents yes, emoji no): text from the internet
 needs cleaning (Home's `clean_copy()`).

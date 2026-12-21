@@ -1,0 +1,39 @@
+# amoledos-lang 1   es -> de
+# face.paisaje.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_paisaje/main/face_paisaje.c
+Despejado	Klar
+
+#: faces/face_paisaje/main/face_paisaje.c
+Algo nublado	Leicht bewölkt
+
+#: faces/face_paisaje/main/face_paisaje.c
+Nublado	Bewölkt
+
+#: faces/face_paisaje/main/face_paisaje.c
+Niebla	Nebel
+
+#: faces/face_paisaje/main/face_paisaje.c
+Llovizna	Niesel
+
+#: faces/face_paisaje/main/face_paisaje.c
+Lluvia	Regen
+
+#: faces/face_paisaje/main/face_paisaje.c
+Nieve	Schnee
+
+#: faces/face_paisaje/main/face_paisaje.c
+Tormenta	Gewitter
+
+#: faces/face_paisaje/main/face_paisaje.c
+Elegí tu ciudad en Clima	Wähle deine Stadt in Wetter
+
+#: faces/face_paisaje/main/face_paisaje.c
+Mañana	Morgen
+
+#: faces/face_paisaje/main/face_paisaje.c
+Paisaje	Landschaft

@@ -1,0 +1,90 @@
+# amoledos-lang 1   es -> fr
+# face.luna.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: faces/face_luna/main/face_luna.c
+Enero	Janvier
+
+#: faces/face_luna/main/face_luna.c
+Febrero	Février
+
+#: faces/face_luna/main/face_luna.c
+Marzo	Mars
+
+#: faces/face_luna/main/face_luna.c
+Abril	Avril
+
+#: faces/face_luna/main/face_luna.c
+Mayo	Mai
+
+#: faces/face_luna/main/face_luna.c
+Junio	Juin
+
+#: faces/face_luna/main/face_luna.c
+Julio	Juillet
+
+#: faces/face_luna/main/face_luna.c
+Agosto	Août
+
+#: faces/face_luna/main/face_luna.c
+Septiembre	Septembre
+
+#: faces/face_luna/main/face_luna.c
+Octubre	Octobre
+
+#: faces/face_luna/main/face_luna.c
+Noviembre	Novembre
+
+#: faces/face_luna/main/face_luna.c
+Diciembre	Décembre
+
+#: faces/face_luna/main/face_luna.c
+Luna nueva	Nouvelle lune
+
+#: faces/face_luna/main/face_luna.c
+Cuarto creciente	Premier quartier
+
+#: faces/face_luna/main/face_luna.c
+Luna llena	Pleine lune
+
+#: faces/face_luna/main/face_luna.c
+Cuarto menguante	Dernier quartier
+
+#: faces/face_luna/main/face_luna.c
+Luna creciente	Premier croissant
+
+#: faces/face_luna/main/face_luna.c
+Gibosa creciente	Gibbeuse croissante
+
+#: faces/face_luna/main/face_luna.c
+Gibosa menguante	Gibbeuse décroissante
+
+#: faces/face_luna/main/face_luna.c
+Luna menguante	Dernier croissant
+
+#: faces/face_luna/main/face_luna.c
+Nueva	Nouv.
+
+#: faces/face_luna/main/face_luna.c
+Llena	Pleine lune
+
+#: faces/face_luna/main/face_luna.c
+llena hoy	pleine aujourd'hui
+
+#: faces/face_luna/main/face_luna.c
+nueva hoy	nouvelle aujourd'hui
+
+#: faces/face_luna/main/face_luna.c
+llena mañana	pleine demain
+
+#: faces/face_luna/main/face_luna.c
+nueva mañana	nouvelle demain
+
+#: faces/face_luna/main/face_luna.c
+llena en %d días	pleine dans %d jours
+
+#: faces/face_luna/main/face_luna.c
+nueva en %d días	nouvelle dans %d jours
