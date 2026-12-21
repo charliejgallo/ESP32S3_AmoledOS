@@ -473,3 +473,7 @@ CONFIG_APP_RETRIEVE_LEN_ELF_SHA=16
 # flash write and starved CPU 1 into the task watchdog (2026-12-09, two
 # uploads in a row on v0.20.0; aos_hal_esp32.c, housekeeping_task).
 CONFIG_I2C_ISR_IRAM_SAFE=y
+
+# The H.264 decoder in flash: its fast part goes to internal RAM only while a
+# decoder is open (components/aos_hal/aos_h264_hot.c).
+CONFIG_ESP_H264_DECODER_IRAM=n

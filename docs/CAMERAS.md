@@ -50,7 +50,7 @@ behind can catch up is the next keyframe.**
 
 ### Decoder speed
 
-Every clip was run for 200 frames at 240 MHz, with WiFi up and the watch idle, and the decoder in IRAM (the default). The fps column is the
+Every clip was run for 200 frames at 240 MHz, with WiFi up and the watch idle, and the decoder's fast part in internal RAM (as it runs in the app). The fps column is the
 decoder alone, 1000 / average ms.
 
 | Stream | P avg (ms) | I avg (ms), 1 task → 2 | Decoder fps | Internal RAM peak | PSRAM |
@@ -69,10 +69,24 @@ What each number means:
   conversion and the blit.
 - **Core 1 is ~7 % faster than core 0** (P 50 ms vs 54 ms on the doorbell),
   because WiFi and the portal live on core 0.
-- **The decoder in IRAM costs 20 KB of internal RAM and is worth 18-22 %.**
-  Without it (`CONFIG_ESP_H264_DECODER_IRAM=n`), the doorbell drops to 14.2 fps
-  and 640×480 to 19.6 fps, and internal RAM goes back from 160 K to 181 K free.
-  It stays in IRAM.
+- **The decoder in internal RAM costs 21 KB and is worth 18-22 %.** From
+  flash, the doorbell drops to 14.2 fps and 640×480 to 19.6 fps. Until v0.25.0
+  it was there always (`CONFIG_ESP_H264_DECODER_IRAM`, which has to be off
+  now); since then it is there only while a decoder is open. tinyh264 comes
+  compiled, so `tools/gen_h264_hot.py` links its six inner files again, at
+  build time, as a block that can be moved, and `aos_h264_hot.c` puts it in
+  the heap when a decoder opens and frees it when the last one closes. With no
+  room for it the decoder runs from flash instead of failing. `hot=0` in the
+  bench forces that, and `"internal"` in its answer says where it ran.
+  Measured on 2026-12-21 with a noisy 704×576 x264 clip, P frames: 95 ms with
+  the fast part always there, 98 loaded on demand, 154 from flash (more than
+  the 18-22 % above: calls between the six files go through the jumps too).
+  The picture is the same in the three (`fingerprint`), and the free internal
+  RAM at rest went from 118 to 139 KB.
+- **The doorbell at 25 fps shows 1-3 fps**: its stream 102 was back at 25 fps
+  with GOP 50 on 2026-12-21, and the viewer spends its time dropping to the
+  next keyframe, with the previous firmware as with this one. It wants 12 fps and
+  GOP 12, as below.
 - **Internal RAM scales with the width, not with the area.** Most of it goes
   back when the decoder closes: no leak was measured in any run. **At 720p the
   peak is 105 KB** of the ~160 KB the watch has free, so 720p is out even

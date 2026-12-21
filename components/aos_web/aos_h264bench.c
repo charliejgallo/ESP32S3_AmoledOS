@@ -2,7 +2,7 @@
  * AmoledOS - /api/h264bench: how fast esp_h264 decodes on this board.
  *
  *   GET /api/h264bench?file=<name in videos>&dual=0|1&core=0|1&prio=5
- *                     &n=<max frames>&conv=0|1&rate=<fps>
+ *                     &n=<max frames>&conv=0|1&rate=<fps>&hot=0|1
  *
  * Branch rtsp. The camera viewer lives or dies by one number -milliseconds
  * per frame of the software decoder at the camera's resolution- and this is
@@ -19,6 +19,9 @@
  * dual=1 asks tinyh264 for its second task on the other core. Espressif
  * gates that behind a Kconfig (ESP_H264_DUAL_TASK); calling h264bsdAlloc()
  * ourselves makes it a runtime choice, so both come out of one firmware.
+ *
+ * hot=0 leaves the decoder's fast part in flash instead of putting it in
+ * internal RAM (aos_h264_hot.c); "internal" in the answer says where it ran.
  *
  * conv=1 also times what the viewer does to every frame after decoding it:
  * YUV 4:2:0 to RGB565 big-endian, scaled to the panel's width.
@@ -44,6 +47,7 @@
 #include "freertos/semphr.h"
 
 #include "aos_hal.h"
+#include "aos_h264_hot.h"
 
 /* tinyh264's own interface. esp_h264 keeps the header private and only lets
  * its wrapper pick the dual task at build time; these match
@@ -132,6 +136,7 @@ typedef struct {
     int       max_frames;
     int       conv;
     int       rate;
+    bool      hot;              /* asked for; then, whether it got it */
     SemaphoreHandle_t done;
     /* out */
     int       frames, iframes, pframes, errors, nals;
@@ -174,11 +179,15 @@ static void bench_task(void *arg)
         .dualTaskCore     = b->core ? 0 : 1,
         .dualTaskPriority = (uint32_t)b->prio,
     };
+    /* hot=0 leaves it in flash, to know what the internal RAM is worth */
+    bool take = b->hot;
+    b->hot = take && aos_h264_hot_take();
     h264bsd_hd_t hd = h264bsdAlloc(&cfg);
     b->int_alloc   = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     b->psram_alloc = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
     if (!hd) {
         b->alloc_failed = true;
+        if (take) aos_h264_hot_drop();
         xSemaphoreGive(b->done);
         vTaskDelete(NULL);
         return;
@@ -304,6 +313,7 @@ static void bench_task(void *arg)
 
     h264bsdShutdown(hd);
     h264bsdFree(hd);
+    if (take) aos_h264_hot_drop();
     if (rgb) heap_caps_free(rgb);
     if (xmap) heap_caps_free(xmap);
     b->int_leak = (int)b->int_before - (int)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
@@ -379,6 +389,7 @@ esp_err_t aos_h264bench_handler(httpd_req_t *req)
     fclose(f);
     b->data       = data;
     b->dual       = query_int(req, "dual", 0);
+    b->hot        = query_int(req, "hot", 1) != 0;
     b->core       = query_int(req, "core", 0) ? 1 : 0;
     b->prio       = query_int(req, "prio", 5);
     b->max_frames = query_int(req, "n", BENCH_MAX_FRAMES);
@@ -421,7 +432,7 @@ esp_err_t aos_h264bench_handler(httpd_req_t *req)
     int len = 0;
     if (out) {
         len = snprintf(out, 8192,
-            "{\"file\":\"%s\",\"bytes\":%u,\"tinyh264\":\"%s\",\"dual\":%d,\"core\":%d,\"prio\":%d,"
+            "{\"file\":\"%s\",\"bytes\":%u,\"tinyh264\":\"%s\",\"internal\":%s,\"dual\":%d,\"core\":%d,\"prio\":%d,"
             "\"rate\":%d,\"alloc_failed\":%s,"
             "\"width\":%" PRIu32 ",\"height\":%" PRIu32 ",\"nals\":%d,\"frames\":%d,\"errors\":%d,"
             "\"i_frames\":%d,\"i_avg_ms\":%.1f,\"i_max_ms\":%.1f,"
@@ -431,7 +442,7 @@ esp_err_t aos_h264bench_handler(httpd_req_t *req)
             "\"conv_w\":%d,\"conv_h\":%d,\"conv_avg_ms\":%.1f,"
             "\"internal_alloc_kb\":%.1f,\"internal_peak_kb\":%.1f,\"internal_leak_b\":%d,"
             "\"psram_alloc_kb\":%.1f,\"psram_run_kb\":%.1f,\"fingerprint\":%" PRIu32 ",\"times\":\"",
-            name, (unsigned)b->size, esp_tinyh264_get_version(), b->dual, b->core, b->prio,
+            name, (unsigned)b->size, esp_tinyh264_get_version(), b->hot ? "true" : "false", b->dual, b->core, b->prio,
             b->rate, b->alloc_failed ? "true" : "false",
             b->width, b->height, b->nals, b->frames, b->errors,
             b->iframes, b->iframes ? b->i_sum / 1000.0 / b->iframes : 0, b->i_max / 1000.0,

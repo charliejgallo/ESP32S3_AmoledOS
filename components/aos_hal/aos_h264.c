@@ -26,6 +26,7 @@
  * The simulator's twin is in sim/sim_codec.c, over libavcodec.
  */
 #include "aos_hal.h"
+#include "aos_h264_hot.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -70,8 +71,10 @@ aos_h264_t *aos_hal_h264_open(void)
         return NULL;
     }
     h264bsd_cfg_t cfg = { .dualTaskEnable = 0, .dualTaskCore = 1, .dualTaskPriority = 5 };
+    aos_h264_hot_take();
     dec->hd = h264bsdAlloc(&cfg);
     if (!dec->hd) {
+        aos_h264_hot_drop();
         heap_caps_free(dec);
         return NULL;
     }
@@ -128,6 +131,7 @@ void aos_hal_h264_close(aos_h264_t *dec)
     if (dec->hd) {
         h264bsdShutdown(dec->hd);
         h264bsdFree(dec->hd);
+        aos_h264_hot_drop();
     }
     heap_caps_free(dec);
 }

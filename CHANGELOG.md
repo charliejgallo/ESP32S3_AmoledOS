@@ -33,6 +33,12 @@ Newest first. Versions are git tags; what is above the latest tag is on
   which is also what travels to the browser (`tools/gz.py`), and the
   languages inside the firmware are compressed (`tools/pack_lang.py`): 344 KB
   of flash back.
+- **20 KB more of internal RAM.** The fast part of the H.264 decoder was in
+  internal RAM from boot to power off, for one app. Now it is loaded when
+  Cameras opens a video and freed when it closes it
+  (`components/aos_hal/aos_h264_hot.c`, `tools/gen_h264_hot.py`); with no
+  room for it, the video is decoded from flash, slower, instead of failing.
+  Free at rest: 139 KB, from 118.
 - **Languages and voices in the Store**: a new *System* category with
   French, Italian and Portuguese, each whole in one download (the system,
   every app and watchface, the portal), and the five voices, from

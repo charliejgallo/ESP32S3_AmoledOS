@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "aos_hal_esp32.c" "aos_audio.c" "aos_lvmem.c" "aos_http.c" "aos_scan.c" "aos_notif.c" "aos_steps.c" "aos_device_name.c" "aos_link.c" "aos_link_esp32.c" "aos_stats.c" "aos_soc.c" "aos_tcp.c" "aos_h264.c" "aos_radio.c" "aos_aac_esp.c" "aos_fetch.c" "aos_update.c" "aos_prefs_kv.c" "aos_kvfile.c" "aos_app_prefs.c" "aos_tts.c"
+    SRCS "aos_hal_esp32.c" "aos_audio.c" "aos_lvmem.c" "aos_http.c" "aos_scan.c" "aos_notif.c" "aos_steps.c" "aos_device_name.c" "aos_link.c" "aos_link_esp32.c" "aos_stats.c" "aos_soc.c" "aos_tcp.c" "aos_h264.c" "aos_h264_hot.c" "aos_radio.c" "aos_aac_esp.c" "aos_fetch.c" "aos_update.c" "aos_prefs_kv.c" "aos_kvfile.c" "aos_app_prefs.c" "aos_tts.c"
     INCLUDE_DIRS "include"
     REQUIRES aos_ble aos_board lvgl esp_wifi esp_netif nvs_flash esp_timer espressif__mdns lwip esp_mm
              waveshare__esp32_s3_touch_amoled_1_8 espressif__esp_lcd_touch
@@ -13,6 +13,36 @@ idf_component_register(
 # gestionado. Se intercepta la creacion del panel para subirlo (ver
 # __wrap_esp_lcd_new_panel_io_spi en aos_hal_esp32.c).
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_lcd_new_panel_io_spi" "-Wl,--wrap=i2s_new_channel")
+
+# The H.264 decoder's fast part, loaded in internal RAM only while a decoder
+# is open (aos_h264_hot.c). The entries are what the rest of tinyh264 calls of
+# it; the script checks them against the library and says which they are.
+set(H264_ENTRIES
+    h264bsdDecodeExpGolombMapped h264bsdDecodeExpGolombSigned h264bsdDecodeExpGolombTruncated
+    h264bsdDecodeExpGolombUnsigned h264bsdDecodeResidualBlockCavlc h264bsdFlushBits h264bsdGetBits
+    h264bsdIntraPrediction h264bsdIsByteAligned h264bsdPredictSamples h264bsdProcessBlock
+    h264bsdProcessChromaDc h264bsdProcessLumaDc h264bsdShowBits32)
+if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    if(CONFIG_ESP_H264_DECODER_IRAM)
+        message(FATAL_ERROR "CONFIG_ESP_H264_DECODER_IRAM=y puts the decoder in internal RAM "
+                            "for good; sdkconfig.defaults turns it off (aos_h264_hot.c)")
+    endif()
+    idf_component_get_property(H264_DIR espressif__esp_h264 COMPONENT_DIR)
+    set(H264_LIB ${H264_DIR}/sw/libs/${IDF_TARGET}/libtinyh264.a)
+    set(H264_GEN ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/gen_h264_hot.py)
+    set(H264_OUT ${CMAKE_CURRENT_BINARY_DIR}/aos_h264_hot_image.c ${CMAKE_CURRENT_BINARY_DIR}/aos_h264_hot_jump.S)
+    string(REPLACE ";" "," H264_ENTRY_LIST "${H264_ENTRIES}")
+    add_custom_command(OUTPUT ${H264_OUT}
+        COMMAND ${PYTHON} ${H264_GEN} --lib ${H264_LIB} --prefix ${_CMAKE_TOOLCHAIN_PREFIX}
+                --out ${CMAKE_CURRENT_BINARY_DIR} --entries ${H264_ENTRY_LIST}
+        DEPENDS ${H264_LIB} ${H264_GEN} VERBATIM)
+    target_sources(${COMPONENT_LIB} PRIVATE ${H264_OUT})
+    target_include_directories(${COMPONENT_LIB} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    foreach(_fn ${H264_ENTRIES})
+        # -u: the jumps have to be in before tinyh264, the last library, asks
+        target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=${_fn}" "-u __wrap_${_fn}")
+    endforeach()
+endif()
 
 # RAM audit switches (docs/RAM-AUDIT.md). All ON by default since the
 # candidate build of 2026-09-12; pass -D<name>=0 to idf.py to turn one off.

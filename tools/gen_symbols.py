@@ -156,7 +156,10 @@ EXCLUDE_PREFIXES = ("_", ".", "$", "__",
                     # wall; it keeps a careless one from doing it by a call.
                     # (Regenerating the table for v0.15.0 is what brought
                     # them in: v0.13.0 and v0.14.0 shipped a table from before.)
-                    "aos_access_")
+                    "aos_access_",
+                    # The decoder's block (aos_h264_hot.c): an app opens a decoder
+                    # with aos_hal_h264_open(), which takes it.
+                    "aos_h264_hot_")
 EXCLUDE_EXACT = {"elf_find_sym", "elf_find_sym_default", "elf_set_symbol_resolver"}
 
 
