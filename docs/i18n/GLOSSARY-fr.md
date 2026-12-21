@@ -205,6 +205,7 @@ pages use the same names.
 | Sorteos | Draws | Tirages |
 | Tablero | Board games | Jeux de société |
 | Temporizador | Timer | Minuteur |
+| Tocadiscos | Turntable | Platine vinyle |
 | Topos | Whack-a-Mole | Taupes |
 | Touch glow | Touch glow | Touch glow |
 | Truco | Truco | Truco |

@@ -203,6 +203,7 @@ pages use the same names.
 | Sorteos | Draws | Sorteios |
 | Tablero | Board games | Jogos de tabuleiro |
 | Temporizador | Timer | Timer |
+| Tocadiscos | Turntable | Toca-discos |
 | Topos | Whack-a-Mole | Toupeiras |
 | Touch glow | Touch glow | Touch glow |
 | Truco | Truco | Truco |
