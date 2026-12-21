@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - QR</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The contact and the links of the QR app (apps/qr/README.md). They are
+     the app's own preferences, <card>/data/qr.prefs: read here as a file
+     (/api/download), written through POST /api/respaldo with "@qr" lines,
+     which go through the HAL's copy in memory, so the app sees them at once.
+     Writing the file with /api/upload would not: the HAL keeps it cached.
+     No firmware of its own. The Wi-Fi's QR is not here: the watch draws it
+     itself, and its password never reaches this page. -->
+<style>
+  .qr-campo { display: grid; grid-template-columns: 8em 1fr; gap: 8px 12px; align-items: center; }
+  .qr-campo input { width: 100%; box-sizing: border-box; }
+  .qr-enlace { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start;
+               padding: 12px 0; border-top: 1px solid var(--line, #2c2c2e); }
+  .qr-enlace:first-child { border-top: 0; }
+  .qr-enlace .qr-dos { display: grid; gap: 8px; }
+  .qr-enlace input { width: 100%; box-sizing: border-box; }
+  .qr-enlace .qr-btns { display: flex; gap: 6px; }
+  .qr-enlace .qr-btns button { padding: 6px 10px; min-width: 2.4em; }
+  .qr-aviso { font-size: 13.5px; color: var(--dim); margin: 6px 0 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) { .qr-campo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">QR</h1></div>
+  <p class="sub" data-t="bajada">Lo que la app QR le muestra a otro celular: tu contacto y hasta cinco enlaces. En el reloj se pasa de uno a otro deslizando hacia arriba.</p>
+
+  <nav class="paginas"></nav>
+
+  <div class="tarjeta">
+    <h3 data-t="t_wifi">Mi WiFi</h3>
+    <p class="sub" data-t="wifi_nota">La primera tarjeta de la app es siempre el QR de la red del reloj. Ese lo arma el reloj solo con la red que tiene guardada: la clave no pasa por esta página.</p>
+  </div>
+
+  <div class="tarjeta">
+    <h3 data-t="t_contacto">Mi contacto</h3>
+    <div class="qr-campo">
+      <label for="nombre" data-t="nombre">Nombre</label>
+      <input type="text" id="nombre" maxlength="60" autocomplete="name">
+      <label for="tel" data-t="tel">Teléfono</label>
+      <input type="text" id="tel" maxlength="30" autocomplete="tel" inputmode="tel">
+      <label for="mail" data-t="mail">Email</label>
+      <input type="text" id="mail" maxlength="80" autocomplete="email" inputmode="email">
+    </div>
+    <p class="qr-aviso" data-t="contacto_nota">Se muestra como una tarjeta de contacto (vCard) que el celular ofrece guardar. Sin ninguno de los tres, la app no muestra esta tarjeta.</p>
+  </div>
+
+  <div class="tarjeta">
+    <h3 data-t="t_enlaces">Enlaces</h3>
+    <div id="enlaces"></div>
+    <p class="vacio" id="vacio" data-t="vacio" hidden>Todavía no hay enlaces.</p>
+    <div class="fila"><button class="sec" id="agregar" data-t="agregar">Agregar un enlace</button></div>
+    <p class="qr-aviso" data-t="enlaces_nota">Cuanto más corto el enlace, más grandes los cuadraditos del QR y más fácil de leer.</p>
+  </div>
+
+  <div class="fila">
+    <button id="guardar" data-t="guardar">Guardar en el reloj</button>
+  </div>
+
+  <div class="aviso">
+    <p data-t="nota">Se guardan en la tarjeta, entre las preferencias de la app (data/qr.prefs). Si la app está abierta, cambia sola a los pocos segundos.</p>
+  </div>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "QR",
+    bajada: "What the QR app shows another phone: your contact and up to five links. On the watch you go from one to the next by swiping up.",
+    t_wifi: "My Wi-Fi",
+    wifi_nota: "The app's first card is always the QR of the watch's network. The watch builds that one itself from the network it has saved: the password never goes through this page.",
+    t_contacto: "My contact", nombre: "Name", tel: "Phone", mail: "Email",
+    contacto_nota: "It is shown as a contact card (vCard) the phone offers to save. With none of the three, the app does not show this card.",
+    t_enlaces: "Links", vacio: "No links yet.", agregar: "Add a link",
+    enlaces_nota: "The shorter the link, the bigger the QR's squares and the easier it is to read.",
+    guardar: "Save to the watch",
+    nota: "They are kept on the card, among the app's preferences (data/qr.prefs). If the app is open, it changes by itself within a few seconds.",
+    titulo_ph: "Title (what the watch shows)", url_ph: "https://…",
+    subir: "Move up", bajar: "Move down", borrar: "Delete",
+    guardado: "Saved", sin_tarjeta: "The watch has no card: nothing was saved.",
+    url_mala: "That does not look like a link: {u}",
+    raros: "Some characters will not show on the watch: {c}",
+    tope: "Up to {n} links."
+  },
+  de: {
+    titulo: "QR",
+    bajada: "Was die App QR einem anderen Handy zeigt: deinen Kontakt und bis zu fünf Links. Auf der Uhr wechselst du mit einem Wisch nach oben.",
+    t_wifi: "Mein WLAN",
+    wifi_nota: "Die erste Karte der App ist immer der QR-Code des Netzes der Uhr. Den baut die Uhr selbst aus dem gespeicherten Netz: das Passwort geht nie über diese Seite.",
+    t_contacto: "Mein Kontakt", nombre: "Name", tel: "Telefon", mail: "E-Mail",
+    contacto_nota: "Er erscheint als Kontaktkarte (vCard), die das Handy zum Speichern anbietet. Ohne alle drei zeigt die App diese Karte nicht.",
+    t_enlaces: "Links", vacio: "Noch keine Links.", agregar: "Link hinzufügen",
+    enlaces_nota: "Je kürzer der Link, desto größer die Kästchen des QR-Codes und desto leichter zu lesen.",
+    guardar: "Auf der Uhr speichern",
+    nota: "Sie liegen auf der Karte bei den Einstellungen der App (data/qr.prefs). Ist die App offen, ändert sie sich nach ein paar Sekunden von selbst.",
+    titulo_ph: "Titel (was die Uhr zeigt)", url_ph: "https://…",
+    subir: "Nach oben", bajar: "Nach unten", borrar: "Löschen",
+    guardado: "Gespeichert", sin_tarjeta: "Die Uhr hat keine Karte: nichts wurde gespeichert.",
+    url_mala: "Das sieht nicht wie ein Link aus: {u}",
+    raros: "Einige Zeichen werden auf der Uhr nicht angezeigt: {c}",
+    tope: "Bis zu {n} Links."
+  }
+};
+const $ = aos.$;
+/* a text only the script builds: in Spanish, the one written here */
+const tx = (clave, es) => aos.idioma() === "es" ? es : aos.t(clave);
+const fmt = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => v[k]);
+
+const APP = "qr";
+const MAX_ENLACES = 5;                      /* MAX_LINKS in qr.c */
+const LARGO = { nombre: 60, tel: 30, mail: 80, titulo: 40, url: 400 };
+
+let enlaces = [];       /* [{ titulo, url }] */
+
+/* <card>/data/qr.prefs, aos_kvfile's format: "s<TAB>key<TAB>value" or
+ * "i<TAB>key<TAB>value", with \\ \t \n escaped in strings. */
+function leerPrefs(t) {
+  const out = {};
+  t.split("\n").forEach(r => {
+    const p = r.split("\t");
+    if (p.length < 3 || (p[0] !== "s" && p[0] !== "i")) return;
+    const v = p.slice(2).join("\t");
+    out[p[1]] = p[0] === "i" ? parseInt(v, 10) || 0
+      : v.replace(/\\(.)/g, (m, c) => c === "t" ? "\t" : c === "n" ? "\n" : c);
+  });
+  return out;
+}
+
+/* one line of the store: no tabs or line breaks, and no longer than the
+ * watch keeps */
+const limpio = (s, n) => String(s || "").replace(/[\t\r\n]+/g, " ").trim().slice(0, n);
+
+function arreglarUrl(u) {
+  u = limpio(u, LARGO.url);
+  if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u;
+  return u;
+}
+
+/* The watch's fonts carry Latin-1: what is beyond it is a blank. */
+function raros(s) {
+  const fuera = new Set();
+  for (const c of s.normalize("NFC")) if (c.codePointAt(0) > 0xFF) fuera.add(c);
+  return [...fuera].join(" ");
+}
+
+function pintar() {
+  const cont = $("enlaces");
+  cont.textContent = "";
+  $("vacio").hidden = enlaces.length > 0;
+  enlaces.forEach((e, i) => {
+    const fila = document.createElement("div");
+    fila.className = "qr-enlace";
+    const dos = document.createElement("div");
+    dos.className = "qr-dos";
+    const ti = document.createElement("input");
+    ti.type = "text"; ti.maxLength = LARGO.titulo; ti.value = e.titulo;
+    ti.placeholder = tx("titulo_ph", "Título (lo que muestra el reloj)");
+    ti.oninput = () => { e.titulo = ti.value; };
+    const ur = document.createElement("input");
+    ur.type = "url"; ur.maxLength = LARGO.url; ur.value = e.url;
+    ur.placeholder = tx("url_ph", "https://…");
+    ur.oninput = () => { e.url = ur.value; };
+    dos.append(ti, ur);
+    const btns = document.createElement("div");
+    btns.className = "qr-btns";
+    const b = (txt, titulo, fn, off) => {
+      const x = document.createElement("button");
+      x.className = "sec"; x.textContent = txt; x.title = titulo; x.disabled = !!off;
+      x.onclick = fn;
+      btns.append(x);
+    };
+    b("↑", tx("subir", "Subir"), () => { [enlaces[i - 1], enlaces[i]] = [enlaces[i], enlaces[i - 1]]; pintar(); }, i === 0);
+    b("↓", tx("bajar", "Bajar"), () => { [enlaces[i + 1], enlaces[i]] = [enlaces[i], enlaces[i + 1]]; pintar(); }, i === enlaces.length - 1);
+    b("✕", tx("borrar", "Borrar"), () => { enlaces.splice(i, 1); pintar(); });
+    fila.append(dos, btns);
+    cont.append(fila);
+  });
+  $("agregar").disabled = enlaces.length >= MAX_ENLACES;
+  $("agregar").title = fmt(tx("tope", "Hasta {n} enlaces."), { n: MAX_ENLACES });
+}
+
+function leer() {
+  fetch("/api/download?dir=sd/data&name=" + APP + ".prefs", { cache: "no-store" })
+    .then(r => r.ok ? r.text() : "")
+    .then(t => {
+      const p = leerPrefs(t);
+      $("nombre").value = p.qr_name || "";
+      $("tel").value = p.qr_tel || "";
+      $("mail").value = p.qr_mail || "";
+      enlaces = [];
+      const n = Math.min(MAX_ENLACES, p.qr_n || 0);
+      for (let i = 0; i < n; i++) {
+        if (p["qr_u" + i]) enlaces.push({ titulo: p["qr_t" + i] || "", url: p["qr_u" + i] });
+      }
+      pintar();
+    })
+    .catch(() => pintar());
+}
+
+$("agregar").onclick = () => {
+  if (enlaces.length >= MAX_ENLACES) return;
+  enlaces.push({ titulo: "", url: "" });
+  pintar();
+  const ins = $("enlaces").querySelectorAll("input");
+  if (ins.length) ins[ins.length - 2].focus();
+};
+
+$("guardar").onclick = () => {
+  const lista = enlaces.map(e => ({ titulo: limpio(e.titulo, LARGO.titulo), url: arreglarUrl(e.url) }))
+                       .filter(e => e.url);
+  const mala = lista.find(e => !/^[a-z][a-z0-9+.-]*:\S+$/i.test(e.url));
+  if (mala) { aos.brindis(fmt(tx("url_mala", "Eso no parece un enlace: {u}"), { u: mala.url })); return; }
+
+  /* "@qr<TAB>s<TAB>key<TAB>value" sets, "x" erases (aos_web.c, respaldo) */
+  const L = [];
+  const str = (k, v) => L.push(v ? "@" + APP + "\ts\t" + k + "\t" + v : "@" + APP + "\tx\t" + k + "\t");
+  const nombre = limpio($("nombre").value, LARGO.nombre);
+  str("qr_name", nombre);
+  str("qr_tel", limpio($("tel").value, LARGO.tel));
+  str("qr_mail", limpio($("mail").value, LARGO.mail));
+  for (let i = 0; i < MAX_ENLACES; i++) {
+    str("qr_t" + i, lista[i] ? lista[i].titulo : "");
+    str("qr_u" + i, lista[i] ? lista[i].url : "");
+  }
+  L.push("@" + APP + "\ti\tqr_n\t" + lista.length);
+  /* the app rebuilds when this moves: the time always does */
+  L.push("@" + APP + "\ti\tqr_gen\t" + (Math.floor(Date.now() / 1000) & 0x7fffffff));
+
+  fetch("/api/respaldo", { method: "POST", body: L.join("\n") + "\n" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => {
+      if (!d.aplicados) throw new Error(tx("sin_tarjeta", "El reloj no tiene tarjeta: no se guardó nada."));
+      enlaces = lista;
+      pintar();
+      const r = raros(nombre + lista.map(e => e.titulo).join(""));
+      aos.brindis(tx("guardado", "Guardado") +
+                  (r ? " · " + fmt(tx("raros", "Hay caracteres que el reloj no muestra: {c}"), { c: r }) : ""));
+    })
+    .catch(e => aos.brindis(String(e.message || e)));
+};
+
+aos.init(TR).then(leer);
+</script>
+</body>
+</html>

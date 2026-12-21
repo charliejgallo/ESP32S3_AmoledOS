@@ -118,6 +118,63 @@ def prefs_escribir(base, cambios):
             f.write(f"{k}={v}\n")
 
 
+# ---- A card app's own preferences (since v0.20.0) ---------------------------
+# <card>/data/<app>.prefs in aos_kvfile.c's format: "i\t<key>\t<value>" or
+# "s\t<key>\t<value>", with \\ \t \n escaped in strings. POST /api/respaldo
+# writes them with lines "@<app>\t<i|s|x>\t<key>\t<value>" (aos_web.c), which
+# is how an app's page (the QR app's) saves them. Only those lines are taken
+# here; the rest of a backup is counted as skipped. On the watch the HAL keeps
+# the file in memory and the app sees the change at once; the simulator,
+# another process, reads the file when it starts.
+def _kv_esc(v):
+    return v.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def app_prefs_leer(path):
+    datos = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for linea in f:
+                p = linea.rstrip("\n").split("\t", 2)
+                if len(p) == 3 and p[0] in ("i", "s") and p[1] not in datos:
+                    datos[p[1]] = (p[0], p[2])
+    except FileNotFoundError:
+        pass
+    return datos
+
+
+def respaldo_post(base, texto):
+    aplicados = omitidos = 0
+    cambios = {}
+    for linea in texto.split("\n"):
+        if not linea:
+            continue
+        m = re.fullmatch(r"@([A-Za-z0-9_-]{1,31})\t([isx])\t([^\t]{1,31})\t(.*)", linea)
+        if not m:
+            omitidos += 1
+            continue
+        app, tipo, clave, valor = m.groups()
+        cambios.setdefault(app, []).append((tipo, clave, valor))
+        aplicados += 1
+    for app, lista in cambios.items():
+        path = os.path.join(base, "data", app + ".prefs")
+        datos = app_prefs_leer(path)
+        for tipo, clave, valor in lista:
+            if tipo == "x":
+                datos.pop(clave, None)
+            elif tipo == "i":
+                datos[clave] = ("i", str(int(valor or 0)))
+            else:
+                datos[clave] = ("s", _kv_esc(valor))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".p", "w", encoding="utf-8") as f:
+            for clave, (tipo, valor) in datos.items():
+                f.write(f"{tipo}\t{clave}\t{valor}\n")
+        os.replace(path + ".p", path)
+        print(f"  {app}.prefs: {len(lista)} cambios")
+    return aplicados, omitidos
+
+
 # ---- Cameras (branch rtsp): the same records the firmware keeps ------------
 # cam0..cam7 = name \x1f url \x1f user \x1f password, packed from 0, and
 # cam_gen goes up on every save. The password never goes back to the page.
@@ -823,6 +880,12 @@ class Handler(BaseHTTPRequestHandler):
             if len(Handler.esferas_mod) == antes:
                 return self._send(404, '{"ok":false,"error":"no es una esfera de la tarjeta"}')
             return self._send(200, '{"ok":true}')
+
+        if url.path == "/api/respaldo":
+            largo = int(self.headers.get("Content-Length") or 0)
+            aplicados, omitidos = respaldo_post(self.base, self.rfile.read(largo).decode("utf-8"))
+            return self._send(200, json.dumps({"ok": True, "aplicados": aplicados,
+                                               "omitidos": omitidos}))
 
         if url.path == "/api/radio":
             largo = int(self.headers.get("Content-Length") or 0)
