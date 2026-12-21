@@ -1,0 +1,492 @@
+# Wer bin ich? - deutsche Wörter.
+# Eins pro Zeile: Kategorie|Wort. '~' markiert, wo ein langes Wort
+# mit Bindestrich getrennt werden darf. Zeilen mit '#' sind Kommentare.
+#
+# ani Tiere
+ani|Hund
+ani|Katze
+ani|Elefant
+ani|Giraffe
+ani|Löwe
+ani|Tiger
+ani|Affe
+ani|Känguru
+ani|Pinguin
+ani|Delfin
+ani|Hai
+ani|Wal
+ani|Krokodil
+ani|Schlange
+ani|Schildkröte
+ani|Hase
+ani|Pferd
+ani|Kuh
+ani|Schwein
+ani|Schaf
+ani|Huhn
+ani|Ente
+ani|Eule
+ani|Adler
+ani|Papagei
+ani|Flamingo
+ani|Fledermaus
+ani|Eichhörnchen
+ani|Bär
+ani|Pandabär
+ani|Wolf
+ani|Fuchs
+ani|Zebra
+ani|Nilpferd
+ani|Nashorn
+ani|Kamel
+ani|Koala
+ani|Krake
+ani|Krebs
+ani|Qualle
+ani|Schmetter~ling
+ani|Biene
+ani|Ameise
+ani|Spinne
+ani|Schnecke
+ani|Frosch
+ani|Mücke
+ani|Gorilla
+ani|Robbe
+ani|Strauß
+ani|Pfau
+ani|Chamäleon
+ani|Igel
+ani|Lama
+ani|Biber
+ani|Waschbär
+ani|Maus
+ani|Eidechse
+ani|Seepferdchen
+ani|Wurm
+# pro Berufe
+pro|Arzt
+pro|Feuerwehr~mann
+pro|Polizist
+pro|Lehrerin
+pro|Koch
+pro|Astronaut
+pro|Pilot
+pro|Zahnarzt
+pro|Friseurin
+pro|Tischler
+pro|Elektriker
+pro|Klempner
+pro|Briefträger
+pro|Maler
+pro|Fotograf
+pro|Journalistin
+pro|Anwältin
+pro|Richter
+pro|Tierärztin
+pro|Kranken~pfleger
+pro|Bäcker
+pro|Metzger
+pro|Gärtner
+pro|Mechaniker
+pro|Architektin
+pro|Wissenschaft~lerin
+pro|Clown
+pro|Zauberer
+pro|Sänger
+pro|Tänzerin
+pro|Schauspieler
+pro|Fußball~spieler
+pro|Schieds~richter
+pro|Kellner
+pro|Taxifahrer
+pro|Landwirt
+pro|Fischer
+pro|Maurer
+pro|Schneiderin
+pro|Schrift~steller
+pro|Rettungs~schwimmer
+pro|Biblio~thekarin
+pro|Kassierer
+pro|Program~miererin
+pro|Detektiv
+pro|Taucher
+pro|Schuster
+pro|Uhrmacher
+pro|Löwen~bändiger
+pro|Jongleur
+pro|Dirigent
+pro|Stewardess
+pro|Apotheker
+pro|Archäologin
+pro|Bildhauer
+pro|Radio~moderator
+pro|Holzfäller
+pro|Imker
+pro|Straßen~kehrer
+pro|Reise~leiterin
+# obj Gegenstände
+obj|Regenschirm
+obj|Schere
+obj|Wecker
+obj|Telefon
+obj|Schlüssel
+obj|Stuhl
+obj|Lampe
+obj|Spiegel
+obj|Zahnbürste
+obj|Kamm
+obj|Hammer
+obj|Besen
+obj|Fahrrad
+obj|Gitarre
+obj|Buch
+obj|Bleistift
+obj|Rucksack
+obj|Brille
+obj|Hut
+obj|Turnschuh
+obj|Kerze
+obj|Löffel
+obj|Gabel
+obj|Tasse
+obj|Flasche
+obj|Kopfkissen
+obj|Bett
+obj|Fernseher
+obj|Fern~bedienung
+obj|Computer
+obj|Fotoapparat
+obj|Kopfhörer
+obj|Ball
+obj|Luftballon
+obj|Leiter
+obj|Taschenlampe
+obj|Kompass
+obj|Landkarte
+obj|Schrauben~zieher
+obj|Bügeleisen
+obj|Föhn
+obj|Mixer
+obj|Toaster
+obj|Staubsauger
+obj|Ventilator
+obj|Teppich
+obj|Magnet
+obj|Lupe
+obj|Vorhänge~schloss
+obj|Geldbeutel
+obj|Krawatte
+obj|Schal
+obj|Handschuh
+obj|Pfanne
+obj|Gießkanne
+obj|Schubkarre
+obj|Anker
+obj|Sanduhr
+obj|Taschen~rechner
+obj|Thermometer
+# com Essen und Trinken
+com|Pizza
+com|Hamburger
+com|Hotdog
+com|Brezel
+com|Bratwurst
+com|Schnitzel
+com|Nudeln
+com|Reis
+com|Suppe
+com|Salat
+com|Eis
+com|Geburtstags~torte
+com|Schokolade
+com|Brot
+com|Käse
+com|Spiegelei
+com|Banane
+com|Apfel
+com|Orange
+com|Wasser~melone
+com|Erdbeere
+com|Trauben
+com|Zitrone
+com|Ananas
+com|Popcorn
+com|Pommes
+com|Pfannkuchen
+com|Croissant
+com|Lebkuchen
+com|Marmelade
+com|Kaffee
+com|Tee
+com|Milch
+com|Joghurt
+com|Sushi
+com|Tacos
+com|Mais
+com|Karotte
+com|Tomate
+com|Zwiebel
+com|Knoblauch
+com|Kopfsalat
+com|Brokkoli
+com|Brathähnchen
+com|Fisch
+com|Kekse
+com|Bonbon
+com|Kaugummi
+com|Pudding
+com|Götterspeise
+com|Toast
+com|Sandwich
+com|Ravioli
+com|Gnocchi
+com|Oliven
+com|Avocado
+com|Kokosnuss
+com|Birne
+com|Pfirsich
+com|Kirsche
+# dep Sportarten
+dep|Fußball
+dep|Basketball
+dep|Tennis
+dep|Schwimmen
+dep|Boxen
+dep|Radfahren
+dep|Golf
+dep|Volleyball
+dep|Rugby
+dep|Hockey
+dep|Skifahren
+dep|Surfen
+dep|Eis~kunstlauf
+dep|Marathon
+dep|Weitsprung
+dep|Stab~hochsprung
+dep|Speerwurf
+dep|Kunstturnen
+dep|Karate
+dep|Judo
+dep|Fechten
+dep|Rudern
+dep|Klettern
+dep|Tischtennis
+dep|Badminton
+dep|Baseball
+dep|Kegeln
+dep|Billard
+dep|Schach
+dep|Angeln
+dep|Reiten
+dep|Polo
+dep|Fallschirm~springen
+dep|Tauchen
+dep|Yoga
+dep|Skateboard
+dep|Snowboard
+dep|Wasserball
+dep|Ringen
+dep|Bogen~schießen
+dep|Handball
+dep|Cricket
+dep|Autorennen
+dep|Motocross
+dep|Sackhüpfen
+dep|Seilspringen
+dep|Gewichtheben
+dep|Trampolin~springen
+dep|Kitesurfen
+dep|Triathlon
+dep|Hochsprung
+dep|Hürdenlauf
+dep|Curling
+dep|Taekwondo
+dep|Sumo
+dep|Padel
+dep|Kanufahren
+dep|Sport~schießen
+dep|Rollschuh~laufen
+dep|Turmspringen
+# per Figuren (allgemein, aus Fantasie und Märchen)
+per|Pirat
+per|Hexe
+per|Vampir
+per|Mumie
+per|Zombie
+per|Fee
+per|Hexenmeister
+per|Meerjungfrau
+per|Roboter
+per|Superheld
+per|Ritter
+per|Prinzessin
+per|König
+per|Königin
+per|Oger
+per|Kobold
+per|Gespenst
+per|Außer~irdischer
+per|Ninja
+per|Cowboy
+per|Spion
+per|Höhlenmensch
+per|Gladiator
+per|Wikinger
+per|Samurai
+per|Drache
+per|Einhorn
+per|Riese
+per|Werwolf
+per|Flaschen~geist
+per|Hofnarr
+per|Musketier
+per|Pharao
+per|Elf
+per|Troll
+per|Zentaur
+per|Zyklop
+per|Skelett
+per|Vogel~scheuche
+per|Schneemann
+per|Weihnachts~mann
+per|Zahnfee
+per|Osterhase
+per|Gute Fee
+per|Märchenprinz
+per|Böser Wolf
+per|Gnom
+per|Yeti
+per|Verrückter Wissen~schaftler
+per|Juwelendieb
+per|Sheriff
+per|Bandit
+per|Schiffs~kapitän
+per|Superschurke
+per|Unsichtbarer Mann
+per|Pantomime
+per|Froschkönig
+per|Meeresgott
+per|Bogenschütze
+per|Marsmensch
+# acc Tätigkeiten zum Pantomimen
+acc|Tanzen
+acc|Kraulen
+acc|Kochen
+acc|Schlafen
+acc|Niesen
+acc|Gähnen
+acc|Zähne putzen
+acc|Haare kämmen
+acc|Fahrrad fahren
+acc|Auto fahren
+acc|Drachen steigen lassen
+acc|Einen Fisch angeln
+acc|Eine Wand streichen
+acc|Gitarre spielen
+acc|Klavier spielen
+acc|Schlagzeug spielen
+acc|Ein Foto machen
+acc|Telefonieren
+acc|Zeitung lesen
+acc|Weinen
+acc|Lachen
+acc|Klatschen
+acc|Auf einem Bein hüpfen
+acc|Jonglieren
+acc|Eine Kuh melken
+acc|Rasen mähen
+acc|Fegen
+acc|Bügeln
+acc|Geschirr spülen
+acc|Duschen
+acc|Sich rasieren
+acc|Sich schminken
+acc|Schuhe binden
+acc|Luftballon aufblasen
+acc|Kerzen auspusten
+acc|Geschenk auspacken
+acc|Einen Ball kicken
+acc|Im Boot rudern
+acc|Berg besteigen
+acc|Auf einem Pferd reiten
+acc|Liegestütze machen
+acc|Auf dem Seil laufen
+acc|Eine Statue sein
+acc|Tablett tragen
+acc|Auto anschieben
+acc|Windel wechseln
+acc|Verkehr regeln
+acc|Stricken
+acc|Knopf annähen
+acc|Nagel einschlagen
+acc|Hund ausführen
+acc|Schlüssel suchen
+acc|Nadel einfädeln
+acc|Banane schälen
+acc|Zitrone auspressen
+acc|Seifenblasen machen
+acc|Sonnenbaden
+acc|Treppe steigen
+acc|Schirm aufspannen
+acc|Mantel anziehen
+# mix Von allem etwas
+mix|Strand
+mix|Vulkan
+mix|Wüste
+mix|Dschungel
+mix|Schloss
+mix|Leuchtturm
+mix|Brücke
+mix|Flughafen
+mix|Krankenhaus
+mix|Bibliothek
+mix|Zirkus
+mix|Zoo
+mix|Museum
+mix|Stadion
+mix|Wolkenkratzer
+mix|Pyramide
+mix|Iglu
+mix|Zelt
+mix|U-Boot
+mix|Hubschrauber
+mix|Zug
+mix|Segelboot
+mix|Rakete
+mix|Heißluft~ballon
+mix|Krankenwagen
+mix|Feuerwehr~auto
+mix|Traktor
+mix|Motorrad
+mix|Tretroller
+mix|Regenbogen
+mix|Gewitter
+mix|Erdbeben
+mix|Sonnen~finsternis
+mix|Vollmond
+mix|Sternschnuppe
+mix|Planet
+mix|Geige
+mix|Trompete
+mix|Trommel
+mix|Harfe
+mix|Akkordeon
+mix|Flöte
+mix|Geburtstag
+mix|Hochzeit
+mix|Karneval
+mix|Weihnachten
+mix|Silvester
+mix|Feuerwerk
+mix|Achterbahn
+mix|Karussell
+mix|Rutsche
+mix|Schaukel
+mix|Wippe
+mix|Sandkasten
+mix|Schatztruhe
+mix|Aufzug
+mix|Ampel
+mix|Einsame Insel
+mix|Wasserfall
+mix|Höhle

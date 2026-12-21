@@ -1,0 +1,492 @@
+# Guess who I am - English words.
+# One per line: category|word. '~' marks where a long word may break
+# with a hyphen. Lines starting with '#' are comments.
+#
+# ani animals
+ani|Dog
+ani|Cat
+ani|Elephant
+ani|Giraffe
+ani|Lion
+ani|Tiger
+ani|Monkey
+ani|Horse
+ani|Cow
+ani|Pig
+ani|Sheep
+ani|Chicken
+ani|Duck
+ani|Rabbit
+ani|Mouse
+ani|Bear
+ani|Wolf
+ani|Fox
+ani|Deer
+ani|Zebra
+ani|Kangaroo
+ani|Koala
+ani|Panda
+ani|Penguin
+ani|Dolphin
+ani|Whale
+ani|Shark
+ani|Octopus
+ani|Crab
+ani|Turtle
+ani|Snake
+ani|Crocodile
+ani|Frog
+ani|Butterfly
+ani|Bee
+ani|Spider
+ani|Ant
+ani|Snail
+ani|Owl
+ani|Eagle
+ani|Parrot
+ani|Flamingo
+ani|Peacock
+ani|Hippo
+ani|Rhino
+ani|Camel
+ani|Squirrel
+ani|Bat
+ani|Hedgehog
+ani|Seal
+ani|Goat
+ani|Donkey
+ani|Gorilla
+ani|Lobster
+ani|Jellyfish
+ani|Seahorse
+ani|Ladybug
+ani|Rooster
+ani|Goldfish
+ani|Sloth
+# pro professions
+pro|Teacher
+pro|Doctor
+pro|Nurse
+pro|Lawyer
+pro|Judge
+pro|Police officer
+pro|Firefighter
+pro|Pilot
+pro|Chef
+pro|Waiter
+pro|Baker
+pro|Butcher
+pro|Farmer
+pro|Fisherman
+pro|Carpenter
+pro|Plumber
+pro|Electrician
+pro|Mechanic
+pro|Painter
+pro|Architect
+pro|Engineer
+pro|Scientist
+pro|Dentist
+pro|Veterinarian
+pro|Pharmacist
+pro|Mailman
+pro|Taxi driver
+pro|Bus driver
+pro|Sailor
+pro|Soldier
+pro|Astronaut
+pro|Clown
+pro|Magician
+pro|Singer
+pro|Dancer
+pro|Actor
+pro|Journalist
+pro|Photographer
+pro|Barber
+pro|Hairdresser
+pro|Tailor
+pro|Cashier
+pro|Lifeguard
+pro|Gardener
+pro|Janitor
+pro|Librarian
+pro|Secretary
+pro|Programmer
+pro|Musician
+pro|Referee
+pro|Coach
+pro|Detective
+pro|Bodyguard
+pro|Surgeon
+pro|Tour guide
+pro|Flight attendant
+pro|DJ
+pro|Cowboy
+pro|Miner
+pro|Locksmith
+# obj objects
+obj|Chair
+obj|Table
+obj|Bed
+obj|Lamp
+obj|Mirror
+obj|Clock
+obj|Umbrella
+obj|Glasses
+obj|Key
+obj|Phone
+obj|Computer
+obj|Television
+obj|Remote control
+obj|Fridge
+obj|Oven
+obj|Spoon
+obj|Fork
+obj|Knife
+obj|Plate
+obj|Cup
+obj|Bottle
+obj|Backpack
+obj|Suitcase
+obj|Wallet
+obj|Toothbrush
+obj|Soap
+obj|Towel
+obj|Pillow
+obj|Blanket
+obj|Broom
+obj|Bucket
+obj|Hammer
+obj|Scissors
+obj|Pencil
+obj|Book
+obj|Candle
+obj|Camera
+obj|Guitar
+obj|Piano
+obj|Drum
+obj|Bicycle
+obj|Car
+obj|Train
+obj|Airplane
+obj|Boat
+obj|Balloon
+obj|Kite
+obj|Ball
+obj|Doll
+obj|Teddy bear
+obj|Ladder
+obj|Flashlight
+obj|Vacuum cleaner
+obj|Hair dryer
+obj|Iron
+obj|Headphones
+obj|Calculator
+obj|Compass
+obj|Telescope
+obj|Hourglass
+# com food
+com|Pizza
+com|Hamburger
+com|Hot dog
+com|Pasta
+com|Rice
+com|Bread
+com|Cheese
+com|Egg
+com|Bacon
+com|Sausage
+com|Ham
+com|Fish
+com|Salad
+com|Soup
+com|Sandwich
+com|Taco
+com|Sushi
+com|French fries
+com|Popcorn
+com|Ice cream
+com|Chocolate
+com|Cake
+com|Cookie
+com|Donut
+com|Pancakes
+com|Waffle
+com|Candy
+com|Apple
+com|Banana
+com|Orange
+com|Strawberry
+com|Grapes
+com|Watermelon
+com|Pineapple
+com|Lemon
+com|Cherry
+com|Peach
+com|Avocado
+com|Tomato
+com|Potato
+com|Carrot
+com|Onion
+com|Garlic
+com|Corn
+com|Broccoli
+com|Mushroom
+com|Pepper
+com|Cucumber
+com|Pumpkin
+com|Milk
+com|Coffee
+com|Tea
+com|Orange juice
+com|Honey
+com|Butter
+com|Peanut butter
+com|Yogurt
+com|Cereal
+com|Pretzel
+com|Lollipop
+# dep sports
+dep|Soccer
+dep|Basketball
+dep|Tennis
+dep|Baseball
+dep|Volleyball
+dep|Golf
+dep|Swimming
+dep|Boxing
+dep|Karate
+dep|Judo
+dep|Skiing
+dep|Snowboarding
+dep|Skating
+dep|Ice hockey
+dep|Rugby
+dep|Cycling
+dep|Running
+dep|Gymnastics
+dep|Weightlifting
+dep|Wrestling
+dep|Fencing
+dep|Archery
+dep|Surfing
+dep|Sailing
+dep|Rowing
+dep|Diving
+dep|Water polo
+dep|Table tennis
+dep|Badminton
+dep|Bowling
+dep|Climbing
+dep|Skateboarding
+dep|Horse riding
+dep|Marathon
+dep|Javelin throw
+dep|High jump
+dep|Pole vault
+dep|Hurdles
+dep|Sack race
+dep|Tug of war
+dep|Yoga
+dep|Handball
+dep|Cricket
+dep|Polo
+dep|Triathlon
+dep|Darts
+dep|Billiards
+dep|Chess
+dep|Sumo
+dep|Taekwondo
+dep|Kayaking
+dep|Paragliding
+dep|Skydiving
+dep|Bungee jumping
+dep|Fishing
+dep|Hiking
+dep|Trampoline
+dep|Dodgeball
+dep|Relay race
+dep|Penalty kick
+# per characters (generic, fictional and fairy-tale)
+per|Pirate
+per|Witch
+per|Vampire
+per|Ghost
+per|Zombie
+per|Werewolf
+per|Mermaid
+per|Fairy
+per|Wizard
+per|Dragon
+per|Princess
+per|Prince
+per|King
+per|Queen
+per|Knight
+per|Giant
+per|Dwarf
+per|Elf
+per|Troll
+per|Ogre
+per|Unicorn
+per|Santa Claus
+per|Tooth Fairy
+per|Easter Bunny
+per|Robot
+per|Alien
+per|Superhero
+per|Ninja
+per|Hunter
+per|Viking
+per|Mummy
+per|Skeleton
+per|Genie
+per|Angel
+per|Devil
+per|Cyclops
+per|Centaur
+per|Gnome
+per|Scarecrow
+per|Snowman
+per|Gingerbread man
+per|Big bad wolf
+per|King of the sea
+per|Evil queen
+per|Court jester
+per|Gladiator
+per|Samurai
+per|Caveman
+per|Mad scientist
+per|Spy
+per|Shepherd
+per|Bandit
+per|Forest archer
+per|Headless horseman
+per|Bigfoot
+per|Loch Ness monster
+per|Leprechaun
+per|Pied piper
+per|Sorcerer
+per|Phoenix
+# acc actions to mime
+acc|Brush your teeth
+acc|Ride a bike
+acc|Drive a car
+acc|Swim
+acc|Run
+acc|Jump
+acc|Dance
+acc|Sing
+acc|Sleep
+acc|Cook
+acc|Eat soup
+acc|Drink water
+acc|Wash your hands
+acc|Take a shower
+acc|Comb your hair
+acc|Put on makeup
+acc|Tie your shoes
+acc|Play guitar
+acc|Play the piano
+acc|Take a photo
+acc|Talk on the phone
+acc|Read a book
+acc|Write a letter
+acc|Paint a picture
+acc|Sweep the floor
+acc|Wash the dishes
+acc|Iron clothes
+acc|Mow the lawn
+acc|Plant a tree
+acc|Go fishing
+acc|Row a boat
+acc|Climb a mountain
+acc|Climb a ladder
+acc|Fly a kite
+acc|Throw a ball
+acc|Catch a ball
+acc|Blow a balloon
+acc|Blow out candles
+acc|Open a gift
+acc|Knock on a door
+acc|Shake hands
+acc|Wave goodbye
+acc|Hug someone
+acc|Blow a kiss
+acc|Laugh
+acc|Cry
+acc|Yawn
+acc|Sneeze
+acc|Cough
+acc|Whistle
+acc|Clap
+acc|Pray
+acc|Shiver
+acc|Sunbathe
+acc|Milk a cow
+acc|Hammer a nail
+acc|Saw wood
+acc|Pull a rope
+acc|Walk the dog
+acc|Push a car
+# mix a bit of everything
+mix|Beach
+mix|Mountain
+mix|Volcano
+mix|Desert
+mix|Island
+mix|Forest
+mix|Waterfall
+mix|Rainbow
+mix|Snow
+mix|Storm
+mix|Moon
+mix|Sun
+mix|Star
+mix|Rocket
+mix|Castle
+mix|Pyramid
+mix|Bridge
+mix|Lighthouse
+mix|Windmill
+mix|Circus
+mix|Zoo
+mix|Museum
+mix|Hospital
+mix|School
+mix|Library
+mix|Airport
+mix|Supermarket
+mix|Cinema
+mix|Birthday
+mix|Wedding
+mix|Christmas tree
+mix|Halloween
+mix|Fireworks
+mix|Treasure
+mix|Treasure map
+mix|Merry-go-round
+mix|Roller coaster
+mix|Ferris wheel
+mix|Campfire
+mix|Tent
+mix|Picnic
+mix|Carnival
+mix|Snowball fight
+mix|Sandcastle
+mix|Piggy bank
+mix|Magic wand
+mix|Crown
+mix|Time machine
+mix|Haunted house
+mix|Igloo
+mix|Submarine
+mix|Hot air balloon
+mix|Parachute
+mix|Tornado
+mix|Earthquake
+mix|Pharaoh
+mix|Karaoke
+mix|Hide and seek
+mix|Video game
+mix|Magic trick
