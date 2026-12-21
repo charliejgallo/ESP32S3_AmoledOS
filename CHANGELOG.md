@@ -11,6 +11,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   in 60–63 % of its length; the first word loads the voice (2–3.5 s), about
   2 MB of PSRAM while it talks and none after 30 s of quiet. `/api/say` in
   the portal. The firmware grows 162 KB.
+- **Ready for French, Italian and Portuguese.** The fonts gain Œ œ and "…";
+  the portal pages read their texts for languages that travel only on the
+  card from `<card>/lang/<xx>/web/<page>.json` (es/en/de stay inside each
+  page). Tried with the French pack on the watch: Settings and the apps in
+  French, "Couver un œuf" drawn whole.
 
 ## v0.24.0 — 2026-12-21
 
