@@ -148,6 +148,17 @@ The snow that is there when the face appears now falls straight to each
 column's top instead of walking down to it, and the sky is made a row at a
 time.
 
+**The second build, on the watch** (2026-12-20): 9 frames a second, busy
+26–29 % of the time, 69–74 rows a frame, ~26 ms inside each `frame()`;
+196–315 ms to open. Once, right after installing it and restarting, it stood
+still twice in a row (`face_fps` 0, the screen unchanging); a build with the
+log on (`NAVIDAD_LOG`, below) never did it again, after restarts, changes of
+face and waking from dimmed, and there is no other difference between the
+two. If it comes back, that build's log says whether the host is calling
+`frame()` at all. Since then the map of where snow sticks to the tree is
+made from the tree's cells outwards, not by reading nine neighbours of every
+cell, to open faster.
+
 **Memory**, all PSRAM: the scene 82 KB, the grid, its stamps and the
 tree-contact map 123 KB, the flakes 123 KB (room for a shake of 4400), plus
 `face_clock.h`'s buffers (~560 KB).
@@ -186,6 +197,10 @@ To measure on the watch, with `/api/status`:
 `NAVIDAD_FECHA="2026-12-24 21:30"` starts the face's clock there (the time
 shown moves with it), `NAVIDAD_SACUDIDA=<ms>` shakes it at that uptime,
 `NAVIDAD_SEED=<n>` makes the snow the same every run, for screenshots.
+Uncommenting `#define NAVIDAD_LOG` in the source puts in the log, on the
+watch too, when the face is made and in how long, every `set_aod`, the first
+three `frame()` calls and every 10 s lit how many calls came, how many drew
+and the rows a frame.
 `FK_BENCH=1` prints the rows a frame sends.
 
 ## For the general README

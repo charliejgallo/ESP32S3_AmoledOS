@@ -87,6 +87,13 @@
 #define COUNT_Y     168
 #define COUNT_W     336             /* the countdown's widest, in pixels */
 
+/* #define NAVIDAD_LOG 1 */           /* the log's account, see frame() */
+#ifdef NAVIDAD_LOG
+#define NAV_LOG(...) aos_hal_log("navidad", __VA_ARGS__)
+#else
+#define NAV_LOG(...) ((void)0)
+#endif
+
 typedef struct {
     float   x, y, vx, vy;           /* scene pixels, pixels a second */
     float   z;                      /* depth: 0.3 far .. 1 near */
@@ -744,22 +751,22 @@ static void build_scene(nav_t *f)
         cabin(f, 104, ground_winter(104));
         f->nbulb = 0;
     }
-    /* where snow sticks to the tree: next to it, worked out once */
+    /* where snow sticks to the tree: next to it, worked out once, from the
+     * tree's cells outwards (reading nine neighbours of every cell in PSRAM
+     * was most of create() on the watch) */
+    memset(f->nt, 0, GW * GH);
     for (int y = 0; y < GH; y++) {
+        const uint8_t *row = f->cell + y * GW;
         for (int x = 0; x < GW; x++) {
-            uint8_t t = 0;
-            for (int j = -1; j <= 1 && !t; j++) {
-                int yy = y + j;
-                if (yy < 0 || yy >= GH) continue;
-                for (int i = -1; i <= 1; i++) {
-                    int xx = x + i;
-                    if (xx >= 0 && xx < GW && f->cell[yy * GW + xx] == C_TREE) {
-                        t = 1;
-                        break;
-                    }
+            if (row[x] != C_TREE) {
+                continue;
+            }
+            for (int j = LV_MAX(0, y - 1); j <= LV_MIN(GH - 1, y + 1); j++) {
+                uint8_t *n = f->nt + j * GW;
+                for (int i = LV_MAX(0, x - 1); i <= LV_MIN(GW - 1, x + 1); i++) {
+                    n[i] = 1;
                 }
             }
-            f->nt[y * GW + x] = t;
         }
     }
     memset(f->nact, 1, GH);
@@ -1374,7 +1381,9 @@ static void render(nav_t *f)
     }
     draw_flakes(f, w);
     int rows = show_rows(&k->fc, w, d);
+#ifdef NAVIDAD_LOG
     f->log_rows += (uint32_t)rows;
+#endif
     memset(d, 0, GH);
     f->full = false;
 #ifdef AOS_SIM_BUILTIN
@@ -1505,35 +1514,41 @@ static float sense(nav_t *f, uint32_t ms)
 
 static void frame_body(nav_t *f, uint32_t dt_ms);
 
-/* The log says, every 10 s while lit, how many times the host called and how
- * many of those drew: on the watch the second build (c10aac29) showed
- * face_fps 0 and an image that did not move, which the simulator never did. */
+/* With NAVIDAD_LOG the log says when the face is made and in how long, every
+ * set_aod, the first three frame() calls and, every 10 s lit, how many calls
+ * came, how many drew and the rows a frame. It was how c10aac29's still
+ * screen on the watch was looked into (bb4df75a: 99 calls in 10 s, 26 ms
+ * each, 69-74 rows; the freeze did not come back). Off: it costs nothing. */
 static void frame(void *ctx, uint32_t dt_ms)
 {
     nav_t *f = ctx;
-    uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
-    if (f && f->log_first < 3) {
-        aos_hal_log("navidad", "frame %u: dt %u, aod %d, acc %u", (unsigned)f->log_first,
-                    (unsigned)dt_ms, (int)f->k.aod, (unsigned)f->acc);
-    }
     if (!f) {
         return;
     }
+#ifdef NAVIDAD_LOG
+    uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
+    if (f->log_first < 3) {
+        NAV_LOG("frame %u: dt %u, aod %d, acc %u", (unsigned)f->log_first,
+                (unsigned)dt_ms, (int)f->k.aod, (unsigned)f->acc);
+    }
     f->log_calls++;
+#endif
     frame_body(f, dt_ms);
+#ifdef NAVIDAD_LOG
     uint32_t t1 = (uint32_t)aos_hal_uptime_ms();
     f->log_ms += t1 - t0;
     if (f->log_first < 3) {
-        aos_hal_log("navidad", "frame %u done in %u ms", (unsigned)f->log_first, (unsigned)(t1 - t0));
+        NAV_LOG("frame %u done in %u ms", (unsigned)f->log_first, (unsigned)(t1 - t0));
         f->log_first++;
     }
     if (t1 - f->log_t0 >= 10000) {
-        aos_hal_log("navidad", "10 s: %u calls, %u drawn, %u ms inside, %u rows a frame",
-                    (unsigned)f->log_calls, (unsigned)f->log_drawn, (unsigned)f->log_ms,
-                    (unsigned)(f->log_drawn ? f->log_rows / f->log_drawn : 0));
+        NAV_LOG("10 s: %u calls, %u drawn, %u ms inside, %u rows a frame",
+                (unsigned)f->log_calls, (unsigned)f->log_drawn, (unsigned)f->log_ms,
+                (unsigned)(f->log_drawn ? f->log_rows / f->log_drawn : 0));
         f->log_t0 = t1;
         f->log_calls = f->log_drawn = f->log_ms = f->log_rows = 0;
     }
+#endif
 }
 
 static void frame_body(nav_t *f, uint32_t dt_ms)
@@ -1545,7 +1560,9 @@ static void frame_body(nav_t *f, uint32_t dt_ms)
     if (f->acc < STEP_MS - 10) {
         return;
     }
+#ifdef NAVIDAD_LOG
     f->log_drawn++;
+#endif
     uint32_t ms = LV_MIN(f->acc, 200u);
     f->acc = 0;
     float dt = ms / 1000.0f;
@@ -1587,7 +1604,9 @@ static void frame_body(nav_t *f, uint32_t dt_ms)
 
 static void *create(lv_obj_t *root)
 {
+#ifdef NAVIDAD_LOG
     uint32_t t_create = (uint32_t)aos_hal_uptime_ms();
+#endif
     nav_t *f = lv_malloc_zeroed(sizeof(nav_t));
     if (!f) {
         return NULL;
@@ -1639,9 +1658,11 @@ static void *create(lv_obj_t *root)
     flakes_fill(f);
     text(f, true);
     render(f);
+#ifdef NAVIDAD_LOG
     f->log_t0 = (uint32_t)aos_hal_uptime_ms();
-    aos_hal_log("navidad", "made in %u ms (%d grains, frame_ms %d)", (unsigned)(f->log_t0 - t_create),
-                f->grains, STEP_MS);
+    NAV_LOG("made in %u ms (%d grains, frame_ms %d)", (unsigned)(f->log_t0 - t_create),
+            f->grains, STEP_MS);
+#endif
     return f;
 }
 
@@ -1681,7 +1702,7 @@ static void set_aod(void *ctx, bool aod)
 {
     nav_t *f = ctx;
     if (f) {
-        aos_hal_log("navidad", "set_aod %d (was %d)", (int)aod, (int)f->k.aod);
+        NAV_LOG("set_aod %d (was %d)", (int)aod, (int)f->k.aod);
     }
     if (!f || f->k.aod == aod) {
         return;
