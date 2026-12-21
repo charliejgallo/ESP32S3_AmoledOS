@@ -72,6 +72,7 @@ in `faces/face_hello`.
 | **Generative art** (`face.generativo`) | the time over figures that draw themselves and change as it goes | Five styles: **spirograph**, hypotrochoids and epitrochoids traced by a pen, the next starting over the old one as it fades; **Lissajous**, two sines whose frequencies come from the time (1, 2 or 3 across as the hours go round, that plus one plus the quarter of the hour down), turning slowly, its trail as long as the figure; **fractal**, a slow dive into the Mandelbrot set, each view computed a few rows a frame from the middle out; **tree**, a fractal tree that grows a level at a time and blossoms; **flow**, threads left by particles on a field of smooth noise. Or all five taking turns. Every 30 s to 10 min (and on **a tap**) the drawing dissolves and a new one starts, with other parameters and, if it changes by itself, another palette. The style, seven palettes or "changing by itself", the speed and how often it renews on its page, `/face_generativo`. Dimmed, the last drawing very faint and still, the time in grey ([its README](../faces/face_generativo/README.md)). |
 | **Talking** (`face.hablada`) | the time very large, the hours above the minutes, with the day and the date, and said out loud at a tap | The first accessibility face. Each pair of digits about 140 px tall, white and cyan on black (Rubik Medium, in the `.so`). **A tap anywhere** says the time in the watch's language, as a person says it, with each language's rules: "Son las diez y cuarto", "Es la una y cinco", "It's a quarter past ten", "Es ist halb elf", "Il est midi et demi", "È l'una"; with 12 hours, the part of the day too ("de la tarde", "in the evening"); a second tap cuts it short. The voice (`aos_hal_say_lang()`, v0.25.0) is loaded ahead while the face is lit, so the tap is answered at once. **Without a voice** for the language (Portuguese has none, or the card has no `/tts`) it gives the time in tones as a minute repeater does, low for the hours, high for every five minutes, and a small line says the voice comes from the Store. The time by itself on every hour (not in do not disturb), the date after the time, 12 or 24 hours and four colour sets (normal, all yellow, all white, black on white) on its page, `/face_hablada`. Still: labels changed once a minute, no frames. Dimmed, the hours and the minutes in grey ([its README](../faces/face_hablada/README.md)). |
 | **Football** (`face.futbol`) | a pitch seen from above, the time on the stadium's scoreboard: the hours the home side's goals, the minutes the visitors' ("10 - 25" at 10:25), the two shirts and the date | **A tap kicks the ball** away from the finger, harder the nearer; **tilting the watch rolls it**, against the grass, off the boards and the posts; level is however the watch is held when the screen lights, so it works on the wrist and in the hand. In a goal "¡GOL!" blinks on the scoreboard in the watch's language, the crowd roars on the speaker and, with a voice on the card (v0.25.0), the watch shouts it; then the ball goes back to the centre spot. The two shirts (two colours and a pattern each), the pitch by day or at night under floodlights, a keeper walking in each goal, the sound and the commentator on its page, `/face_futbol`. The pitch is drawn once into a buffer; a frame sends only the ball's, a keeper's or the scoreboard's rows, and with everything still nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_futbol/README.md)). |
+| **Departures** (`face.partidas`) | the departures board of an airport or a station, in split-flap letters | The time in four big flaps and, under it, four to six departures to other cities: the local time there (worked out from its POSIX TZ string with World's code, summer time included, without touching the watch's zone), the city, a made-up flight or train number and its status (on time, boarding, delayed: each city leaves on the hour there, every one, two or three hours), sorted by time. When something changes its letters turn flap by flap through their drum, two frames a flap, a line left to right, with a short click on the speaker. Yellow, white or green letters, airport or train station, the click and the cities on its page, `/face_partidas`. Still it draws nothing; turning, only the flaps that turn. Dimmed, the time alone in grey ([its README](../faces/face_partidas/README.md)). |
 
 ### Home's list
 
@@ -358,6 +359,20 @@ left is the preference `futbol_pos` (NVS), written when the face goes or the
 screen dims. The pitch, the stands and the scoreboard are a full-resolution
 buffer in PSRAM drawn once; the ball, the keepers and the nets are drawn over
 a copy of the rectangles that changed.
+### Departures' file
+
+<img src="img/face-partidas-variantes.png" width="760" alt="Departures: white letters, green letters at a station, in German in July, and dimmed">
+
+Departures' settings are `face_partidas.cfg` beside the face, `key=value`
+lines written by its page: `estilo` (`amarillo`, `blanco`, `verde`), `modo`
+(`aeropuerto`, `tren`), `sonido` (`1`, `0`) and `c1` to `c6`, the
+destinations as `Name|POSIX TZ` (four to six; with fewer than four, its six
+defaults fill it up); the face reads it when it is made, when the screen
+lights and every 10 s while it is lit. It keeps nothing in the NVS. The
+cities' time comes from `faces/face_mundo/main/mundo_tz.h`, which it
+includes. The board is a canvas in PSRAM; the empty flaps and each glyph
+are drawn once, a turning flap is its empty flap and two halves, and only
+the rows of the flaps that turn are shown.
 
 ## Choosing one
 
