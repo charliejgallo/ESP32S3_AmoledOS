@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Notas</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The notes and lists of the Notas app (apps/notas/README.md). They are one
+     text file on the card, data/notas.txt, read and written through the
+     generic file API: no firmware. The format is the one apps/notas/main/
+     nt_doc.h reads: "# list: Title" or "# note: Title" opens an entry, the
+     items of a list are "- [ ] text" / "- [x] text".
+
+     The watch writes the same file when an item is ticked there. So that
+     neither side undoes the other, every change made here is applied to the
+     file as it is on the card at that moment: download, apply this one
+     change, upload. The page also downloads it every few seconds to show
+     what was ticked on the watch. -->
+<style>
+  .nt-entradas { list-style: none; padding: 0; margin: 14px 0; }
+  .nt-entradas li {
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    background: var(--card); border-radius: 14px; padding: 12px 10px 12px 14px; margin-bottom: 8px;
+  }
+  .nt-ic {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  .nt-ic.nota { border-radius: 9px; background: #e0a526; color: #2a1c00; }
+  .nt-ic.lista.listo { background: var(--green); }
+  .nt-txt { flex: 1; min-width: 0; }
+  .nt-txt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nt-txt span { display: block; color: var(--dim); font-size: 13.5px;
+                 overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nt-asa {
+    flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+    color: var(--dim); font-size: 20px; cursor: grab; touch-action: none; user-select: none;
+    -webkit-user-select: none; border-radius: 10px;
+  }
+  .nt-asa:active { background: var(--card2); }
+  .arrastrando { position: relative; z-index: 2; box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: .95; }
+  .nt-mueve { transition: transform .15s; }
+
+  .nt-volver { background: none; color: var(--accent); padding: 6px 0; font-weight: 600; }
+  .nt-cab { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+  .nt-cab input { flex: 1; font-size: 20px; font-weight: 600; }
+  .nt-tipo { color: var(--dim); font-size: 13.5px; margin: 0 0 12px; }
+
+  .nt-items { list-style: none; padding: 0; margin: 10px 0; }
+  .nt-items li {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--card); border-radius: 12px; padding: 4px 2px 4px 6px; margin-bottom: 6px;
+  }
+  .nt-items input[type=checkbox] { flex: none; width: 24px; height: 24px; margin: 8px; accent-color: var(--green); }
+  .nt-items input[type=text] {
+    flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 4px; font-size: 16px;
+  }
+  .nt-items input[type=text]:focus { background: var(--bg); }
+  .nt-items li.hecho input[type=text] { text-decoration: line-through; color: var(--dim); }
+  .nt-quitar { background: none; color: var(--dim); padding: 8px 10px; font-size: 18px; flex: none; }
+
+  .nt-agregar { display: flex; gap: 8px; align-items: flex-end; }
+  .nt-agregar textarea { flex: 1; min-height: 46px; resize: none; font-size: 16px; overflow: hidden; }
+  .nt-nota { min-height: 55vh; font-size: 16px; line-height: 1.45; }
+  .nt-estado { color: var(--dim); font-size: 13.5px; }
+  .nt-ojo { color: var(--amber); font-size: 13.5px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 data-t="titulo">Notas</h1></div>
+
+  <!-- all of them -->
+  <section id="indice">
+    <p class="sub" data-t="bajada">Las notas y las listas de la app Notas. En el reloj se leen las notas y se tachan los ítems de las listas con un toque; lo que se tacha allá se ve acá.</p>
+    <div class="fila">
+      <button id="nueva-lista" data-t="nueva_lista">+ Lista</button>
+      <button id="nueva-nota" class="sec" data-t="nueva_nota">+ Nota</button>
+    </div>
+    <ul class="nt-entradas" id="entradas"></ul>
+    <p class="vacio" id="vacio" data-t="vacio" hidden>Todavía no hay notas ni listas.</p>
+    <p class="nt-ojo" id="topes" hidden></p>
+    <div class="aviso">
+      <p data-t="nota_archivo">Todo se guarda solo en la tarjeta, en data/notas.txt, un archivo de texto que se puede abrir y escribir a mano. El reloj lo vuelve a leer a los pocos segundos, aunque tenga la app abierta. Para ordenar, arrastrá desde ⠿.</p>
+    </div>
+  </section>
+
+  <!-- one of them -->
+  <section id="editor" hidden>
+    <button class="nt-volver" id="volver" data-t="volver">‹ Todas</button>
+    <div class="nt-cab">
+      <input type="text" id="nombre" maxlength="60" autocomplete="off">
+      <button class="mala chica" id="borrar" data-t="borrar">Borrar</button>
+    </div>
+    <p class="nt-tipo" id="tipo"></p>
+
+    <div id="ed-lista">
+      <ul class="nt-items" id="items"></ul>
+      <div class="nt-agregar">
+        <textarea id="nuevo" rows="1" data-t-ph="nuevo_ph" placeholder="Agregar ítem" autocomplete="off"></textarea>
+        <button id="agregar" data-t="agregar">Agregar</button>
+      </div>
+      <p class="nt-estado" data-t="pegar">Enter agrega. Se puede pegar una lista entera: un ítem por renglón.</p>
+      <div class="fila">
+        <button class="sec" id="limpiar"></button>
+      </div>
+    </div>
+
+    <div id="ed-nota">
+      <textarea class="nt-nota" id="texto" data-t-ph="texto_ph" placeholder="Escribí la nota acá"></textarea>
+    </div>
+
+    <p class="nt-estado" id="estado"></p>
+    <p class="nt-ojo" id="avisos" hidden></p>
+  </section>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const TR = {
+  en: {
+    titulo: "Notes",
+    bajada: "The notes and lists of the Notes app. On the watch you read the notes and tick the items of the lists with a touch; what is ticked there shows here.",
+    nueva_lista: "+ List", nueva_nota: "+ Note",
+    vacio: "No notes or lists yet.",
+    nota_archivo: "Everything saves by itself on the card, in data/notas.txt, a text file you can also open and write by hand. The watch reads it again within a few seconds, even with the app open. To reorder, drag from ⠿.",
+    volver: "‹ All", borrar: "Delete", agregar: "Add",
+    nuevo_ph: "Add an item",
+    pegar: "Enter adds. You can paste a whole list: one item per line.", texto_ph: "Write the note here",
+    es_lista: "List: a touch on the watch ticks an item", es_nota: "Note: to read on the watch",
+    lista_nueva: "New list", nota_nueva: "New note", sin_titulo: "Untitled",
+    vacia: "Empty", nota_vacia: "Empty note", todo: "All ticked ({n})", quedan: "{q} of {n} left",
+    limpiar: "Clear ticked ({n})", borrar_seguro: "Delete \"{t}\"?",
+    guardando: "Saving…", guardado: "Saved", error: "Could not save: {e}",
+    cambio: "It changed on the watch: try again", no_esta: "It is no longer there: it was deleted",
+    raros: "Some characters will not show on the watch: {c}",
+    largo_item: "Items longer than {n} characters are cut on the watch.",
+    muchos_items: "The watch shows the first {n} items of a list.",
+    nota_larga: "The watch shows the first {n} characters of a note.",
+    topes: "The watch reads up to {e} notes and lists and {i} items in all, in a file of {k} KB: past that, it does not see the rest.",
+    agregados: "{n} items added"
+  },
+  de: {
+    titulo: "Notizen",
+    bajada: "Die Notizen und Listen der App Notizen. Auf der Uhr liest du die Notizen und hakst Einträge der Listen mit einer Berührung ab; was dort abgehakt wird, siehst du hier.",
+    nueva_lista: "+ Liste", nueva_nota: "+ Notiz",
+    vacio: "Noch keine Notizen oder Listen.",
+    nota_archivo: "Alles speichert sich selbst auf der Karte, in data/notas.txt, einer Textdatei, die man auch von Hand öffnen und schreiben kann. Die Uhr liest sie nach ein paar Sekunden neu ein, auch wenn die App offen ist. Zum Sortieren an ⠿ ziehen.",
+    volver: "‹ Alle", borrar: "Löschen", agregar: "Hinzufügen",
+    nuevo_ph: "Eintrag hinzufügen",
+    pegar: "Enter fügt hinzu. Du kannst eine ganze Liste einfügen: ein Eintrag pro Zeile.", texto_ph: "Schreib die Notiz hier",
+    es_lista: "Liste: eine Berührung auf der Uhr hakt einen Eintrag ab", es_nota: "Notiz: zum Lesen auf der Uhr",
+    lista_nueva: "Neue Liste", nota_nueva: "Neue Notiz", sin_titulo: "Ohne Titel",
+    vacia: "Leer", nota_vacia: "Leere Notiz", todo: "Alles abgehakt ({n})", quedan: "{q} von {n} offen",
+    limpiar: "Abgehakte löschen ({n})", borrar_seguro: "„{t}“ löschen?",
+    guardando: "Speichert…", guardado: "Gespeichert", error: "Konnte nicht speichern: {e}",
+    cambio: "Auf der Uhr hat sich etwas geändert: versuch es noch einmal", no_esta: "Sie ist nicht mehr da: sie wurde gelöscht",
+    raros: "Einige Zeichen werden auf der Uhr nicht angezeigt: {c}",
+    largo_item: "Einträge mit mehr als {n} Zeichen werden auf der Uhr gekürzt.",
+    muchos_items: "Die Uhr zeigt die ersten {n} Einträge einer Liste.",
+    nota_larga: "Die Uhr zeigt die ersten {n} Zeichen einer Notiz.",
+    topes: "Die Uhr liest bis zu {e} Notizen und Listen und insgesamt {i} Einträge, in einer Datei von {k} KB: darüber hinaus sieht sie den Rest nicht.",
+    agregados: "{n} Einträge hinzugefügt"
+  }
+};
+const $ = aos.$;
+/* a text only the script builds: in Spanish, the one written here */
+const tx = (clave, es) => aos.idioma() === "es" ? es : aos.t(clave);
+const fmt = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => v[k]);
+
+const DIR = "sd/data", ARCHIVO = "notas.txt";
+/* the app's limits, nt_doc.h and notas.c */
+const MAX_ENTRADAS = 48, MAX_ITEMS = 600, MAX_ARCHIVO = 64 * 1024;
+const MAX_FILAS = 200, MAX_ITEM_BYTES = 159, MAX_NOTA_BYTES = 16 * 1024 - 1;
+const SONDEO_MS = 3000;
+
+/* ------------------------------------------------------------------------ */
+/* The file. The same rules as nt_doc.c.                                     */
+
+const ES_CAJA = /^\s*(?:[-*+]\s+)?\[([ xX])\](?:\s+|$)(.*)$/;
+
+function leerTexto(t) {
+  const lineas = t.replace(/^﻿/, "").split("\n").map(l => l.replace(/\r$/, ""));
+  const crudas = [];          /* [{ cab: line or null, cuerpo: [lines] }] */
+  let actual = { cab: null, cuerpo: [] };
+  for (const l of lineas) {
+    if (l[0] === "#") {
+      crudas.push(actual);
+      actual = { cab: l, cuerpo: [] };
+    } else {
+      actual.cuerpo.push(l);
+    }
+  }
+  crudas.push(actual);
+
+  const out = [];
+  crudas.forEach((c, k) => {
+    if (k === 0 && c.cab === null && !c.cuerpo.some(l => l.trim())) return;
+    let tag = "", titulo = "";
+    if (c.cab !== null) {
+      let h = c.cab.replace(/^#+\s*/, "");
+      const m = h.match(/^(list|lista|liste|note|nota|notiz):/i);
+      if (m) {
+        tag = /^(list|lista|liste)$/i.test(m[1]) ? "lista" : "nota";
+        h = h.slice(m[0].length);
+      }
+      titulo = h.trim();
+    }
+    const lista = tag ? tag === "lista" : c.cuerpo.some(l => ES_CAJA.test(l));
+    if (lista) {
+      const items = [];
+      for (const l of c.cuerpo) {
+        if (!l.trim()) continue;
+        const m = l.match(ES_CAJA);
+        if (m) items.push({ t: m[2].trim(), hecho: m[1] !== " " });
+        else items.push({ t: l.trim().replace(/^[-*+]\s+/, "").trim(), hecho: false });
+      }
+      out.push({ lista: true, titulo, items });
+    } else {
+      const ls = c.cuerpo.slice();
+      while (ls.length && !ls[0].trim()) ls.shift();
+      while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
+      out.push({ lista: false, titulo, texto: ls.map(l => l.replace(/^\\#/, "#")).join("\n") });
+    }
+  });
+  return out;
+}
+
+const unRenglon = s => s.replace(/[\r\n]+/g, " ").trim();
+
+function escribirTexto(m) {
+  return m.map(e => {
+    const cab = "# " + (e.lista ? "list: " : "note: ") + unRenglon(e.titulo);
+    if (e.lista) {
+      return [cab].concat(e.items.filter(i => unRenglon(i.t))
+                                 .map(i => "- [" + (i.hecho ? "x" : " ") + "] " + unRenglon(i.t)))
+                  .join("\n") + "\n";
+    }
+    const cuerpo = e.texto.replace(/\r/g, "").replace(/^\s*\n|\n\s*$/g, "")
+                          .split("\n").map(l => l[0] === "#" ? "\\" + l : l).join("\n");
+    return cab + "\n" + (cuerpo ? cuerpo + "\n" : "");
+  }).join("\n");
+}
+
+/* ------------------------------------------------------------------------ */
+/* The card. Every change goes through cambiar(), one at a time.            */
+
+let modelo = [];
+let visto = null;           /* the file's text as last seen or written here */
+let cola = Promise.resolve();
+let pendientes = 0;
+let abierta = null;         /* { i, titulo, lista } of the entry being edited */
+
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+/* The file as it is now. Between the watch deleting the old file and
+ * renaming the new one in its place it is missing for an instant: a missing
+ * file only counts as empty if it stays missing. */
+async function bajar() {
+  for (let intento = 0; ; intento++) {
+    const r = await fetch("/api/download?dir=" + DIR + "&name=" + ARCHIVO, { cache: "no-store" });
+    if (r.ok) return await r.text();
+    if (r.status !== 404) throw new Error(r.status);
+    if (!visto || intento >= 3) return "";
+    await espera(350);
+  }
+}
+
+async function subir(t) {
+  const r = await fetch("/api/upload?dir=" + DIR + "&name=" + ARCHIVO, { method: "POST", body: t });
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+}
+
+function estado(s) { $("estado").textContent = s; }
+
+/* fn(model) changes a model and returns false if what it was for is gone.
+ * It runs twice: on what is shown, at once, and on the file as it is on the
+ * card, right before writing it. */
+function cambiar(fn) {
+  fn(modelo);
+  pintar();
+  pendientes++;
+  estado(tx("guardando", "Guardando…"));
+  cola = cola.then(async () => {
+    const fresco = await bajar();
+    const m = leerTexto(fresco);
+    const ok = fn(m) !== false;
+    const t = escribirTexto(m);
+    if (t !== fresco) await subir(t);
+    visto = t;
+    modelo = m;
+    if (!ok) aos.brindis(tx("cambio", "Cambió en el reloj: probá de nuevo"));
+  }).catch(e => {
+    aos.brindis(fmt(tx("error", "No se pudo guardar: {e}"), { e: e.message || e }));
+    visto = null;
+  }).then(() => {
+    if (--pendientes === 0) {
+      estado(tx("guardado", "Guardado"));
+      if (editando()) sucio = true; else pintar();
+    }
+  });
+  return cola;
+}
+
+/* An entry found again in another model: by its place and title, or by its
+ * title alone if it moved. */
+function entrada(m, ref) {
+  const e = m[ref.i];
+  if (e && e.lista === ref.lista && e.titulo === ref.titulo) return e;
+  return m.find(x => x.lista === ref.lista && x.titulo === ref.titulo) || null;
+}
+
+function indiceItem(e, ii, texto) {
+  if (e.items[ii] && e.items[ii].t === texto) return ii;
+  return e.items.findIndex(x => x.t === texto);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Every few seconds: what the watch ticked.                                */
+
+/* Drawing again while an item is being typed into would take it away from
+ * under the finger: the change waits until the field is left. The title and
+ * the note are not redrawn while they have the focus. */
+let sucio = false;
+function editando() {
+  const a = document.activeElement;
+  return !!(a && a.closest && a.closest("#items") && a.type === "text") || !!arrastre;
+}
+document.addEventListener("focusout", () => setTimeout(() => {
+  if (sucio && !editando()) { sucio = false; pintar(); }
+}, 0));
+
+async function sondear() {
+  if (!document.hidden && pendientes === 0 && !arrastre) {
+    try {
+      const t = await bajar();
+      if (t !== visto && pendientes === 0) {
+        visto = t;
+        modelo = leerTexto(t);
+        if (editando()) sucio = true; else pintar();
+      }
+    } catch (e) { /* the watch asleep or out of reach: next time */ }
+  }
+  setTimeout(sondear, SONDEO_MS);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Drawing                                                                   */
+
+const nombre = e => e.titulo || tx("sin_titulo", "Sin título");
+
+function resumen(e) {
+  if (!e.lista) {
+    const l = e.texto.split("\n").find(x => x.trim());
+    return l ? l.trim() : tx("nota_vacia", "Nota vacía");
+  }
+  const n = e.items.length, h = e.items.filter(i => i.hecho).length;
+  if (!n) return tx("vacia", "Vacía");
+  if (h === n) return fmt(tx("todo", "Todo tachado ({n})"), { n });
+  return fmt(tx("quedan", "Quedan {q} de {n}"), { q: n - h, n });
+}
+
+function el(tag, clase, texto) {
+  const x = document.createElement(tag);
+  if (clase) x.className = clase;
+  if (texto !== undefined) x.textContent = texto;
+  return x;
+}
+
+function pintar() {
+  const ref = abiertaAhora();
+  if (ref) pintarEditor(ref); else pintarIndice();
+}
+
+function abiertaAhora() {
+  if (!abierta) return null;
+  const e = entrada(modelo, abierta);
+  if (!e) {
+    abierta = null;
+    cerrarHash();
+    aos.brindis(tx("no_esta", "Ya no está: la borraron"));
+    return null;
+  }
+  abierta.i = modelo.indexOf(e);
+  return e;
+}
+
+function pintarIndice() {
+  $("indice").hidden = false;
+  $("editor").hidden = true;
+  const ul = $("entradas");
+  ul.textContent = "";
+  $("vacio").hidden = modelo.length > 0;
+  modelo.forEach((e, i) => {
+    const li = el("li");
+    const ic = el("span", "nt-ic " + (e.lista ? "lista" : "nota"), e.lista ? "✓" : "≡");
+    if (e.lista && e.items.length && e.items.every(x => x.hecho)) ic.classList.add("listo");
+    const txt = el("div", "nt-txt");
+    txt.append(el("b", "", nombre(e)), el("span", "", resumen(e)));
+    const asa = el("span", "nt-asa", "⠿");
+    li.append(ic, txt, asa);
+    li.onclick = ev => { if (!ev.target.closest(".nt-asa")) abrir(i); };
+    ul.append(li);
+  });
+  arrastrable(ul, (de, a) => {
+    const ref = { i: de, titulo: modelo[de].titulo, lista: modelo[de].lista };
+    cambiar(m => {
+      const e = entrada(m, ref);
+      if (!e) return false;
+      m.splice(m.indexOf(e), 1);
+      m.splice(Math.min(a, m.length), 0, e);
+    });
+  });
+  pintarTopes();
+}
+
+function pintarTopes() {
+  const items = modelo.reduce((s, e) => s + (e.lista ? e.items.length : 0), 0);
+  const bytes = new TextEncoder().encode(visto || "").length;
+  const pasado = modelo.length > MAX_ENTRADAS || items > MAX_ITEMS || bytes > MAX_ARCHIVO;
+  $("topes").hidden = !pasado;
+  if (pasado) {
+    $("topes").textContent = fmt(tx("topes", "El reloj lee hasta {e} notas y listas y {i} ítems en total, en un archivo de {k} KB: pasado eso, no ve el resto."),
+                                 { e: MAX_ENTRADAS, i: MAX_ITEMS, k: MAX_ARCHIVO / 1024 });
+  }
+}
+
+/* The watch's fonts carry Latin-1, the euro and the bullet; it turns dashes,
+ * curly quotes and the ellipsis into ones it has (nd_fold). The rest is a
+ * blank there. */
+function raros(s) {
+  const fuera = new Set();
+  for (const c of s.normalize("NFC")) {
+    const p = c.codePointAt(0);
+    if (p > 0xFF && p !== 0x20AC && p !== 0x2022 && p !== 0x2212 &&
+        !(p >= 0x2000 && p <= 0x200A) && !(p >= 0x2010 && p <= 0x2015) &&
+        !(p >= 0x2018 && p <= 0x201F) && p !== 0x2026 && p !== 0x202F) fuera.add(c);
+  }
+  return [...fuera].join(" ");
+}
+
+const bytes = s => new TextEncoder().encode(s).length;
+
+function pintarAvisos(e) {
+  const av = [];
+  const todo = e.titulo + (e.lista ? e.items.map(i => i.t).join("") : e.texto);
+  const r = raros(todo);
+  if (r) av.push(fmt(tx("raros", "Hay caracteres que el reloj no muestra: {c}"), { c: r }));
+  if (e.lista) {
+    if (e.items.some(i => bytes(i.t) > MAX_ITEM_BYTES))
+      av.push(fmt(tx("largo_item", "Los ítems de más de {n} caracteres se cortan en el reloj."), { n: MAX_ITEM_BYTES }));
+    if (e.items.length > MAX_FILAS)
+      av.push(fmt(tx("muchos_items", "El reloj muestra los primeros {n} ítems de una lista."), { n: MAX_FILAS }));
+  } else if (bytes(e.texto) > MAX_NOTA_BYTES) {
+    av.push(fmt(tx("nota_larga", "El reloj muestra los primeros {n} caracteres de una nota."), { n: MAX_NOTA_BYTES }));
+  }
+  $("avisos").hidden = !av.length;
+  $("avisos").textContent = av.join(" ");
+}
+
+function pintarEditor(e) {
+  $("indice").hidden = true;
+  $("editor").hidden = false;
+  const nom = $("nombre");
+  if (document.activeElement !== nom) nom.value = e.titulo;
+  nom.placeholder = tx("sin_titulo", "Sin título");
+  $("tipo").textContent = e.lista ? tx("es_lista", "Lista: un toque en el reloj tacha un ítem")
+                                  : tx("es_nota", "Nota: para leer en el reloj");
+  $("ed-lista").hidden = !e.lista;
+  $("ed-nota").hidden = e.lista;
+  if (e.lista) pintarItems(e);
+  else if (document.activeElement !== $("texto")) $("texto").value = e.texto;
+  pintarAvisos(e);
+}
+
+function refAbierta() { return { i: abierta.i, titulo: abierta.titulo, lista: abierta.lista }; }
+
+function pintarItems(e) {
+  const ul = $("items");
+  ul.textContent = "";
+  e.items.forEach((it, ii) => {
+    const li = el("li", it.hecho ? "hecho" : "");
+    const caja = el("input");
+    caja.type = "checkbox";
+    caja.checked = it.hecho;
+    caja.onchange = () => {
+      const ref = refAbierta(), texto = it.t, hecho = caja.checked;
+      cambiar(m => {
+        const x = entrada(m, ref); if (!x) return false;
+        const k = indiceItem(x, ii, texto); if (k < 0) return false;
+        x.items[k].hecho = hecho;
+      });
+    };
+    const t = el("input");
+    t.type = "text";
+    t.value = it.t;
+    t.autocomplete = "off";
+    t.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); t.blur(); } };
+    t.onchange = () => {
+      const ref = refAbierta(), viejo = it.t, nuevo = unRenglon(t.value);
+      cambiar(m => {
+        const x = entrada(m, ref); if (!x) return false;
+        const k = indiceItem(x, ii, viejo); if (k < 0) return false;
+        if (nuevo) x.items[k].t = nuevo; else x.items.splice(k, 1);
+      });
+    };
+    const asa = el("span", "nt-asa", "⠿");
+    const quitar = el("button", "nt-quitar", "✕");
+    quitar.title = tx("borrar", "Borrar");
+    quitar.onclick = () => {
+      const ref = refAbierta(), texto = it.t;
+      cambiar(m => {
+        const x = entrada(m, ref); if (!x) return false;
+        const k = indiceItem(x, ii, texto); if (k < 0) return false;
+        x.items.splice(k, 1);
+      });
+    };
+    li.append(caja, t, asa, quitar);
+    ul.append(li);
+  });
+  arrastrable(ul, (de, a) => {
+    const ref = refAbierta(), texto = e.items[de].t;
+    cambiar(m => {
+      const x = entrada(m, ref); if (!x) return false;
+      const k = indiceItem(x, de, texto); if (k < 0) return false;
+      const [it] = x.items.splice(k, 1);
+      x.items.splice(Math.min(a, x.items.length), 0, it);
+    });
+  });
+  const h = e.items.filter(i => i.hecho).length;
+  $("limpiar").hidden = h === 0;
+  $("limpiar").textContent = fmt(tx("limpiar", "Limpiar tachados ({n})"), { n: h });
+}
+
+/* ------------------------------------------------------------------------ */
+/* Dragging a row by its ⠿, with a finger or the mouse.                     */
+
+let arrastre = null;
+
+function arrastrable(ul, alSoltar) {
+  ul.querySelectorAll(".nt-asa").forEach(asa => {
+    asa.onpointerdown = ev => {
+      const li = asa.closest("li");
+      const filas = [...ul.children];
+      const de = filas.indexOf(li);
+      ev.preventDefault();
+      asa.setPointerCapture(ev.pointerId);
+      const cajas = filas.map(f => f.getBoundingClientRect());
+      const alto = cajas[de].height + 8;
+      arrastre = { y0: ev.clientY, a: de };
+      li.classList.add("arrastrando");
+      filas.forEach(f => { if (f !== li) f.classList.add("nt-mueve"); });
+
+      asa.onpointermove = mv => {
+        const dy = mv.clientY - arrastre.y0;
+        li.style.transform = "translateY(" + dy + "px)";
+        const centro = cajas[de].top + cajas[de].height / 2 + dy;
+        let a = de;
+        cajas.forEach((c, k) => {
+          const medio = c.top + c.height / 2;
+          if (k < de && centro < medio) a = Math.min(a, k);
+          if (k > de && centro > medio) a = Math.max(a, k);
+        });
+        arrastre.a = a;
+        filas.forEach((f, k) => {
+          if (f === li) return;
+          let s = 0;
+          if (de < a && k > de && k <= a) s = -alto;
+          if (de > a && k >= a && k < de) s = alto;
+          f.style.transform = s ? "translateY(" + s + "px)" : "";
+        });
+        /* near the edges of the screen, scroll */
+        if (mv.clientY < 60) window.scrollBy(0, -12);
+        else if (mv.clientY > innerHeight - 60) window.scrollBy(0, 12);
+      };
+      asa.onpointerup = asa.onpointercancel = () => {
+        asa.onpointermove = asa.onpointerup = asa.onpointercancel = null;
+        const a = arrastre.a;
+        arrastre = null;
+        filas.forEach(f => { f.style.transform = ""; f.classList.remove("nt-mueve", "arrastrando"); });
+        if (a !== de) alSoltar(de, a);
+      };
+    };
+  });
+}
+
+/* ------------------------------------------------------------------------ */
+/* Actions                                                                   */
+
+/* The entry open is in the address (#3), so the phone's back button closes
+ * it. */
+let empujado = false;
+function cerrarHash() {
+  if (!location.hash) return;
+  if (empujado) { empujado = false; history.back(); }
+  else history.replaceState(null, "", location.pathname);
+}
+
+function abrir(i) {
+  const e = modelo[i];
+  abierta = { i, titulo: e.titulo, lista: e.lista };
+  if (location.hash !== "#" + i) { location.hash = String(i); empujado = true; }
+  pintar();
+  window.scrollTo(0, 0);
+}
+
+function nueva(lista) {
+  /* a title no other entry of its kind has, so it can be found again */
+  const base = lista ? tx("lista_nueva", "Lista nueva") : tx("nota_nueva", "Nota nueva");
+  let titulo = base;
+  for (let n = 2; modelo.some(e => e.lista === lista && e.titulo === titulo); n++) titulo = base + " " + n;
+  const e = lista ? { lista, titulo, items: [] } : { lista, titulo, texto: "" };
+  cambiar(m => { m.push(JSON.parse(JSON.stringify(e))); });
+  abrir(modelo.length - 1);
+  const nom = $("nombre");
+  nom.focus();
+  nom.select();
+}
+
+$("nueva-lista").onclick = () => nueva(true);
+$("nueva-nota").onclick = () => nueva(false);
+
+$("volver").onclick = () => { abierta = null; cerrarHash(); pintar(); };
+window.addEventListener("hashchange", () => {
+  const i = parseInt(location.hash.slice(1), 10);
+  if (isNaN(i) || !modelo[i]) { abierta = null; empujado = false; pintar(); }
+  else if (!abierta || abierta.i !== i) abrir(i);
+});
+
+$("nombre").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("nombre").blur(); } };
+$("nombre").onchange = () => {
+  if (!abierta) return;
+  const ref = refAbierta(), nuevo = unRenglon($("nombre").value);
+  if (nuevo === ref.titulo) return;
+  abierta.titulo = nuevo;
+  cambiar(m => { const x = entrada(m, ref); if (!x) return false; x.titulo = nuevo; });
+};
+
+$("borrar").onclick = () => {
+  if (!abierta) return;
+  const ref = refAbierta();
+  if (!confirm(fmt(tx("borrar_seguro", "¿Borrar «{t}»?"), { t: ref.titulo || tx("sin_titulo", "Sin título") }))) return;
+  abierta = null;
+  cambiar(m => { const x = entrada(m, ref); if (x) m.splice(m.indexOf(x), 1); });
+  cerrarHash();
+};
+
+/* Pasted or typed lines become items; bullets and numbers go, "[x]" stays
+ * ticked. */
+function renglonesAItems(t) {
+  return t.split(/\r?\n/).map(l => {
+    const m = l.match(ES_CAJA);
+    if (m) return { t: m[2].trim(), hecho: m[1] !== " " };
+    return { t: l.trim().replace(/^([-*+•·]|\d+[.)])\s+/, "").trim(), hecho: false };
+  }).filter(i => i.t);
+}
+
+function agregar() {
+  const nuevos = renglonesAItems($("nuevo").value);
+  $("nuevo").value = "";
+  crecer();
+  if (!nuevos.length || !abierta) return;
+  const ref = refAbierta();
+  cambiar(m => {
+    const x = entrada(m, ref); if (!x) return false;
+    x.items.push(...nuevos.map(i => ({ t: i.t, hecho: i.hecho })));
+  });
+  if (nuevos.length > 1) aos.brindis(fmt(tx("agregados", "{n} ítems agregados"), { n: nuevos.length }));
+  $("nuevo").focus();
+}
+
+function crecer() {
+  const t = $("nuevo");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight + 2, 220) + "px";
+}
+
+$("agregar").onclick = agregar;
+$("nuevo").oninput = crecer;
+/* Enter adds; Shift+Enter is a new line. On phones the keyboard often sends
+ * no key code, only the line break it is about to insert. */
+let saltoManual = false;
+$("nuevo").onkeydown = ev => {
+  saltoManual = ev.key === "Enter" && ev.shiftKey;
+  if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); agregar(); }
+};
+$("nuevo").addEventListener("beforeinput", ev => {
+  if ((ev.inputType === "insertLineBreak" || ev.inputType === "insertParagraph") && !saltoManual) {
+    ev.preventDefault();
+    agregar();
+  }
+  saltoManual = false;
+});
+
+$("limpiar").onclick = () => {
+  const ref = refAbierta();
+  cambiar(m => { const x = entrada(m, ref); if (!x) return false; x.items = x.items.filter(i => !i.hecho); });
+};
+
+/* The note saves itself a moment after you stop typing, and when you leave it. */
+let tNota = 0;
+function guardarNota() {
+  clearTimeout(tNota);
+  if (!abierta || abierta.lista) return;
+  const ref = refAbierta(), texto = $("texto").value;
+  const e = entrada(modelo, ref);
+  if (e && e.texto === texto.replace(/\r/g, "").replace(/^\s*\n|\n\s*$/g, "")) return;
+  cambiar(m => { const x = entrada(m, ref); if (!x) return false; x.texto = texto; });
+}
+$("texto").oninput = () => {
+  estado("");
+  clearTimeout(tNota);
+  tNota = setTimeout(guardarNota, 1200);
+  const e = entrada(modelo, refAbierta());
+  if (e) pintarAvisos(Object.assign({}, e, { texto: $("texto").value }));
+};
+$("texto").onblur = guardarNota;
+window.addEventListener("pagehide", guardarNota);
+
+/* ------------------------------------------------------------------------ */
+
+aos.init(TR).then(async () => {
+  try {
+    visto = await bajar();
+  } catch (e) {
+    visto = "";
+  }
+  modelo = leerTexto(visto);
+  const i = parseInt(location.hash.slice(1), 10);
+  if (!isNaN(i) && modelo[i]) abierta = { i, titulo: modelo[i].titulo, lista: modelo[i].lista };
+  pintar();
+  setTimeout(sondear, SONDEO_MS);
+});
+</script>
+</body>
+</html>
