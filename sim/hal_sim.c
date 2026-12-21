@@ -616,6 +616,7 @@ bool aos_hal_say_lang(const char *text, const char *lang)
 bool aos_hal_say(const char *text) { return aos_hal_say_lang(text, NULL); }
 void aos_hal_say_stop(void) { }
 bool aos_hal_say_busy(void) { return false; }
+bool aos_hal_say_prepare(const char *lang) { return aos_hal_say_has(lang ? lang : "es"); }
 
 bool aos_hal_sd_release(void) { return false; }   /* nothing to lend in the simulator */
 bool aos_hal_sd_reclaim(void) { return true; }

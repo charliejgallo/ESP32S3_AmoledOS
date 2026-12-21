@@ -4136,24 +4136,28 @@ esp_err_t aos_radio_set_handler(httpd_req_t *req);
 
 /* GET/POST /api/say (v0.25.0, aos_tts.c): speech. GET says whether it is
  * talking and which voices are on the card; POST text=...&lang=es says it
- * (lang optional: the watch's language), stop=1 cuts it.
+ * (lang optional: the watch's language), stop=1 cuts it, prepare=1 loads
+ * the voice ahead (aos_hal_say_prepare).
  *
  *   curl -d "text=Son las diez y cuarto&lang=es" http://charlie.local/api/say
  */
 static esp_err_t say_handler(httpd_req_t *req)
 {
     if (req->method == HTTP_POST) {
-        char body[512] = "", text[448] = "", lang[8] = "", stop[4] = "";
+        char body[512] = "", text[448] = "", lang[8] = "", stop[4] = "", prep[4] = "";
         if (!leer_cuerpo(req, body, sizeof(body))) {
             return ESP_FAIL;
         }
         httpd_query_key_value(body, "text", text, sizeof(text));
         httpd_query_key_value(body, "lang", lang, sizeof(lang));
         httpd_query_key_value(body, "stop", stop, sizeof(stop));
+        httpd_query_key_value(body, "prepare", prep, sizeof(prep));
         url_decode(text);
         url_decode(lang);
         if (stop[0] == '1') {
             aos_hal_say_stop();
+        } else if (prep[0] == '1') {
+            aos_hal_say_prepare(lang[0] ? lang : NULL);
         } else if (!text[0] || !aos_hal_say_lang(text, lang[0] ? lang : NULL)) {
             httpd_resp_set_status(req, "409 Conflict");
             httpd_resp_set_type(req, "application/json");
