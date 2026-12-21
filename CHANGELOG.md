@@ -18,6 +18,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
   written in the portal and ticked on the watch.
 - **Retro LCD**, a watchface: an eighties liquid-crystal digital watch of its
   own design.
+- **Navidad**, a watchface: a Christmas tree under snow that piles up and
+  slides as the watch tilts, with the countdown to Christmas and New Year.
 
 ## v0.23.1 — 2026-12-20
 

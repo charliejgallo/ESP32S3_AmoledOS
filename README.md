@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Forty-one watchfaces — thirty-four of
+368x448 AMOLED you can hold in your hand. Forty-two watchfaces — thirty-five of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, seventy-one more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are thirty-four, most of them moved by the accelerometer.
+without a card. There are thirty-five, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -236,17 +236,21 @@ at rest, Cielo de hoy 1 % at 12 frames a second.
 | <img src="docs/img/face-cielo.png" width="110"> | <img src="docs/img/face-mundo.png" width="110"> | <img src="docs/img/face-glow.png" width="110"> |
 | [cielo de hoy](faces/face_cielo/README.md) | [mundo](faces/face_mundo/README.md) | [touch glow](faces/face_glow/README.md) |
 
-**v0.24.0: Retro LCD.** A liquid-crystal digital watch of the eighties, of
+**v0.24.0: Retro LCD and Navidad.** A liquid-crystal digital watch of the eighties, of
 its own design: big slanted seven-segment digits with the ghosts of the
 segments that are off, the day, the date and the indicators. A tap lights
 the glass blue-green; MODE goes to the date and a stopwatch. Four glasses,
 12 or 24 hours, from its page. Measured on the board: 0 % of the time, it
-only draws what changes.
+only draws what changes. **Navidad**, a lit Christmas tree under falling snow
+that piles up on the ground and slides to the side the watch tilts, a shake
+throwing it up again, with the days left to Christmas and then to New Year;
+a winter scene after Epiphany. Measured on the board: 9 frames a second at
+23–29 % of the time, redrawing only the rows that change.
 
-| |
-|---|
-| <img src="docs/img/face-lcd.png" width="110"> |
-| [lcd retro](faces/face_lcd/README.md) |
+| | |
+|---|---|
+| <img src="docs/img/face-lcd.png" width="110"> | <img src="docs/img/face-navidad.png" width="110"> |
+| [lcd retro](faces/face_lcd/README.md) | [navidad](faces/face_navidad/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.

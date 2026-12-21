@@ -202,20 +202,3 @@ watch too, when the face is made and in how long, every `set_aod`, the first
 three `frame()` calls and every 10 s lit how many calls came, how many drew
 and the rows a frame.
 `FK_BENCH=1` prints the rows a frame sends.
-
-## For the general README
-
-A row for the faces' table and a line for the release notes, to be added by
-whoever writes them:
-
-> **Navidad**, a Christmas tree with twinkling lights on a snowy night: the
-> snow piles up on the ground and the branches, slides where you tilt the
-> watch and flies up when you shake it, and a small countdown under the time
-> says how long until Christmas (on the night of the 24th, the hours and
-> minutes to midnight) and then until New Year. After 6 January, a winter
-> night with a cabin.
-
-```
-| <img src="docs/img/face-navidad.png" width="110"> |
-| [navidad](faces/face_navidad/README.md) |
-```
