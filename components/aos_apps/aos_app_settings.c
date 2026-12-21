@@ -20,6 +20,7 @@
 #include "aos_watchface.h"
 #include "aos_i18n.h"
 #include "aos_wifi_qr.h"
+#include "aos_wifi_share.h"
 #include "aos_pair_ui.h"
 #include "aos_access.h"      /* the portal's trusted networks and sessions */
 #include "aos_settings_glyphs.h"
@@ -2318,6 +2319,14 @@ static void back_cb(lv_event_t *event)
 
 static void build_portal_access(lv_obj_t *p);
 
+static void share_cb(lv_event_t *event)
+{
+    (void)event;
+    if (!aos_ui_wifi_share_open()) {
+        aos_ui_toast(_("No hay una red guardada"), 1600);
+    }
+}
+
 static void build_wifi(lv_obj_t *p)
 {
     lv_obj_t *c = card(p);
@@ -2367,6 +2376,9 @@ static void build_wifi(lv_obj_t *p)
     }
 
     if (aos_hal_net_has_credentials()) {
+        /* The network's QR, for a phone to join it (aos_wifi_share.c): the
+         * same screen the QR app opens. */
+        aos_button(p, _("Compartir esta red"), AOS_C_CARD2, share_cb, NULL);
         aos_button(p, _("Olvidar red"), AOS_C_CARD2, forget_cb, NULL);
     }
 
@@ -3983,6 +3995,12 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     if (sim_ap && sim_ap[0] == '2') {
         ap_box_open(NULL);
     }
+    /* AOS_SIM_SHARE=1 opens "Share this network" (aos_wifi_share.c), for its
+     * screenshots and the layout check: it needs wifi_ssid in prefs.txt. */
+    const char *sim_share = getenv("AOS_SIM_SHARE");
+    if (sim_share && sim_share[0] == '1') {
+        aos_ui_wifi_share_open();
+    }
     /* Same reason as the one above: the two new screens hang off lv_layer_top
      * behind a long scroll and a touch, and a keystroke script does not hit
      * them twice in a row. AOS_SIM_BT=1 opens the pairing one and =2 the
@@ -4017,6 +4035,9 @@ static bool back(aos_app_t *self, void *inst)
     (void)self; (void)inst;
     if (s_set.ap_box) {
         ap_box_close();
+        return true;
+    }
+    if (aos_ui_wifi_share_close()) {
         return true;
     }
     if (s_set.clock_box) {
@@ -4066,6 +4087,7 @@ static void destroy(aos_app_t *self, void *inst)
     raw_close();
     gt_close();
     ap_box_close();
+    aos_ui_wifi_share_close();
     bt_box_close();
     cat_box_close();
     if (s_set.dnd_box) {

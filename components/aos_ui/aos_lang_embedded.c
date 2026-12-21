@@ -14,6 +14,9 @@
 #include "aos_lang_embedded.h"
 
 static const char blob_en__sistema_lang[] =
+    "Compartir esta red\tShare this network\n"
+    "Escaneá el QR con la cámara para conectarte\tScan the QR code with your camera to join\n"
+    "No hay una red guardada\tNo network saved\n"
     "¿Permitir este navegador en el portal?\tAllow this browser into the portal?\n"
     "desde %s, en %s\tfrom %s, on %s\n"
     "Rechazar\tDecline\n"
@@ -3477,6 +3480,9 @@ static const aos_lang_file_t files_en[] = {
 };
 
 static const char blob_de__sistema_lang[] =
+    "Compartir esta red\tDieses Netz teilen\n"
+    "Escaneá el QR con la cámara para conectarte\tScanne den QR-Code mit der Kamera, um dich zu verbinden\n"
+    "No hay una red guardada\tKein Netz gespeichert\n"
     "¿Permitir este navegador en el portal?\tDiesen Browser ins Portal lassen?\n"
     "desde %s, en %s\tvon %s, in %s\n"
     "Rechazar\tAblehnen\n"

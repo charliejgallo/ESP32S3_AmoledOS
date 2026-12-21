@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 2970 simbolos.
+ * Total: 2972 simbolos.
  */
 
 #include <stddef.h>
@@ -643,6 +643,8 @@ extern int aos_ui_touch_map;
 extern int aos_ui_touch_raw;
 extern int aos_ui_touch_stats;
 extern int aos_ui_unregister_app;
+extern int aos_ui_wifi_share_close;
+extern int aos_ui_wifi_share_open;
 extern int aos_update_cancel;
 extern int aos_update_check;
 extern int aos_update_install;
@@ -3616,6 +3618,8 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_ui_touch_raw),
     ESP_ELFSYM_EXPORT(aos_ui_touch_stats),
     ESP_ELFSYM_EXPORT(aos_ui_unregister_app),
+    ESP_ELFSYM_EXPORT(aos_ui_wifi_share_close),
+    ESP_ELFSYM_EXPORT(aos_ui_wifi_share_open),
     ESP_ELFSYM_EXPORT(aos_update_cancel),
     ESP_ELFSYM_EXPORT(aos_update_check),
     ESP_ELFSYM_EXPORT(aos_update_install),
