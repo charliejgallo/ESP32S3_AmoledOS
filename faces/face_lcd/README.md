@@ -153,18 +153,3 @@ is `ghost` in `PALS`); and the battery lit, the whole screen being glass
 without the case.
 
 `face_lcd.so`: 24 KB, face ABI 1, 66 symbols.
-
-## For the general README
-
-**Retro LCD, a watchface.** A liquid-crystal digital watch of the eighties,
-of its own design: big slanted seven-segment digits with the ghosts of the
-segments that are off, the day and the date, alarm, chime, Bluetooth and
-battery indicators. A tap lights the glass blue-green for three seconds;
-MODE goes to the date and a stopwatch that keeps running. Four glasses
-(classic, negative, amber, blue), 12 or 24 hours, the seconds and the case
-from its page in the portal.
-
-| | |
-|---|---|
-| <img src="docs/img/face-lcd.png" width="110"> | <img src="docs/img/face-lcd-colores.png" width="420" alt="The four glasses, by day and lit"> |
-| [lcd](faces/face_lcd/README.md) | the four glasses, by day and with the light |

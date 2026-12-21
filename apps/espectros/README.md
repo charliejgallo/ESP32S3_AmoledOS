@@ -182,13 +182,3 @@ cc -O2 -I../main es_test.c ../main/es_orient.c ../main/es_game.c -lm -o /tmp/es_
   for the watch moving under the finger.
 - **Fps, internal heap and battery**: the app logs `fps drawn, shown, ms a
   frame | internal, psram` every five seconds while playing.
-
-## For the general README
-
-**Espectros** — a space shooter played by looking around: neon ghosts float
-all around you and the screen is a window onto them, turned by the gyroscope
-and the accelerometer. Catch them in the sight (a tap once it locks on, or
-holding them centred), with an arrow to the nearest and a hum that rises as
-you close in. Standing or seated, easy or normal, by levels or endless.
-
-| <img src="docs/img/app-espectros.png" width="200"><br>**Espectros** — the screen is a window onto the space around you: turn and move the watch, in the hand or on the wrist, to find the neon ghosts floating on a sphere around you, and catch them with the sight; it swallows them. An arrow on the rim points to the nearest, even behind you, and a hum rises as you close in. | <img src="docs/img/app-espectros-timido.png" width="200"><br>Five kinds that come level by level: the common one, the shy one that flees the sight until it tires, the one that blinks, the violet one that only shows if you keep still, and the big one that ends each level. Standing (360 degrees) or seated (ahead and to the sides); easy (tap once it locks on) or normal (hold it centred while the sight charges). | <img src="docs/img/app-espectros-grande.png" width="200"><br>Where the watch points comes from a Mahony filter: the gyroscope turns it, gravity keeps it level, and the heading is recentred every round and with the button, since there is no compass. Sprites that face the camera, stars and nebulae fixed in the world, all light added onto black at 30 fps. More in [apps/espectros/README.md](apps/espectros/README.md). |

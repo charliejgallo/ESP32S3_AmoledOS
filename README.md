@@ -1,9 +1,9 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Forty watchfaces — thirty-three of
+368x448 AMOLED you can hold in your hand. Forty-one watchfaces — thirty-four of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, sixty-nine more loaded from the microSD
+accelerometer — twenty built-in apps, seventy-one more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
 file on the card is an app too, two emulators, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are thirty-three, most of them moved by the accelerometer.
+without a card. There are thirty-four, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -235,6 +235,18 @@ at rest, Cielo de hoy 1 % at 12 frames a second.
 |---|---|---|
 | <img src="docs/img/face-cielo.png" width="110"> | <img src="docs/img/face-mundo.png" width="110"> | <img src="docs/img/face-glow.png" width="110"> |
 | [cielo de hoy](faces/face_cielo/README.md) | [mundo](faces/face_mundo/README.md) | [touch glow](faces/face_glow/README.md) |
+
+**v0.24.0: Retro LCD.** A liquid-crystal digital watch of the eighties, of
+its own design: big slanted seven-segment digits with the ghosts of the
+segments that are off, the day, the date and the indicators. A tap lights
+the glass blue-green; MODE goes to the date and a stopwatch. Four glasses,
+12 or 24 hours, from its page. Measured on the board: 0 % of the time, it
+only draws what changes.
+
+| |
+|---|
+| <img src="docs/img/face-lcd.png" width="110"> |
+| [lcd retro](faces/face_lcd/README.md) |
 
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.
@@ -615,14 +627,17 @@ a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 
 #### New in v0.24.0
 
-Three of the batch's last apps, each designed in the simulator and used on
-the watch before it came in, and all of them in the portal's Store.
+Five apps, each designed in the simulator and used on the watch before it
+came in, and all of them in the portal's Store; Espectros was Charlie's
+own idea.
 
 | | | |
 |---|---|---|
 | <img src="docs/img/app-reloj-ajedrez.png" width="200"><br>**Reloj de ajedrez** — a chess clock for two across a table: each half of the screen is one player's, the top one turned round to read from the other side, and tapping yours starts the other's. Increment, Bronstein, delay, a time per turn for any board game, and the hourglass. | <img src="docs/img/app-reloj-ajedrez-poco.png" width="200"><br>Only the half on turn listens, pausing is a long press and the side button never ends a game. Under ten seconds, red digits with tenths and a beep; the flag falls with three tones. | <img src="docs/img/app-reloj-ajedrez-ritmos.png" width="200"><br>Eleven ready-made controls and three of your own. The digits are seven segments of plain rectangles mirrored for the far player: no transform, no layer. More in [apps/reloj_ajedrez/README.md](apps/reloj_ajedrez/README.md). |
 | <img src="docs/img/app-habitos.png" width="200"><br>**Hábitos** — a log of habits, weight or mood. A tap on a habit's circle marks today (done, one more glass, a number, a face); the row shows the streak and the last seven days. | <img src="docs/img/app-habitos-peso.png" width="200"><br>A habit opens to two weeks as a chart, with its goal; tap a day to change it, so yesterday is one tap away. A weight starts from the last one, so it is a tap or two. | <img src="docs/img/app-habitos-animo.png" width="200"><br>The page `/habitos` logs any day, draws a year as a calendar or a line, exports CSV and edits the habits. Watch and page each write their own file on the card and the later entry wins, so they never overwrite each other. More in [apps/habitos/README.md](apps/habitos/README.md). |
 | <img src="docs/img/app-qr.png" width="200"><br>**QR** — codes for somebody else's phone to scan: your Wi-Fi without reading out the password, your contact as a vCard and up to five links. One card each, swiped up, at full brightness with the screen held on. | <img src="docs/img/app-qr-wifi.png" width="200"><br>The Wi-Fi's code is the firmware's own "share this network" screen: the app opens it and never sees the password. | <img src="docs/img/app-qr-contacto.png" width="200"><br>The contact and the links come from the app's portal page, `/qr`, and land in its preferences file on the card; the app redraws by itself. More in [apps/qr/README.md](apps/qr/README.md). |
+| <img src="docs/img/app-espectros.png" width="200"><br>**Espectros** — the screen is a window onto the space around you: turn and move the watch, in the hand or on the wrist, to find the neon ghosts floating on a sphere around you, and catch them with the sight; it swallows them. An arrow on the rim points to the nearest, even behind you, and a hum rises as you close in. | <img src="docs/img/app-espectros-timido.png" width="200"><br>Five kinds that come level by level: the common one, the shy one that flees the sight until it tires, the one that blinks, the violet one that only shows if you keep still, and the big one that ends each level. Standing (360 degrees) or seated (ahead and to the sides); easy (tap once it locks on) or normal (hold it centred while the sight charges). | <img src="docs/img/app-espectros-grande.png" width="200"><br>Where the watch points comes from a Mahony filter: the gyroscope turns it, gravity keeps it level, and the heading is recentred every round and with the button, since there is no compass. Sprites that face the camera, stars and nebulae fixed in the world, all light added onto black at 30 fps. More in [apps/espectros/README.md](apps/espectros/README.md). |
+| <img src="docs/img/app-notas.png" width="200"><br>**Notas** — notes and lists on the wrist. The menu shows each with how many items are left, and the last one opened comes first. | <img src="docs/img/app-notas-lista.png" width="200"><br>A touch ticks an item and another unticks it; *Limpiar tachados* deletes the ticked ones. The watch changes only the bytes of what it ticks in `data/notas.txt`, a Markdown file you can also edit by hand. | <img src="docs/img/app-notas-nota.png" width="200"><br>Everything is written in the page `/notas`, made for the phone: paste a whole list and each line is an item, drag to reorder. Watch and page each apply their change to the file as it is at that moment, so neither undoes the other. More in [apps/notas/README.md](apps/notas/README.md). |
 
 #### New in v0.22.0
 

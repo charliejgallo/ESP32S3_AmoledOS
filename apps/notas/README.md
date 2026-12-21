@@ -200,12 +200,3 @@ python3 tools/portal_dev_server.py      # and http://localhost:8088/notas beside
   `notas: the file changed, reloading` when the page saves.
 - The internal heap of `/api/status` with the app open and closed, with a long
   list (200 rows) open.
-
-## For the general README
-
-**Notas** carries notes to read and lists to tick - the shopping list, the
-to-dos - written in its portal page from the phone. A touch on the watch ticks
-an item and the page shows it; what is added on the page shows on the watch
-without closing anything. Everything is one Markdown text file on the card.
-
-| <img src="docs/img/app-notas.png" width="200"><br>**Notas** — notes and lists on the wrist. The menu shows each with how many items are left, and the last one opened comes first. | <img src="docs/img/app-notas-lista.png" width="200"><br>A touch ticks an item and another unticks it; *Limpiar tachados* deletes the ticked ones. The watch changes only the bytes of what it ticks in `data/notas.txt`, a Markdown file you can also edit by hand. | <img src="docs/img/app-notas-nota.png" width="200"><br>Everything is written in the page `/notas`, made for the phone: paste a whole list and each line is an item, drag to reorder. Watch and page each apply their change to the file as it is at that moment, so neither undoes the other. More in [apps/notas/README.md](apps/notas/README.md). |

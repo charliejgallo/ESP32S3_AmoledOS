@@ -13,6 +13,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   with increment, delay and an hourglass), Hábitos (habits, weight or mood,
   with its portal page) and QR (your Wi-Fi, contact and links as codes to
   scan; it needs this firmware for the Wi-Fi one).
+- **Espectros**, a space shooter played by looking around with the watch in
+  the hand (gyroscope and accelerometer), and **Notas**, notes and lists
+  written in the portal and ticked on the watch.
+- **Retro LCD**, a watchface: an eighties liquid-crystal digital watch of its
+  own design.
 
 ## v0.23.1 — 2026-12-20
 
