@@ -1,0 +1,215 @@
+{
+ "_": "The parts of the system the Store offers (v0.25.0): languages that travel only on the card, and the voices. tools/gen_store.py turns them into items of kind 'system'; the language files come from --lang, the voices from --voices.",
+ "cat": {
+  "id": "sistema",
+  "name": {
+   "es": "Sistema",
+   "en": "System",
+   "de": "System"
+  }
+ },
+ "items": [
+  {
+   "file": "sys-lang-fr",
+   "kind": "lang",
+   "code": "fr",
+   "name": {
+    "es": "Francés",
+    "en": "French",
+    "de": "Französisch"
+   },
+   "about": {
+    "es": "El sistema y el portal web en francés. Cada app trae su propia traducción. No lo revisaron hablantes nativos.",
+    "en": "The system and the web portal in French. Each app brings its own translation. Not reviewed by native speakers.",
+    "de": "Das System und das Webportal auf Französisch. Jede App bringt ihre eigene Übersetzung. Nicht von Muttersprachlern geprüft."
+   },
+   "colors": [
+    "5E5CE6",
+    "2C2A8C"
+   ]
+  },
+  {
+   "file": "sys-lang-it",
+   "kind": "lang",
+   "code": "it",
+   "name": {
+    "es": "Italiano",
+    "en": "Italian",
+    "de": "Italienisch"
+   },
+   "about": {
+    "es": "El sistema y el portal web en italiano. Cada app trae su propia traducción. No lo revisaron hablantes nativos.",
+    "en": "The system and the web portal in Italian. Each app brings its own translation. Not reviewed by native speakers.",
+    "de": "Das System und das Webportal auf Italienisch. Jede App bringt ihre eigene Übersetzung. Nicht von Muttersprachlern geprüft."
+   },
+   "colors": [
+    "5E5CE6",
+    "2C2A8C"
+   ]
+  },
+  {
+   "file": "sys-lang-pt",
+   "kind": "lang",
+   "code": "pt",
+   "name": {
+    "es": "Portugués (Brasil)",
+    "en": "Portuguese (Brazil)",
+    "de": "Portugiesisch (Brasilien)"
+   },
+   "about": {
+    "es": "El sistema y el portal web en portugués. Cada app trae su propia traducción. No lo revisaron hablantes nativos.",
+    "en": "The system and the web portal in Portuguese. Each app brings its own translation. Not reviewed by native speakers.",
+    "de": "Das System und das Webportal auf Portugiesisch. Jede App bringt ihre eigene Übersetzung. Nicht von Muttersprachlern geprüft."
+   },
+   "colors": [
+    "5E5CE6",
+    "2C2A8C"
+   ]
+  },
+  {
+   "file": "sys-voice-es",
+   "kind": "voice",
+   "code": "es-ES",
+   "name": {
+    "es": "Voz en español",
+    "en": "Spanish voice",
+    "de": "Stimme auf Spanisch"
+   },
+   "about": {
+    "es": "Para que el reloj hable en español: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
+    "en": "So the watch speaks Spanish: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
+    "de": "Damit die Uhr Spanisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+   },
+   "colors": [
+    "0A84FF",
+    "0050A0"
+   ],
+   "files": [
+    {
+     "dest": "tts/es-ES_ta.bin",
+     "asset": "voz_es_es_ta.bin"
+    },
+    {
+     "dest": "tts/es-ES_zl0_sg.bin",
+     "asset": "voz_es_es_zl0_sg.bin"
+    }
+   ]
+  },
+  {
+   "file": "sys-voice-en",
+   "kind": "voice",
+   "code": "en-US",
+   "name": {
+    "es": "Voz en inglés",
+    "en": "English voice",
+    "de": "Stimme auf Englisch"
+   },
+   "about": {
+    "es": "Para que el reloj hable en inglés: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
+    "en": "So the watch speaks English: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
+    "de": "Damit die Uhr Englisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+   },
+   "colors": [
+    "0A84FF",
+    "0050A0"
+   ],
+   "files": [
+    {
+     "dest": "tts/en-US_ta.bin",
+     "asset": "voz_en_us_ta.bin"
+    },
+    {
+     "dest": "tts/en-US_lh0_sg.bin",
+     "asset": "voz_en_us_lh0_sg.bin"
+    }
+   ]
+  },
+  {
+   "file": "sys-voice-de",
+   "kind": "voice",
+   "code": "de-DE",
+   "name": {
+    "es": "Voz en alemán",
+    "en": "German voice",
+    "de": "Stimme auf Deutsch"
+   },
+   "about": {
+    "es": "Para que el reloj hable en alemán: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
+    "en": "So the watch speaks German: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
+    "de": "Damit die Uhr Deutsch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+   },
+   "colors": [
+    "0A84FF",
+    "0050A0"
+   ],
+   "files": [
+    {
+     "dest": "tts/de-DE_ta.bin",
+     "asset": "voz_de_de_ta.bin"
+    },
+    {
+     "dest": "tts/de-DE_gl0_sg.bin",
+     "asset": "voz_de_de_gl0_sg.bin"
+    }
+   ]
+  },
+  {
+   "file": "sys-voice-fr",
+   "kind": "voice",
+   "code": "fr-FR",
+   "name": {
+    "es": "Voz en francés",
+    "en": "French voice",
+    "de": "Stimme auf Französisch"
+   },
+   "about": {
+    "es": "Para que el reloj hable en francés: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
+    "en": "So the watch speaks French: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
+    "de": "Damit die Uhr Französisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+   },
+   "colors": [
+    "0A84FF",
+    "0050A0"
+   ],
+   "files": [
+    {
+     "dest": "tts/fr-FR_ta.bin",
+     "asset": "voz_fr_fr_ta.bin"
+    },
+    {
+     "dest": "tts/fr-FR_nk0_sg.bin",
+     "asset": "voz_fr_fr_nk0_sg.bin"
+    }
+   ]
+  },
+  {
+   "file": "sys-voice-it",
+   "kind": "voice",
+   "code": "it-IT",
+   "name": {
+    "es": "Voz en italiano",
+    "en": "Italian voice",
+    "de": "Stimme auf Italienisch"
+   },
+   "about": {
+    "es": "Para que el reloj hable en italiano: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
+    "en": "So the watch speaks Italian: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
+    "de": "Damit die Uhr Italienisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+   },
+   "colors": [
+    "0A84FF",
+    "0050A0"
+   ],
+   "files": [
+    {
+     "dest": "tts/it-IT_ta.bin",
+     "asset": "voz_it_it_ta.bin"
+    },
+    {
+     "dest": "tts/it-IT_cm0_sg.bin",
+     "asset": "voz_it_it_cm0_sg.bin"
+    }
+   ]
+  }
+ ]
+}

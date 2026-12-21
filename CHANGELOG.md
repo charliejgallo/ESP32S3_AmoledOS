@@ -25,6 +25,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   notifications aloud** as they arrive, never in do-not-disturb.
   Card apps and watchfaces keep the grey they were built with
   (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
+- **Languages and voices in the Store**: a new *System* category with
+  French, Italian and Portuguese (the system, `meta.txt` and the portal's
+  texts) and the five voices, from `store/system.json`. Tried on the watch
+  from a Store served by the Mac: the French voice installed and spoke, and
+  Italian appeared in the language list after the restart.
 - **The 12-hour clock**: Settings → Time → *12-hour clock* writes "9:05"
   with "p. m." where the firmware shows the time (the status bar, the
   built-in faces, Settings, notifications, alarms, world clock) and says it

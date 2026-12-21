@@ -202,10 +202,40 @@ static bool dest_path(const char *dest, char *out, size_t len, where_t *where)
             return false;
         }
         const char *n = c + 3;
+        /* the parts of the system (v0.25.0, store/system.json): a language
+         * that travels only on the card brings its meta.txt and its portal
+         * pages' texts, web/<page>.json, next to the catalogues */
+        if (strcmp(n, "meta.txt") == 0) {
+            snprintf(out, len, "%.20s/lang/%.2s/meta.txt", sd, c);
+            *where = W_CARD;
+            return true;
+        }
+        if (strncmp(n, "web/", 4) == 0) {
+            if (!name_ok(n + 4, 40) || !ends(n + 4, ".json") || strchr(n + 4, '/')) {
+                return false;
+            }
+            snprintf(out, len, "%.20s/lang/%.2s/web/%.40s", sd, c, n + 4);
+            *where = W_CARD;
+            return true;
+        }
         if (!name_ok(n, 48) || !ends(n, ".lang")) {
             return false;
         }
         snprintf(out, len, "%.20s/lang/%.2s/%.48s", sd, c, n);
+        *where = W_CARD;
+        return true;
+    }
+    if (strncmp(dest, "tts/", 4) == 0) {
+        /* a voice's two files (aos_tts.c), as the Android sources name them:
+         * "es-ES_ta.bin", "es-ES_zl0_sg.bin" */
+        const char *n = dest + 4;
+        size_t l = strlen(n);
+        if (!sd || l < 12 || l > 40 || !islower((unsigned char)n[0]) || !islower((unsigned char)n[1]) ||
+            n[2] != '-' || !isupper((unsigned char)n[3]) || !isupper((unsigned char)n[4]) || n[5] != '_' ||
+            !ends(n, ".bin") || !name_ok(n + 6, 40)) {
+            return false;
+        }
+        snprintf(out, len, "%.20s/tts/%.40s", sd, n);
         *where = W_CARD;
         return true;
     }
@@ -650,7 +680,10 @@ static void job_install(void)
                 copy_file(path, card);
             }
         }
-        if (where == W_FLASH || ends(p->dest, ".so")) {
+        /* a new language is found at boot (aos_i18n.c), like a new .so */
+        bool lang_new = strncmp(p->dest, "lang/", 5) == 0 &&
+                        (ends(p->dest, "/meta.txt") || ends(p->dest, "/_sistema.lang"));
+        if (where == W_FLASH || ends(p->dest, ".so") || lang_new) {
             lock();
             s_restart = true;
             unlock();

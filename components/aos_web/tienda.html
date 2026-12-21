@@ -220,6 +220,18 @@ function pasa(it) {
  * Drawing
  * ------------------------------------------------------------------------- */
 function icono(it, size) {
+  if (it.kind === "system") {
+    /* a part of the system (store/system.json): a language's code or a
+       speaker, on its two colours */
+    const d = document.createElement("div");
+    const px = size || 56;
+    d.style.cssText = "width:" + px + "px;height:" + px + "px;border-radius:50%;display:flex;" +
+      "align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none;" +
+      "font-size:" + Math.round(px * (it.sys === "voice" ? 0.46 : 0.36)) + "px;" +
+      "background:linear-gradient(135deg,#" + it.colors[0] + ",#" + it.colors[1] + ")";
+    d.textContent = it.sys === "voice" ? "\u{1F50A}" : (it.code || "").toUpperCase();
+    return d;
+  }
   if (it.kind === "face") {
     const img = document.createElement("img");
     img.className = "cara"; img.loading = "lazy"; img.alt = "";

@@ -99,6 +99,8 @@ def main():
     ap.add_argument("--repo", default="charliejgallo/ESP32S3_AmoledOS")
     ap.add_argument("--base", help="where the files are; the release's address by default")
     ap.add_argument("--pictures", help="where docs/img is read from; raw.githubusercontent at the tag by default")
+    ap.add_argument("--voices", help="the PicoTTS voices as P4OS's release names them (voz_es_es_ta.bin...); "
+                                     "store/system.json's voices are left out without it")
     a = ap.parse_args()
 
     base = a.base or "https://github.com/%s/releases/download/%s/" % (a.repo, a.release)
@@ -177,6 +179,43 @@ def main():
             "size": sum(f["size"] for f in files), "files": files,
         })
 
+    # The parts of the system (store/system.json, v0.25.0): the languages that
+    # travel only on the card (their system catalogue, meta.txt and portal
+    # texts; each app's own .lang comes with the app) and the voices.
+    sysdoc = json.load(open(os.path.join(REPO, "store", "system.json"), encoding="utf-8"))
+    cats = list(src["cats"])
+    for e in sysdoc["items"]:
+        files = []
+        if e["kind"] == "lang":
+            d = os.path.join(a.lang, e["code"])
+            if not os.path.exists(os.path.join(d, "_sistema.lang")):
+                missing.append("%s (no %s/_sistema.lang)" % (e["file"], e["code"]))
+                continue
+            files.append(piece(os.path.join(d, "_sistema.lang"), "lang/%s/_sistema.lang" % e["code"],
+                               "lang-%s-_sistema.lang" % e["code"]))
+            if os.path.exists(os.path.join(d, "meta.txt")):
+                files.append(piece(os.path.join(d, "meta.txt"), "lang/%s/meta.txt" % e["code"],
+                                   "lang-%s-meta.txt" % e["code"]))
+            for j in sorted(glob.glob(os.path.join(d, "web", "*.json"))):
+                n = os.path.basename(j)
+                files.append(piece(j, "lang/%s/web/%s" % (e["code"], n), "lang-%s-web-%s" % (e["code"], n)))
+        else:
+            if not a.voices:
+                continue
+            ok = all(os.path.exists(os.path.join(a.voices, f["asset"])) for f in e["files"])
+            if not ok:
+                missing.append("%s (its voice files)" % e["file"])
+                continue
+            files = [piece(os.path.join(a.voices, f["asset"]), f["dest"], f["asset"]) for f in e["files"]]
+        items.append({
+            "kind": "system", "id": e["file"], "file": e["file"], "cat": sysdoc["cat"]["id"],
+            "name": e["name"], "about": e["about"], "colors": e["colors"],
+            "sys": e["kind"], "code": e["code"],
+            "size": sum(f["size"] for f in files), "files": files,
+        })
+    if any(i["kind"] == "system" for i in items):
+        cats.append(sysdoc["cat"])
+
     # what the card has that the catalogue does not describe
     listed = {e["file"] for e in src["apps"]} | {e["file"] for e in src["faces"]}
     loose = sorted({os.path.basename(p)[:-3] for p in glob.glob(os.path.join(a.apps, "*.so"))} - listed)
@@ -187,14 +226,15 @@ def main():
         "date": datetime.date.today().isoformat(),
         "abi": abi_version(),
         "repo": a.repo,
-        "cats": src["cats"],
+        "cats": cats,
         "items": items,
     }
     with open(os.path.join(a.out, "amoledos-store.json"), "w", encoding="utf-8") as f:
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
     total = sum(i["size"] for i in items)
-    print("%s: %d apps, %d watchfaces, %d files, %.1f MB; catalogue %d KB" % (
+    print("%s: %d apps, %d watchfaces, %d parts of the system, %d files, %.1f MB; catalogue %d KB" % (
         a.out, sum(i["kind"] == "app" for i in items), sum(i["kind"] == "face" for i in items),
+        sum(i["kind"] == "system" for i in items),
         sum(len(i["files"]) for i in items), total / 1e6,
         os.path.getsize(os.path.join(a.out, "amoledos-store.json")) // 1024))
     if missing:

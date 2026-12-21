@@ -113,6 +113,31 @@ which `.so` of the card it does not describe. `abi` is the firmware's
 outside that range, as a v0.19.0 watch sees v0.20.0's ABI 3, is told to
 update the firmware first, and the buttons are off.
 
+## The parts of the system (v0.25.0)
+
+Besides apps and watchfaces, the Store offers what the system reads from the
+card, in its own **System** category (`store/system.json`):
+
+| | What it brings | Where it goes |
+|---|---|---|
+| **French, Italian, Portuguese** | the system's catalogue, `meta.txt` and the portal pages' texts | `lang/<xx>/_sistema.lang`, `lang/<xx>/meta.txt`, `lang/<xx>/web/<page>.json` |
+| **The voices** (Spanish, English, German, French, Italian) | PicoTTS's two files of the language (Apache-2.0) | `tts/<xx-XX>_ta.bin`, `tts/<xx-XX>_<speaker>_sg.bin` |
+
+Each app's own translation comes with the app, in every language `lang.zip`
+carries; so after a language is installed, **Update all** brings the apps'
+catalogues in it. A language asks for the restart, as a new `.so` does (the
+languages are found at boot); a voice is used at once. `aos_store.c`'s
+`dest_path()` accepts exactly those places and names, nothing else of the
+card.
+
+`tools/gen_store.py` makes them items of kind `system` from `--lang` (which
+has to carry fr/, it/, pt/) and `--voices`, a folder with the voices as
+P4OS's release names them (`voz_fr_fr_ta.bin`...). Without `--voices` the
+voices are left out.
+
+With three more languages every app and watchface carries three more
+`.lang` pieces: about 940 pieces a release instead of 400.
+
 ## Trying it without publishing
 
 ```bash
