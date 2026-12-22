@@ -83,6 +83,7 @@ int main(int argc, char **argv)
                 scene_build(&sc, &g, &f, &pf);
                 full += f.full;
                 fr++;
+                if (getenv("DRAW")) raster(&co, &f);
                 sv += f.nv;
                 stt += f.nt;
                 if (f.nv > mv) mv = f.nv;

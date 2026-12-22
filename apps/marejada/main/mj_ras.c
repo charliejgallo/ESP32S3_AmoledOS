@@ -155,6 +155,35 @@ static inline grad_t mkgrad(float pa, float pb, float pc, float bx, float by, fl
     return g;
 }
 
+/* 16.16 pixels, held far outside the screen: an edge less than a row tall may
+ * have any slope at all, and it is not followed for more than a row */
+static inline int32_t fix(float x) { return (int32_t)(mj_clamp(x, -8000.0f, 8000.0f) * 65536.0f); }
+
+/* a sliver's gradients go past 32 bits, over a pixel or two: the board's
+ * instruction saturates, the Mac's conversion has to be told */
+static inline int32_t toi(float x)
+{
+#if defined(__XTENSA__)
+    return (int32_t)x;
+#else
+    return (int32_t)mj_clamp(x, -2147483520.0f, 2147483520.0f);
+#endif
+}
+/* the step after the last pixel may wrap round: nobody reads it */
+#define STEP(a, d) ((a) = (int32_t)((uint32_t)(a) + (uint32_t)(d)))
+
+/* a pixel's centre may fall a hair outside its triangle, and what runs along
+ * the row a hair outside its table: both ends of the row are brought in */
+static inline void fit(int32_t *v, int32_t *d, int n, int32_t top)
+{
+    int32_t a = *v, b = (int32_t)((uint32_t)a + (uint32_t)*d * (uint32_t)(n - 1));
+    if ((uint32_t)a <= (uint32_t)top && (uint32_t)b <= (uint32_t)top) return;
+    a = a < 0 ? 0 : (a > top ? top : a);
+    b = b < 0 ? 0 : (b > top ? top : b);
+    *v = a;
+    *d = n > 1 ? (b - a) / (n - 1) : 0;
+}
+
 static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
 {
     const rv_t *A = &f->v[t->a], *B = &f->v[t->b], *C = &f->v[t->c];
@@ -187,9 +216,8 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
     float qx = (float)Q->x * k16 - 0.5f, qy = (float)Q->y * k16 - 0.5f;
     /* is the long edge on the left? */
     bool left = ml * (float)h1 < (float)(Q->x - P->x) || (h1 == 0 && P->x < Q->x);
-    const float fx = 65536.0f;
-    int32_t dl = (int32_t)(ml * fx), d1 = (int32_t)(m1 * fx), d2 = (int32_t)(m2 * fx);
-    int32_t xl = (int32_t)((px + ((float)y0 - py) * ml) * fx) + 65535;      /* ceil */
+    int32_t dl = fix(ml), d1 = fix(m1), d2 = fix(m2);
+    int32_t xl = fix(px + ((float)y0 - py) * ml) + 65535;      /* ceil */
 
     grad_t gz = mkgrad(A->z, B->z, C->z, bx, by, cx, cy, inv, ax, ay);
     grad_t gs = mkgrad(A->s, B->s, C->s, bx, by, cx, cy, inv, ax, ay);
@@ -201,56 +229,59 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
         if (kind >= RK_WATER) gr = mkgrad(A->row, B->row, C->row, bx, by, cx, cy, inv, ax, ay);
         if (kind == RK_FOAM) gf = mkgrad(A->foam, B->foam, C->foam, bx, by, cx, cy, inv, ax, ay);
     }
-    int32_t zdx = (int32_t)(gz.dx * 32768.0f);
-    int32_t sdx = (int32_t)(gs.dx * 256.0f);                /* 16.16 of the index */
-    int32_t udx = (int32_t)(gu.dx * 4096.0f), vdx = (int32_t)(gv.dx * 4096.0f);
-    int32_t rdx = (int32_t)(gr.dx * 256.0f), fdx = (int32_t)(gf.dx * 65536.0f);
+    int32_t zdx = toi(gz.dx * 32768.0f);
+    int32_t sdx = toi(gs.dx * 256.0f);                /* 16.16 of the index */
+    int32_t udx = toi(gu.dx * 4096.0f), vdx = toi(gv.dx * 4096.0f);
+    int32_t rdx = toi(gr.dx * 256.0f), fdx = toi(gf.dx * 65536.0f);
 
     for (int part = 0; part < 2; part++) {
         int ys = part ? (ym > y0 ? ym : y0) : y0, ye = part ? y1 : ym;
         if (ys >= ye) continue;
         int32_t xs, dsh = part ? d2 : d1;
-        if (part) xs = (int32_t)((qx + ((float)ys - qy) * m2) * fx) + 65535;
-        else xs = (int32_t)((px + ((float)ys - py) * m1) * fx) + 65535;
-        for (int y = ys; y < ye; y++, xl += dl, xs += dsh) {
+        if (part) xs = fix(qx + ((float)ys - qy) * m2) + 65535;
+        else xs = fix(px + ((float)ys - py) * m1) + 65535;
+        for (int y = ys; y < ye; y++, STEP(xl, dl), STEP(xs, dsh)) {
             int x0 = (left ? xl : xs) >> 16, x1 = (left ? xs : xl) >> 16;
             if (x0 < 0) x0 = 0;
             if (x1 > MJ_W) x1 = MJ_W;
             int n = x1 - x0;
             if (n <= 0) continue;
             float X = (float)x0, Y = (float)y;
-            int32_t z = (int32_t)((gz.a0 + gz.dx * X + gz.dy * Y) * 32768.0f);
-            int32_t s = (int32_t)((gs.a0 + gs.dx * X + gs.dy * Y) * 256.0f);
+            int32_t z = toi((gz.a0 + gz.dx * X + gz.dy * Y) * 32768.0f);
+            int32_t s = toi((gs.a0 + gs.dx * X + gs.dy * Y) * 256.0f);
             uint16_t *zb = co->z + (y - by0) * MJ_W + x0;
             uint16_t *cb = co->c + (y - by0) * MJ_W + x0;
             const uint8_t *bay = s_bay[y & 3];
             const uint16_t *lut = st->lut;
             uint16_t *end = zb + n;
             int xx = x0;
+            int32_t sd = sdx;
             if (kind == RK_SHADE) {
+                fit(&s, &sd, n, 31 << 16);
                 do {
                     uint32_t zz = (uint32_t)z >> 15;
                     if (zz > *zb) {
                         *zb = (uint16_t)zz;
                         int i = (s + (bay[xx & 3] << 12)) >> 16;
-                        *cb = lut[i < 0 ? 0 : i];
+                        *cb = lut[i];
                     }
-                    z += zdx;
-                    s += sdx;
+                    STEP(z, zdx);
+                    STEP(s, sd);
                     zb++;
                     cb++;
                     xx++;
                 } while (zb < end);
                 continue;
             }
-            int32_t u = (int32_t)((gu.a0 + gu.dx * X + gu.dy * Y) * 4096.0f);
-            int32_t v = (int32_t)((gv.a0 + gv.dx * X + gv.dy * Y) * 4096.0f);
+            int32_t u = toi((gu.a0 + gu.dx * X + gu.dy * Y) * 4096.0f);
+            int32_t v = toi((gv.a0 + gv.dx * X + gv.dy * Y) * 4096.0f);
             if (kind <= RK_TEXKEY) {
                 const uint8_t *tex = (const uint8_t *)st->tex;
                 uint32_t um = (1u << st->ush) - 1, vm = ((1u << st->vsh) - 1) << st->ush;
                 int vs = 16 - st->ush;
                 int jit = st->flags & RF_SOFT ? 12 : 0;
                 bool key = kind == RK_TEXKEY;
+                fit(&s, &sd, n, 15 << 16);
                 do {
                     uint32_t zz = (uint32_t)z >> 15;
                     if (zz > *zb) {
@@ -260,27 +291,29 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
                         if (!key || tx) {
                             *zb = (uint16_t)zz;
                             int i = (s + (d << 12)) >> 16;
-                            *cb = lut[((i < 0 ? 0 : i) << 8) | tx];
+                            *cb = lut[(i << 8) | tx];
                         }
                     }
-                    z += zdx;
-                    s += sdx;
-                    u += udx;
-                    v += vdx;
+                    STEP(z, zdx);
+                    STEP(s, sd);
+                    STEP(u, udx);
+                    STEP(v, vdx);
                     zb++;
                     cb++;
                     xx++;
                 } while (zb < end);
                 continue;
             }
-            int32_t r = (int32_t)((gr.a0 + gr.dx * X + gr.dy * Y) * 256.0f);      /* 4.4 -> 4.12 */
+            int32_t r = toi((gr.a0 + gr.dx * X + gr.dy * Y) * 256.0f);      /* 4.4 -> 4.12 */
+            int32_t rd = rdx;
+            fit(&r, &rd, n, 15 << 12);
             const int8_t *rip = (const int8_t *)st->tex;
             int w1 = st->w1, w2 = st->w2;
             /* seen up close a texel is several pixels: the sample is jittered
              * by the dither, which passes for filtering */
             uint32_t ju = (st->flags & RF_SOFT) ? 4096 : 0, jv = (st->flags & RF_SOFT) ? 2731 : 0;
             s >>= 6;                                        /* 6 + 10 bits: the ripple comes in /64 */
-            int32_t sd = sdx >> 6;
+            sd = sdx >> 6;
             if (kind == RK_WATER) {
                 do {
                     uint32_t zz = (uint32_t)z >> 15;
@@ -295,18 +328,20 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
                         int rr = (r + ((int)dd << 8)) >> 12;
                         *cb = lut[(rr << 8) | i];
                     }
-                    z += zdx;
-                    s += sd;
-                    u += udx;
-                    v += vdx;
-                    r += rdx;
+                    STEP(z, zdx);
+                    STEP(s, sd);
+                    STEP(u, udx);
+                    STEP(v, vdx);
+                    STEP(r, rd);
                     zb++;
                     cb++;
                     xx++;
                 } while (zb < end);
                 continue;
             }
-            int32_t fo = (int32_t)((gf.a0 + gf.dx * X + gf.dy * Y) * 65536.0f);
+            int32_t fo = toi((gf.a0 + gf.dx * X + gf.dy * Y) * 65536.0f);
+            int32_t fd = fdx;
+            fit(&fo, &fd, n, 255 << 16);
             const uint8_t *bub = st->tex2;
             do {
                 uint32_t zz = (uint32_t)z >> 15;
@@ -324,12 +359,12 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
                     int rr = (r + ((int)dd << 8)) >> 12;
                     *cb = lut[(rr << 8) | i];
                 }
-                z += zdx;
-                s += sd;
-                u += udx;
-                v += vdx;
-                r += rdx;
-                fo += fdx;
+                STEP(z, zdx);
+                STEP(s, sd);
+                STEP(u, udx);
+                STEP(v, vdx);
+                STEP(r, rd);
+                STEP(fo, fd);
                 zb++;
                 cb++;
                 xx++;
