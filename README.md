@@ -1420,7 +1420,9 @@ and the charge-cycle counter has not been checked against a real count.
 MIT — see [LICENSE](LICENSE).
 
 `components/elf_loader/` is Espressif's, under Apache-2.0, vendored with a
-small local change. `apps/doom/` is Chocolate Doom through doomgeneric, and
+small local change. `components/picotts/` is SVOX Pico, © 2008-2009 SVOX AG,
+under Apache-2.0 ([NOTICE](components/picotts/pico/lib/NOTICE)), and so are its
+voices in the Store. `apps/doom/` is Chocolate Doom through doomgeneric, and
 like them under the GNU GPL v2; no WAD is included (see
 [apps/doom/README.md](apps/doom/README.md#the-wad) for which one was used and
 what its licence allows). LVGL and ESP-IDF are pulled in by the component manager
