@@ -72,9 +72,12 @@ for new ones**.
 ## What a release carries
 
 `tools/gen_store.py` builds it from the release's own `apps.zip` and
-`lang.zip`:
+`lang.zip`. The languages folder comes from `tools/release_lang.py`, which
+keeps the last release's file when no string changed: the Store tells a new
+version by its hash.
 
 ```bash
+python3 tools/release_lang.py --old <the last lang.zip unzipped> --out <lang folder>
 python3 tools/gen_store.py --release v0.18.0 --apps <apps.zip unzipped> --lang <lang.zip unzipped> --out build/store
 gh release upload v0.18.0 build/store/*
 ```
