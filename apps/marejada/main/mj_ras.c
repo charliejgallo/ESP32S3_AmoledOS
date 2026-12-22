@@ -42,7 +42,7 @@ void ras_frame_free(ras_frame_t *f)
 void ras_frame_reset(ras_frame_t *f)
 {
     f->nv = f->nt = f->nst = f->nsp = f->nn = 0;
-    f->full = false;
+    f->full = 0;
     f->vcap = RAS_MAXV;
     memset(f->head, 0xFF, sizeof f->head);
 }
@@ -72,7 +72,7 @@ void ras_core_free(ras_core_t *c)
 int ras_state(ras_frame_t *f, const rs_t *s)
 {
     if (f->nst >= RAS_MAXST) {
-        f->full = true;
+        f->full |= 1;
         return f->nst - 1;
     }
     f->st[f->nst] = *s;
@@ -82,7 +82,7 @@ int ras_state(ras_frame_t *f, const rs_t *s)
 static inline void bin(ras_frame_t *f, int cls, int what, int b0, int b1)
 {
     if (f->nn + (b1 - b0 + 1) > RAS_MAXN) {
-        f->full = true;
+        f->full |= 2;
         return;
     }
     for (int b = b0; b <= b1; b++) {
@@ -114,7 +114,7 @@ void ras_tri(ras_frame_t *f, int cls, int a, int b, int c, int st)
     if (y1 > MJ_H - 1) y1 = MJ_H - 1;
     if (y1 < y0) return;
     if (f->nt >= RAS_MAXT) {
-        f->full = true;
+        f->full |= 4;
         return;
     }
     rt_t *t = &f->t[f->nt];
@@ -130,7 +130,7 @@ void ras_sprite(ras_frame_t *f, int cls, const rsp_t *s)
     int y0 = s->y0 < 0 ? 0 : s->y0, y1 = s->y1 > MJ_H ? MJ_H : s->y1;
     if (y1 <= y0 || s->x1 <= 0 || s->x0 >= MJ_W || s->x1 <= s->x0) return;
     if (f->nsp >= RAS_MAXSP) {
-        f->full = true;
+        f->full |= 8;
         return;
     }
     f->sp[f->nsp] = *s;

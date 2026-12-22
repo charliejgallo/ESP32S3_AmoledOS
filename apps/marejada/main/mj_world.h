@@ -84,5 +84,6 @@ float world_height(const world_t *w, float x, float z);
 void  world_obj_at(const world_t *w, const sea_t *s, const wobj_t *o, v3 *pos, m3 *rot);
 
 /* the land, the plants and the things into the frame; fills w->sil. Far
- * detail falls with `cut` (1: all of it, 0.5: half the distance) */
-void  world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const sea_t *s, const mj_cam_t *cam, float cut);
+ * detail falls with `cut` (1: all of it, 0.5: half the distance); `keep` is
+ * how many vertices are left free for what is drawn after */
+void  world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const sea_t *s, const mj_cam_t *cam, float cut, int keep);

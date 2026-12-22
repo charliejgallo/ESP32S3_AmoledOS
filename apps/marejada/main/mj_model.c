@@ -100,18 +100,23 @@ int fog_level(const mj_light_t *l, float dist)
     return k > MAT_FOG - 1 ? MAT_FOG - 1 : k;
 }
 
+bool mesh_seen(const mesh_t *m, const mj_cam_t *cam, v3 pos, float scale)
+{
+    v3 rel = v3_sub(pos, cam->pos);
+    float zc = v3_dot(cam->m.f, rel), rad = m->radius * scale;
+    if (zc < -rad) return false;
+    float lim = (zc + rad) * (MJ_W * 0.5f / cam->f) + rad * 1.2f;
+    if (mj_abs(v3_dot(cam->m.r, rel)) > lim) return false;
+    return mj_abs(v3_dot(cam->m.u, rel)) <= (zc + rad) * (MJ_H * 0.54f / cam->f) + rad * 1.2f;
+}
+
 void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const mj_cam_t *cam, const draw_t *d)
 {
     const mesh_t *m = d->mesh;
     if (!m || !m->blob) return;
+    if (!mesh_seen(m, cam, d->pos, d->scale)) return;
     v3 rel = v3_sub(d->pos, cam->pos);
-    float zc = v3_dot(cam->m.f, rel), rad = m->radius * d->scale;
-    if (zc < -rad) return;
-    float xc = v3_dot(cam->m.r, rel), yc = v3_dot(cam->m.u, rel);
-    float lim = (zc + rad) * (MJ_W * 0.5f / cam->f) * 1.0f + rad * 1.2f;
-    if (xc > lim || xc < -lim) return;
-    float limy = (zc + rad) * (MJ_H * 0.54f / cam->f) + rad * 1.2f;
-    if (yc > limy || yc < -limy) return;
+    float zc = v3_dot(cam->m.f, rel), xc = v3_dot(cam->m.r, rel), yc = v3_dot(cam->m.u, rel);
     int first = ras_vert(f, m->nv);
     if (first < 0) return;
     int fg = fog_level(l, zc > 0 ? zc : 0);

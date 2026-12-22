@@ -72,7 +72,7 @@ int main(int argc, char **argv)
         sea_step(&sc.sea, 0.03f, 0, 0);
         game_start(&g, &sc.world, &sc.sea, atoi(argv[3]), DF_NORMAL, 2, atoi(argv[7]) != 0, craft, team, 7);
         float until = strtof(argv[8], NULL);
-        int full = 0, fr = 0, sv = 0, stt = 0, mv = 0, mt = 0, ms = 0, mn = 0;
+        int full = 0, fbits = 0, fr = 0, sv = 0, stt = 0, mv = 0, mt = 0, ms = 0, mn = 0;
         while (g.t < until) {
             g.r[g.me].skill = 0.93f;
             game_pilot(&g, g.me, 0.045f);
@@ -81,7 +81,8 @@ int main(int argc, char **argv)
             scene_step(&sc, &g, 0.045f);
             if (getenv("ALL") || g.t >= until) {
                 scene_build(&sc, &g, &f, &pf);
-                full += f.full;
+                full += f.full != 0;
+                fbits |= f.full;
                 fr++;
                 if (getenv("DRAW")) raster(&co, &f);
                 sv += f.nv;
@@ -94,7 +95,7 @@ int main(int argc, char **argv)
         }
         raster(&co, &f);
         printf("mean v %d t %d | ", sv / fr, stt / fr);
-        printf("%d frames, full %d, at most v %d t %d st %d n %d; now v %d t %d sp %d | speed %.1f\n", fr, full, mv, mt, ms, mn, f.nv, f.nt, f.nsp, (double)g.r[g.me].speed);
+        printf("%d frames, full %d (%x), at most v %d t %d st %d n %d; now v %d t %d sp %d | speed %.1f\n", fr, full, (unsigned)fbits, mv, mt, ms, mn, f.nv, f.nt, f.nsp, (double)g.r[g.me].speed);
         ppm(argv[9]);
         scene_free(&sc);
     }
@@ -191,7 +192,7 @@ int main(int argc, char **argv)
         ras_frame_reset(&f);
         stcache_reset(&sc);
         view_sky_frame(&view, &f, &cam);
-        world_draw(&w, &f, &sc, &mats, &view.light, &sea, &cam, 1);
+        world_draw(&w, &f, &sc, &mats, &view.light, &sea, &cam, 1, 4000);
         int wt = f.nt, wv = f.nv;
         for (int k = 2; k >= 0; k--) {
             rgbf c[MAT_OWN];

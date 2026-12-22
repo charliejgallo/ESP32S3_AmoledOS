@@ -493,7 +493,7 @@ static bool build_one(app_t *a, int live)
     }
     pf->c[PF_HUD] += mj_cycles() - c0;
     a->n_built++;
-    a->n_full += s->rf.full;
+    a->n_full += s->rf.full != 0;
     a->sv += (uint32_t)s->rf.nv;
     a->st += (uint32_t)s->rf.nt;
     fold(a, 0);

@@ -516,10 +516,12 @@ static void draw_trees(world_t *w, ras_frame_t *f, const mj_light_t *l, const mj
     }
 }
 
-void world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const sea_t *s, const mj_cam_t *cam, float cut)
+#define OBJ_SEEN 72
+
+void world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const sea_t *s, const mj_cam_t *cam, float cut, int keep)
 {
     /* the skis and the sea come after: their room is kept */
-    f->vcap = RAS_MAXV - 7300;
+    f->vcap = RAS_MAXV - keep;
     /* which squares are in view, and how fine each one is */
     uint8_t steps[256];
     sqv_t v[256];
@@ -553,25 +555,49 @@ void world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, c
     silhouette(w, cam, v, n);
     draw_trees(w, f, l, cam, v, n, cut);
 
+    /* what is in view, the largest on the screen first: when there is no room
+     * for all of it, what goes is the smallest */
+    struct { uint8_t i; float px; } o[OBJ_SEEN];
+    int no = 0, need = 0;
+    for (int i = 0; i < w->nobj && i < 256; i++) {
+        const wobj_t *q = &w->obj[i];
+        float dx = (float)q->x * (1.0f / 16.0f) - cam->pos.x, dz = (float)q->z * (1.0f / 16.0f) - cam->pos.z;
+        float fw = dx * sy + dz * cy, la = dx * cy - dz * sy;
+        float r = (float)q->rad * (1.0f / 16.0f) + 40.0f;
+        if (fw < -r || mj_abs(la) > (fw > 0 ? fw : 0) * 0.62f + r) continue;
+        float px = cam->f * w->mesh[q->kind][0].radius * (float)q->size * (1.0f / 64.0f) * mj_rcp(fw > 1 ? fw : 1) * cut;
+        if (px < 5.0f || (no == OBJ_SEEN && px <= o[no - 1].px)) continue;
+        int k = no < OBJ_SEEN ? no++ : no - 1;
+        while (k > 0 && o[k - 1].px < px) {
+            o[k] = o[k - 1];
+            k--;
+        }
+        o[k].i = (uint8_t)i;
+        o[k].px = px;
+    }
+    for (int k = 0; k < no; k++) need += w->mesh[w->obj[o[k].i].kind][1].nv;
+    int spare = f->vcap - f->nv - need;
+
     draw_t d;
     memset(&d, 0, sizeof d);
     d.racer = -1;
     d.dim = 1;
-    for (int i = 0; i < w->nobj; i++) {
-        const wobj_t *o = &w->obj[i];
-        float dx = (float)o->x * (1.0f / 16.0f) - cam->pos.x, dz = (float)o->z * (1.0f / 16.0f) - cam->pos.z;
-        float fw = dx * sy + dz * cy, la = dx * cy - dz * sy;
-        float r = (float)o->rad * (1.0f / 16.0f) + 40.0f;
-        if (fw < -r || mj_abs(la) > (fw > 0 ? fw : 0) * 0.62f + r) continue;
-        const mesh_t *m = &w->mesh[o->kind][0];
-        float size = (float)o->size * (1.0f / 64.0f);
-        float px = cam->f * m->radius * size * mj_rcp(fw > 1 ? fw : 1) * cut;
-        if (px < 5.0f) continue;
-        d.mesh = px > 140.0f ? m : &w->mesh[o->kind][1];
-        d.scale = size;
-        world_obj_at(w, s, o, &d.pos, &d.rot);
+    for (int k = 0; k < no; k++) {
+        int i = o[k].i;
+        const wobj_t *q = &w->obj[i];
+        const mesh_t *m = w->mesh[q->kind];
+        d.scale = (float)q->size * (1.0f / 64.0f);
+        world_obj_at(w, s, q, &d.pos, &d.rot);
+        if (!mesh_seen(&m[0], cam, d.pos, d.scale)) {
+            spare += m[1].nv;
+            continue;
+        }
+        bool fine = o[k].px > 140.0f && m[0].nv - m[1].nv <= spare;
+        if (fine) spare -= m[0].nv - m[1].nv;
+        if (!fine && f->nv + m[1].nv > f->vcap) continue;       /* the small ones after it may fit */
+        d.mesh = &m[fine ? 0 : 1];
         d.flap = 0;
-        if (o->kind == OB_GULL) {
+        if (q->kind == OB_GULL) {
             float a = w->t * 7.0f + (float)i;
             a -= (float)mj_floor(a * (1.0f / (2 * MJ_PI))) * (2 * MJ_PI);
             d.flap = sinf(a) * 0.55f * mj_smooth(-0.2f, 0.5f, sinf(a * 0.143f + (float)i));

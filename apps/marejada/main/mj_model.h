@@ -69,4 +69,6 @@ typedef struct {
 } draw_t;
 
 int  fog_level(const mj_light_t *l, float dist);
+/* whether any of it may be on the screen */
+bool mesh_seen(const mesh_t *m, const mj_cam_t *cam, v3 pos, float scale);
 void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const mj_cam_t *cam, const draw_t *d);

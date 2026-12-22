@@ -142,9 +142,9 @@ void game_start(game_t *g, const world_t *w, sea_t *sea, int mode, int diff, int
             place_at(g, r, -3, i ? 3.0f : -3.0f);
         } else {
             /* the player at the back, in the middle: there is something to pass */
-            int slot = i == 0 ? g->n - 1 : i - 1;
-            float side = g->n == 1 ? 0 : ((float)(slot % 3) - 1.0f) * 6.0f;
-            if (i == 0 && g->n > 1) side = 0;
+            /* three in front, and one on each side of the player */
+            int slot = i == 0 ? 4 : (i < 5 ? i - 1 : i);
+            float side = ((float)(slot % 3) - 1.0f) * 6.0f;
             place_at(g, r, -3 - (slot / 3) * 3, side);
         }
         r->net_pos = r->pos;

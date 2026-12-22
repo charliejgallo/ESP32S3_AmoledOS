@@ -193,10 +193,9 @@ static int lod(const mj_cam_t *cam, v3 p, float detail)
     return z < 7.0f * detail ? 0 : (z < 18.0f * detail ? 1 : 2);
 }
 
-static void draw_racer(scene_t *s, ras_frame_t *f, const racer_t *r, int slot, bool rider)
+static void draw_racer(scene_t *s, ras_frame_t *f, const racer_t *r, int slot, bool rider, int q)
 {
     const mj_light_t *l = &s->view.light;
-    int q = lod(&s->cam, r->pos, s->detail);
     draw_t d;
     memset(&d, 0, sizeof d);
     d.mesh = &s->craft[r->craft][q];
@@ -257,7 +256,9 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
     ras_frame_reset(f);
     stcache_reset(s->sc);
     view_sky_frame(&s->view, f, &s->cam);
-    world_draw(&s->world, f, s->sc, &s->mats, &s->view.light, &s->sea, &s->cam, s->detail);
+    /* the sea and the buoys, every ski at its plainest, the player's in full */
+    int keep = 2600 + (g->n + 1) * 500 + 1420;
+    world_draw(&s->world, f, s->sc, &s->mats, &s->view.light, &s->sea, &s->cam, s->detail, keep);
     draw_buoys(s, f, g);
     /* far to near: what is near goes in last and is drawn first */
     int ord[GM_MAXR], n = 0;
@@ -275,10 +276,34 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
         dist[k] = z;
         ord[k] = i;
     }
+    /* the sea first: it always has its room. What is left is shared out among
+     * the skis from the nearest, the last level of detail promised to all */
+    sea_mesh(&s->sea, f, &s->cam, &s->view.light, &s->world.sil);
+    int8_t q[GM_MAXR];
+    int left = f->vcap - f->nv, least = 0;
     for (int k = 0; k < n; k++) {
         const racer_t *r = &g->r[ord[k]];
-        if (dist[k] > 420.0f * 420.0f) continue;
-        draw_racer(s, f, r, r->look, !(ord[k] == g->me && s->cam_mode == CAM_FIRST && s->orbit <= 0));
+        q[k] = 2;
+        if (dist[k] > 420.0f * 420.0f || !mesh_seen(&s->craft[r->craft][0], &s->cam, r->pos, 1.7f)) q[k] = -1;
+        else least += s->craft[r->craft][2].nv + s->rider[2].nv;
+    }
+    left -= least;
+    for (int k = n - 1; k >= 0; k--) {
+        if (q[k] < 0) continue;
+        const racer_t *r = &g->r[ord[k]];
+        int cost2 = s->craft[r->craft][2].nv + s->rider[2].nv;
+        for (int j = lod(&s->cam, r->pos, s->detail); j < 2; j++) {
+            int more = s->craft[r->craft][j].nv + s->rider[j].nv - cost2;
+            if (more > left) continue;
+            left -= more;
+            q[k] = (int8_t)j;
+            break;
+        }
+    }
+    for (int k = 0; k < n; k++) {
+        const racer_t *r = &g->r[ord[k]];
+        if (q[k] < 0) continue;
+        draw_racer(s, f, r, r->look, !(ord[k] == g->me && s->cam_mode == CAM_FIRST && s->orbit <= 0), q[k]);
     }
     racer_t gh;
     memset(&gh, 0, sizeof gh);
@@ -287,9 +312,8 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
         gh.craft = CR_CLASICA;
         gh.lean = gh.roll * 1.6f;
         /* not over the player's own ski */
-        if (v3_dot(d, d) > 9.0f) draw_racer(s, f, &gh, GM_MAXR, true);
+        if (v3_dot(d, d) > 9.0f) draw_racer(s, f, &gh, GM_MAXR, true, lod(&s->cam, gh.pos, s->detail) ? 2 : 1);
     }
-    sea_mesh(&s->sea, f, &s->cam, &s->view.light, &s->world.sil);
     fx_draw(&s->fx, f, &s->cam);
     if (pf) pf->c[PF_GEOM] += mj_cycles() - t1;
 }

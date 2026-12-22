@@ -144,7 +144,7 @@ typedef struct {
     int      sky_w, sky_h;
     int32_t  sky_u, sky_v, sky_ux, sky_vx, sky_uy, sky_vy;      /* 16.16      */
     int      vcap;                  /* no more vertices than this, for now    */
-    bool     full;                  /* something did not fit                  */
+    uint8_t  full;                  /* what did not fit: 1 states, 2 nodes, 4 triangles, 8 sprites, 16 vertices */
     void    *user;                  /* the game's own, for the HUD            */
 } ras_frame_t;
 
@@ -165,7 +165,7 @@ void ras_core_free(ras_core_t *c);
 static inline int ras_vert(ras_frame_t *f, int n)
 {
     if (f->nv + n > f->vcap) {
-        f->full = true;
+        f->full |= 16;
         return -1;
     }
     int i = f->nv;
