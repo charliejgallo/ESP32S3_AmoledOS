@@ -21,7 +21,7 @@ enum { HF_BIG = 0, HF_MID, HF_SML, HF_FONTS };
 
 enum {                              /* the words, from _() */
     HW_LAP = 0, HW_KMH, HW_GO, HW_LASTLAP, HW_FINISH, HW_MISS, HW_WRONG, HW_RELAY, HW_TIMEUP, HW_LOW, HW_BEST, HW_JUMP, HW_RESCUE,
-    HW_TURBO, HW_GATES, HW_LEG, HW_TIP, HW_N
+    HW_TURBO, HW_GATES, HW_LEG, HW_TITLE, HW_N
 };
 
 typedef struct {

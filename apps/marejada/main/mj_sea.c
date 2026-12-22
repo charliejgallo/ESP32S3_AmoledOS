@@ -101,7 +101,7 @@ void sea_light(sea_t *s, const mj_light_t *l)
                 (l->amb_c.r + l->amb_c.g + l->amb_c.b) / 3.0f;
     for (int lv = 0; lv < SEA_LEVELS; lv++) {
         float d = level_dist(lv);
-        float av = atanf(2.3f / d);
+        float av = mj_atan(2.3f / d);
         float fog = 1.0f - expf(-0.69f * (d / l->fog_far) * (d / l->fog_far));
         for (int kind = 0; kind < 2; kind++) {
             for (int row = 0; row < 16; row++) {

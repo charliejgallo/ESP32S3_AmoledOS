@@ -54,6 +54,7 @@ static inline float mj_smooth(float a, float b, float x)
     x = mj_clamp((x - a) / (b - a), 0, 1);
     return x * x * (3.0f - 2.0f * x);
 }
+static inline float mj_atan(float x) { return atan2f(x, 1.0f); }  /* the firmware does not export atanf */
 static inline float mj_wrap(float a)
 {
     while (a > MJ_PI) a -= 2 * MJ_PI;

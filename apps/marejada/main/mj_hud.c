@@ -238,8 +238,8 @@ void hud_build(hud_t *h, hud_frame_t *f, const game_t *g, const scene_t *s, cons
     }
     /* the speed, and the turbo under it */
     snprintf(b, sizeof b, "%d", (int)(mj_abs(r->speed) * 3.6f + 0.5f));
-    text(h, f, HF_BIG, b, 200, 368, 2, r->boosting ? cyan : (r->weak > 0 ? red : white));
-    put(f, &h->w[HW_KMH], 198, 392, white);
+    text(h, f, HF_BIG, b, 202, 360, 2, r->boosting ? cyan : (r->weak > 0 ? red : white));
+    put(f, &h->w[HW_KMH], 206, 391, white);
     int tw = (int)(r->turbo * 96.0f);
     add(f, HI_RECT, 134, 416, 100, 8, mj_rgb(10, 16, 24), 20);
     if (tw > 0) add(f, HI_RECT, 136, 418, tw, 4, r->boosting ? white : cyan, 32);
