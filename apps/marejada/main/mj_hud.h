@@ -63,7 +63,7 @@ void hud_free(hud_t *h);
 void hud_course(hud_t *h, const game_t *g);
 void hud_events(hud_t *h, const game_t *g, uint32_t ev);
 void hud_build(hud_t *h, hud_frame_t *f, const game_t *g, const scene_t *s, const hud_in_t *in, float dt);
-void hud_band(const hud_frame_t *f, uint16_t *strip, int band);
+void hud_band(const hud_frame_t *f, uint16_t *strip, int by0, int by1);
 
 /* where the fingers go */
 #define HUD_GAS_X    300

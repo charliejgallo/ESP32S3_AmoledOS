@@ -37,9 +37,10 @@ static void ppm(const char *path)
 
 static void raster(ras_core_t *co, const ras_frame_t *f)
 {
-    for (int b = 0; b < RAS_NBAND; b++) {
+    int high = f->rows < MJ_H ? RAS_BAND * 2 : RAS_BAND;
+    for (int b = 0; b < MJ_H / high; b++) {
         ras_band(co, f, b);
-        ras_out(co, s_fb + b * RAS_BAND * MJ_W);
+        ras_out(co, s_fb + b * high * MJ_W, high > RAS_BAND);
     }
 }
 
@@ -63,6 +64,8 @@ int main(int argc, char **argv)
         look_of(&l, &me);
         scene_look(&sc, 0, &l);
         for (int i = 1; i <= GM_MAXR; i++) look_rival(&l, i - 1, 0), scene_look(&sc, i, &l);
+        sc.low = getenv("LOW") != NULL;
+        if (getenv("DETAIL")) sc.detail = strtof(getenv("DETAIL"), NULL);
         sc.cam_mode = atoi(argv[6]) % 3;
         if (atoi(argv[6]) == 3) sc.orbit = 0.6f;
         int team[3] = { 0, 1, 2 };

@@ -143,6 +143,7 @@ enum {
     PF_THINGS,      /* docks, boats, buoys                                    */
     PF_MESH,        /* the water                                              */
     PF_SKIS,
+    PF_T1, PF_T2,
     PF_SKY,
     PF_SOLID,       /* terrain, boats, skis, trees                            */
     PF_WATER,

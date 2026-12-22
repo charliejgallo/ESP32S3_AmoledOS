@@ -45,6 +45,7 @@ typedef struct {
     bool     cam_set;
     int      cam_of;                /* whom it follows                        */
     float    orbit;                 /* the menu: it goes round                */
+    bool     low;                   /* half the rows, filled in on the way out */
     float    detail;                /* 1 all .. 0.5: how far detail reaches   */
     float    spray;
 } scene_t;

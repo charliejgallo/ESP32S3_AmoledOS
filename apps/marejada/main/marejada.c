@@ -124,11 +124,13 @@ static bool raster_one(app_t *a, int core)
     if (b >= (uint32_t)s->nband) return true;
     ras_core_t *co = &a->core[core];
     ras_band(co, &s->rf, (int)b);
-    uint16_t *out = a->fb[s->fb] + b * RAS_BAND * MJ_W;
+    bool low = s->rf.rows < MJ_H;
+    int high = low ? RAS_BAND * 2 : RAS_BAND, y0 = (int)b * high;
+    uint16_t *out = a->fb[s->fb] + y0 * MJ_W;
     uint32_t t0 = mj_cycles();
-    ras_out(co, out);
+    ras_out(co, out, low);
     uint32_t t1 = mj_cycles();
-    hud_band(&s->hf, out, (int)b);
+    hud_band(&s->hf, out, y0, y0 + high);
     co->pf.c[PF_COPY] += t1 - t0;
     co->pf.c[PF_HUD] += mj_cycles() - t1;
     if (__atomic_add_fetch(&a->bq[pick].done, 1, __ATOMIC_ACQ_REL) == (uint32_t)s->nband) {
@@ -167,7 +169,7 @@ static void stats_heap(app_t *a)
 /* one line in the log, and on the card: the log's ring turns over */
 static void stats_line(app_t *a)
 {
-    static const char *const N[PF_N] = { "step", "sea", "wake", "land", "trees", "things", "mesh", "skis", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
+    static const char *const N[PF_N] = { "step", "sea", "wake", "land", "trees", "things", "mesh", "skis", "bodyv", "seat", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
     uint32_t ms = now_ms() - a->stat_t0, n = a->n_pushed, nb = a->n_built;
     if (!ms || n < 10 || !nb) return;
     char b[560];
@@ -503,7 +505,8 @@ static bool build_one(app_t *a, int live)
     a->sv += (uint32_t)s->rf.nv;
     a->st += (uint32_t)s->rf.nt;
     fold(a, 0);
-    s->nband = live == LIVE_RACE ? RAS_NBAND : (WIN_H + RAS_BAND - 1) / RAS_BAND;
+    int high = s->rf.rows < MJ_H ? RAS_BAND * 2 : RAS_BAND;
+    s->nband = live == LIVE_RACE ? MJ_H / high : (WIN_H + high - 1) / high;
     s->fb = fi;
     s->seq = ++a->seq;
     a->fb_state[fi] = FB_BUSY;
@@ -617,14 +620,9 @@ static void pump(app_t *a)
             int best = -1;
             for (int i = 0; i < a->nfb; i++) {
                 if (a->fb_state[i] != FB_READY) continue;
-                if (best < 0) {
-                    best = i;
-                } else if ((int32_t)(a->fb_seq[i] - a->fb_seq[best]) > 0) {
-                    a->fb_state[best] = FB_FREE;        /* a newer one is here */
-                    best = i;
-                } else {
-                    a->fb_state[i] = FB_FREE;
-                }
+                /* the oldest: every frame that was drawn is shown. A newer one
+                 * in its place threw away a third of the work */
+                if (best < 0 || (int32_t)(a->fb_seq[i] - a->fb_seq[best]) < 0) best = i;
             }
             if (best >= 0) {
                 a->push = best;
@@ -960,6 +958,7 @@ static void dev_file(app_t *a)
         const char *q;
         a->bench_ms = (q = strstr(b, " s")) != NULL ? (uint32_t)strtol(q + 2, NULL, 10) * 1000u : 30000u;
         a->bench_n = (q = strstr(b, " n")) != NULL ? (int8_t)strtol(q + 2, NULL, 10) : PL_N * 2;
+        a->sc.low = strstr(b, " low") != NULL;
         if ((q = strstr(b, " d")) != NULL) a->sc.detail = (float)strtol(q + 2, NULL, 10) * 0.01f;
         a->bench = 0;
         a->pilot = true;

@@ -62,6 +62,7 @@ void cam_set(mj_cam_t *c, v3 pos, float yaw, float pitch, float roll, float f)
     c->roll = roll;
     c->m = m3_euler(yaw, pitch, roll);
     c->f = f;
+    if (c->ky == 0) c->ky = 1;
     c->cx = MJ_W / 2;
     c->cy = MJ_H / 2 - 14;
 }
@@ -82,10 +83,14 @@ void view_sky_frame(const view_t *v, ras_frame_t *f, const mj_cam_t *cam)
     f->sky = v->sky;
     f->sky_w = v->sky_w;
     f->sky_h = v->sky_h;
+    /* a row drawn may be two of the screen's: its middle, and the next one's */
+    float dy = 1.0f / cam->ky, half = (dy - 1.0f) * 0.5f;
+    X0 -= half * sr;
+    Y0 += half * cr;
     f->sky_u = (int32_t)((yaw * ppr + X0 * k) * 65536.0f);
     f->sky_v = (int32_t)(((float)v->sky_hor + (Y0 - hy) * k) * 65536.0f);
     f->sky_ux = (int32_t)(cr * k * 65536.0f);
     f->sky_vx = (int32_t)(sr * k * 65536.0f);
-    f->sky_uy = (int32_t)(-sr * k * 65536.0f);
-    f->sky_vy = (int32_t)(cr * k * 65536.0f);
+    f->sky_uy = (int32_t)(-sr * k * dy * 65536.0f);
+    f->sky_vy = (int32_t)(cr * k * dy * 65536.0f);
 }

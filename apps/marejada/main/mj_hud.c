@@ -295,9 +295,8 @@ static void span(uint16_t *c, int x0, int x1, uint16_t col, int alpha)
     }
 }
 
-void hud_band(const hud_frame_t *f, uint16_t *strip, int band)
+void hud_band(const hud_frame_t *f, uint16_t *strip, int by0, int by1)
 {
-    int by0 = band * RAS_BAND, by1 = by0 + RAS_BAND;
     for (int k = 0; k < f->n; k++) {
         const hitem_t *o = &f->it[k];
         bool round = o->kind == HI_RING || o->kind == HI_DOT || o->kind == HI_TRI || o->kind == HI_DROP;

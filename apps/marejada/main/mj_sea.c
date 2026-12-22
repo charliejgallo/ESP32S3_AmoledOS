@@ -531,6 +531,7 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
                 kind[cur][j] = (int8_t)kd;
             }
             base = first;
+            mj_lap(PF_MESH);
             if (prev >= 0) {
                 /* one state per table and kind along this ring */
                 while (lv < SEA_LEVELS - 1 && lvd * 1.38f < d) {
@@ -566,6 +567,7 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
                 }
             }
             prev = first;
+            mj_lap(PF_T2);
         }
         d = d * 1.135f + 0.12f;
     }

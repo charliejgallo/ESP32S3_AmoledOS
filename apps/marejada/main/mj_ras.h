@@ -17,7 +17,7 @@
  * watch what costs is the pixel, and rows matter more than columns to a sea
  * seen from low down. What is written over it keeps the full width */
 #define RAS_W      (MJ_W / 2)
-#define RAS_NBAND  (MJ_H / RAS_BAND)
+#define RAS_NBAND  (MJ_H / RAS_BAND)    /* at most: half of them at half height */
 #define RAS_NEAR   0.35f            /* metres; 1/z = 1/RAS_NEAR is 65000      */
 #define RAS_ZK     (65000.0f * RAS_NEAR)
 
@@ -52,6 +52,7 @@ typedef struct {
     m3    m;
     float f;                        /* pixels at 1 m                          */
     float cx, cy;
+    float ky;                       /* rows drawn for each of the screen's: 1, or 0.5 */
 } mj_cam_t;
 
 static inline float mj_rcp(float x)                 /* x > 0; good to 1e-5   */
@@ -76,7 +77,7 @@ static inline void cam_screen(const mj_cam_t *c, float vx, float vy, float vz, r
         return;
     }
     float iz = mj_rcp(vz), k = c->f * iz;
-    float sx = (c->cx + vx * k) * 16.0f, sy = (c->cy - vy * k) * 16.0f;
+    float sx = (c->cx + vx * k) * 16.0f, sy = (c->cy - vy * k) * 16.0f * c->ky;
     int cl = 0;
     if (sx < 0) {
         cl |= CL_LEFT;
@@ -88,7 +89,7 @@ static inline void cam_screen(const mj_cam_t *c, float vx, float vy, float vz, r
     if (sy < 0) {
         cl |= CL_TOP;
         if (sy < -14400.0f) sy = -14400.0f;
-    } else if (sy >= MJ_H * 16.0f) {
+    } else if (sy >= MJ_H * 16.0f * c->ky) {
         cl |= CL_BOTTOM;
         if (sy > 14400.0f) sy = 14400.0f;
     }
@@ -147,6 +148,7 @@ typedef struct {
     const uint16_t *sky;
     int      sky_w, sky_h;
     int32_t  sky_u, sky_v, sky_ux, sky_vx, sky_uy, sky_vy;      /* 16.16      */
+    int      rows;                  /* MJ_H, or half: see mj_cam_t.ky         */
     int      vcap;                  /* no more vertices than this, for now    */
     uint8_t  full;                  /* what did not fit: 1 states, 2 nodes, 4 triangles, 8 sprites, 16 vertices */
     void    *user;                  /* the game's own, for the HUD            */
@@ -182,8 +184,8 @@ void ras_sprite(ras_frame_t *f, int cls, const rsp_t *s);
 
 /* draws one band into the core's strip (the HUD is the caller's) */
 void ras_band(ras_core_t *c, const ras_frame_t *f, int band);
-/* the strip at its full width, MJ_W x RAS_BAND */
-void ras_out(const ras_core_t *c, uint16_t *out);
+/* the strip at the screen's size: MJ_W by RAS_BAND rows, or twice as many */
+void ras_out(const ras_core_t *c, uint16_t *out, bool twice);
 
 /* mixes b over a, both in the panel's order; t 0..32 */
 static inline uint16_t ras_mix(uint16_t a, uint16_t b, int t)

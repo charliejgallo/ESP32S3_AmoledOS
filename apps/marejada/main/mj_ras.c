@@ -44,6 +44,7 @@ void ras_frame_reset(ras_frame_t *f)
     f->nv = f->nt = f->nst = f->nsp = f->nn = 0;
     f->full = 0;
     f->vcap = RAS_MAXV;
+    f->rows = MJ_H;
     memset(f->head, 0xFF, sizeof f->head);
 }
 
@@ -111,7 +112,7 @@ void ras_tri(ras_frame_t *f, int cls, int a, int b, int c, int st)
     y0 = (y0 + 7) >> 4;                                 /* first row whose centre is in */
     y1 = (y1 - 9) >> 4;                                 /* last one              */
     if (y0 < 0) y0 = 0;
-    if (y1 > MJ_H - 1) y1 = MJ_H - 1;
+    if (y1 > f->rows - 1) y1 = f->rows - 1;
     if (y1 < y0) return;
     if (f->nt >= RAS_MAXT) {
         f->full |= 4;
@@ -127,7 +128,7 @@ void ras_tri(ras_frame_t *f, int cls, int a, int b, int c, int st)
 
 void ras_sprite(ras_frame_t *f, int cls, const rsp_t *s)
 {
-    int y0 = s->y0 < 0 ? 0 : s->y0, y1 = s->y1 > MJ_H ? MJ_H : s->y1;
+    int y0 = s->y0 < 0 ? 0 : s->y0, y1 = s->y1 > f->rows ? f->rows : s->y1;
     if (y1 <= y0 || s->x1 <= 0 || s->x0 >= MJ_W || s->x1 <= s->x0) return;
     if (f->nsp >= RAS_MAXSP) {
         f->full |= 8;
@@ -500,21 +501,43 @@ static inline uint32_t swap2(uint32_t w)
     return ((w & m) << 8) | ((w >> 8) & m);
 }
 
-void ras_out(const ras_core_t *co, uint16_t *out)
+/* one row, two pixels at a time: between each one and the next, their mean */
+static void widen(const uint32_t *in, uint32_t *o)
+{
+    uint32_t w = *in++, a = swap2(w);
+    for (int x = RAS_W / 2; x > 0; x--) {
+        uint32_t nw = x > 1 ? *in++ : (w >> 16) * 0x10001u, na = swap2(nw);
+        uint32_t b = (a >> 16) | (na << 16);
+        uint32_t m = swap2((a & b) + (((a ^ b) & 0xF7DEF7DEu) >> 1));
+        *o++ = (w & 0xFFFFu) | (m << 16);
+        *o++ = (w >> 16) | (m & 0xFFFF0000u);
+        w = nw;
+        a = na;
+    }
+}
+
+void ras_out(const ras_core_t *co, uint16_t *out, bool twice)
 {
     const uint32_t *in = (const uint32_t *)(const void *)co->c;
     uint32_t *o = (uint32_t *)(void *)out;
-    for (int y = 0; y < RAS_BAND; y++) {
-        /* two at a time; between each one and the next, their mean */
-        uint32_t w = *in++, a = swap2(w);
-        for (int x = RAS_W / 2; x > 0; x--) {
-            uint32_t nw = x > 1 ? *in++ : (w >> 16) * 0x10001u, na = swap2(nw);
-            uint32_t b = (a >> 16) | (na << 16);
-            uint32_t m = swap2((a & b) + (((a ^ b) & 0xF7DEF7DEu) >> 1));
-            *o++ = (w & 0xFFFFu) | (m << 16);
-            *o++ = (w >> 16) | (m & 0xFFFF0000u);
-            w = nw;
-            a = na;
+    if (!twice) {
+        for (int y = 0; y < RAS_BAND; y++, in += RAS_W / 2, o += MJ_W / 2) widen(in, o);
+        return;
+    }
+    /* and between each row and the one above, theirs; the first of a band
+     * has no other at hand and goes twice */
+    uint32_t mid[RAS_W / 2];
+    for (int y = 0; y < RAS_BAND; y++, in += RAS_W / 2, o += MJ_W) {
+        if (y) {
+            const uint32_t *up = in - RAS_W / 2;
+            for (int x = 0; x < RAS_W / 2; x++) {
+                uint32_t a = swap2(in[x]), b = swap2(up[x]);
+                mid[x] = a == b ? in[x] : swap2((a & b) + (((a ^ b) & 0xF7DEF7DEu) >> 1));
+            }
+            widen(mid, o);
+        } else {
+            widen(in, o);
         }
+        widen(in, o + MJ_W / 2);
     }
 }

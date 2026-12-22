@@ -168,8 +168,8 @@ void fx_draw(const fx_t *f, ras_frame_t *fr, const mj_cam_t *cam)
         if (x < -90 || x > MJ_W + 90 || y < -90 || y > MJ_H + 90) continue;
         s.x0 = (int16_t)(int)(x - r);
         s.x1 = (int16_t)(int)(x + r + 1.0f);
-        s.y0 = (int16_t)(int)(y - r);
-        s.y1 = (int16_t)(int)(y + r + 1.0f);
+        s.y0 = (int16_t)(int)((y - r) * cam->ky);
+        s.y1 = (int16_t)(int)((y + r) * cam->ky + 1.0f);
         s.z = (uint16_t)(int)(RAS_ZK * mj_rcp(z > 1.6f ? z - 0.5f : z));
         float a = (float)q->alpha * (1.0f - t * t);
         if (z < 4.2f) a *= (z - 1.1f) * 0.32f;

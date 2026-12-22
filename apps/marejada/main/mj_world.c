@@ -473,7 +473,7 @@ static void silhouette(world_t *w, const mj_cam_t *cam, const sqv_t *v, int n)
 static void draw_trees(world_t *w, ras_frame_t *f, const mj_light_t *l, const mj_cam_t *cam, const sqv_t *v, int n, float cut)
 {
     float t = tanf(cam->roll);
-    int32_t shear = (int32_t)(t * 65536.0f);
+    int32_t shear = (int32_t)(t * mj_rcp(cam->ky) * 65536.0f);
     if (shear < 800 && shear > -800) shear = 0;
     rsp_t s;
     memset(&s, 0, sizeof s);
@@ -500,8 +500,8 @@ static void draw_trees(world_t *w, ras_frame_t *f, const mj_light_t *l, const mj
             if (sy < -20.0f || sy - ph > (float)MJ_H + 20.0f) continue;
             s.x0 = (int16_t)(int)(sx - pw * 0.5f);
             s.x1 = (int16_t)(s.x0 + (int)(pw + 0.7f));
-            s.y1 = (int16_t)(int)(sy + 0.5f);
-            s.y0 = (int16_t)(s.y1 - (int)(ph + 0.7f));
+            s.y1 = (int16_t)(int)(sy * cam->ky + 0.5f);
+            s.y0 = (int16_t)(s.y1 - (int)(ph * cam->ky + 0.7f));
             if (s.x1 <= s.x0) s.x1 = (int16_t)(s.x0 + 1);
             s.z = (uint16_t)(int)(RAS_ZK * iz);
             int m = ph > (float)p->h * 0.62f ? 0 : (ph > (float)p->h * 0.31f ? 1 : 2);

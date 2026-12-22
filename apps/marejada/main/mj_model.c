@@ -142,6 +142,7 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
     const int8_t *p1 = m->pose, *p2 = p1 + m->nv * 3, *p3 = p2 + m->nv * 3, *p4 = p3 + m->nv * 3;
     const mv_t *v = m->v;
     rv_t *o = &f->v[first];
+    int lk = d->racer >= 0 ? PF_SKIS : PF_THINGS; mj_lap(lk);
     for (int i = 0; i < m->nv; i++, v++, o++) {
         float x = v->x, y = v->y, z = v->z;
         if (posed) {
@@ -178,6 +179,7 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
         }
         o->s = (uint16_t)(int)(s > 7936.0f ? 7936.0f : s);
     }
+    mj_lap(PF_T1);
     const mt_t *t = m->t;
     rs_t st;
     memset(&st, 0, sizeof st);

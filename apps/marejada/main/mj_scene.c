@@ -253,6 +253,8 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f)
     sea_ripples(&s->sea, s->cam.yaw);
     mj_lap(PF_SEA);
     ras_frame_reset(f);
+    s->cam.ky = s->low ? 0.5f : 1.0f;
+    f->rows = s->low ? MJ_H / 2 : MJ_H;
     stcache_reset(s->sc);
     view_sky_frame(&s->view, f, &s->cam);
     /* the sea and the buoys, every ski at its plainest, the player's in full */
