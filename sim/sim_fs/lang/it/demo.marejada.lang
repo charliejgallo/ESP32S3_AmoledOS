@@ -1,0 +1,360 @@
+# amoledos-lang 1   es -> it
+# demo.marejada.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/marejada/main/marejada.c
+No hay memoria suficiente. Reiniciá el reloj y volvé a entrar.	Memoria insufficiente. Riavvia l'orologio e riapri l'app.
+
+#: apps/marejada/main/marejada.c
+Falta el archivo marejada.pak en la tarjeta.	Manca il file marejada.pak sulla microSD.
+
+#: apps/marejada/main/marejada.c
+No hay memoria para este lugar	Memoria insufficiente per questo luogo
+
+#: apps/marejada/main/marejada.c
+No hay memoria suficiente	Memoria insufficiente
+
+#: apps/marejada/main/mj_link.c
+Esperando a	In attesa di
+
+#: apps/marejada/main/mj_link.c
+Entrá en Marejada y en Dos relojes también en el otro. El lugar, el cielo y el mar son los del reloj que larga la carrera.	Apri Marejada e Due orologi anche sull'altro. Luogo, cielo e mare sono quelli dell'orologio che avvia la gara.
+
+#: apps/marejada/main/mj_link.c
+El enlace no arrancó	Il collegamento non è partito
+
+#: apps/marejada/main/mj_link.c
+El otro reloj tiene otra versión de Marejada. Actualizá los dos.	L'altro orologio ha un'altra versione di Marejada. Aggiornali entrambi.
+
+#: apps/marejada/main/mj_link.c
+se fue de la carrera	ha lasciato la gara
+
+#: apps/marejada/main/mj_ui.c
+Arrecife	Barriera
+
+#: apps/marejada/main/mj_ui.c
+Puerto	Porto
+
+#: apps/marejada/main/mj_ui.c
+Fiordo	Fiordo
+
+#: apps/marejada/main/mj_ui.c
+Carrera	Gara
+
+#: apps/marejada/main/mj_ui.c
+Relevos	Staffetta
+
+#: apps/marejada/main/mj_ui.c
+Postas	Checkpoint
+
+#: apps/marejada/main/mj_ui.c
+Contrarreloj	A tempo
+
+#: apps/marejada/main/mj_ui.c
+Paseo libre	Giro libero
+
+#: apps/marejada/main/mj_ui.c
+Dos relojes	Due orologi
+
+#: apps/marejada/main/mj_ui.c
+Ágil	Agile
+
+#: apps/marejada/main/mj_ui.c
+Clásica	Classica
+
+#: apps/marejada/main/mj_ui.c
+Potente	Potente
+
+#: apps/marejada/main/mj_ui.c
+Lancha	Motoscafo
+
+#: apps/marejada/main/mj_ui.c
+Primero emparejá los dos relojes en Ajustes, Enlace.	Prima abbina i due orologi in Impostazioni, Link.
+
+#: apps/marejada/main/mj_ui.c
+Al agua	In acqua
+
+#: apps/marejada/main/mj_ui.c
+Garaje	Garage
+
+#: apps/marejada/main/mj_ui.c
+Ajustes	Impostazioni
+
+#: apps/marejada/main/mj_ui.c
+Día	Giorno
+
+#: apps/marejada/main/mj_ui.c
+Atardecer	Tramonto
+
+#: apps/marejada/main/mj_ui.c
+Nublado	Nuvoloso
+
+#: apps/marejada/main/mj_ui.c
+Noche	Notte
+
+#: apps/marejada/main/mj_ui.c
+Calmo	Calmo
+
+#: apps/marejada/main/mj_ui.c
+Picado	Increspato
+
+#: apps/marejada/main/mj_ui.c
+Agitado	Mosso
+
+#: apps/marejada/main/mj_ui.c
+Bravo	Grosso
+
+#: apps/marejada/main/mj_ui.c
+Fáciles	Facili
+
+#: apps/marejada/main/mj_ui.c
+Parejos	Alla pari
+
+#: apps/marejada/main/mj_ui.c
+Duros	Duri
+
+#: apps/marejada/main/mj_ui.c
+Al revés	Al contrario
+
+#: apps/marejada/main/mj_ui.c
+Normal	Normale
+
+#: apps/marejada/main/mj_ui.c
+Mejor vuelta	Giro migliore
+
+#: apps/marejada/main/mj_ui.c
+Dejá las rojas a tu izquierda y las amarillas a tu derecha.	Lascia le boe rosse alla tua sinistra e le gialle alla tua destra.
+
+#: apps/marejada/main/mj_ui.c
+Tres vueltas, tres motos: en cada una seguís con el compañero.	Tre giri, tre moto: a ogni giro passa il compagno.
+
+#: apps/marejada/main/mj_ui.c
+Récord de boyas	Record di boe
+
+#: apps/marejada/main/mj_ui.c
+Cada boya suma segundos. ¿Cuántas llegás a pasar?	Ogni boa aggiunge secondi. Quante ne passerai?
+
+#: apps/marejada/main/mj_ui.c
+Récord	Record
+
+#: apps/marejada/main/mj_ui.c
+Solo contra el reloj. Después, contra tu propio fantasma.	Solo contro il tempo. Poi, contro il tuo fantasma.
+
+#: apps/marejada/main/mj_ui.c
+Sin reloj ni rivales: a pasear.	Niente tempo né rivali: goditi il giro.
+
+#: apps/marejada/main/mj_ui.c
+Modo	Modalità
+
+#: apps/marejada/main/mj_ui.c
+Lugar	Luogo
+
+#: apps/marejada/main/mj_ui.c
+Cielo	Cielo
+
+#: apps/marejada/main/mj_ui.c
+Mar	Mare
+
+#: apps/marejada/main/mj_ui.c
+Rivales	Rivali
+
+#: apps/marejada/main/mj_ui.c
+Vueltas	Giri
+
+#: apps/marejada/main/mj_ui.c
+Sentido	Verso
+
+#: apps/marejada/main/mj_ui.c
+¡Largar!	Via!
+
+#: apps/marejada/main/mj_ui.c
+Moto	Moto
+
+#: apps/marejada/main/mj_ui.c
+Vivos	Bordi
+
+#: apps/marejada/main/mj_ui.c
+Traje	Muta
+
+#: apps/marejada/main/mj_ui.c
+Casco	Casco
+
+#: apps/marejada/main/mj_ui.c
+Nº	Nº
+
+#: apps/marejada/main/mj_ui.c
+Suave	Morbida
+
+#: apps/marejada/main/mj_ui.c
+Media	Media
+
+#: apps/marejada/main/mj_ui.c
+Rápida	Rapida
+
+#: apps/marejada/main/mj_ui.c
+Cerca	Vicina
+
+#: apps/marejada/main/mj_ui.c
+Lejos	Lontana
+
+#: apps/marejada/main/mj_ui.c
+A bordo	A bordo
+
+#: apps/marejada/main/mj_ui.c
+Inclinar	Inclina
+
+#: apps/marejada/main/mj_ui.c
+Tocar	Tocco
+
+#: apps/marejada/main/mj_ui.c
+Automático	Automatico
+
+#: apps/marejada/main/mj_ui.c
+Botón	Tasto
+
+#: apps/marejada/main/mj_ui.c
+Sí	Sì
+
+#: apps/marejada/main/mj_ui.c
+No	No
+
+#: apps/marejada/main/mj_ui.c
+Manejo	Guida
+
+#: apps/marejada/main/mj_ui.c
+Respuesta	Risposta
+
+#: apps/marejada/main/mj_ui.c
+Acelerador	Acceleratore
+
+#: apps/marejada/main/mj_ui.c
+Cámara	Visuale
+
+#: apps/marejada/main/mj_ui.c
+Sonido	Suono
+
+#: apps/marejada/main/mj_ui.c
+Ver los fps	Mostra fps
+
+#: apps/marejada/main/mj_ui.c
+El centro se toma en la cuenta regresiva: sostené el reloj como vas a manejar. En la pausa se puede volver a centrar.	Il centro si prende durante il conto alla rovescia: tieni l'orologio come guiderai. In pausa puoi centrarlo di nuovo.
+
+#: apps/marejada/main/mj_ui.c
+Centrado	Centrato
+
+#: apps/marejada/main/mj_ui.c
+Cargando...	Caricamento...
+
+#: apps/marejada/main/mj_ui.c
+Pausa	Pausa
+
+#: apps/marejada/main/mj_ui.c
+Seguir	Continua
+
+#: apps/marejada/main/mj_ui.c
+Centrar	Centra
+
+#: apps/marejada/main/mj_ui.c
+De nuevo	Ricomincia
+
+#: apps/marejada/main/mj_ui.c
+Al menú	Al menu
+
+#: apps/marejada/main/mj_ui.c
+Menú	Menu
+
+#: apps/marejada/main/mj_ui.c
+Otra vez	Ancora
+
+#: apps/marejada/main/mj_ui.c
+Cancelar	Annulla
+
+#: apps/marejada/main/mj_ui.c
+¡Llegaste!	Arrivato!
+
+#: apps/marejada/main/mj_ui.c
+Tiempo	Tempo
+
+#: apps/marejada/main/mj_ui.c
+Boyas	Boe
+
+#: apps/marejada/main/mj_ui.c
+¡Récord nuevo!	Nuovo record!
+
+#: apps/marejada/main/mj_ui.c
+¡Ganaste!	Hai vinto!
+
+#: apps/marejada/main/mj_ui.c
+Perdiste	Hai perso
+
+#: apps/marejada/main/mj_ui.c
+Puesto	Posizione
+
+#: apps/marejada/main/mj_ui.c
+Boyas perdidas	Boe mancate
+
+#: apps/marejada/main/mj_ui.c
+Mejor salto	Salto migliore
+
+#: apps/marejada/main/mj_ui.c
+Soltá el turbo a la salida de las curvas: se llena con cada boya y cada salto.	Usa il turbo in uscita di curva: ogni boa e ogni salto lo ricarica.
+
+#: apps/marejada/main/mj_ui.c
+La flecha sobre la boya dice de qué lado hay que pasarla.	La freccia sulla boa dice da che lato passarla.
+
+#: apps/marejada/main/mj_ui.c
+La estela de otro te mueve: cruzala de frente o aprovechá el salto.	La scia degli altri ti sposta: tagliala di fronte o usala per saltare.
+
+#: apps/marejada/main/mj_ui.c
+Tocá el mapa para cambiar de cámara, y arriba a la izquierda para la pausa.	Tocca la mappa per cambiare visuale, e in alto a sinistra per la pausa.
+
+#: apps/marejada/main/mj_ui.c
+Frenar antes de doblar cierra la curva.	Frenare prima di girare stringe la curva.
+
+#: apps/marejada/main/mj_ui.c
+VUELTA	GIRO
+
+#: apps/marejada/main/mj_ui.c
+¡YA!	VIA!
+
+#: apps/marejada/main/mj_ui.c
+ÚLTIMA VUELTA	ULTIMO GIRO
+
+#: apps/marejada/main/mj_ui.c
+¡LLEGADA!	ARRIVO!
+
+#: apps/marejada/main/mj_ui.c
+BOYA PERDIDA	BOA MANCATA
+
+#: apps/marejada/main/mj_ui.c
+AL REVÉS	CONTROMANO
+
+#: apps/marejada/main/mj_ui.c
+¡RELEVO!	CAMBIO!
+
+#: apps/marejada/main/mj_ui.c
+SIN TIEMPO	TEMPO SCADUTO
+
+#: apps/marejada/main/mj_ui.c
+¡APURATE!	SBRIGATI!
+
+#: apps/marejada/main/mj_ui.c
+MEJOR VUELTA	GIRO MIGLIORE
+
+#: apps/marejada/main/mj_ui.c
+¡SALTO!	SALTO!
+
+#: apps/marejada/main/mj_ui.c
+AL AGUA OTRA VEZ	DI NUOVO IN ACQUA
+
+#: apps/marejada/main/mj_ui.c
+TURBO	TURBO
+
+#: apps/marejada/main/mj_ui.c
+BOYAS	BOE
+
+#: apps/marejada/main/mj_ui.c
+POSTA	FRAZIONE

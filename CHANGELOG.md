@@ -78,6 +78,12 @@ Newest first. Versions are git tags; what is above the latest tag is on
   out loud if asked), Ritmo (a rhythm game with five songs of its own
   synthesised on the watch) and Adiviná quién soy (the word on your forehead:
   nod when you get it, tilt back to pass; 480 words a language).
+- **Marejada**, a jet ski racer in real 3D: a software engine on both cores
+  (depth buffer, textures, light, fog) over an ocean whose waves move the
+  skis, with wakes and spray. Three places, three skis and a speedboat, four
+  skies and four seas; race, relay, checkpoints, time trial with a ghost,
+  free ride and a race against the paired watch (tried on the Mac with
+  messages lost and late, not yet between two watches). Tilt or touch.
 
 ## v0.24.0 — 2026-12-21
 

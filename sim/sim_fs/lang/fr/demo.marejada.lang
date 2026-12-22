@@ -1,0 +1,360 @@
+# amoledos-lang 1   es -> fr
+# demo.marejada.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/marejada/main/marejada.c
+No hay memoria suficiente. Reiniciá el reloj y volvé a entrar.	Pas assez de mémoire. Redémarre la montre et rouvre l'app.
+
+#: apps/marejada/main/marejada.c
+Falta el archivo marejada.pak en la tarjeta.	Le fichier marejada.pak manque sur la carte SD.
+
+#: apps/marejada/main/marejada.c
+No hay memoria para este lugar	Pas assez de mémoire pour ce lieu
+
+#: apps/marejada/main/marejada.c
+No hay memoria suficiente	Pas assez de mémoire
+
+#: apps/marejada/main/mj_link.c
+Esperando a	En attente de
+
+#: apps/marejada/main/mj_link.c
+Entrá en Marejada y en Dos relojes también en el otro. El lugar, el cielo y el mar son los del reloj que larga la carrera.	Ouvre aussi Marejada puis Deux montres sur l'autre. Le lieu, le ciel et la mer sont ceux de la montre qui lance la course.
+
+#: apps/marejada/main/mj_link.c
+El enlace no arrancó	La liaison n'a pas démarré
+
+#: apps/marejada/main/mj_link.c
+El otro reloj tiene otra versión de Marejada. Actualizá los dos.	L'autre montre a une autre version de Marejada. Mets les deux à jour.
+
+#: apps/marejada/main/mj_link.c
+se fue de la carrera	a quitté la course
+
+#: apps/marejada/main/mj_ui.c
+Arrecife	Récif
+
+#: apps/marejada/main/mj_ui.c
+Puerto	Port
+
+#: apps/marejada/main/mj_ui.c
+Fiordo	Fjord
+
+#: apps/marejada/main/mj_ui.c
+Carrera	Course
+
+#: apps/marejada/main/mj_ui.c
+Relevos	Relais
+
+#: apps/marejada/main/mj_ui.c
+Postas	Étapes
+
+#: apps/marejada/main/mj_ui.c
+Contrarreloj	Contre-la-montre
+
+#: apps/marejada/main/mj_ui.c
+Paseo libre	Balade libre
+
+#: apps/marejada/main/mj_ui.c
+Dos relojes	Deux montres
+
+#: apps/marejada/main/mj_ui.c
+Ágil	Agile
+
+#: apps/marejada/main/mj_ui.c
+Clásica	Classique
+
+#: apps/marejada/main/mj_ui.c
+Potente	Puissant
+
+#: apps/marejada/main/mj_ui.c
+Lancha	Hors-bord
+
+#: apps/marejada/main/mj_ui.c
+Primero emparejá los dos relojes en Ajustes, Enlace.	Jumelle d'abord les deux montres dans Réglages, Liaison.
+
+#: apps/marejada/main/mj_ui.c
+Al agua	À l'eau
+
+#: apps/marejada/main/mj_ui.c
+Garaje	Garage
+
+#: apps/marejada/main/mj_ui.c
+Ajustes	Réglages
+
+#: apps/marejada/main/mj_ui.c
+Día	Jour
+
+#: apps/marejada/main/mj_ui.c
+Atardecer	Crépuscule
+
+#: apps/marejada/main/mj_ui.c
+Nublado	Couvert
+
+#: apps/marejada/main/mj_ui.c
+Noche	Nuit
+
+#: apps/marejada/main/mj_ui.c
+Calmo	Calme
+
+#: apps/marejada/main/mj_ui.c
+Picado	Clapot
+
+#: apps/marejada/main/mj_ui.c
+Agitado	Agitée
+
+#: apps/marejada/main/mj_ui.c
+Bravo	Forte
+
+#: apps/marejada/main/mj_ui.c
+Fáciles	Faciles
+
+#: apps/marejada/main/mj_ui.c
+Parejos	Équilibrés
+
+#: apps/marejada/main/mj_ui.c
+Duros	Coriaces
+
+#: apps/marejada/main/mj_ui.c
+Al revés	Inversé
+
+#: apps/marejada/main/mj_ui.c
+Normal	Normal
+
+#: apps/marejada/main/mj_ui.c
+Mejor vuelta	Meilleur tour
+
+#: apps/marejada/main/mj_ui.c
+Dejá las rojas a tu izquierda y las amarillas a tu derecha.	Laisse les bouées rouges à ta gauche et les jaunes à ta droite.
+
+#: apps/marejada/main/mj_ui.c
+Tres vueltas, tres motos: en cada una seguís con el compañero.	Trois tours, trois jets : à chaque tour un coéquipier prend le relais.
+
+#: apps/marejada/main/mj_ui.c
+Récord de boyas	Record de bouées
+
+#: apps/marejada/main/mj_ui.c
+Cada boya suma segundos. ¿Cuántas llegás a pasar?	Chaque bouée ajoute des secondes. Combien en passeras-tu ?
+
+#: apps/marejada/main/mj_ui.c
+Récord	Record
+
+#: apps/marejada/main/mj_ui.c
+Solo contra el reloj. Después, contra tu propio fantasma.	Seul contre le chrono. Ensuite, contre ton propre fantôme.
+
+#: apps/marejada/main/mj_ui.c
+Sin reloj ni rivales: a pasear.	Ni chrono ni rivaux : balade-toi.
+
+#: apps/marejada/main/mj_ui.c
+Modo	Mode
+
+#: apps/marejada/main/mj_ui.c
+Lugar	Lieu
+
+#: apps/marejada/main/mj_ui.c
+Cielo	Ciel
+
+#: apps/marejada/main/mj_ui.c
+Mar	Mer
+
+#: apps/marejada/main/mj_ui.c
+Rivales	Rivaux
+
+#: apps/marejada/main/mj_ui.c
+Vueltas	Tours
+
+#: apps/marejada/main/mj_ui.c
+Sentido	Sens
+
+#: apps/marejada/main/mj_ui.c
+¡Largar!	Départ !
+
+#: apps/marejada/main/mj_ui.c
+Moto	Jet
+
+#: apps/marejada/main/mj_ui.c
+Vivos	Déco
+
+#: apps/marejada/main/mj_ui.c
+Traje	Combi
+
+#: apps/marejada/main/mj_ui.c
+Casco	Casque
+
+#: apps/marejada/main/mj_ui.c
+Nº	Nº
+
+#: apps/marejada/main/mj_ui.c
+Suave	Douce
+
+#: apps/marejada/main/mj_ui.c
+Media	Moyenne
+
+#: apps/marejada/main/mj_ui.c
+Rápida	Rapide
+
+#: apps/marejada/main/mj_ui.c
+Cerca	Proche
+
+#: apps/marejada/main/mj_ui.c
+Lejos	Loin
+
+#: apps/marejada/main/mj_ui.c
+A bordo	À bord
+
+#: apps/marejada/main/mj_ui.c
+Inclinar	Incliner
+
+#: apps/marejada/main/mj_ui.c
+Tocar	Toucher
+
+#: apps/marejada/main/mj_ui.c
+Automático	Automatique
+
+#: apps/marejada/main/mj_ui.c
+Botón	Bouton
+
+#: apps/marejada/main/mj_ui.c
+Sí	Oui
+
+#: apps/marejada/main/mj_ui.c
+No	Non
+
+#: apps/marejada/main/mj_ui.c
+Manejo	Pilotage
+
+#: apps/marejada/main/mj_ui.c
+Respuesta	Réponse
+
+#: apps/marejada/main/mj_ui.c
+Acelerador	Accélérateur
+
+#: apps/marejada/main/mj_ui.c
+Cámara	Caméra
+
+#: apps/marejada/main/mj_ui.c
+Sonido	Son
+
+#: apps/marejada/main/mj_ui.c
+Ver los fps	Voir les fps
+
+#: apps/marejada/main/mj_ui.c
+El centro se toma en la cuenta regresiva: sostené el reloj como vas a manejar. En la pausa se puede volver a centrar.	Le centre est pris pendant le compte à rebours : tiens la montre comme tu vas piloter. Tu peux la recentrer en pause.
+
+#: apps/marejada/main/mj_ui.c
+Centrado	Centré
+
+#: apps/marejada/main/mj_ui.c
+Cargando...	Chargement...
+
+#: apps/marejada/main/mj_ui.c
+Pausa	Pause
+
+#: apps/marejada/main/mj_ui.c
+Seguir	Reprendre
+
+#: apps/marejada/main/mj_ui.c
+Centrar	Centrer
+
+#: apps/marejada/main/mj_ui.c
+De nuevo	Recommencer
+
+#: apps/marejada/main/mj_ui.c
+Al menú	Au menu
+
+#: apps/marejada/main/mj_ui.c
+Menú	Menu
+
+#: apps/marejada/main/mj_ui.c
+Otra vez	Rejouer
+
+#: apps/marejada/main/mj_ui.c
+Cancelar	Annuler
+
+#: apps/marejada/main/mj_ui.c
+¡Llegaste!	Arrivé !
+
+#: apps/marejada/main/mj_ui.c
+Tiempo	Temps
+
+#: apps/marejada/main/mj_ui.c
+Boyas	Bouées
+
+#: apps/marejada/main/mj_ui.c
+¡Récord nuevo!	Nouveau record !
+
+#: apps/marejada/main/mj_ui.c
+¡Ganaste!	Gagné !
+
+#: apps/marejada/main/mj_ui.c
+Perdiste	Perdu
+
+#: apps/marejada/main/mj_ui.c
+Puesto	Place
+
+#: apps/marejada/main/mj_ui.c
+Boyas perdidas	Bouées manquées
+
+#: apps/marejada/main/mj_ui.c
+Mejor salto	Meilleur saut
+
+#: apps/marejada/main/mj_ui.c
+Soltá el turbo a la salida de las curvas: se llena con cada boya y cada salto.	Lâche le turbo à la sortie des virages : chaque bouée et chaque saut le remplit.
+
+#: apps/marejada/main/mj_ui.c
+La flecha sobre la boya dice de qué lado hay que pasarla.	La flèche sur la bouée indique de quel côté la passer.
+
+#: apps/marejada/main/mj_ui.c
+La estela de otro te mueve: cruzala de frente o aprovechá el salto.	Le sillage des autres te déplace : coupe-le de face ou profites-en pour sauter.
+
+#: apps/marejada/main/mj_ui.c
+Tocá el mapa para cambiar de cámara, y arriba a la izquierda para la pausa.	Touche la carte pour changer de caméra, et en haut à gauche pour la pause.
+
+#: apps/marejada/main/mj_ui.c
+Frenar antes de doblar cierra la curva.	Freiner avant de tourner resserre le virage.
+
+#: apps/marejada/main/mj_ui.c
+VUELTA	TOUR
+
+#: apps/marejada/main/mj_ui.c
+¡YA!	PARTEZ !
+
+#: apps/marejada/main/mj_ui.c
+ÚLTIMA VUELTA	DERNIER TOUR
+
+#: apps/marejada/main/mj_ui.c
+¡LLEGADA!	ARRIVÉE !
+
+#: apps/marejada/main/mj_ui.c
+BOYA PERDIDA	BOUÉE MANQUÉE
+
+#: apps/marejada/main/mj_ui.c
+AL REVÉS	MAUVAIS SENS
+
+#: apps/marejada/main/mj_ui.c
+¡RELEVO!	RELAIS !
+
+#: apps/marejada/main/mj_ui.c
+SIN TIEMPO	TEMPS ÉCOULÉ
+
+#: apps/marejada/main/mj_ui.c
+¡APURATE!	DÉPÊCHE-TOI !
+
+#: apps/marejada/main/mj_ui.c
+MEJOR VUELTA	MEILLEUR TOUR
+
+#: apps/marejada/main/mj_ui.c
+¡SALTO!	SAUT !
+
+#: apps/marejada/main/mj_ui.c
+AL AGUA OTRA VEZ	RETOUR À L'EAU
+
+#: apps/marejada/main/mj_ui.c
+TURBO	TURBO
+
+#: apps/marejada/main/mj_ui.c
+BOYAS	BOUÉES
+
+#: apps/marejada/main/mj_ui.c
+POSTA	RELAIS
