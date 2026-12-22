@@ -773,6 +773,7 @@ static const char blob_en__sistema_lang[] =
     "Hablada\tTalking\n"
     "Básquet\tBasketball\n"
     "Adiviná\tWho Am I\n"
+    "Marejada\tMarejada\n"
     ;
 
 static const char blob_en_aos_ble_lang[] =
@@ -4326,6 +4327,7 @@ static const char blob_de__sistema_lang[] =
     "Hablada\tSprechend\n"
     "Básquet\tBasketball\n"
     "Adiviná\tWer bin ich\n"
+    "Marejada\tMarejada\n"
     ;
 
 static const char blob_de_aos_ble_lang[] =
@@ -7122,7 +7124,7 @@ static const aos_lang_file_t files_de[] = {
 };
 
 const aos_lang_pack_t aos_lang_packs[] = {
-    { "en", "English", 759, 50, files_en, 51 },
-    { "de", "Deutsch", 757, 50, files_de, 51 },
+    { "en", "English", 760, 50, files_en, 51 },
+    { "de", "Deutsch", 758, 50, files_de, 51 },
 };
 const int aos_lang_pack_count = 2;

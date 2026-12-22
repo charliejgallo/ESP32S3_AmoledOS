@@ -33,7 +33,7 @@ components/
   elf_loader/            Espressif's ELF loader (Apache-2.0, vendored; it also
                          opens /spiffs paths, for the installed watchfaces)
 
-apps/                    40 dynamic apps, one directory each
+apps/                    78 dynamic apps, one directory each
 faces/                   watchfaces as modules (face_*.so) and what they share
 tools/                   generators, test benches and board utilities
 ```

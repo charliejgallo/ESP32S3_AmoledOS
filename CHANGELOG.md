@@ -3,7 +3,12 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Not released yet
+## v0.25.0 — 2026-12-22
+
+**The watch speaks, learns three more languages and races jet
+skis in 3D.** A voice that says the time and reads notifications, the system
+in French, Italian and Portuguese from the Store, accessibility settings, a
+12-hour clock, a faster start, four games and five watchfaces.
 
 - **The watch speaks.** `aos_hal_say()` with PicoTTS (SVOX Pico, Apache-2.0,
   from P4OS) and voices on the card's `tts/` (Spanish, English, German,
