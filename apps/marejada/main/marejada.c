@@ -415,6 +415,7 @@ static bool build_one(app_t *a, int live)
         if (!a->slot[i].built) si = i;
     }
     if (si < 0) return false;
+    a->building = true;
     slot_t *s = &a->slot[si];
     uint32_t now = now_ms();
     mj_prof_t *pf = &a->core[0].pf;
@@ -496,6 +497,7 @@ static bool build_one(app_t *a, int live)
     s->base = a->tail;
     a->tail += (uint32_t)s->nband;
     __atomic_store_n(&s->built, true, __ATOMIC_RELEASE);
+    a->building = false;
     return true;
 }
 
@@ -608,7 +610,7 @@ static void push_done(app_t *a, int si)
     }
 }
 
-/* sends the next band to the panel; false: it is not drawn yet */
+/* sends the next OUT_ROWS rows to the panel; false: they are not drawn yet */
 static bool send_one(app_t *a)
 {
     ring_t *q = a->rq;
@@ -618,10 +620,10 @@ static bool send_one(app_t *a)
     if (si < 0) return false;
     slot_t *s = &a->slot[si];
     bool low = s->rf.rows < MJ_H;
-    int k = low ? 2 : 1, step = OUT_ROWS / k, b = (int)(g - s->base), y = b * RAS_BAND * k;
+    int k = low ? 2 : 1, step = OUT_ROWS / k, b = (int)(g - s->base), r = a->sent, y = (b * RAS_BAND + r) * k;
     int rows = s->nband * RAS_BAND * k >= MJ_H ? MJ_H : WIN_H;
     const uint16_t *cell = a->cell[g % RING_N];
-    for (int r = 0; r < RAS_BAND && y < rows; r += step, y += OUT_ROWS) {
+    if (y < rows) {
         uint16_t *out = a->dma[a->flip];
         const uint16_t *in = cell + r * RAS_W;
         finish_rows(a, s, in, r ? in - RAS_W : (b ? q->above : NULL), out, y, step, low);
@@ -637,6 +639,9 @@ static bool send_one(app_t *a)
         a->core[1].pf.c[PF_PUSH] += mj_cycles() - c0;
         a->flip ^= 1;
     }
+    a->sent += step;
+    if (a->sent < RAS_BAND) return true;
+    a->sent = 0;
     memcpy(q->above, cell + (RAS_BAND - 1) * RAS_W, sizeof q->above);
     bool end = b == s->nband - 1;
     __atomic_store_n(&q->out, g + 1, __ATOMIC_RELEASE);
@@ -655,7 +660,12 @@ static void pump(app_t *a)
     for (;;) {
         uint32_t ms = now_ms() - t0;
         if (ms > 40) break;                             /* touch and the rest wait */
-        if (send_one(a) || raster_one(a, 1)) continue;
+        /* while the other core builds a frame, a band drawn after each piece
+         * sent: the panel's bus works meanwhile. When it draws too, the cells
+         * are for it: sending goes first */
+        bool did = send_one(a);
+        if (did && !a->building) continue;
+        if (raster_one(a, 1) || did) continue;
         if (ms > 16 || !a->slot[0].built == !a->slot[1].built) break;
         /* the other core is about to finish one: LVGL's round is longer */
         uint32_t c0 = mj_cycles();

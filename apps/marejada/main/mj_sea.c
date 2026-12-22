@@ -26,7 +26,7 @@
  * lower looks down into the water; from 210 up it is foam */
 #define AK        250.0f
 #define A_GRAZE   200
-#define A_FOAM    210
+#define A_FOAM    RAS_FOAM0
 
 #define WM        (SEA_WN - 1)
 #define VM        (SEA_VN - 1)
@@ -114,24 +114,27 @@ void sea_light(sea_t *s, const mj_light_t *l)
                 float rf = (float)row / 15.0f;
                 rgbf body = kind ? rgb_mix(l->deep_c, l->shallow_c, rf) : l->deep_c;
                 body = rgb_scale(body, day);
-                float sunk = l->glint * (kind ? 0.25f : rf * rf);
+                float sunk = l->glint * (kind ? 0.25f * rf : rf * rf);      /* at row 0 both kinds are the same: they meet there */
                 for (int i = 0; i < 256; i++) {
                     int ii = i < A_GRAZE ? i : A_GRAZE;
                     float a = (float)(A_GRAZE - ii) / AK;
+                    /* thin foam lies on the water's own colour; far away it is
+                     * the crests against the sky */
+                    if (i >= A_FOAM) a = 0.45f * mj_smooth(70.0f, 20.0f, d);
                     float c1 = 1.0f - sinf(a);
                     float fr = 0.02f + 0.98f * c1 * c1 * c1 * c1 * c1;
                     float el = 2.0f * a - av;                   /* where the mirror looks */
                     if (el < 0) el = -el * 0.5f;
                     rgbf c = rgb_scale(body, 1.0f - fr);
                     /* light coming through the back of a small wave */
-                    c = rgb_add(c, rgb_scale(l->shallow_c, 0.10f * day * mj_smooth(0.32f, 0.12f, a) * (kind ? 0.6f : 1.0f)));
+                    c = rgb_add(c, rgb_scale(l->shallow_c, 0.10f * day * mj_smooth(0.32f, 0.12f, a) * (kind ? 1.0f - 0.4f * rf : 1.0f)));
                     c = rgb_add(c, rgb_scale(sky_at(l, el), fr));
                     float e = (el - l->sun_el) / 0.11f;
                     float g = expf(-e * e) * sunk * (0.55f + 0.9f * fr);
                     c = rgb_add(c, rgb_scale(l->sun_c, g * 1.7f));
                     if (i >= A_FOAM) {
-                        float w = mj_smooth(A_FOAM - 8, 246, (float)i);
-                        c = rgb_mix(c, white, 0.25f + 0.75f * w);
+                        float w = mj_smooth(A_FOAM - 4, 246, (float)i);
+                        c = rgb_mix(c, white, 0.12f + 0.88f * w);
                     }
                     c = rgb_mix(c, l->fog_c, fog);
                     o[i] = rgb_pack(c);
@@ -150,12 +153,16 @@ static void blend_swell(const int8_t *tab, float t, int8_t *out)
     int w = (int)((p - (float)i) * 64.0f);
     const int8_t *a = tab + (size_t)(i & (SW_FR - 1)) * SW_N * SW_N * 4;
     const int8_t *b = tab + (size_t)((i + 1) & (SW_FR - 1)) * SW_N * SW_N * 4;
-    for (int k = 0; k < SW_N * SW_N * 4; k += 4) {
-        out[k] = (int8_t)(a[k] + (((b[k] - a[k]) * w) >> 6));
-        out[k + 1] = (int8_t)(a[k + 1] + (((b[k + 1] - a[k + 1]) * w) >> 6));
-        out[k + 2] = (int8_t)(a[k + 2] + (((b[k + 2] - a[k + 2]) * w) >> 6));
-        int fa = (uint8_t)a[k + 3], fb = (uint8_t)b[k + 3];
-        out[k + 3] = (int8_t)(uint8_t)(fa + (((fb - fa) * w) >> 6));
+    /* four bytes at once, in two pairs: three with a sign (moved up by 128 on
+     * the way) and the foam without */
+    const uint32_t *pa = (const uint32_t *)(const void *)a, *pb = (const uint32_t *)(const void *)b;
+    uint32_t *o = (uint32_t *)(void *)out;
+    const uint32_t sg = 0x00808080u, m = 0x00FF00FFu, u = 64u - (uint32_t)w, v = (uint32_t)w;
+    for (int k = SW_N * SW_N; k > 0; k--) {
+        uint32_t x = *pa++ ^ sg, y = *pb++ ^ sg;
+        uint32_t lo = ((x & m) * u + (y & m) * v) >> 6;
+        uint32_t hi = (((x >> 8) & m) * u + ((y >> 8) & m) * v) << 2;
+        *o++ = ((lo & m) | (hi & ~m)) ^ sg;
     }
 }
 
@@ -425,7 +432,7 @@ void sea_step(sea_t *s, float dt, float cx, float cz)
 
 /* ---- the mesh ---- */
 
-#define COLS 22
+#define COLS 18
 
 void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l, const sea_sil_t *sil)
 {
@@ -433,7 +440,14 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
     float sunx = sinf(l->sun_az), sunz = cosf(l->sun_az);
     int prev = -1, lv = 0;
     float lvd = level_dist(0);
+    /* the first ring is the nearest the picture's lower edge can see */
     float d = 0.9f;
+    {
+        float low = ((MJ_H - cam->cy) * cosf(cam->roll) + MJ_W * 0.5f * mj_abs(sinf(cam->roll))) * mj_rcp(cam->f);
+        float t = tanf(cam->pitch), up = cam->pos.y - 0.4f - 2.2f * s->amp;
+        float tn = mj_abs(1.0f + low * t) > 0.2f ? (low - t) * mj_rcp(1.0f + low * t) : 9.0f;
+        if (up > 0 && tn > 0 && up > d * tn) d = mj_min(up * 0.88f * mj_rcp(tn), 12.0f);
+    }
     int lvl_tile = 0;
     float tile = RP_TILE;
     rs_t st;
@@ -569,6 +583,6 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
             prev = first;
             mj_lap(PF_T2);
         }
-        d = d * 1.135f + 0.12f;
+        d = d * (d < 45.0f ? 1.14f : (d < 160.0f ? 1.18f : 1.32f)) + 0.12f;
     }
 }

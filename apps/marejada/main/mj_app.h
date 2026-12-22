@@ -82,6 +82,7 @@ typedef struct {
     uint16_t *dma[2];               /* MJ_W x OUT_ROWS: one filling, one going */
     ras_core_t core[2];
     uint32_t tail;                  /* the number the next frame starts at    */
+    volatile bool building;         /* core 0 is at a frame's lists           */
     volatile bool look_dirty;
     volatile bool boot_ok;
     int      menu_place;            /* what is loaded                         */
@@ -100,6 +101,7 @@ typedef struct {
 
     /* ---- the pushing side ---- */
     int      flip, last;            /* which dma buffer; the last slot shown  */
+    int      sent;                  /* rows of the band's cell sent already   */
     uint32_t fps_t0, fps_n;
     int      fps;
 

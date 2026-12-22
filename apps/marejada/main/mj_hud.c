@@ -314,7 +314,11 @@ void hud_band(const hud_frame_t *f, uint16_t *strip, int by0, int by1)
                 if (x < 0) i = -x;
                 for (; i < o->w && x + i < MJ_W; i++) {
                     int v = a[i];
-                    if (!v) continue;
+                    if (!v) {
+                        /* most of it is empty: four at a time */
+                        while (!((uintptr_t)(a + i + 1) & 3) && i + 4 < o->w && !*(const uint32_t *)(const void *)(a + i + 1)) i += 4;
+                        continue;
+                    }
                     if (v < 128) c[x + i] = ras_mix(c[x + i], 0, v >> 2);
                     else if (v >= 252) c[x + i] = o->col;
                     else c[x + i] = ras_mix(ras_mix(c[x + i], 0, 26), o->col, (v - 128) >> 2);

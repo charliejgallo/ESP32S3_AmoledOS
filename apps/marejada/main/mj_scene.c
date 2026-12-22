@@ -258,7 +258,7 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f)
     stcache_reset(s->sc);
     view_sky_frame(&s->view, f, &s->cam);
     /* the sea and the buoys, every ski at its plainest, the player's in full */
-    int keep = 2600 + (g->n + 1) * 500 + 1420;
+    int keep = 1600 + (g->n + 1) * 500 + 1420;
     world_draw(&s->world, f, s->sc, &s->mats, &s->view.light, &s->sea, &s->cam, s->detail, keep);
     draw_buoys(s, f, g);
     mj_lap(PF_THINGS);
@@ -295,7 +295,7 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f)
         if (q[k] < 0) continue;
         const racer_t *r = &g->r[ord[k]];
         int cost2 = s->craft[r->craft][2].nv + s->rider[2].nv;
-        for (int j = lod(&s->cam, r->pos, s->detail); j < 2; j++) {
+        for (int j = ord[k] == g->me ? 0 : lod(&s->cam, r->pos, s->detail); j < 2; j++) {
             int more = s->craft[r->craft][j].nv + s->rider[j].nv - cost2;
             if (more > left) continue;
             left -= more;

@@ -387,8 +387,8 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
                     *zb = (uint16_t)zz;
                     uint32_t q = uv + j0, k1 = RIPPLE(q);
                     int i = ((sf >> 6) + rip[k1] * w1 + rip[SWELL(q)] * w2) >> 6;
-                    int fm = (fo >> 16) + bub[k1] - 255;
-                    if (fm > 0) i += fm + (fm >> 1);
+                    int fm = (fo >> 16) + bub[k1] - 270;
+                    if (fm > 0) i = (i > RAS_FOAM0 ? i : RAS_FOAM0) + (fm >> 2);
                     if (i < 0) i = 0;
                     if (i > 255) i = 255;
                     *cb = l0[i];

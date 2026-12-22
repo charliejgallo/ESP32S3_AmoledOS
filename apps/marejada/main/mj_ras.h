@@ -18,6 +18,7 @@
  * seen from low down. What is written over it keeps the full width */
 #define RAS_W      (MJ_W / 2)
 #define RAS_NBAND  (MJ_H / RAS_BAND)    /* at most: half of them at half height */
+#define RAS_FOAM0  210              /* the water's tables: foam from here on */
 #define RAS_NEAR   0.35f            /* metres; 1/z = 1/RAS_NEAR is 65000      */
 #define RAS_ZK     (65000.0f * RAS_NEAR)
 
