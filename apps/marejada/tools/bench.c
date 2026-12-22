@@ -37,10 +37,12 @@ static void ppm(const char *path)
 
 static void raster(ras_core_t *co, const ras_frame_t *f)
 {
+    static uint16_t above[RAS_W];
     int high = f->rows < MJ_H ? RAS_BAND * 2 : RAS_BAND;
     for (int b = 0; b < MJ_H / high; b++) {
         ras_band(co, f, b);
-        ras_out(co, s_fb + b * high * MJ_W, high > RAS_BAND);
+        ras_out(co->c, b ? above : NULL, s_fb + b * high * MJ_W, RAS_BAND, high > RAS_BAND);
+        memcpy(above, co->c + (RAS_BAND - 1) * RAS_W, sizeof above);
     }
 }
 

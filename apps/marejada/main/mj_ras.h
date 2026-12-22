@@ -184,8 +184,9 @@ void ras_sprite(ras_frame_t *f, int cls, const rsp_t *s);
 
 /* draws one band into the core's strip (the HUD is the caller's) */
 void ras_band(ras_core_t *c, const ras_frame_t *f, int band);
-/* the strip at the screen's size: MJ_W by RAS_BAND rows, or twice as many */
-void ras_out(const ras_core_t *c, uint16_t *out, bool twice);
+/* rows of a strip at the screen's width; twice: two rows for each, the first
+ * one halfway from the row above (NULL at the top of the picture) */
+void ras_out(const uint16_t *in, const uint16_t *above, uint16_t *out, int rows, bool twice);
 
 /* mixes b over a, both in the panel's order; t 0..32 */
 static inline uint16_t ras_mix(uint16_t a, uint16_t b, int t)

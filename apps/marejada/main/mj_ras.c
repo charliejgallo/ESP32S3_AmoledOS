@@ -495,49 +495,47 @@ void ras_band(ras_core_t *co, const ras_frame_t *f, int band)
     co->pf.c[PF_FX] += mj_cycles() - t1;
 }
 
-static inline uint32_t swap2(uint32_t w)
+/* The mean of two pairs of pixels as they are, in the panel's order, without
+ * turning their bytes and back. In that order the green is split: its low
+ * bits are at the top of the pixel, and half of the lowest of the high ones
+ * has to go there: it goes where there is room */
+static inline uint32_t mean2(uint32_t a, uint32_t b)
 {
-    const uint32_t m = 0x00FF00FFu;
-    return ((w & m) << 8) | ((w >> 8) & m);
+    uint32_t x = a ^ b;
+    return ((a & b) + ((x & 0xDEF6DEF6u) >> 1)) | ((x & 0x00010001u) << 15);
 }
 
-/* one row, two pixels at a time: between each one and the next, their mean */
+/* one row: between each pixel and the next, their mean */
 static void widen(const uint32_t *in, uint32_t *o)
 {
-    uint32_t w = *in++, a = swap2(w);
-    for (int x = RAS_W / 2; x > 0; x--) {
-        uint32_t nw = x > 1 ? *in++ : (w >> 16) * 0x10001u, na = swap2(nw);
-        uint32_t b = (a >> 16) | (na << 16);
-        uint32_t m = swap2((a & b) + (((a ^ b) & 0xF7DEF7DEu) >> 1));
-        *o++ = (w & 0xFFFFu) | (m << 16);
-        *o++ = (w >> 16) | (m & 0xFFFF0000u);
+    uint32_t w = *in++;
+    for (int x = RAS_W / 2 - 1; x > 0; x--) {
+        uint32_t nw = *in++;
+        uint32_t m = mean2(w, (w >> 16) | (nw << 16));
+        o[0] = (w & 0xFFFFu) | (m << 16);
+        o[1] = (w >> 16) | (m & 0xFFFF0000u);
+        o += 2;
         w = nw;
-        a = na;
     }
+    uint32_t m = mean2(w, (w >> 16) * 0x10001u);
+    o[0] = (w & 0xFFFFu) | (m << 16);
+    o[1] = (w >> 16) * 0x10001u;
 }
 
-void ras_out(const ras_core_t *co, uint16_t *out, bool twice)
+void ras_out(const uint16_t *src, const uint16_t *above, uint16_t *out, int rows, bool twice)
 {
-    const uint32_t *in = (const uint32_t *)(const void *)co->c;
+    const uint32_t *in = (const uint32_t *)(const void *)src, *up = (const uint32_t *)(const void *)above;
     uint32_t *o = (uint32_t *)(void *)out;
-    if (!twice) {
-        for (int y = 0; y < RAS_BAND; y++, in += RAS_W / 2, o += MJ_W / 2) widen(in, o);
-        return;
-    }
-    /* and between each row and the one above, theirs; the first of a band
-     * has no other at hand and goes twice */
     uint32_t mid[RAS_W / 2];
-    for (int y = 0; y < RAS_BAND; y++, in += RAS_W / 2, o += MJ_W) {
-        if (y) {
-            const uint32_t *up = in - RAS_W / 2;
-            for (int x = 0; x < RAS_W / 2; x++) {
-                uint32_t a = swap2(in[x]), b = swap2(up[x]);
-                mid[x] = a == b ? in[x] : swap2((a & b) + (((a ^ b) & 0xF7DEF7DEu) >> 1));
-            }
-            widen(mid, o);
-        } else {
-            widen(in, o);
+    for (int y = 0; y < rows; y++) {
+        if (twice) {
+            if (up) for (int x = 0; x < RAS_W / 2; x++) mid[x] = mean2(in[x], up[x]);
+            widen(up ? mid : in, o);
+            o += MJ_W / 2;
         }
-        widen(in, o + MJ_W / 2);
+        widen(in, o);
+        o += MJ_W / 2;
+        up = in;
+        in += RAS_W / 2;
     }
 }

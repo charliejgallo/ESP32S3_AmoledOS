@@ -11,7 +11,7 @@ uint32_t mj_lap_t;
 #include "esp_heap_caps.h"
 #include "aos_hal.h"
 
-#define FAST_SPARE (56 * 1024)
+#define FAST_SPARE (44 * 1024)
 
 void *mj_malloc(size_t n) { return heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 void *mj_malloc_fast(size_t n)

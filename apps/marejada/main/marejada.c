@@ -18,9 +18,7 @@
 #endif
 
 #define TICK_MS       2
-#define STRIP         20            /* rows a blit: what the panel's bus takes */
 #define WORKER_STACK  (12 * 1024)
-#define PS_SPARE      (220 * 1024)  /* PSRAM left for the rest of the watch   */
 #define GHOST_MAGIC   0x32474A4Du
 
 const float g_sigma[SEA_N] = { 0.10f, 0.20f, 0.32f, 0.46f };
@@ -110,35 +108,43 @@ void rec_set(const char *kind, int place, int rev, int laps, int32_t v)
 
 static bool slots_empty(const app_t *a) { return !a->slot[0].built && !a->slot[1].built; }
 
-/* one band of the oldest unfinished frame; false: there is none to take */
+static int slot_of(app_t *a, uint32_t g)
+{
+    for (int i = 0; i < 2; i++) {
+        if (__atomic_load_n(&a->slot[i].built, __ATOMIC_ACQUIRE) && g - a->slot[i].base < (uint32_t)a->slot[i].nband) return i;
+    }
+    return -1;
+}
+
+/* draws the next band; false: there is none, or no cell for it */
 static bool raster_one(app_t *a, int core)
 {
-    int pick = -1;
-    for (int i = 0; i < 2; i++) {
-        if (!a->slot[i].built || __atomic_load_n(&a->bq[i].next, __ATOMIC_ACQUIRE) >= (uint32_t)a->slot[i].nband) continue;
-        if (pick < 0 || (int32_t)(a->slot[i].seq - a->slot[pick].seq) < 0) pick = i;
-    }
-    if (pick < 0) return false;
-    slot_t *s = &a->slot[pick];
-    uint32_t b = __atomic_fetch_add(&a->bq[pick].next, 1, __ATOMIC_ACQ_REL);
-    if (b >= (uint32_t)s->nband) return true;
+    ring_t *q = a->rq;
+    uint32_t g;
+    int si;
+    do {
+        g = __atomic_load_n(&q->next, __ATOMIC_ACQUIRE);
+        if (g - __atomic_load_n(&q->out, __ATOMIC_ACQUIRE) >= RING_N) return false;
+        si = slot_of(a, g);
+        if (si < 0) return false;
+    } while (!__sync_bool_compare_and_swap(&q->next, g, g + 1));
     ras_core_t *co = &a->core[core];
-    ras_band(co, &s->rf, (int)b);
-    bool low = s->rf.rows < MJ_H;
-    int high = low ? RAS_BAND * 2 : RAS_BAND, y0 = (int)b * high;
-    uint16_t *out = a->fb[s->fb] + y0 * MJ_W;
-    uint32_t t0 = mj_cycles();
-    ras_out(co, out, low);
-    uint32_t t1 = mj_cycles();
-    hud_band(&s->hf, out, y0, y0 + high);
-    co->pf.c[PF_COPY] += t1 - t0;
-    co->pf.c[PF_HUD] += mj_cycles() - t1;
-    if (__atomic_add_fetch(&a->bq[pick].done, 1, __ATOMIC_ACQ_REL) == (uint32_t)s->nband) {
-        a->fb_seq[s->fb] = s->seq;
-        __atomic_store_n(&a->fb_state[s->fb], FB_READY, __ATOMIC_RELEASE);
-        __atomic_store_n(&s->built, false, __ATOMIC_RELEASE);
-    }
+    co->c = a->cell[g % RING_N];
+    ras_band(co, &a->slot[si].rf, (int)(g - a->slot[si].base));
+    __atomic_store_n(&q->ready[g % RING_N], g + 1, __ATOMIC_RELEASE);
     return true;
+}
+
+/* n rows of the strip `in`, from row y of the screen on, ready for the panel */
+static void finish_rows(app_t *a, const slot_t *s, const uint16_t *in, const uint16_t *above, uint16_t *out, int y, int n, bool low)
+{
+    mj_prof_t *pf = &a->core[1].pf;
+    uint32_t t0 = mj_cycles();
+    ras_out(in, above, out, n, low);
+    uint32_t t1 = mj_cycles();
+    hud_band(&s->hf, out, y, y + (low ? n * 2 : n));
+    pf->c[PF_COPY] += t1 - t0;
+    pf->c[PF_HUD] += mj_cycles() - t1;
 }
 
 /* the profile's 32-bit counters are folded by their own core */
@@ -174,15 +180,15 @@ static void stats_line(app_t *a)
     if (!ms || n < 10 || !nb) return;
     char b[560];
     unsigned f10 = (unsigned)(n * 10000u / ms);
-    int k = snprintf(b, sizeof b, "place %d mode %d sky %d craft %d cam %d: %u frames (%u built), %u.%u fps, full %u, %u vertices %u triangles, internal %u psram %u, strips %s, %d buffers;",
+    int k = snprintf(b, sizeof b, "place %d mode %d sky %d craft %d cam %d: %u frames (%u built), %u.%u fps, full %u, %u vertices %u triangles, internal %u psram %u, strips %s;",
                      a->r_place, a->r_mode, a->r_sky, a->o.me.craft, a->o.cam, (unsigned)n, (unsigned)nb, f10 / 10, f10 % 10, (unsigned)a->n_full, (unsigned)(a->sv / nb),
                      (unsigned)(a->st / nb), (unsigned)a->min_int, (unsigned)a->min_ps,
 #if defined(ESP_PLATFORM)
-                     esp_ptr_internal(a->core[0].c) && esp_ptr_internal(a->core[1].c) && esp_ptr_internal(a->core[0].z) && esp_ptr_internal(a->core[1].z) ? "internal" : "PSRAM",
+                     esp_ptr_internal(a->cell[RING_N - 1]) && esp_ptr_internal(a->core[1].z) && esp_ptr_internal(a->dma[1]) ? "internal" : "PSRAM"
 #else
-                     "-",
+                     "-"
 #endif
-                     a->nfb);
+    );
     for (int c = 0; c < 2; c++) {
         k += snprintf(b + k, sizeof b - (size_t)k, " core %d", c);
         for (int i = 0; i < PF_N && k < (int)sizeof b - 24; i++) {
@@ -226,25 +232,8 @@ static void my_look(app_t *a)
 static bool place_ready(app_t *a, int place, int sky, float sigma)
 {
     if (a->menu_place != place) a->menu_place = -1;
-    if (!scene_place(&a->sc, place, sky, sigma)) {
-        /* give the third frame back, and once more */
-        if (a->nfb < 3) return false;
-        a->nfb = 2;
-        free(a->fb[2]);
-        a->fb[2] = NULL;
-        if (!scene_place(&a->sc, place, sky, sigma)) return false;
-    }
+    if (!scene_place(&a->sc, place, sky, sigma)) return false;
     a->menu_place = place;
-    uint32_t hi = 0, hp = 0;
-    aos_hal_heap_info(&hi, &hp);
-    if (a->nfb == 3 && hp < PS_SPARE) {
-        a->nfb = 2;
-        free(a->fb[2]);
-        a->fb[2] = NULL;
-    } else if (a->nfb == 2 && hp > PS_SPARE + MJ_W * MJ_H * 2 && (a->fb[2] = (uint16_t *)mj_malloc(MJ_W * MJ_H * 2)) != NULL) {
-        a->fb_state[2] = FB_FREE;
-        a->nfb = 3;
-    }
     my_look(a);
     look_t l;
     for (int i = 1; i < GM_MAXR; i++) {
@@ -339,7 +328,7 @@ static bool job_boot(app_t *a)
     menu_game(a);
     uint32_t hi = 0, hp = 0;
     aos_hal_heap_info(&hi, &hp);
-    aos_hal_log("marejada", "loaded in %u ms, %d buffers | internal %u, psram %u", (unsigned)(now_ms() - t0), a->nfb, (unsigned)hi, (unsigned)hp);
+    aos_hal_log("marejada", "loaded in %u ms | internal %u, psram %u", (unsigned)(now_ms() - t0), (unsigned)hi, (unsigned)hp);
     return true;
 }
 
@@ -376,7 +365,7 @@ static bool job_race(app_t *a)
     hud_course(&a->hud, &a->game);
     uint32_t hi = 0, hp = 0;
     aos_hal_heap_info(&hi, &hp);
-    aos_hal_log("marejada", "place %d in %u ms, %d buffers | internal %u, psram %u", a->r_place, (unsigned)(now_ms() - t0), a->nfb, (unsigned)hi, (unsigned)hp);
+    aos_hal_log("marejada", "place %d in %u ms | internal %u, psram %u", a->r_place, (unsigned)(now_ms() - t0), (unsigned)hi, (unsigned)hp);
     return true;
 }
 
@@ -421,14 +410,11 @@ static void menu_hud(app_t *a, hud_frame_t *h, int live)
 /* builds a frame if there is where to; false: there is not */
 static bool build_one(app_t *a, int live)
 {
-    int si = -1, fi = -1;
+    int si = -1;
     for (int i = 0; i < 2; i++) {
         if (!a->slot[i].built) si = i;
     }
-    for (int i = 0; i < a->nfb; i++) {
-        if (a->fb_state[i] == FB_FREE) fi = i;
-    }
-    if (si < 0 || fi < 0) return false;
+    if (si < 0) return false;
     slot_t *s = &a->slot[si];
     uint32_t now = now_ms();
     mj_prof_t *pf = &a->core[0].pf;
@@ -507,11 +493,8 @@ static bool build_one(app_t *a, int live)
     fold(a, 0);
     int high = s->rf.rows < MJ_H ? RAS_BAND * 2 : RAS_BAND;
     s->nband = live == LIVE_RACE ? MJ_H / high : (WIN_H + high - 1) / high;
-    s->fb = fi;
-    s->seq = ++a->seq;
-    a->fb_state[fi] = FB_BUSY;
-    __atomic_store_n(&a->bq[si].done, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&a->bq[si].next, 0, __ATOMIC_RELEASE);
+    s->base = a->tail;
+    a->tail += (uint32_t)s->nband;
     __atomic_store_n(&s->built, true, __ATOMIC_RELEASE);
     return true;
 }
@@ -576,27 +559,43 @@ void app_live(app_t *a, int live)
 /* the canvas is LVGL's own picture, for the panels that do not move and for
  * the simulator. Byte by byte: written as a word swap the compiler calls
  * __bswapsi2, which the firmware does not export */
-static void canvas_show(app_t *a, int i, int rows)
+static void canvas_rows(app_t *a, const uint16_t *src, int y, int rows)
 {
-    if (i < 0 || !a->cv || !a->fb[i]) return;
-    const uint8_t *s = (const uint8_t *)a->fb[i];
-    uint8_t *d = (uint8_t *)a->cv;
+    const uint8_t *s = (const uint8_t *)src;
+    uint8_t *d = (uint8_t *)(a->cv + y * MJ_W);
     for (int k = 0; k < MJ_W * rows * 2; k += 2) {
         uint8_t hi = s[k];
         d[k] = s[k + 1];
         d[k + 1] = hi;
     }
+}
+
+/* the last frame shown, once more, into the canvas: the picture under a
+ * panel. Everything is still, and its lists are as they were */
+static void picture(app_t *a)
+{
+    if (a->last < 0 || a->rq->next != a->rq->out) return;
+    slot_t *s = &a->slot[a->last];
+    ras_core_t *co = &a->core[1];
+    bool low = s->rf.rows < MJ_H;
+    int k = low ? 2 : 1, step = OUT_ROWS / k;
+    uint16_t above[RAS_W];
+    co->c = a->cell[0];
+    for (int b = 0, y = 0; y < MJ_H; b++) {
+        ras_band(co, &s->rf, b);
+        for (int r = 0; r < RAS_BAND; r += step, y += OUT_ROWS) {
+            const uint16_t *in = co->c + r * RAS_W;
+            finish_rows(a, s, in, r ? in - RAS_W : (b ? above : NULL), a->dma[a->flip], y, step, low);
+            canvas_rows(a, a->dma[a->flip], y, OUT_ROWS);
+        }
+        memcpy(above, co->c + (RAS_BAND - 1) * RAS_W, sizeof above);
+    }
     lv_obj_invalidate(a->canvas);
 }
 
-static void push_done(app_t *a)
+static void push_done(app_t *a, int si)
 {
-    if (a->shown >= 0 && a->shown != a->push && a->fb_state[a->shown] == FB_SHOWN) a->fb_state[a->shown] = FB_FREE;
-    a->shown = a->push;
-    /* racing, what is on the panel is only wanted for the picture under a
-     * pause, and by then there is a newer one: good to draw in already */
-    a->fb_state[a->shown] = a->live == LIVE_RACE ? FB_FREE : FB_SHOWN;
-    a->push = -1;
+    a->last = si;
     a->n_pushed++;
     a->fps_n++;
     fold(a, 1);
@@ -609,43 +608,59 @@ static void push_done(app_t *a)
     }
 }
 
+/* sends the next band to the panel; false: it is not drawn yet */
+static bool send_one(app_t *a)
+{
+    ring_t *q = a->rq;
+    uint32_t g = q->out;
+    if (__atomic_load_n(&q->ready[g % RING_N], __ATOMIC_ACQUIRE) != g + 1) return false;
+    int si = slot_of(a, g);
+    if (si < 0) return false;
+    slot_t *s = &a->slot[si];
+    bool low = s->rf.rows < MJ_H;
+    int k = low ? 2 : 1, step = OUT_ROWS / k, b = (int)(g - s->base), y = b * RAS_BAND * k;
+    int rows = s->nband * RAS_BAND * k >= MJ_H ? MJ_H : WIN_H;
+    const uint16_t *cell = a->cell[g % RING_N];
+    for (int r = 0; r < RAS_BAND && y < rows; r += step, y += OUT_ROWS) {
+        uint16_t *out = a->dma[a->flip];
+        const uint16_t *in = cell + r * RAS_W;
+        finish_rows(a, s, in, r ? in - RAS_W : (b ? q->above : NULL), out, y, step, low);
+        int h = rows - y < OUT_ROWS ? rows - y : OUT_ROWS;
+        uint32_t c0 = mj_cycles();
+        /* waits for the one before, which was in the other buffer */
+        if (!aos_hal_display_blit(0, y, MJ_W, h, out)) {
+#if !defined(ESP_PLATFORM)
+            canvas_rows(a, out, y, h);
+            if (y + h >= rows) lv_obj_invalidate(a->canvas);
+#endif
+        }
+        a->core[1].pf.c[PF_PUSH] += mj_cycles() - c0;
+        a->flip ^= 1;
+    }
+    memcpy(q->above, cell + (RAS_BAND - 1) * RAS_W, sizeof q->above);
+    bool end = b == s->nband - 1;
+    __atomic_store_n(&q->out, g + 1, __ATOMIC_RELEASE);
+    if (end) {
+        push_done(a, si);
+        __atomic_store_n(&s->built, false, __ATOMIC_RELEASE);
+    }
+    return true;
+}
+
 static void pump(app_t *a)
 {
     static uint32_t out;                            /* when it was last here: LVGL's own time */
     uint32_t t0 = now_ms(), c1 = mj_cycles();
     if (c1 - out < 48000000u) a->core[1].pf.c[PF_WAIT] += c1 - out;
-    int rows = a->live == LIVE_RACE || a->state == ST_RACE ? MJ_H : WIN_H;
     for (;;) {
-        if (a->push < 0) {
-            int best = -1;
-            for (int i = 0; i < a->nfb; i++) {
-                if (a->fb_state[i] != FB_READY) continue;
-                /* the oldest: every frame that was drawn is shown. A newer one
-                 * in its place threw away a third of the work */
-                if (best < 0 || (int32_t)(a->fb_seq[i] - a->fb_seq[best]) < 0) best = i;
-            }
-            if (best >= 0) {
-                a->push = best;
-                a->push_y = 0;
-            }
-        }
-        if (a->push >= 0) {
-            uint32_t c0 = mj_cycles();
-            int h = rows - a->push_y < STRIP ? rows - a->push_y : STRIP;
-            bool ok = aos_hal_display_blit(0, a->push_y, MJ_W, h, a->fb[a->push] + a->push_y * MJ_W);
-            a->core[1].pf.c[PF_PUSH] += mj_cycles() - c0;
-            a->push_y += h;
-            if (!ok) {
-#if !defined(ESP_PLATFORM)
-                canvas_show(a, a->push, rows);
-#endif
-                a->push_y = rows;
-            }
-            if (a->push_y >= rows) push_done(a);
-        }
-        bool did = raster_one(a, 1);
-        if (a->push < 0 && (!did || now_ms() - t0 > 24)) break;
-        if (now_ms() - t0 > 60) break;                  /* touch and the rest wait */
+        uint32_t ms = now_ms() - t0;
+        if (ms > 40) break;                             /* touch and the rest wait */
+        if (send_one(a) || raster_one(a, 1)) continue;
+        if (ms > 16 || !a->slot[0].built == !a->slot[1].built) break;
+        /* the other core is about to finish one: LVGL's round is longer */
+        uint32_t c0 = mj_cycles();
+        aos_hal_worker_sleep(1);
+        a->core[1].pf.c[PF_WAIT] += mj_cycles() - c0;
     }
     out = mj_cycles();
 }
@@ -679,14 +694,6 @@ void app_center(app_t *a)
     a->steer = 0;
 }
 
-static void drop_ready(app_t *a)
-{
-    a->push = -1;
-    for (int i = 0; i < a->nfb; i++) {
-        if (i != a->shown) a->fb_state[i] = FB_FREE;
-    }
-}
-
 static void input_clear(app_t *a)
 {
     a->gas = a->brake = a->turbo = a->stick_on = false;
@@ -699,20 +706,10 @@ static void enter(app_t *a, int st)
     int was = a->state;
     /* what was on the way becomes the picture under a panel */
     if (was == ST_RACE) {
-        int best = a->push;
-        for (int i = 0; i < a->nfb; i++) {
-            if (a->fb_state[i] == FB_READY && (best < 0 || (int32_t)(a->fb_seq[i] - a->fb_seq[best]) > 0)) best = i;
-        }
-        if (best >= 0) {
-            if (a->shown >= 0 && a->fb_state[a->shown] == FB_SHOWN) a->fb_state[a->shown] = FB_FREE;
-            a->shown = best;
-            a->fb_state[best] = FB_SHOWN;
-        }
-        canvas_show(a, a->shown, MJ_H);
+        picture(a);
         mj_audio_engine(false, 0, 0, 0, 0);
         input_clear(a);
     }
-    drop_ready(a);
     a->state = st;
     ui_show(a, st);
     switch (st) {
@@ -982,9 +979,11 @@ static void frame(lv_timer_t *t)
     bool dark = !aos_hal_display_is_on();
     if (dark && a->state == ST_RACE && a->next < 0) app_go(a, ST_PAUSE);
 
+    if (a->live == LIVE_OFF && !a->parked) {
+        /* the last bands, and then it is all still */
+        while (send_one(a) || raster_one(a, 1)) { }
+    }
     if (a->next >= 0 && a->live == LIVE_OFF) {
-        /* the last bands: this core helps, then it is all still */
-        while (raster_one(a, 1)) { }
         if (a->parked && a->job == JOB_NONE) {
             int st = a->next;
             a->next = -1;
@@ -1090,11 +1089,13 @@ static void free_all(app_t *a)
     hud_free(&a->hud);
     for (int i = 0; i < 2; i++) {
         ras_frame_free(&a->slot[i].rf);
+        a->core[i].c = NULL;                        /* one of the cells */
         ras_core_free(&a->core[i]);
+        free(a->dma[i]);
     }
-    for (int i = 0; i < 3; i++) free(a->fb[i]);
+    for (int i = 0; i < RING_N; i++) free(a->cell[i]);
     free(a->cv);
-    free(a->bq);
+    free(a->rq);
     free(a->game.rec);
     free(a->game.ghost);
     mj_pak_close();
@@ -1110,19 +1111,27 @@ static void *mj_create(aos_app_t *self, lv_obj_t *root)
     if (!a) return NULL;
     a->self = self;
     a->root = root;
-    a->next = a->push = a->shown = -1;
+    a->next = a->last = -1;
     a->menu_place = a->ghost_have = -1;
     a->bench = -1;
-    a->nfb = 3;
 #if defined(ESP_PLATFORM)
-    a->bq = (bandq_t *)heap_caps_malloc(sizeof(bandq_t) * 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    a->rq = (ring_t *)heap_caps_malloc(sizeof(ring_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (a->rq) memset(a->rq, 0, sizeof(ring_t));
+    for (int i = 0; i < 2; i++) a->dma[i] = (uint16_t *)heap_caps_malloc(MJ_W * OUT_ROWS * 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
 #else
-    a->bq = (bandq_t *)malloc(sizeof(bandq_t) * 2);
+    a->rq = (ring_t *)calloc(1, sizeof(ring_t));
+    for (int i = 0; i < 2; i++) a->dma[i] = (uint16_t *)malloc(MJ_W * OUT_ROWS * 2);
 #endif
-    bool ok = a->bq != NULL;
-    for (int i = 0; i < 3; i++) ok = ok && (a->fb[i] = (uint16_t *)mj_calloc(MJ_W * MJ_H * 2)) != NULL;
-    ok = ok && (a->cv = (uint16_t *)mj_calloc(MJ_W * MJ_H * 2)) != NULL;
-    for (int i = 0; i < 2; i++) ok = ok && ras_frame_alloc(&a->slot[i].rf) && ras_core_alloc(&a->core[i]);
+    bool ok = a->rq && a->dma[0] && a->dma[1] && (a->cv = (uint16_t *)mj_calloc(MJ_W * MJ_H * 2)) != NULL;
+    for (int i = 0; i < 2; i++) {
+        ok = ok && ras_frame_alloc(&a->slot[i].rf) && ras_core_alloc(&a->core[i]);
+        a->cell[i] = a->core[i].c;
+    }
+    for (int i = 2; i < RING_N; i++) {
+        a->cell[i] = (uint16_t *)mj_malloc_fast(RAS_W * RAS_BAND * 2);
+        if (!a->cell[i]) a->cell[i] = (uint16_t *)mj_malloc(RAS_W * RAS_BAND * 2);
+        ok = ok && a->cell[i] != NULL;
+    }
     if (!ok) {
         aos_hal_log("marejada", "out of memory");
         a->sc.place = -1;
@@ -1130,7 +1139,6 @@ static void *mj_create(aos_app_t *self, lv_obj_t *root)
         aos_ui_toast(_("No hay memoria suficiente"), 2500);
         return NULL;
     }
-    memset(a->bq, 0, sizeof(bandq_t) * 2);
     prefs_load(a);
     stats_reset(a);
 

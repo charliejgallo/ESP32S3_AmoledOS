@@ -24,23 +24,32 @@
 enum { ST_BOOT = 0, ST_MENU, ST_GARAGE, ST_SETUP, ST_SETTINGS, ST_LOADING, ST_RACE, ST_PAUSE, ST_RESULT, ST_LOBBY, ST_N };
 enum { LIVE_OFF = 0, LIVE_MENU, LIVE_GARAGE, LIVE_RACE };
 enum { JOB_NONE = 0, JOB_BOOT, JOB_MENU, JOB_RACE, JOB_GHOST };
-enum { FB_FREE = 0, FB_BUSY, FB_READY, FB_SHOWN };
 enum { CT_TILT = 0, CT_TOUCH };
 
 #define SEA_N 4
 extern const float g_sigma[SEA_N];
 #define WIN_H 220                   /* the live picture over the menus        */
 
-/* the bands of a frame: whose is next, how many are done. In internal RAM:
- * the atomic instruction does not work on PSRAM */
-typedef struct { uint32_t next, done; } bandq_t;
+/* The bands on their way to the panel. They are numbered from the first one
+ * ever: either core takes the next number, draws it into the cell number %
+ * RING_N, and core 1 sends them out in order. There is no frame buffer: what
+ * is drawn in internal RAM goes to the panel from internal RAM.
+ * The struct is in internal RAM too: the atomic instruction does not work on
+ * PSRAM */
+#define RING_N   3
+#define OUT_ROWS 16                 /* rows of the screen sent at a time      */
+typedef struct {
+    uint32_t next, out;             /* the next to draw, the next to send     */
+    uint32_t ready[RING_N];         /* its number + 1 when it is drawn        */
+    uint16_t above[RAS_W];          /* the last row sent, for the one between */
+} ring_t;
 
 typedef struct {
     ras_frame_t rf;
     hud_frame_t hf;
     volatile bool built;            /* being drawn                            */
-    int      fb, nband;
-    uint32_t seq;
+    int      nband;
+    uint32_t base;                  /* the number of its first band           */
 } slot_t;
 
 /* what the player chose, in the preferences */
@@ -68,13 +77,11 @@ typedef struct {
     game_t   game;
     hud_t    hud;
     slot_t   slot[2];
-    bandq_t *bq;                    /* 2                                      */
+    ring_t  *rq;
+    uint16_t *cell[RING_N];         /* RAS_W x RAS_BAND                       */
+    uint16_t *dma[2];               /* MJ_W x OUT_ROWS: one filling, one going */
     ras_core_t core[2];
-    uint16_t *fb[3];
-    volatile uint8_t fb_state[3];
-    uint32_t fb_seq[3];
-    int      nfb;
-    uint32_t seq;
+    uint32_t tail;                  /* the number the next frame starts at    */
     volatile bool look_dirty;
     volatile bool boot_ok;
     int      menu_place;            /* what is loaded                         */
@@ -92,7 +99,7 @@ typedef struct {
     float    menu_dt;
 
     /* ---- the pushing side ---- */
-    int      push, push_y, shown;
+    int      flip, last;            /* which dma buffer; the last slot shown  */
     uint32_t fps_t0, fps_n;
     int      fps;
 
