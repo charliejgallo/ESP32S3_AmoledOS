@@ -137,8 +137,21 @@ static void repeater_start(int hour, int min)
     s_rep_timer = lv_timer_create(rep_cb, 1, NULL);
 }
 
+static volatile bool s_say_asked;
+
+void aos_a11y_say_time_soon(void)
+{
+    s_say_asked = true;
+    aos_hal_log("a11y", "say the time");
+}
+
+/* A voice not used for a while takes 3 s to come from the card (it is let go
+ * after 30 s): a short tone says the clicks were heard. */
+#define VOICE_KEPT_MS 25000
+
 void aos_a11y_say_time(void)
 {
+    static uint32_t s_said_ms;
     if (!aos_hal_time_is_valid()) {
         aos_hal_beep(440, 300);         /* one low tone: no time to say */
         return;
@@ -152,6 +165,11 @@ void aos_a11y_say_time(void)
     if (lang >= 0 && lang < HP_NVOICE && aos_hal_say_has(hp_code(lang)) &&
         hp_time(lang, tm.tm_hour, tm.tm_min, aos_hal_clock_12h(), phrase, sizeof phrase) &&
         aos_hal_say_lang(phrase, hp_code(lang))) {
+        uint32_t ms = (uint32_t)aos_hal_uptime_ms();
+        if (!s_said_ms || ms - s_said_ms > VOICE_KEPT_MS) {
+            aos_hal_beep(1568, 60);
+        }
+        s_said_ms = ms;
         return;
     }
     /* No voice for it: a minute repeater, low tones for the hours (1-12),
@@ -200,6 +218,10 @@ lv_color_t aos_theme_dim(void)
 void aos_a11y_tick(void)
 {
     load();
+    if (s_say_asked) {
+        s_say_asked = false;
+        aos_a11y_say_time();
+    }
     if (s_chime == AOS_CHIME_OFF || !aos_hal_time_is_valid()) {
         return;
     }

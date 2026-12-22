@@ -23,6 +23,7 @@ Newest first. Versions are git tags; what is above the latest tag is on
   Two more with the voice: **say the time** (two clicks of the power
   button say it as a person says it, or in tones with no voice) and **read
   notifications aloud** as they arrive, never in do-not-disturb.
+  `POST /api/accion que=decir_hora` says the time too.
   Card apps and watchfaces keep the grey they were built with
   (`AOS_MODULE_BUILD`), so none of them needs this firmware for it.
 - **A faster start, and a smaller firmware.** From power-on to everything

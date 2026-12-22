@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include "aos_hal.h"
+#include "aos_a11y.h"
 #include "aos_i18n.h"   /* AOS_LANG_CODE_MAX */
 #include "aos_ui.h"     /* aos_ui_request_language and the rest of the notes */
 #include "aos_icon_ops.h" /* /api/icons: where each icon comes from, and its blob */
@@ -3547,6 +3548,8 @@ static esp_err_t accion_handler(httpd_req_t *req)
         aos_hal_activity();
     } else if (strcmp(que, "apagar") == 0) {
         aos_hal_display_on(false);
+    } else if (strcmp(que, "decir_hora") == 0) {
+        aos_a11y_say_time_soon();
     } else if (strcmp(que, "volver") == 0) {
         aos_ui_request_nav(AOS_UI_NAV_BACK);
     } else if (strcmp(que, "inicio") == 0) {

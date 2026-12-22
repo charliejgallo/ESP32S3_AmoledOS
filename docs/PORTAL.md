@@ -88,7 +88,8 @@ POST /api/ajustes                any subset: nombre brillo volumen aod aod_brill
                                  menu ahorro cuidar panel_slp chip_slp tz wifi bt
                                  notif notif_sonido llamadas
 POST /api/accion                 que=despertar|apagar|volver|inicio|menu|beep|
-                                 sync_hora | hora&epoch=N | abrir&id=X | toast&texto=T
+                                 sync_hora | hora&epoch=N | abrir&id=X | toast&texto=T |
+                                 decir_hora (out loud, as two clicks of the power button do)
 GET  /api/apps                   the launcher's apps, and which one is open
 GET  /api/auth   POST /api/pedir   GET /api/pedir?id=   POST /api/salir   GET|POST /api/token
                                  who may use the API on this network, and the login

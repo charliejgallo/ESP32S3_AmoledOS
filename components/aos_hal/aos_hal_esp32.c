@@ -5,6 +5,7 @@
  * aos_board's own drivers (PMU, RTC, IMU) and exposes it all through the
  * single interface the UI and the apps consume.
  */
+#include "aos_pwrkey.h"
 #include "aos_hal.h"
 #include "aos_ble.h"
 #include "aos_board.h"
@@ -6041,9 +6042,17 @@ static void power_critical(int percent)
     aos_hal_shutdown();
 }
 
-/* Every 200 ms: the PMU's interrupt line, through the expander. */
+/* Every 200 ms: the PMU's interrupt line, through the expander; every 40 ms
+ * for a second after the power key moves, or a double click reads as one. */
+_Static_assert(AOS_PWRKEY_ANY == (AXP2101_IRQ_PKEY_SHORT | AXP2101_IRQ_PKEY_LONG |
+                                 AXP2101_IRQ_PKEY_NEGATIVE | AXP2101_IRQ_PKEY_POSITIVE), "the key's bits");
+static int s_pkey_fast;                 /* housekeeping rounds left of that */
+
 static void pmu_irq_service(void)
 {
+    if (s_pkey_fast > 0) {
+        s_pkey_fast--;
+    }
     uint32_t irq = aos_board_pmu_poll_irq();
     if (!irq) {
         return;
@@ -6058,14 +6067,16 @@ static void pmu_irq_service(void)
      * is the press, "short" is a release before the long threshold, "long"
      * fires while still held. Holding on to the off threshold is the PMU's
      * own power-off and never reaches here. */
-    if (irq & AXP2101_IRQ_PKEY_NEGATIVE) {
-        if (s_button_cb) s_button_cb(AOS_BUTTON_PWR, AOS_BUTTON_PRESS);
-    }
-    if (irq & AXP2101_IRQ_PKEY_SHORT) {
-        if (s_button_cb) s_button_cb(AOS_BUTTON_PWR, AOS_BUTTON_CLICK);
-    }
-    if (irq & AXP2101_IRQ_PKEY_LONG) {
-        if (s_button_cb) s_button_cb(AOS_BUTTON_PWR, AOS_BUTTON_LONG);
+    if (irq & AOS_PWRKEY_ANY) {
+        static aos_pwrkey_t s_pwrkey;
+        s_pkey_fast = 25;               /* a second */
+        int ev[4];
+        int n = aos_pwrkey_feed(&s_pwrkey, irq, (uint32_t)aos_hal_uptime_ms(), ev);
+        for (int i = 0; i < n && s_button_cb; i++) {
+            s_button_cb(AOS_BUTTON_PWR, ev[i] == AOS_PWRKEY_EV_PRESS ? AOS_BUTTON_PRESS :
+                                        ev[i] == AOS_PWRKEY_EV_CLICK ? AOS_BUTTON_CLICK
+                                                                     : AOS_BUTTON_LONG);
+        }
     }
 
     if (irq & AXP2101_IRQ_VBUS_INSERT) usb_changed(true, pct);
@@ -6559,7 +6570,7 @@ static void housekeeping_task(void *arg)
             power_watch();
             aos_steps_tick();
         }
-        if (hk_ticks % 5 == 0 && !ota) {        /* 200 ms */
+        if ((hk_ticks % 5 == 0 || s_pkey_fast > 0) && !ota) {   /* 200 ms, or 40 */
             pmu_irq_service();
         }
         pm_policy_apply();

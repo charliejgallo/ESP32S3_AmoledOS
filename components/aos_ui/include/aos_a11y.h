@@ -42,9 +42,12 @@ void        aos_a11y_set_say_time(bool on);
 bool        aos_a11y_read_notif(void);
 void        aos_a11y_set_read_notif(bool on);
 
-/* Says the time now (the double click calls it): the voice in the watch's
- * language, or tones like a minute repeater without one. */
+/* Says the time now: the voice in the watch's language, or tones like a
+ * minute repeater without one. With the LVGL lock taken. */
 void aos_a11y_say_time(void);
+/* The same from any task and without the lock (the double click): the main
+ * loop says it on its next round. */
+void aos_a11y_say_time_soon(void);
 
 /* A notification that alerted (aos_ui.c): read out if the setting asks. */
 void aos_a11y_notif_arrived(const char *app, const char *title, const char *message);
@@ -53,7 +56,8 @@ void aos_a11y_notif_arrived(const char *app, const char *title, const char *mess
  * with reduced motion. */
 uint32_t aos_motion_ms(uint32_t ms);
 
-/* From the main loop, about once a second: rings the chime when it is due. */
+/* From the main loop, about once a second: rings the chime when it is due,
+ * and says the time when it was asked for. */
 void aos_a11y_tick(void);
 
 #ifdef __cplusplus
