@@ -531,6 +531,28 @@ same stage at once, each seeing the other as a ghost.
   <img src="docs/img/turbo-pipeline.png" width="690" alt="The lighting pass, the region ids, and three paints coloured from them on the watch">
 </p>
 
+#### Marejada, jet skis in real 3D
+
+<p align="center">
+  <img src="docs/img/app-marejada-race.png" width="160" alt="Marejada: jet skis racing over shallow turquoise water, with palms and islands ahead">
+  <img src="docs/img/app-marejada-fjord.png" width="160" alt="Marejada: the fjord, snowy mountains and pines over the water">
+  <img src="docs/img/app-marejada-harbour.png" width="160" alt="Marejada: the harbour, with cranes, containers and a pack of skis">
+  <img src="docs/img/app-marejada-sunset.png" width="160" alt="Marejada: a time trial at sunset, the sun's path on the waves">
+  <img src="docs/img/app-marejada-garage.png" width="160" alt="Marejada: the garage, with the ski's colours to pick">
+</p>
+
+The first game with a 3D engine of its own: polygons with a depth buffer,
+textures, light and fog, drawn in software by both cores, one band of the
+screen each at a time. The sea is a looping ocean spectrum with real height,
+and the same waves move the mesh, float the skis and rock the buoys; around
+the player the water is simulated, so wakes spread, cross and throw whoever
+rides over them. Three places, three skis and a speedboat, four skies and
+four seas; race, relay, checkpoints, time trial against your own ghost and
+free ride, tilting the watch or with a finger. How it is built is in
+[apps/marejada/README.md](apps/marejada/README.md). The race between two
+watches is written and was tried on the Mac with messages lost and late, not
+yet on two watches.
+
 #### Monster Hop, a hop-by-hop monster maze
 
 <p align="center">
@@ -1177,7 +1199,7 @@ into. The portal serves each one by name.
 
 | folder | what goes in it | where from |
 |---|---|---|
-| `apps/` | the dynamic apps (`.so`), their portal pages (`.html`) and the big games' assets (`golf.pak`, `turbo.pak`, `monsterhop.pak`, `mila.pak`) | the portal's Store, or `apps.zip`; read at startup |
+| `apps/` | the dynamic apps (`.so`), their portal pages (`.html`) and the big games' assets (`golf.pak`, `turbo.pak`, `monsterhop.pak`, `mila.pak`, `marejada.pak`) | the portal's Store, or `apps.zip`; read at startup |
 | `data/` | the card apps' preferences, one `<app>.prefs` per app (v0.20.0); small text files the watch writes half a second after a change | the watch itself |
 | `faces/` | watchfaces (`face_*.so`) and their pages, copied by hand; installed into the flash at boot, so the card is only how they arrive ([FACES.md](docs/FACES.md)) | `apps.zip`'s `faces/`; the Store puts them straight into the flash |
 | `lang/<code>/` | translation packs (`en/`, `de/`), one `.lang` per app plus `_sistema.lang`; a pack on the card wins over the copy in the binary, and what it lacks comes from the binary | `lang.zip`, the Store (each app's), or `tools/install_lang.sh` ([I18N.md](docs/I18N.md)) |

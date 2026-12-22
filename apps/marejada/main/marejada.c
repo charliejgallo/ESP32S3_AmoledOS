@@ -894,7 +894,8 @@ static void gesture_cb(lv_event_t *e)
 #ifdef AOS_SIM_BUILTIN
 /* Development switches (the simulator's):
  *   MJ_GO="mode place sky sea laps reverse"   straight into a race
- *   MJ_AUTO=1    the pilot drives      MJ_CAM=0..2
+ *   MJ_AUTO=1    the pilot drives      MJ_CAM=0..2      MJ_CTL=0..1
+ *   MJ_LOOK="craft ski trim suit helmet number"          MJ_MANUAL=1
  *   MJ_SCREEN=garage|setup|settings|lobby */
 static void sim_go(app_t *a)
 {
@@ -902,6 +903,11 @@ static void sim_go(app_t *a)
     if ((e = getenv("MJ_AUTO")) && e[0]) a->pilot = true;
     if ((e = getenv("MJ_CAM")) && e[0]) a->o.cam = atoi(e) % CAM_N;
     if ((e = getenv("MJ_CTL")) && e[0]) a->o.control = atoi(e) & 1;
+    if ((e = getenv("MJ_LOOK")) && e[0]) {
+        int *o[6] = { &a->o.me.craft, &a->o.me.paint, &a->o.me.paint2, &a->o.me.suit, &a->o.me.helmet, &a->o.me.number };
+        for (int i = 0; i < 6 && *e; i++) *o[i] = mj_iclamp((int)strtol(e, (char **)(uintptr_t)&e, 10), 0, i == 0 ? CR_N - 1 : (i < 5 ? PAL_N - 1 : 99));
+        a->look_dirty = true;
+    }
     if ((e = getenv("MJ_MANUAL")) && e[0]) a->o.autogas = 0;
     if ((e = getenv("MJ_SCREEN")) && e[0]) {
         if (e[0] == 'g') app_go(a, ST_GARAGE);
@@ -1173,17 +1179,27 @@ static void mj_destroy(aos_app_t *self, void *inst)
     aos_hal_log("marejada", "closed | internal %u, psram %u", (unsigned)hi, (unsigned)hp);
 }
 
-/* The launcher icon: a ski over a wave, the sun behind. */
+/* The launcher icon: a rider and a red ski, foam behind, the sun. */
 static const uint8_t MJ_ICON[] = {
     AIC_HEADER,
-    AIC_RECT(AIC_CENTER,  18, -20, 30, 30, 15,         AIC_C_LIT(0xFFD860), 255),
-    AIC_RECT(AIC_CENTER,   0,  26, 88, 22, 11,         AIC_C_LIT(0x0B5C8C), 255),
-    AIC_RECT(AIC_CENTER, -20,  20, 40, 14, 7,          AIC_C_LIT(0x39B8D8), 255),
-    AIC_RECT(AIC_CENTER,  -2,   8, 56, 14, 7,          AIC_C_LIT(0xE8402C), 255),
-    AIC_RECT(AIC_CENTER,   2,  -2, 26, 10, 4,          AIC_C_LIT(0x20242C), 255),
-    AIC_RECT(AIC_CENTER,  -6, -16,  9, 22, 4,          AIC_C_LIT(0x20242C), 255),
-    AIC_RECT(AIC_CENTER,  -4, -30, 13, 13, 6,          AIC_C_TEXT,          255),
-    AIC_RECT(AIC_CENTER,  26,  20, 30, 8, 4,           AIC_C_TEXT,          255),
+    AIC_RECT(AIC_CENTER,  20, -22,  28, 28, 14, AIC_C_LIT(0xFFD860), 255),
+    AIC_RECT(AIC_CENTER,   0,  26,  86, 10,  5, AIC_C_LIT(0x0A4C7C), 255),
+    AIC_RECT(AIC_CENTER,   0,  34,  74, 12,  6, AIC_C_LIT(0x0A4C7C), 255),
+    AIC_RECT(AIC_CENTER,   0,  41,  56, 12,  6, AIC_C_LIT(0x0A4C7C), 255),
+    AIC_RECT(AIC_CENTER,   4,  13,  58, 11,  5, AIC_C_LIT(0xE8402C), 255),
+    AIC_RECT(AIC_CENTER,  -3,   5,  42,  9,  4, AIC_C_LIT(0xC02A1C), 255),
+    AIC_RECT(AIC_CENTER,  24,   9,  22,  9,  4, AIC_C_LIT(0xE8402C), 255),
+    AIC_RECT(AIC_CENTER,  -8,   0,  24,  6,  3, AIC_C_LIT(0x20242C), 255),
+    AIC_RECT(AIC_CENTER,  14,  -5,   5, 12,  2, AIC_C_LIT(0x20242C), 255),
+    AIC_RECT(AIC_CENTER,  10, -10,  12,  4,  2, AIC_C_LIT(0x20242C), 255),
+    AIC_RECT(AIC_CENTER,  -8, -10,  11, 18,  5, AIC_C_LIT(0xFF9A2C), 255),
+    AIC_RECT(AIC_CENTER,   1, -13,  18,  5,  2, AIC_C_LIT(0xFF9A2C), 255),
+    AIC_RECT(AIC_CENTER,  -3,   2,  18,  6,  3, AIC_C_LIT(0x181C24), 255),
+    AIC_RECT(AIC_CENTER,  -6, -25,  13, 13,  6, AIC_C_TEXT         , 255),
+    AIC_RECT(AIC_CENTER, -34,  18,  20,  8,  4, AIC_C_TEXT         , 255),
+    AIC_RECT(AIC_CENTER, -41,  11,   9,  9,  4, AIC_C_TEXT         , 255),
+    AIC_RECT(AIC_CENTER, -30,  10,   6,  6,  3, AIC_C_TEXT         , 255),
+    AIC_RECT(AIC_CENTER, -10,  21,  44,  5,  2, AIC_C_TEXT         , 255),
     AIC_END
 };
 
@@ -1194,8 +1210,8 @@ static bool mj_init(aos_app_t *app)
     app->desc.icon     = LV_SYMBOL_PLAY;
     app->desc.icon_vec = AOS_ICON_NONE;
     aos_icon_set_ops(app, MJ_ICON, sizeof MJ_ICON);
-    app->desc.color_a  = 0x1C8FC0;
-    app->desc.color_b  = 0x0A2A50;
+    app->desc.color_a  = 0x58C8F0;
+    app->desc.color_b  = 0x1878B0;
     app->desc.order    = 166;
     app->desc.flags    = AOS_APP_FLAG_KEEP_AWAKE | AOS_APP_FLAG_FULLSCREEN | AOS_APP_FLAG_NO_SWIPE | AOS_APP_FLAG_LONG_DRAG;
     app->create  = mj_create;

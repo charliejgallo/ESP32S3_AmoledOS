@@ -284,9 +284,9 @@ static void race_rules(game_t *g, int i, float dt)
                 g->gates++;
                 buoy_t c = game_buoy(g, r->nextb);
                 float len = (float)wrapi(c.at - b.at, n) * PSTEP;
-                /* generous at first; it tightens a little with each one */
-                float pace = 13.0f + mj_min((float)g->gates * 0.16f, 11.0f) + (float)g->diff * 1.6f;
-                g->tleft = mj_min(g->tleft + len / pace, 45.0f);
+                /* generous at first; it tightens with each one until nobody keeps up */
+                float pace = 13.0f + mj_min((float)g->gates * 0.15f, 22.0f) + (float)g->diff * 1.6f;
+                g->tleft = mj_min(g->tleft + len / pace, 30.0f);
             }
         } else {
             r->missed++;
@@ -382,8 +382,9 @@ void game_pilot(game_t *g, int i, float dt)
 
 /* ---- the body ---- */
 
-/* a floating ramp: true if (x, z) is over one; its height and slope along */
-static bool ramp_at(const game_t *g, float x, float z, float *h, float *ux, float *uz)
+/* a floating ramp: true if (x, z) is over one; its height, the way up it, and
+ * where on it: along and across */
+static bool ramp_at(const game_t *g, float x, float z, float *h, float *ux, float *uz, float *along, float *across)
 {
     for (int i = 0; i < g->w->nobj; i++) {
         const wobj_t *o = &g->w->obj[i];
@@ -396,6 +397,8 @@ static bool ramp_at(const game_t *g, float x, float z, float *h, float *ux, floa
         *h = -0.10f + (f + 4.5f) * (2.0f / 9.0f) + sea_height(g->sea, x - dx, z - dz, NULL, NULL) * 0.85f;
         *ux = s;
         *uz = c;
+        *along = f;
+        *across = l;
         return true;
     }
     return false;
@@ -490,13 +493,25 @@ static void body(game_t *g, int i, float dt)
     float hs = sea_height(g->sea, r->pos.x - fx * c->bow, r->pos.z - fz * c->bow, NULL, NULL);
     float h = hc * 0.4f + (hb + hs) * 0.3f;
     float wp = (hb - hs) / (2.0f * c->bow), wr = -(sx * rx + sz * rz);
-    float rh, ux, uz;
-    bool ramp = ramp_at(g, r->pos.x, r->pos.z, &rh, &ux, &uz);
+    float rh, ux, uz, ra, rl;
+    bool ramp = ramp_at(g, r->pos.x, r->pos.z, &rh, &ux, &uz, &ra, &rl);
     if (ramp && r->pos.y < rh - 1.0f) {
-        /* against its side or its back */
-        float s = r->vel.x * ux + r->vel.z * uz;
-        r->vel.x -= ux * s * 0.6f + rx * r->slip * 0.4f;
-        r->vel.z -= uz * s * 0.6f + rz * r->slip * 0.4f;
+        /* under its deck: out by the nearer way, its side or its tall end,
+         * losing only the speed that went into it */
+        float nx = ux, nz = uz, deep = 4.5f - ra;
+        if (3.2f - mj_abs(rl) < deep) {
+            float k = rl < 0 ? -1.0f : 1.0f;
+            nx = uz * k;
+            nz = -ux * k;
+            deep = 3.2f - mj_abs(rl);
+        }
+        float into = r->vel.x * nx + r->vel.z * nz;
+        if (into < 0) {
+            r->vel.x -= nx * into * 1.2f;
+            r->vel.z -= nz * into * 1.2f;
+        }
+        r->pos.x += nx * mj_min(deep, 14.0f * dt);
+        r->pos.z += nz * mj_min(deep, 14.0f * dt);
         ramp = false;
     }
     r->wy = h;
@@ -513,6 +528,8 @@ static void body(game_t *g, int i, float dt)
             float up = (r->vel.x * ux + r->vel.z * uz) * (2.0f / 9.0f);
             r->pos.y = rh;
             r->vel.y = mj_max(r->vel.y, up);
+            r->vel.x -= ux * G * 0.2f * dt;         /* and it slides back down */
+            r->vel.z -= uz * G * 0.2f * dt;
             wp = (2.0f / 9.0f) * (ux * fx + uz * fz);
             wr = -(2.0f / 9.0f) * (ux * rx + uz * rz);
             wet = true;

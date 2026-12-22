@@ -173,7 +173,7 @@ void scene_step(scene_t *s, const game_t *g, float dt)
     float jx = (mj_frnd(&s->fx.rng) - 0.5f) * s->shake, jy = (mj_frnd(&s->fx.rng) - 0.5f) * s->shake;
     if (s->cam_mode == CAM_FIRST) {
         m3 b = m3_euler(r->yaw, r->pitch * 0.8f, r->roll);
-        v3 e = m3_apply(&b, v3_make(r->lean * 0.30f, 1.46f + r->stand * 0.25f - r->tuck * 0.12f, -0.28f));
+        v3 e = m3_apply(&b, v3_make(r->lean * 0.30f, (r->craft == CR_LANCHA ? 1.80f : 1.46f) + r->stand * 0.25f - r->tuck * 0.12f, -0.28f));
         cam_set(&s->cam, v3_add(r->pos, e), r->yaw + jx, r->pitch * 0.55f - 0.14f + jy, r->roll * 0.45f, s->cf * 0.92f);
         return;
     }
