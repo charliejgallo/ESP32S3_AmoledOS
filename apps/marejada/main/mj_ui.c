@@ -548,13 +548,14 @@ void ui_result(app_t *a)
     b[0] = 0;
 #define ADD(...) do { if (k < (int)sizeof b) k += snprintf(b + k, sizeof b - (size_t)k, __VA_ARGS__); } while (0)
     int32_t best = (int32_t)(m->best_lap * 100.0f), was = rec_get("l", a->r_place, a->r_rev, 0);
-    bool newlap = !a->pilot && best > 0 && (!was || best < was);
+    bool mine = !a->pilot || a->pilot_rec;
+    bool newlap = mine && best > 0 && (!was || best < was);
     if (newlap) rec_set("l", a->r_place, a->r_rev, 0, best);
     if (a->r_mode == GM_GATES) {
         title = _("Tiempo");
         int32_t r = rec_get("g", a->r_place, a->r_rev, 0);
         ADD("%s: %d\n", _("Boyas"), g->gates);
-        if (!a->pilot && g->gates > r) {
+        if (mine && g->gates > r) {
             rec_set("g", a->r_place, a->r_rev, 0, g->gates);
             ADD("%s\n", _("¡Récord nuevo!"));
         } else {
@@ -568,14 +569,14 @@ void ui_result(app_t *a)
                 title = !a->net.peer_done || !lost ? _("¡Ganaste!") : _("Perdiste");
             } else if (pl == 1) {
                 title = _("¡Ganaste!");
-                if (!a->pilot) rec_set("w", 0, 0, 0, rec_get("w", 0, 0, 0) + 1);
+                if (mine) rec_set("w", 0, 0, 0, rec_get("w", 0, 0, 0) + 1);
             }
             ADD("%s %d / %d\n", _("Puesto"), a->r_mode == GM_LINK ? (a->net.peer_done && a->net.peer_time < m->time ? 2 : 1) : pl, of);
         }
         ADD("%s %s\n", _("Tiempo"), t);
         if (a->r_mode == GM_TRIAL) {
             int32_t c = (int32_t)(m->time * 100.0f), r = rec_get("t", a->r_place, a->r_rev, a->r_laps);
-            if (!a->pilot && c > 0 && (!r || c < r)) {
+            if (mine && c > 0 && (!r || c < r)) {
                 rec_set("t", a->r_place, a->r_rev, a->r_laps, c);
                 a->ghost_new = true;
                 ADD("%s\n", _("¡Récord nuevo!"));

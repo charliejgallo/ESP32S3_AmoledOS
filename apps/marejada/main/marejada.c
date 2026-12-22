@@ -377,6 +377,9 @@ static bool job_race(app_t *a)
     return true;
 }
 
+/* how long the race goes on by itself after the end, before the results */
+static float over_for(const app_t *a) { return a->r_mode == GM_LINK && !a->net.peer_done ? 6.0f : 3.2f; }
+
 /* the menus' picture: the name, or the way back */
 static void menu_hud(app_t *a, hud_frame_t *h, int live)
 {
@@ -484,6 +487,7 @@ static bool build_one(app_t *a, int live)
             .stick = steer, .fps = a->o.fps ? a->fps : 0,
         };
         hud_build(&a->hud, &s->hf, g, &a->sc, &in, dt);
+        if (g->over && g->over_t > over_for(a) - 0.5f) s->hf.n = 0;     /* a clean picture under the results */
         if (ev) {
             a->ev_ring[a->ev_w & 15] = ev;
             a->ev_w++;
@@ -777,7 +781,7 @@ static void race_tick(app_t *a)
     race_events(a);
     if (a->o.sfx) mj_audio_engine(true, m->gas, mj_clamp(mj_abs(m->speed) / 30.0f, 0, 1), m->wet, mj_clamp(mj_abs(m->slip) / 8.0f, 0, 1));
     if (a->turbo && m->turbo < 0.02f) a->turbo = false;
-    if (g->over && g->over_t > (a->r_mode == GM_LINK && !a->net.peer_done ? 6.0f : 3.2f)) app_go(a, ST_RESULT);
+    if (g->over && g->over_t > over_for(a)) app_go(a, ST_RESULT);
     if (a->bench >= 0 && now_ms() - a->stat_t0 > 30000) {
         stats_line(a);
         if (++a->bench >= PL_N * 2) {
@@ -894,13 +898,16 @@ static void gesture_cb(lv_event_t *e)
 #ifdef AOS_SIM_BUILTIN
 /* Development switches (the simulator's):
  *   MJ_GO="mode place sky sea laps reverse"   straight into a race
- *   MJ_AUTO=1    the pilot drives      MJ_CAM=0..2      MJ_CTL=0..1
+ *   MJ_AUTO=1    the pilot drives (2: and its records are kept)      MJ_CAM=0..2      MJ_CTL=0..1
  *   MJ_LOOK="craft ski trim suit helmet number"          MJ_MANUAL=1
  *   MJ_SCREEN=garage|setup|settings|lobby */
 static void sim_go(app_t *a)
 {
     const char *e;
-    if ((e = getenv("MJ_AUTO")) && e[0]) a->pilot = true;
+    if ((e = getenv("MJ_AUTO")) && e[0]) {
+        a->pilot = true;
+        a->pilot_rec = e[0] == '2';
+    }
     if ((e = getenv("MJ_CAM")) && e[0]) a->o.cam = atoi(e) % CAM_N;
     if ((e = getenv("MJ_CTL")) && e[0]) a->o.control = atoi(e) & 1;
     if ((e = getenv("MJ_LOOK")) && e[0]) {

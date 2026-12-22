@@ -88,6 +88,7 @@ typedef struct {
     volatile uint32_t ev_w;
     uint32_t ev_r;
     bool     pilot;                 /* the pilot drives (measuring)           */
+    bool     pilot_rec;             /* ... and what it does counts (simulator) */
     float    menu_dt;
 
     /* ---- the pushing side ---- */
