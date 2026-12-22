@@ -38,7 +38,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pages keeps one deployment per commit: a second one for the same commit
+  # says "success" and changes nothing. The push of a release's commit built
+  # v0.24.0's page, and v0.25.0's own run, half an hour later, was lost
+  # (2026-12-22). So a push whose commit carries a version tag waits for the
+  # release.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - id: gate
+        run: |
+          go=yes
+          if [ "$GITHUB_EVENT_NAME" = push ] &&
+             git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'v*' | grep -q "^$GITHUB_SHA"; then
+            go=no
+            echo "this commit is a release's: its page is built when it is published"
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: gate
+    if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
