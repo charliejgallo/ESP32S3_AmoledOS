@@ -118,12 +118,14 @@ typedef struct {
     uint16_t tw, th;                /* texels                                 */
     const uint8_t  *tex;            /* 8 bits a texel, 0 is a hole            */
     const uint16_t *lut;            /* 256 colours                            */
+    int32_t  shear;                 /* 16.16 pixels to the side per row up from
+                                     * the foot: the camera's roll            */
 } rsp_t;
 enum { SK_KEY = 0, SK_KEYFLIP, SK_PUFF };
 
 enum { RC_SOLID = 0, RC_SPRITE, RC_WATER, RC_FX, RC_N };
 
-#define RAS_MAXV   9000
+#define RAS_MAXV   11000
 #define RAS_MAXT   9000
 #define RAS_MAXN   20000
 #define RAS_MAXST  700
@@ -141,6 +143,7 @@ typedef struct {
     const uint16_t *sky;
     int      sky_w, sky_h;
     int32_t  sky_u, sky_v, sky_ux, sky_vx, sky_uy, sky_vy;      /* 16.16      */
+    int      vcap;                  /* no more vertices than this, for now    */
     bool     full;                  /* something did not fit                  */
     void    *user;                  /* the game's own, for the HUD            */
 } ras_frame_t;
@@ -161,7 +164,7 @@ void ras_core_free(ras_core_t *c);
 
 static inline int ras_vert(ras_frame_t *f, int n)
 {
-    if (f->nv + n > RAS_MAXV) {
+    if (f->nv + n > f->vcap) {
         f->full = true;
         return -1;
     }

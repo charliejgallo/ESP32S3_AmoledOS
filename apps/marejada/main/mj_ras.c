@@ -43,6 +43,7 @@ void ras_frame_reset(ras_frame_t *f)
 {
     f->nv = f->nt = f->nst = f->nsp = f->nn = 0;
     f->full = false;
+    f->vcap = RAS_MAXV;
     memset(f->head, 0xFF, sizeof f->head);
 }
 
@@ -315,7 +316,7 @@ static void tri(ras_core_t *co, const ras_frame_t *f, const rt_t *t, int by0)
                     int a = rip[((vv >> 9) & 0x3F80) | ((uu >> 16) & 127)];
                     int b = rip[((vv >> 11) & 0x3F80) | ((uu >> 18) & 127)];
                     int i = ((s >> 4) + a * w1 + b * w2) >> 6;
-                    int p = bub[((vv >> 10) & 0x3F80) | ((uu >> 17) & 127)];
+                    int p = bub[((vv >> 9) & 0x3F80) | ((uu >> 16) & 127)];
                     int fm = (fo >> 16) + p - 255;
                     if (fm > 0) i += fm + (fm >> 1);
                     if (i < 0) i = 0;
@@ -343,21 +344,23 @@ static void sprite(ras_core_t *co, const rsp_t *s, int by0)
 {
     int w = s->x1 - s->x0, h = s->y1 - s->y0;
     int y0 = s->y0 < by0 ? by0 : s->y0, y1 = s->y1 > by0 + RAS_BAND ? by0 + RAS_BAND : s->y1;
-    int x0 = s->x0 < 0 ? 0 : s->x0, x1 = s->x1 > MJ_W ? MJ_W : s->x1;
     int32_t du = ((int32_t)s->tw << 16) / w, dv = ((int32_t)s->th << 16) / h;
-    int32_t u0 = du * (x0 - s->x0) + (du >> 1);
-    if (s->kind == SK_KEYFLIP) {
-        u0 = ((int32_t)s->tw << 16) - 1 - u0;
-        du = -du;
-    }
     uint32_t zz = s->z;
     const uint16_t *lut = s->lut;
     for (int y = y0; y < y1; y++) {
+        int off = s->shear ? (int)((s->shear * (s->y1 - y)) >> 16) : 0;
+        int sx0 = s->x0 + off, sx1 = s->x1 + off;
+        int x0 = sx0 < 0 ? 0 : sx0, x1 = sx1 > MJ_W ? MJ_W : sx1;
+        if (x1 <= x0) continue;
+        int32_t u = du * (x0 - sx0) + (du >> 1), d = du;
+        if (s->kind == SK_KEYFLIP) {
+            u = ((int32_t)s->tw << 16) - 1 - u;
+            d = -du;
+        }
         const uint8_t *row = s->tex + (((y - s->y0) * dv + (dv >> 1)) >> 16) * s->tw;
         uint16_t *zb = co->z + (y - by0) * MJ_W + x0, *cb = co->c + (y - by0) * MJ_W + x0;
-        int32_t u = u0;
         if (s->kind != SK_PUFF) {
-            for (int n = x1 - x0; n > 0; n--, u += du, zb++, cb++) {
+            for (int n = x1 - x0; n > 0; n--, u += d, zb++, cb++) {
                 int t = row[u >> 16];
                 if (t && zz > *zb) {
                     *zb = (uint16_t)zz;
@@ -368,7 +371,7 @@ static void sprite(ras_core_t *co, const rsp_t *s, int by0)
             /* the texel is how thick the spray is */
             int al = s->alpha;
             uint16_t col = lut[0];
-            for (int n = x1 - x0; n > 0; n--, u += du, zb++, cb++) {
+            for (int n = x1 - x0; n > 0; n--, u += d, zb++, cb++) {
                 int t = (row[u >> 16] * al) >> 11;
                 if (t > 0 && zz > *zb) *cb = t >= 31 ? col : ras_mix(*cb, col, t);
             }

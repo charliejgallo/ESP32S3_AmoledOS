@@ -19,7 +19,7 @@ SKIES = {
     # name: sun azimuth, elevation (degrees), colours: zenith, mid, horizon, sun light, ambient, fog,
     #       cloud lit, cloud dark, cover, fog metres, deep, shallow, glint
     'day': dict(az=38, el=40, zen=c(0x1F5FB4), mid=c(0x5B9FDB), hor=c(0xC4DEEE), sun=c(0xFFF4DC), amb=c(0x9FBBD6),
-                fog=c(0xBBD6E6), lit=c(0xFFFFFF), dark=c(0x8FA6BE), cover=0.02, far=560, deep=c(0x06425F), shal=c(0x36C4B8), glint=0.55),
+                fog=c(0xBBD6E6), lit=c(0xFFFFFF), dark=c(0x8FA6BE), cover=0.02, far=560, deep=c(0x06425F), shal=c(0x2CA39C), glint=0.55),
     'dusk': dict(az=20, el=9, zen=c(0x2B3A6E), mid=c(0xB0688A), hor=c(0xFFB46A), sun=c(0xFFB060), amb=c(0x8A7090),
                  fog=c(0xE09A74), lit=c(0xFFC48A), dark=c(0x6A4A6E), cover=0.06, far=520, deep=c(0x1C2C48), shal=c(0x5E8C8C), glint=1.0),
     'grey': dict(az=-60, el=30, zen=c(0x4A5866), mid=c(0x76848F), hor=c(0xA9B4BA), sun=c(0xA8AEB2), amb=c(0x8A98A4),

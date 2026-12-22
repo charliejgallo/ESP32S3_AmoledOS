@@ -2,6 +2,7 @@
  * MAREJADA - the bench: the engine on the Mac, without LVGL nor the HAL
  *
  *   tools/bench.sh ski <kind> <lod> <sky> <angle> <lean> <dist> out.ppm
+ *   tools/bench.sh place <place> <sky> <path index> <aside> <height> <turn> out.ppm
  *   tools/bench.sh sea <sky> <sigma> <yaw> <roll> out.ppm
  */
 #include "../main/mj_model.h"
@@ -9,6 +10,7 @@
 #include "../main/mj_ras.h"
 #include "../main/mj_sea.h"
 #include "../main/mj_view.h"
+#include "../main/mj_world.h"
 
 #include <mach/mach_time.h>
 #include <stdio.h>
@@ -103,6 +105,94 @@ int main(int argc, char **argv)
         sea_mesh(&sea, &f, &cam, &view.light, NULL);
         raster(&co, &f);
         ppm(argv[8]);
+    }
+    if (!strcmp(argv[1], "place")) {
+        static mats_t mats;
+        static stcache_t sc;
+        static world_t w;
+        static uint16_t own[3][OWN_LUT];
+        if (!world_load(&w, atoi(argv[2]))) return fprintf(stderr, "the place does not load\n"), 1;
+        view_sky(&view, atoi(argv[3]));
+        world_light(&w, &view.light);
+        world_to_sea(&w, &sea);
+        sea_state(&sea, 0.22f);
+        sea_light(&sea, &view.light);
+        mats_load(&mats);
+        mats_light(&mats, &view.light);
+        int i = atoi(argv[4]), j = (i + 2) % w.npath;
+        float x = w.path[i * 2] / 16.0f, z = w.path[i * 2 + 1] / 16.0f;
+        float yaw = atan2f(w.path[j * 2] / 16.0f - x, w.path[j * 2 + 1] / 16.0f - z);
+        float as = strtof(argv[5], NULL), up = strtof(argv[6], NULL), tu = strtof(argv[7], NULL);
+        x += cosf(yaw) * as;
+        z -= sinf(yaw) * as;
+        yaw += tu;
+        mesh_t ski[2], rid[2];
+        mesh_load(&ski[0], "m_ski_clasica_0");
+        mesh_load(&rid[0], "m_rider_0");
+        mesh_load(&ski[1], "m_ski_agil_1");
+        mesh_load(&rid[1], "m_rider_1");
+        for (int k = 0; k < 40; k++) {
+            float q = (float)(k - 40) * 0.75f;
+            sea_step(&sea, 0.033f, x, z);
+            sea_push(&sea, x + sinf(yaw) * q, z + cosf(yaw) * q, 0.9f, -1.2f);
+            sea_foam(&sea, x + sinf(yaw) * q, z + cosf(yaw) * q, 0.8f, 235);
+        }
+        w.t = 3;
+        mj_cam_t cam;
+        cam_set(&cam, v3_make(x - sinf(yaw) * 5.6f, up, z - cosf(yaw) * 5.6f), yaw, up > 5 ? -0.22f : -0.12f, up > 5 ? 0 : 0.05f, 320);
+        sea_ripples(&sea, yaw);
+        uint32_t t0 = mj_cycles();
+        ras_frame_reset(&f);
+        stcache_reset(&sc);
+        view_sky_frame(&view, &f, &cam);
+        world_draw(&w, &f, &sc, &mats, &view.light, &sea, &cam, 1);
+        int wt = f.nt, wv = f.nv;
+        for (int k = 2; k >= 0; k--) {
+            rgbf c[MAT_OWN];
+            memcpy(c, mats.col, sizeof c);
+            if (k == 1) c[0] = rgb_hex(0x1C6FD0), c[4] = rgb_hex(0xF0D020), c[5] = rgb_hex(0x1C6FD0);
+            if (k == 2) c[0] = rgb_hex(0x28A050), c[4] = rgb_hex(0xFFFFFF), c[5] = rgb_hex(0x28A050);
+            mats_own(own[k], c, mats.shine, &view.light);
+            float ahead = k == 0 ? 0 : (k == 1 ? 7.0f : 15.0f), si = k == 0 ? 0 : (k == 1 ? -2.6f : 3.4f), sx, sz;
+            float px = x + sinf(yaw) * ahead + cosf(yaw) * si, pz = z + cosf(yaw) * ahead - sinf(yaw) * si;
+            float py = sea_height(&sea, px, pz, &sx, &sz);
+            draw_t d = { .mesh = &ski[k > 0], .pos = v3_make(px, py + 0.05f, pz), .rot = m3_euler(yaw, 0.10f, 0.12f), .scale = 1, .racer = k, .own = own[k], .steer = 0.2f, .dim = 1 };
+            mesh_draw(&f, &sc, &mats, &view.light, &cam, &d);
+            d.mesh = &rid[k > 0];
+            d.lean = 0.3f;
+            mesh_draw(&f, &sc, &mats, &view.light, &cam, &d);
+        }
+        sea_mesh(&sea, &f, &cam, &view.light, &w.sil);
+        raster(&co, &f);
+        printf("land v %d t %d; all v %d t %d sp %d st %d n %d full %d; %u ticks\n", wv, wt, f.nv, f.nt, f.nsp, f.nst, f.nn, f.full, mj_cycles() - t0);
+        ppm(argv[8]);
+    }
+    if (!strcmp(argv[1], "prop")) {
+        /* prop <name> <lod> <sky> <angle> <times its radius> out.ppm */
+        static mats_t mats;
+        static stcache_t sc;
+        mesh_t m;
+        char n[40];
+        snprintf(n, sizeof n, "m_p_%s_%s", argv[2], argv[3]);
+        if (!mesh_load(&m, n)) return fprintf(stderr, "no %s\n", n), 1;
+        view_sky(&view, atoi(argv[4]));
+        sea_state(&sea, 0.12f);
+        sea_light(&sea, &view.light);
+        sea_step(&sea, 0.033f, 0, 0);
+        mats_load(&mats);
+        mats_light(&mats, &view.light);
+        float a = strtof(argv[5], NULL), di = strtof(argv[6], NULL) * m.radius;
+        mj_cam_t cam;
+        cam_set(&cam, v3_make(-sinf(a) * di, 0.4f + di * 0.22f, -cosf(a) * di), a, -0.06f, 0, 320);
+        sea_ripples(&sea, a);
+        ras_frame_reset(&f);
+        stcache_reset(&sc);
+        view_sky_frame(&view, &f, &cam);
+        draw_t d = { .mesh = &m, .rot = m3_euler(0, 0, 0), .scale = 1, .racer = -1, .dim = 1 };
+        mesh_draw(&f, &sc, &mats, &view.light, &cam, &d);
+        sea_mesh(&sea, &f, &cam, &view.light, NULL);
+        raster(&co, &f);
+        ppm(argv[7]);
     }
     return 0;
 }

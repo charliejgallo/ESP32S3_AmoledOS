@@ -65,6 +65,7 @@ typedef struct {
     float steer;                    /* the handlebar, radians                 */
     float lean, stand, tuck;        /* the poses                              */
     float dim;                      /* 1: full light; less, in shadow         */
+    float flap;                     /* the wings, how far up                  */
 } draw_t;
 
 int  fog_level(const mj_light_t *l, float dist);

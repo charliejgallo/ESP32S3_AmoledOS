@@ -152,6 +152,8 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
             float zz = z - 0.36f, xx = x;
             x = xx * cs + zz * ss;
             z = 0.36f - xx * ss + zz * cs;
+        } else if (v->tag == 2) {
+            y += d->flap * mj_abs(x);
         }
         cam_screen(cam, xc + a.x * x + b.x * y + c.x * z, yc + a.y * x + b.y * y + c.y * z, zc + a.z * x + b.z * y + c.z * z, o);
         float nx = v->nx, ny = v->ny, nz = v->nz;
