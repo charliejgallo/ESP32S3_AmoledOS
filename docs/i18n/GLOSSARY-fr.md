@@ -170,6 +170,7 @@ pages use the same names.
 | Lámpara de lava | Lava lamp | Lampe à lave |
 | Mapas | Maps | Plans |
 | Marcador | Scorekeeper | Marqueur |
+| Marejada | Marejada | Marejada |
 | Mascota | Pet | Compagnon |
 | Mate en dos | Mate in two | Mat en deux |
 | Metrónomo | Metronome | Métronome |

@@ -168,6 +168,7 @@ pages use the same names.
 | Lámpara de lava | Lava lamp | Lampada lava |
 | Mapas | Maps | Mappe |
 | Marcador | Scorekeeper | Segnapunti |
+| Marejada | Marejada | Marejada |
 | Mascota | Pet | Cucciolo |
 | Mate en dos | Mate in two | Matto in due |
 | Metrónomo | Metronome | Metronomo |

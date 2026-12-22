@@ -199,7 +199,7 @@ static void setup_refresh(app_t *a)
         v = rec_get("l", o->place, o->rev, 0);
         ui_time(t, sizeof t, (float)v * 0.01f);
         if (v) snprintf(b, sizeof b, "%s %s", _("Mejor vuelta"), t);
-        else snprintf(b, sizeof b, "%s", _("Pasá las rojas por la izquierda y las amarillas por la derecha."));
+        else snprintf(b, sizeof b, "%s", _("Dejá las rojas a tu izquierda y las amarillas a tu derecha."));
         break;
     case GM_RELAY: snprintf(b, sizeof b, "%s", _("Tres vueltas, tres motos: en cada una seguís con el compañero.")); break;
     case GM_GATES:
@@ -388,7 +388,7 @@ static void settings_refresh(app_t *a)
     const opts_t *o = &a->o;
     lv_label_set_text(a->cfg_val[0], o->control == CT_TILT ? _("Inclinar") : _("Tocar"));
     lv_label_set_text(a->cfg_val[1], _(SENS[o->sens]));
-    lv_label_set_text(a->cfg_val[2], o->autogas || o->control == CT_TOUCH ? _("Solo") : _("Botón"));
+    lv_label_set_text(a->cfg_val[2], o->autogas || o->control == CT_TOUCH ? _("Automático") : _("Botón"));
     lv_label_set_text(a->cfg_val[3], _(CAM[o->cam]));
     lv_label_set_text(a->cfg_val[4], o->sfx ? _("Sí") : _("No"));
     lv_label_set_text(a->cfg_val[5], o->fps ? _("Sí") : _("No"));
@@ -614,7 +614,7 @@ void ui_show(app_t *a, int st)
     case ST_LOADING: {
         static const char *const TIP[5] = {
             N_("Soltá el turbo a la salida de las curvas: se llena con cada boya y cada salto."),
-            N_("Las boyas rojas se pasan por la izquierda, las amarillas por la derecha."),
+            N_("La flecha sobre la boya dice de qué lado hay que pasarla."),
             N_("La estela de otro te mueve: cruzala de frente o aprovechá el salto."),
             N_("Tocá el mapa para cambiar de cámara, y arriba a la izquierda para la pausa."),
             N_("Frenar antes de doblar cierra la curva."),
