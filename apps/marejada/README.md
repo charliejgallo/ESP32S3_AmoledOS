@@ -79,13 +79,49 @@ between it carries on along its last speed. The two skis bump.
 LVGL lives on core 1 and only LVGL's core may talk to the panel. The app's
 worker, on core 0, moves the race and builds frames: vertices already on the
 screen and triangles sorted into bands of 16 rows, in one of two slots. From
-there both cores take bands of the oldest unfinished frame from one atomic
-counter, each into its own strip of colour and depth in internal RAM, which is
-copied out once. The core that pushes does it in strips of 20 rows and draws a
-band between one strip and the next, while the panel's DMA works.
+there both cores take bands from one atomic counter and draw them, each with
+its own depth strip, into one of three strips of colour in internal RAM. Core
+1 sends them in order: it brings each one to the screen's size, writes the
+race's numbers over it and gives it to the panel's DMA. There is no frame
+buffer. What is under the pause and the results is the last frame drawn once
+more.
+
+The race is drawn at half the width and half the height, 184 × 224, and what
+is between is the mean of its neighbours; the numbers over it, the menu's
+picture in height and all the panels are at full size.
 
 The counter has to be in internal RAM: the S3's compare-and-swap does not work
 on PSRAM.
+
+### What it takes
+
+Measured on the watch, ten seconds from the start of each, the pilot riding,
+in frames a second:
+
+| | Reef | Harbour | Fjord |
+|---|---|---|---|
+| Race, six skis | 16.6 | 15.9 | 15.9 |
+| Race, in the speedboat | 17.0 | 16.1 | 16.5 |
+| Relay | 17.4 | 16.9 | 16.3 |
+| Checkpoints | 20.0 | 19.0 | 18.9 |
+| Time trial | 20.1 | 19.0 | 18.9 |
+| Free ride | 20.5 | 19.2 | 19.0 |
+
+A frame of the race at the Harbour, in milliseconds. Core 0: the race 4.3,
+the sea's tables 4.3, the wakes 2.1, the land 3.1, docks, boats and buoys 7.6,
+the sea's mesh 6.9, the skis 12.6, drawing bands 11.2, waiting 9.0. Core 1:
+drawing bands 28.3, widening 5.5, the numbers 5.0, the panel 17.4, LVGL and
+waiting 4.9.
+
+Memory: PSRAM goes from 6.8 MB free to between 1.5 and 2.1 MB, by place.
+Internal RAM goes from 139 KB free to 51 KB, and is all back on closing.
+
+What those numbers taught, for the next one: arithmetic is cheap and memory
+is not. One read that misses the cache costs 110 to 240 cycles, and the cache
+is 32 KB for both cores. The first version drew every pixel into frame buffers
+in PSRAM and rode at 8 frames a second; most of what doubled it was reading
+fewer places, not computing less. At the full height and with every model
+in full, the same version gave 10.8 frames a second where this one gave 14.3.
 
 ### The water
 
@@ -93,9 +129,9 @@ on PSRAM.
   makes a looping ocean with its slopes and its foam, and the watch plays it
   at two scales. The same height moves the mesh, floats the hulls and rocks
   the buoys, so nothing slides over the sea.
-- **64 × 64 m around the player are simulated** (the wave equation, cells of
-  half a metre): a hull pushes the water down, and what spreads, crosses and
-  bounces is the wake. Riding across somebody else's wake throws you.
+- **32 × 32 m around the player are simulated** (the wave equation, cells of
+  half a metre; the foam lasts over 64 × 64): a hull pushes the water down,
+  and what spreads, crosses and bounces is the wake. Riding across somebody else's wake throws you.
 - **One number a pixel**: the angle between the eye's ray and the surface. It
   says how much the water reflects and which part of the sky, so a table per
   distance turns it into a colour, with the sun's path in it, and two scales
@@ -133,7 +169,8 @@ runs a whole race without drawing and says how it went. In the simulator
 `MJ_GO="mode place sky sea laps reversed"` goes straight into a race and
 `MJ_AUTO=1` lets the pilot ride; the rest is over `sim_go()` in `marejada.c`.
 
-On the watch, `apps/marejada_dev.txt` on the card with the word `bench` makes
-the app ride 30 s of each place by itself, with rivals and alone, and write
-what every part of a frame took to `apps/marejada_stats.txt`. Every race
-writes its line there too.
+On the watch, `apps/marejada_dev.txt` on the card with
+`bench [sSECONDS] [nSTAGES] [dDETAIL%] [full]` makes the app ride by itself, 30 s
+of each place, first with rivals and then alone (`n18`: every mode and the
+speedboat; `full`: at the whole height), and write what every part of a frame
+took to `apps/marejada_stats.txt`. Every race writes that line in the log.

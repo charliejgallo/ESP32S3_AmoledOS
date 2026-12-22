@@ -172,7 +172,7 @@ static void stats_heap(app_t *a)
     if (hp < a->min_ps) a->min_ps = hp;
 }
 
-/* one line in the log, and on the card: the log's ring turns over */
+/* one line in the log; and on the card for the bench: the log's ring turns over */
 static void stats_line(app_t *a)
 {
     static const char *const N[PF_N] = { "step", "sea", "wake", "land", "trees", "things", "mesh", "skis", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
@@ -198,6 +198,7 @@ static void stats_line(app_t *a)
         if (k > (int)sizeof b - 40) break;
     }
     aos_hal_log("marejada", "%s", b);
+    if (a->bench < 0) return;                       /* the card only when it was asked for */
     char path[96];
     snprintf(path, sizeof path, "%s/marejada_stats.txt", aos_hal_path_apps());
     FILE *f = fopen(path, "a");
