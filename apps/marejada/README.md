@@ -8,7 +8,7 @@ both cores.
 
 | | | |
 |---|---|---|
-| <img src="../../docs/img/app-marejada-race.png" width="200"><br>The Reef: shallow water over sand, palms, huts. | <img src="../../docs/img/app-marejada-fjord.png" width="200"><br>The Fjord: snow, pines and ice in the water. | <img src="../../docs/img/app-marejada-harbour.png" width="200"><br>The Harbour: cranes, containers, a freighter. |
+| <img src="../../docs/img/app-marejada.png" width="200"><br>The Reef: shallow water over sand, palms, huts. | <img src="../../docs/img/app-marejada-fjord.png" width="200"><br>The Fjord: snow, pines and ice in the water. | <img src="../../docs/img/app-marejada-harbour.png" width="200"><br>The Harbour: cranes, containers, a freighter. |
 | <img src="../../docs/img/app-marejada-sunset.png" width="200"><br>Sunset, with the sea picking up. | <img src="../../docs/img/app-marejada-board.png" width="200"><br>On board. | <img src="../../docs/img/app-marejada-boat.png" width="200"><br>The speedboat. |
 | <img src="../../docs/img/app-marejada-menu.png" width="200"><br>The menu, with a race going on behind it. | <img src="../../docs/img/app-marejada-garage.png" width="200"><br>The garage. | <img src="../../docs/img/app-marejada-night.png" width="200"><br>The Reef at night. |
 

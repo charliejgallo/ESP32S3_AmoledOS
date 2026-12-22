@@ -543,7 +543,7 @@ same stage at once, each seeing the other as a ghost.
 #### Marejada, jet skis in real 3D
 
 <p align="center">
-  <img src="docs/img/app-marejada-race.png" width="160" alt="Marejada: jet skis racing over shallow turquoise water, with palms and islands ahead">
+  <img src="docs/img/app-marejada.png" width="160" alt="Marejada: jet skis racing over shallow turquoise water, with palms and islands ahead">
   <img src="docs/img/app-marejada-fjord.png" width="160" alt="Marejada: the fjord, snowy mountains and pines over the water">
   <img src="docs/img/app-marejada-harbour.png" width="160" alt="Marejada: the harbour, with cranes, containers and a pack of skis">
   <img src="docs/img/app-marejada-sunset.png" width="160" alt="Marejada: a race at sunset, the sun's path on the waves">
