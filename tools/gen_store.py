@@ -153,6 +153,12 @@ def main():
             return piece(out, "lang/%s/_pack.bin" % code, "lang-%s-pack.bin" % code)
 
     def shots(prefix):
+        """Up to four pictures: those of a prefix, or a list in its order."""
+        if isinstance(prefix, list):
+            for n in prefix:
+                if not os.path.exists(os.path.join(REPO, "docs", "img", n + ".png")):
+                    raise SystemExit("store/catalog.json: no docs/img/%s.png" % n)
+            return [pictures + n + ".png" for n in prefix[:4]]
         found = sorted(glob.glob(os.path.join(REPO, "docs", "img", prefix + "*.png")))
         # the exact name first (app-radio.png before app-radio-idle.png)
         found.sort(key=lambda p: (os.path.basename(p) != prefix + ".png", p))

@@ -104,7 +104,7 @@ Where each part comes from:
 
 | | |
 |---|---|
-| `store/catalog.json` | the category, the line about it in three languages, the prefix of its pictures in `docs/img`: what the code does not say |
+| `store/catalog.json` | the category, the line about it in three languages, its pictures in `docs/img`, by their prefix (the first four by name) or as a list in the order to show: what the code does not say |
 | the simulator | the name and the icon, as the app says them of itself (`AOS_SIM_STOREDUMP`) |
 | `sim/sim_fs/lang/{en,de}/_sistema.lang` | the names in English and German |
 | `apps.zip`, `lang.zip` | the files themselves |
