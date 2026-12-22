@@ -133,16 +133,21 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
     v3 eye = m3_inv(R, v3_norm(v3_mul(rel, -1.0f)));
     v3 hv = v3_norm(v3_add(sun, eye));
     const float kn = 1.0f / 127.0f;
-    float ks = 11.5f * d->dim * 256.0f * kn;
+    float ks = 11.5f * d->dim * 256.0f * kn, ks0 = ks * 0.35f, ks1 = ks * (0.65f / 255.0f);
+    up = v3_mul(up, 2.6f * kn);
+    bool shine = zc < 16.0f;
     float cs = cosf(d->steer), ss = sinf(d->steer);
     int wl = (int)(mj_max(-d->lean, 0) * 256.0f), wr = (int)(mj_max(d->lean, 0) * 256.0f);
     int ws = (int)(d->stand * 256.0f), wt = (int)(d->tuck * 256.0f);
     bool posed = m->npose > 4 && (wl | wr | ws | wt);
     int posek = (int)(1.0f / m->unit + 0.5f);       /* units a metre: the deltas are 1/128 m, weights /256 */
     const int8_t *p1 = m->pose, *p2 = p1 + m->nv * 3, *p3 = p2 + m->nv * 3, *p4 = p3 + m->nv * 3;
+    float pivot = 0.36f * mj_rcp(k);
+    a = v3_mul(a, k);
+    b = v3_mul(b, k);
+    c = v3_mul(c, k);
     const mv_t *v = m->v;
     rv_t *o = &f->v[first];
-    int lk = d->racer >= 0 ? PF_SKIS : PF_THINGS; mj_lap(lk);
     for (int i = 0; i < m->nv; i++, v++, o++) {
         float x = v->x, y = v->y, z = v->z;
         if (posed) {
@@ -151,13 +156,11 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
             y += (float)((p1[j + 1] * wl + p2[j + 1] * wr + p3[j + 1] * ws + p4[j + 1] * wt) * posek) * (1.0f / 32768.0f);
             z += (float)((p1[j + 2] * wl + p2[j + 2] * wr + p3[j + 2] * ws + p4[j + 2] * wt) * posek) * (1.0f / 32768.0f);
         }
-        x *= k;
-        y *= k;
-        z *= k;
+        /* the matrix has the scale in it; what turns is in metres / k */
         if (v->tag == 1) {
-            float zz = z - 0.36f, xx = x;
+            float zz = z - pivot, xx = x;
             x = xx * cs + zz * ss;
-            z = 0.36f - xx * ss + zz * cs;
+            z = pivot - xx * ss + zz * cs;
         } else if (v->tag == 2) {
             y += d->flap * mj_abs(x);
         }
@@ -165,10 +168,10 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
         float nx = v->nx, ny = v->ny, nz = v->nz;
         float nl = nx * sun.x + ny * sun.y + nz * sun.z;
         float nu = nx * up.x + ny * up.y + nz * up.z;
-        float s = (float)v->ao * (5.6f + 2.6f * kn * nu) + 768.0f;
+        float ao = v->ao, s = ao * (5.6f + nu) + 768.0f;
         if (nl > 0) {
-            s += nl * ks * (0.35f + 0.65f / 255.0f * (float)v->ao);
-            float nh = (nx * hv.x + ny * hv.y + nz * hv.z) * kn;
+            s += nl * (ks0 + ks1 * ao);
+            float nh = shine ? (nx * hv.x + ny * hv.y + nz * hv.z) * kn : 0;
             if (nh > 0.8f) {
                 nh *= nh;
                 nh *= nh;
@@ -179,7 +182,6 @@ void mesh_draw(ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light
         }
         o->s = (uint16_t)(int)(s > 7936.0f ? 7936.0f : s);
     }
-    mj_lap(PF_T1);
     const mt_t *t = m->t;
     rs_t st;
     memset(&st, 0, sizeof st);

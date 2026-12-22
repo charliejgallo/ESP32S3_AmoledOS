@@ -43,7 +43,7 @@ bool scene_init(scene_t *s)
     static const char *const CN[CR_N] = { "ski_agil", "ski_clasica", "ski_potente", "lancha" };
     memset(s, 0, sizeof *s);
     s->place = -1;
-    s->detail = 1;
+    s->detail = 0.55f;                              /* measured: see the README */
     s->spray = 1;
     s->cam_of = -1;
     s->sc = (stcache_t *)mj_malloc(sizeof(stcache_t));

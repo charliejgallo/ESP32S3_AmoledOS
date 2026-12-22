@@ -175,7 +175,7 @@ static void stats_heap(app_t *a)
 /* one line in the log, and on the card: the log's ring turns over */
 static void stats_line(app_t *a)
 {
-    static const char *const N[PF_N] = { "step", "sea", "wake", "land", "trees", "things", "mesh", "skis", "bodyv", "seat", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
+    static const char *const N[PF_N] = { "step", "sea", "wake", "land", "trees", "things", "mesh", "skis", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
     uint32_t ms = now_ms() - a->stat_t0, n = a->n_pushed, nb = a->n_built;
     if (!ms || n < 10 || !nb) return;
     char b[560];
@@ -468,6 +468,7 @@ static bool build_one(app_t *a, int live)
     if (live == LIVE_RACE) a->sc.cam_mode = a->o.cam;
     scene_step(&a->sc, g, dt);
     if (live != LIVE_RACE) a->sc.cam.cy = live == LIVE_MENU ? 128 : 116;
+    a->sc.low = live == LIVE_RACE && !a->bench_full;        /* half the rows: see the README */
     scene_build(&a->sc, g, &s->rf);
     c0 = mj_cycles();
     if (live == LIVE_RACE) {
@@ -659,7 +660,7 @@ static void pump(app_t *a)
     if (c1 - out < 48000000u) a->core[1].pf.c[PF_WAIT] += c1 - out;
     for (;;) {
         uint32_t ms = now_ms() - t0;
-        if (ms > 40) break;                             /* touch and the rest wait */
+        if (ms > 60) break;                             /* touch and the rest wait */
         /* while the other core builds a frame, a band drawn after each piece
          * sent: the panel's bus works meanwhile. When it draws too, the cells
          * are for it: sending goes first */
@@ -799,10 +800,13 @@ static void race_tick(app_t *a)
         if (++a->bench >= a->bench_n) {
             a->bench = -1;
             a->pilot = false;
+            a->o.me.craft = a->keep_craft;
             app_go(a, ST_MENU);
         } else {
             a->r_place = a->bench % PL_N;
-            a->r_mode = a->bench < PL_N ? GM_RACE : GM_TRIAL;
+            static const uint8_t M[6] = { GM_RACE, GM_TRIAL, GM_RELAY, GM_GATES, GM_FREE, GM_RACE };
+            a->r_mode = M[a->bench / PL_N];
+            a->o.me.craft = a->bench / PL_N == 5 ? CR_LANCHA : a->keep_craft;
             app_go(a, ST_LOADING);
         }
     }
@@ -950,8 +954,9 @@ static void sim_go(app_t *a)
 }
 #endif
 
-/* on the board, apps/marejada_dev.txt: "bench [sSECONDS] [nSTAGES] [dDETAIL%]" rides 30 s of each place by
- * itself, first with rivals and then alone, and writes marejada_stats.txt */
+/* on the board, apps/marejada_dev.txt: "bench [sSECONDS] [nSTAGES] [dDETAIL%] [full]" rides
+ * 30 s of each place by itself: with rivals, alone, relay, gates, free, and
+ * the race again in the speedboat; and writes marejada_stats.txt */
 static void dev_file(app_t *a)
 {
     char path[96], b[32] = "";
@@ -964,8 +969,9 @@ static void dev_file(app_t *a)
     if (strstr(b, "bench")) {
         const char *q;
         a->bench_ms = (q = strstr(b, " s")) != NULL ? (uint32_t)strtol(q + 2, NULL, 10) * 1000u : 30000u;
-        a->bench_n = (q = strstr(b, " n")) != NULL ? (int8_t)strtol(q + 2, NULL, 10) : PL_N * 2;
-        a->sc.low = strstr(b, " low") != NULL;
+        a->bench_n = (int8_t)mj_clamp((q = strstr(b, " n")) != NULL ? (float)strtol(q + 2, NULL, 10) : PL_N * 2, 1, PL_N * 6);
+        a->keep_craft = a->o.me.craft;
+        a->bench_full = strstr(b, " full") != NULL;
         if ((q = strstr(b, " d")) != NULL) a->sc.detail = (float)strtol(q + 2, NULL, 10) * 0.01f;
         a->bench = 0;
         a->pilot = true;
@@ -1207,6 +1213,7 @@ static void mj_destroy(aos_app_t *self, void *inst)
     if (a->link_on || a->link_ours) link_end(a);
     mj_audio_close();
     lv_obj_clean(a->root);
+    if (a->bench >= 0) a->o.me.craft = a->keep_craft;
     app_prefs_save(a);
     free_all(a);
     uint32_t hi = 0, hp = 0;

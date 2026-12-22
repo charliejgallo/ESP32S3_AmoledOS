@@ -77,26 +77,33 @@ static inline void cam_screen(const mj_cam_t *c, float vx, float vy, float vz, r
         o->z = 65000;
         return;
     }
-    float iz = mj_rcp(vz), k = c->f * iz;
-    float sx = (c->cx + vx * k) * 16.0f, sy = (c->cy - vy * k) * 16.0f * c->ky;
-    int cl = 0;
-    if (sx < 0) {
-        cl |= CL_LEFT;
-        if (sx < -14400.0f) sx = -14400.0f;
-    } else if (sx >= MJ_W * 16.0f) {
-        cl |= CL_RIGHT;
-        if (sx > 14400.0f) sx = 14400.0f;
+    /* one step less than mj_rcp: 2e-4, a sixteenth of a pixel */
+    union { float f; uint32_t i; } u = { vz };
+    u.i = 0x7EF311C3u - u.i;
+    float iz = u.f;
+    iz = iz * (2.0f - vz * iz);
+    iz = iz * (2.0f - vz * iz);
+    float k = c->f * iz;
+    float fx = (c->cx + vx * k) * 16.0f, fy = (c->cy - vy * k) * 16.0f * c->ky;
+#if defined(__XTENSA__)
+    int sx = (int)fx, sy = (int)fy;                     /* the instruction saturates */
+#else
+    int sx = (int)mj_clamp(fx, -1e6f, 1e6f), sy = (int)mj_clamp(fy, -1e6f, 1e6f);
+#endif
+    int cl = 0, h = c->ky < 1.0f ? MJ_H * 8 : MJ_H * 16;
+    if ((unsigned)sx >= MJ_W * 16) {
+        cl = sx < 0 ? CL_LEFT : CL_RIGHT;
+        if (sx < -14400) sx = -14400;
+        if (sx > 14400) sx = 14400;
     }
-    if (sy < 0) {
-        cl |= CL_TOP;
-        if (sy < -14400.0f) sy = -14400.0f;
-    } else if (sy >= MJ_H * 16.0f * c->ky) {
-        cl |= CL_BOTTOM;
-        if (sy > 14400.0f) sy = 14400.0f;
+    if ((unsigned)sy >= (unsigned)h) {
+        cl |= sy < 0 ? CL_TOP : CL_BOTTOM;
+        if (sy < -14400) sy = -14400;
+        if (sy > 14400) sy = 14400;
     }
     o->clip = (uint8_t)cl;
-    o->x = (int16_t)(int)sx;
-    o->y = (int16_t)(int)sy;
+    o->x = (int16_t)sx;
+    o->y = (int16_t)sy;
     o->z = (uint16_t)(int)(RAS_ZK * iz);
 }
 static inline void cam_project(const mj_cam_t *c, v3 p, rv_t *o)

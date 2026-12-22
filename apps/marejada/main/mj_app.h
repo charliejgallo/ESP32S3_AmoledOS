@@ -140,6 +140,8 @@ typedef struct {
 
     /* ---- measuring on the board ---- */
     int8_t   bench, bench_n;        /* -1, or the place it is at; how many    */
+    bool     bench_full;            /* every row drawn, to compare            */
+    int      keep_craft;            /* the player's, while the bench rides    */
     uint32_t bench_ms;
 } app_t;
 
