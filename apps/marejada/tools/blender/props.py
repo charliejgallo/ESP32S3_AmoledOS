@@ -234,6 +234,11 @@ def warehouse(q):
 
 def containers(q):
     M = Mesh()
+    if not q:
+        # far away: a block a colour
+        for x, y, z, h, c in ((-1.35, 2.6, -6.4, 5.2, 'cont1'), (1.35, 3.9, -6.4, 7.8, 'cont2'), (-1.35, 3.9, 0, 7.8, 'cont4'), (1.35, 2.6, 0, 5.2, 'cont1'), (0, 2.6, 6.4, 5.2, 'cont3')):
+            box(M, (x, y, z), (2.6 if x else 5.2, h, 6.2), c, bottom=False)
+        return M
     cs = ['cont1', 'cont2', 'cont3', 'cont4']
     r = np.random.default_rng(3)
     for i in range(2):

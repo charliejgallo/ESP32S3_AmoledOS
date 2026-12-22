@@ -68,6 +68,7 @@ typedef struct {
     float    *scr;                  /* a square's vertices in view            */
     sea_sil_t sil;
     float     t;
+    bool      reverse;              /* the course is run the other way: the ramps turn */
 } world_t;
 
 /* false: something is missing, or there is no memory; free it anyway */

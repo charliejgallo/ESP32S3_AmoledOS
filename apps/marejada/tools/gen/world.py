@@ -126,7 +126,7 @@ def rect_in(X, Z, cx, cz, w, d, yaw=0.0):
 
 
 class Place:
-    fine = 48           # metres to the course that get the whole texture
+    fine = 40           # metres to the course that get the whole texture
 
     def __init__(self, num, name, pts, seed):
         self.num, self.name, self.seed = num, name, seed
@@ -354,7 +354,7 @@ class Coral(Place):
 
     def __init__(self):
         super().__init__(0, 'coral', [(20, -120), (110, -140), (190, -190), (300, -200), (340, -110), (280, -20), (250, 90), (220, 200), (110, 220),
-                                      (40, 160), (30, 90), (-60, 130), (-140, 190), (-240, 150), (-310, 60), (-300, -70), (-250, -190), (-140, -220), (-60, -150)], 11)
+                                      (45, 165), (0, 112), (-65, 128), (-140, 190), (-240, 150), (-310, 60), (-300, -70), (-250, -190), (-140, -220), (-60, -150)], 11)
         X, Z = self.X, self.Z
         w = fbm(X / 70, Z / 70, 0, 4, 3) * 34 + fbm(X / 22, Z / 22, 0, 3, 8) * 9
         f = np.full(X.shape, -1e9)
@@ -645,8 +645,8 @@ class Fjord(Place):
         for _ in range(4000):
             x, z = r.uniform(-400, 400), r.uniform(-420, 400)
             dc = self.dcourse(x, z)
-            if self.h(x, z) < -2.5 and 15 < dc < 60 and all(math.hypot(x - o[0], z - o[1]) > 26 for o in self.objs):
-                s = r.uniform(0.7, 2.1) * (0.7 if dc < 22 else 1.0)
+            if self.h(x, z) < -2.5 and 19 < dc < 60 and all(math.hypot(x - o[0], z - o[1]) > 26 for o in self.objs):
+                s = r.uniform(0.7, 2.1) * (0.7 if dc < 26 else 1.0)
                 self.obj('ice1' if n % 2 else 'ice2', x, z, r.uniform(-3, 3), flags=F_FLOAT, size=s)
                 self.col(x, z, x, z, 2.1 * s, 3 * s)
                 n += 1
@@ -728,8 +728,18 @@ def one(i):
 
 
 def build(pak):
+    """MJ_PLACES=0 (or 02...) makes only those again and takes the others from
+    the last time: each one is ten seconds"""
+    import pickle
+    import tempfile
     from multiprocessing import Pool
+    keep = [os.path.join(tempfile.gettempdir(), 'mj_place_%d_%d.pkl' % (os.getuid(), i)) for i in range(3)]
+    want = os.environ.get('MJ_PLACES', '012')
+    todo = [i for i in range(3) if str(i) in want or not os.path.exists(keep[i])]
     sprites(pak)
-    with Pool(3) as p:
-        for e in p.map(one, [0, 1, 2]):
-            pak.e += e
+    if todo:
+        with Pool(3) as p:
+            for i, e in zip(todo, p.map(one, todo)):
+                pickle.dump(e, open(keep[i], 'wb'))
+    for k in keep:
+        pak.e += pickle.load(open(k, 'rb'))

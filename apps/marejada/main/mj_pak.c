@@ -20,6 +20,7 @@ static size_t          s_part_len[MAX_PARTS];
 static int             s_nparts;
 static mj_pak_entry_t *s_ent;
 static int             s_nent;
+static volatile size_t s_read;
 
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
 static uint32_t rd32(const uint8_t *p)
@@ -42,7 +43,7 @@ bool mj_lz4_decode(const uint8_t *src, size_t slen, uint8_t *dst, size_t dlen)
             } while (b == 255);
         }
         if (i + lit > slen || o + lit > dlen) return false;
-        memcpy(dst + o, src + i, lit);
+        memmove(dst + o, src + i, lit);        /* the two may be the same room */
         i += lit;
         o += lit;
         if (i >= slen) break;
@@ -77,6 +78,7 @@ static bool read_at(size_t off, void *dst, size_t n)
         if (fseek(s_part[i], (long)off, SEEK_SET) != 0 || fread(d, 1, k, s_part[i]) != k) return false;
         d += k;
         n -= k;
+        s_read += k;
         off = 0;
     }
     return n == 0;
@@ -163,16 +165,22 @@ void *mj_pak_load_raw(const mj_pak_entry_t *e)
     return src;
 }
 
+/* The compressed block is read into the END of the room for the plain one and
+ * opened forwards over itself: LZ4 never writes past what it has not read yet
+ * if the two ends are this far apart. Nothing extra is needed to open a map. */
 void *mj_pak_load(const mj_pak_entry_t *e)
 {
     if (!e) return NULL;
-    uint8_t *src = (uint8_t *)mj_pak_load_raw(e);
-    uint8_t *raw = (uint8_t *)mj_malloc(e->rawlen);
-    bool ok = src && raw && mj_lz4_decode(src, e->clen, raw, e->rawlen);
-    free(src);
-    if (!ok) {
+    size_t room = e->rawlen + (e->clen >> 8) + 64;
+    if (room < e->clen) room = e->clen;
+    uint8_t *raw = (uint8_t *)mj_malloc(room);
+    if (!raw) return NULL;
+    uint8_t *src = raw + room - e->clen;
+    if (!read_at(e->off, src, e->clen) || !mj_lz4_decode(src, e->clen, raw, e->rawlen)) {
         free(raw);
         return NULL;
     }
     return raw;
 }
+
+size_t mj_pak_read_bytes(void) { return s_read; }

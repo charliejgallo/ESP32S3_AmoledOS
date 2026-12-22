@@ -125,11 +125,11 @@ enum { SK_KEY = 0, SK_KEYFLIP, SK_PUFF };
 
 enum { RC_SOLID = 0, RC_SPRITE, RC_WATER, RC_FX, RC_N };
 
-#define RAS_MAXV   11000
-#define RAS_MAXT   9000
-#define RAS_MAXN   20000
-#define RAS_MAXST  700
-#define RAS_MAXSP  700
+#define RAS_MAXV   13500
+#define RAS_MAXT   7000
+#define RAS_MAXN   11000
+#define RAS_MAXST  600
+#define RAS_MAXSP  520
 
 typedef struct {
     rv_t    *v;

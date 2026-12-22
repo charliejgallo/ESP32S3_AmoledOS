@@ -3,12 +3,14 @@
  *
  *   tools/bench.sh ski <kind> <lod> <sky> <angle> <lean> <dist> out.ppm
  *   tools/bench.sh place <place> <sky> <path index> <aside> <height> <turn> out.ppm
+ *   tools/bench.sh race <place> <mode> <sky> <sigma> <camera> <reverse> <seconds> out.ppm
  *   tools/bench.sh sea <sky> <sigma> <yaw> <roll> out.ppm
  */
 #include "../main/mj_model.h"
 #include "../main/mj_pak.h"
 #include "../main/mj_ras.h"
 #include "../main/mj_sea.h"
+#include "../main/mj_scene.h"
 #include "../main/mj_view.h"
 #include "../main/mj_world.h"
 
@@ -52,6 +54,49 @@ int main(int argc, char **argv)
     ras_frame_alloc(&f);
     ras_core_alloc(&co);
     sea_init(&sea);
+    if (!strcmp(argv[1], "race")) {
+        static scene_t sc;
+        static game_t g;
+        mj_prof_t pf = { 0 };
+        if (!scene_init(&sc) || !scene_place(&sc, atoi(argv[2]), atoi(argv[4]), strtof(argv[5], NULL))) return fprintf(stderr, "no scene\n"), 1;
+        style_t me = { CR_CLASICA, 0, 8, 1, 8, 7 };
+        look_t l;
+        look_of(&l, &me);
+        scene_look(&sc, 0, &l);
+        for (int i = 1; i <= GM_MAXR; i++) look_rival(&l, i - 1, 0), scene_look(&sc, i, &l);
+        sc.cam_mode = atoi(argv[6]) % 3;
+        if (atoi(argv[6]) == 3) sc.orbit = 0.6f;
+        int team[3] = { 0, 1, 2 };
+        sc.world.reverse = atoi(argv[7]) != 0;
+        int craft = getenv("CRAFT") ? atoi(getenv("CRAFT")) : CR_CLASICA;
+        sea_step(&sc.sea, 0.03f, 0, 0);
+        game_start(&g, &sc.world, &sc.sea, atoi(argv[3]), DF_NORMAL, 2, atoi(argv[7]) != 0, craft, team, 7);
+        float until = strtof(argv[8], NULL);
+        int full = 0, fr = 0, sv = 0, stt = 0, mv = 0, mt = 0, ms = 0, mn = 0;
+        while (g.t < until) {
+            g.r[g.me].skill = 0.93f;
+            game_pilot(&g, g.me, 0.045f);
+            game_step(&g, 0.045f);
+            g.ev = 0;
+            scene_step(&sc, &g, 0.045f);
+            if (getenv("ALL") || g.t >= until) {
+                scene_build(&sc, &g, &f, &pf);
+                full += f.full;
+                fr++;
+                sv += f.nv;
+                stt += f.nt;
+                if (f.nv > mv) mv = f.nv;
+                if (f.nt > mt) mt = f.nt;
+                if (f.nst > ms) ms = f.nst;
+                if (f.nn > mn) mn = f.nn;
+            }
+        }
+        raster(&co, &f);
+        printf("mean v %d t %d | ", sv / fr, stt / fr);
+        printf("%d frames, full %d, at most v %d t %d st %d n %d; now v %d t %d sp %d | speed %.1f\n", fr, full, mv, mt, ms, mn, f.nv, f.nt, f.nsp, (double)g.r[g.me].speed);
+        ppm(argv[9]);
+        scene_free(&sc);
+    }
     if (!strcmp(argv[1], "sea")) {
         view_sky(&view, atoi(argv[2]));
         sea_state(&sea, strtof(argv[3], NULL));

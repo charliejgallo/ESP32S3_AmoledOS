@@ -259,6 +259,7 @@ void world_obj_at(const world_t *w, const sea_t *s, const wobj_t *o, v3 *pos, m3
 {
     float x = (float)o->x * (1.0f / 16.0f), z = (float)o->z * (1.0f / 16.0f), y = (float)o->y * (1.0f / 16.0f);
     float yaw = (float)o->yaw * (1.0f / 8192.0f), pitch = 0, roll = 0;
+    if (w->reverse && o->kind == OB_RAMP) yaw += MJ_PI;
     if (o->flags & OF_PATH) {
         float r = (float)o->rad * (1.0f / 16.0f), v = (float)o->speed * 0.01f;
         float a = w->t * v / r + yaw;
@@ -518,7 +519,7 @@ static void draw_trees(world_t *w, ras_frame_t *f, const mj_light_t *l, const mj
 void world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, const mj_light_t *l, const sea_t *s, const mj_cam_t *cam, float cut)
 {
     /* the skis and the sea come after: their room is kept */
-    f->vcap = RAS_MAXV - 5200;
+    f->vcap = RAS_MAXV - 7300;
     /* which squares are in view, and how fine each one is */
     uint8_t steps[256];
     sqv_t v[256];
@@ -565,8 +566,8 @@ void world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, c
         const mesh_t *m = &w->mesh[o->kind][0];
         float size = (float)o->size * (1.0f / 64.0f);
         float px = cam->f * m->radius * size * mj_rcp(fw > 1 ? fw : 1) * cut;
-        if (px < 2.2f) continue;
-        d.mesh = px > 95.0f ? m : &w->mesh[o->kind][1];
+        if (px < 5.0f) continue;
+        d.mesh = px > 140.0f ? m : &w->mesh[o->kind][1];
         d.scale = size;
         world_obj_at(w, s, o, &d.pos, &d.rot);
         d.flap = 0;
