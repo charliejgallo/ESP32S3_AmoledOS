@@ -29,6 +29,7 @@
 #define A_FOAM    210
 
 #define WM        (SEA_WN - 1)
+#define VM        (SEA_VN - 1)
 
 bool sea_init(sea_t *s)
 {
@@ -38,14 +39,18 @@ bool sea_init(sea_t *s)
     s->bubbles = (const uint8_t *)mj_pak_load(mj_pak_find("bubbles"));
     for (int i = 0; i < 2; i++) {
         s->cur[i] = (int8_t *)mj_calloc(SW_N * SW_N * 4);
-        s->rip[i] = (int8_t *)mj_calloc(RP_N * RP_N);
     }
+    /* read twice a pixel, all over: the one table that has to be at hand */
+    s->rip = (uint8_t *)mj_malloc_fast(RP_N * RP_N);
+    s->rip_fast = s->rip != NULL;
+    if (!s->rip) s->rip = (uint8_t *)mj_malloc(RP_N * RP_N);
     s->lut = (uint16_t *)mj_malloc((size_t)SEA_LEVELS * 2 * 16 * 256 * 2);
-    s->wh = (int16_t *)mj_calloc(SEA_WN * SEA_WN * 2);
-    s->wv = (int16_t *)mj_calloc(SEA_WN * SEA_WN * 2);
+    s->wh = (int16_t *)mj_calloc(SEA_VN * SEA_VN * 2);
+    s->wv = (int16_t *)mj_calloc(SEA_VN * SEA_VN * 2);
     s->wf = (uint8_t *)mj_calloc(SEA_WN * SEA_WN);
+    if (s->rip) memset(s->rip, 128, RP_N * RP_N);
     sea_state(s, 0.25f);
-    if (!s->swell || !s->ripple || !s->bubbles || !s->cur[0] || !s->cur[1] || !s->rip[0] || !s->rip[1] ||
+    if (!s->swell || !s->ripple || !s->bubbles || !s->cur[0] || !s->cur[1] || !s->rip ||
         !s->lut || !s->wh || !s->wv || !s->wf) {
         sea_free(s);
         return false;
@@ -60,8 +65,8 @@ void sea_free(sea_t *s)
     free((void *)s->bubbles);
     for (int i = 0; i < 2; i++) {
         free(s->cur[i]);
-        free(s->rip[i]);
     }
+    free(s->rip);
     free(s->lut);
     free(s->wh);
     free(s->wv);
@@ -156,8 +161,7 @@ static void blend_swell(const int8_t *tab, float t, int8_t *out)
 
 void sea_ripples(sea_t *s, float heading)
 {
-    s->ripi ^= 1;
-    int8_t *out = s->rip[s->ripi];
+    uint8_t *out = s->rip;
     float p = s->t * ((float)RP_FR / RP_PER);
     int i = mj_floor(p);
     float w = p - (float)i;
@@ -166,11 +170,17 @@ void sea_ripples(sea_t *s, float heading)
     /* the slope that rises away from the eye turns the water towards it */
     float cx = -sinf(heading) * 128.0f, cz = -cosf(heading) * 128.0f;
     int ax = (int)(cx * (1 - w)), az = (int)(cz * (1 - w)), bx = (int)(cx * w), bz = (int)(cz * w);
-    for (int k = 0; k < RP_N * RP_N; k++) {
-        int v = (a[0] * ax + a[1] * az + b[0] * bx + b[1] * bz) >> 7;
-        a += 2;
-        b += 2;
-        *out++ = (int8_t)(v < -127 ? -127 : (v > 127 ? 127 : v));
+    /* every other row a frame: nobody sees which */
+    s->weave ^= 1;
+    for (int y = s->weave; y < RP_N; y += 2) {
+        const int8_t *p0 = a + y * RP_N * 2, *p1 = b + y * RP_N * 2;
+        uint8_t *o = out + y * RP_N;
+        for (int k = RP_N; k > 0; k--) {
+            int v = 128 + ((p0[0] * ax + p0[1] * az + p1[0] * bx + p1[1] * bz) >> 7);
+            p0 += 2;
+            p1 += 2;
+            *o++ = (uint8_t)(v < 1 ? 1 : (v > 255 ? 255 : v));
+        }
     }
 }
 
@@ -217,9 +227,9 @@ static inline float shoal(float ground)
     return d <= 0.12f ? 0.12f : (d >= 1.0f ? 1.0f : d);
 }
 
-float sea_height_full(const sea_t *s, float x, float z, float *osx, float *osz, float *foam)
+static inline float height_at(const sea_t *s, float x, float z, float ground, float *osx, float *osz, float *foam)
 {
-    float k = shoal(sea_ground(s, x, z));
+    float k = shoal(ground);
     float x2 = (x * S2_C + z * S2_S) * S2_K, z2 = (z * S2_C - x * S2_S) * S2_K;
     smp_t a = sample(s->cur[0], x, z), b = sample(s->cur[1], x2, z2);
     const float kh = 1.0f / (36.0f * 256.0f), ks = 1.0f / (127.0f * 256.0f);
@@ -231,13 +241,13 @@ float sea_height_full(const sea_t *s, float x, float z, float *osx, float *osz, 
         *osz = ((float)a.sz * a1 + bx * S2_S + bz * S2_C) * ks;
     }
     if (foam) *foam = ((float)a.fo + (float)b.fo * 0.5f) * (1.0f / 256.0f) * s->foamk * k;
-    /* the simulated square */
+    /* the simulated square, and the foam's */
     float gx = x * (1.0f / SEA_WCELL), gz = z * (1.0f / SEA_WCELL);
     int ix = mj_floor(gx), iz = mj_floor(gz);
-    int rx = ix - s->ox, rz = iz - s->oz;
-    if (rx >= 2 && rz >= 2 && rx < SEA_WN - 3 && rz < SEA_WN - 3) {
-        float fx = gx - (float)ix, fz = gz - (float)iz;
-        int x0 = ix & WM, x1 = (ix + 1) & WM, z0 = (iz & WM) * SEA_WN, z1 = ((iz + 1) & WM) * SEA_WN;
+    if ((unsigned)(ix - s->ox - 2) >= SEA_WN - 5 || (unsigned)(iz - s->oz - 2) >= SEA_WN - 5) return h;
+    float fx = gx - (float)ix, fz = gz - (float)iz;
+    if ((unsigned)(ix - s->vx - 2) < SEA_VN - 5 && (unsigned)(iz - s->vz - 2) < SEA_VN - 5) {
+        int x0 = ix & VM, x1 = (ix + 1) & VM, z0 = (iz & VM) * SEA_VN, z1 = ((iz + 1) & VM) * SEA_VN;
         float p = s->wh[z0 + x0], q = s->wh[z0 + x1], r = s->wh[z1 + x0], t = s->wh[z1 + x1];
         float u = p + (q - p) * fx, v = r + (t - r) * fx;
         h += (u + (v - u) * fz) * (1.0f / 1024.0f);
@@ -246,14 +256,38 @@ float sea_height_full(const sea_t *s, float x, float z, float *osx, float *osz, 
             *osx += ((q - p) * (1 - fz) + (t - r) * fz) * kk;
             *osz += (v - u) * kk;
         }
-        if (foam) {
-            float fa = s->wf[z0 + x0], fb = s->wf[z0 + x1], fc = s->wf[z1 + x0], fd = s->wf[z1 + x1];
-            fa += (fb - fa) * fx;
-            fc += (fd - fc) * fx;
-            *foam += fa + (fc - fa) * fz;
-        }
+    }
+    if (foam) {
+        int x0 = ix & WM, x1 = (ix + 1) & WM, z0 = (iz & WM) * SEA_WN, z1 = ((iz + 1) & WM) * SEA_WN;
+        float fa = s->wf[z0 + x0], fb = s->wf[z0 + x1], fc = s->wf[z1 + x0], fd = s->wf[z1 + x1];
+        fa += (fb - fa) * fx;
+        fc += (fd - fc) * fx;
+        *foam += fa + (fc - fa) * fz;
     }
     return h;
+}
+
+float sea_height_full(const sea_t *s, float x, float z, float *osx, float *osz, float *foam)
+{
+    return height_at(s, x, z, sea_ground(s, x, z), osx, osz, foam);
+}
+
+/* past a few boat lengths a wave is a few pixels: both scales, each from the
+ * nearest point of its table, which is two reads of slow memory and not eight;
+ * no wakes out there, only their foam */
+static inline float height_far(const sea_t *s, float x, float z, float ground, float *osx, float *osz, float *foam)
+{
+    float k = shoal(ground), a1 = s->a1 * k, a2 = s->a2 * k;
+    const int8_t *a = s->cur[0] + ((mj_floor(z + 0.5f) & (SW_N - 1)) * SW_N + (mj_floor(x + 0.5f) & (SW_N - 1))) * 4;
+    int x2 = mj_floor((x * S2_C + z * S2_S) * S2_K + 0.5f), z2 = mj_floor((z * S2_C - x * S2_S) * S2_K + 0.5f);
+    const int8_t *b = s->cur[1] + ((z2 & (SW_N - 1)) * SW_N + (x2 & (SW_N - 1))) * 4;
+    float bx = (float)b[1] * a2 * 0.55f, bz = (float)b[2] * a2 * 0.55f;
+    *osx = ((float)a[1] * a1 + bx * S2_C - bz * S2_S) * (1.0f / 127.0f);
+    *osz = ((float)a[2] * a1 + bx * S2_S + bz * S2_C) * (1.0f / 127.0f);
+    *foam = ((float)(uint8_t)a[3] + (float)(uint8_t)b[3] * 0.5f) * s->foamk * k;
+    int ix = mj_floor(x * (1.0f / SEA_WCELL)), iz = mj_floor(z * (1.0f / SEA_WCELL));
+    if ((unsigned)(ix - s->ox - 2) < SEA_WN - 5 && (unsigned)(iz - s->oz - 2) < SEA_WN - 5) *foam += (float)s->wf[(iz & WM) * SEA_WN + (ix & WM)];
+    return ((float)a[0] * a1 + (float)b[0] * a2 * 2.7f * 0.55f) * (1.0f / 36.0f);
 }
 
 float sea_height(const sea_t *s, float x, float z, float *sx, float *sz)
@@ -271,14 +305,14 @@ void sea_push(sea_t *s, float x, float z, float r, float dv)
     float ir = SEA_WCELL / r;
     for (int j = -n; j <= n; j++) {
         int iz = cz + j;
-        if (iz - s->oz < 2 || iz - s->oz >= SEA_WN - 2) continue;
+        if (iz - s->vz < 2 || iz - s->vz >= SEA_VN - 2) continue;
         for (int i = -n; i <= n; i++) {
             int ix = cx + i;
-            if (ix - s->ox < 2 || ix - s->ox >= SEA_WN - 2) continue;
+            if (ix - s->vx < 2 || ix - s->vx >= SEA_VN - 2) continue;
             float dx = ((float)ix - gx) * ir, dz = ((float)iz - gz) * ir;
             float q = 1.0f - dx * dx - dz * dz;
             if (q <= 0) continue;
-            int16_t *p = &s->wv[(iz & WM) * SEA_WN + (ix & WM)];
+            int16_t *p = &s->wv[(iz & VM) * SEA_VN + (ix & VM)];
             int v = *p + (int)(dv * q * 1024.0f);
             *p = (int16_t)mj_iclamp(v, -6000, 6000);
         }
@@ -307,32 +341,30 @@ void sea_foam(sea_t *s, float x, float z, float r, int amount)
     }
 }
 
-/* the square follows the player: what comes in is still water */
-static void follow(sea_t *s, float cx, float cz)
+/* a square follows the player: what comes in is still water */
+static void follow(int *ox, int *oz, int nx, int nz, int n, bool fresh, int16_t *h, int16_t *v, uint8_t *f)
 {
-    int nx = mj_floor(cx / SEA_WCELL) - SEA_WN / 2, nz = mj_floor(cz / SEA_WCELL) - SEA_WN / 2;
-    int dx = nx - s->ox, dz = nz - s->oz;
-    if (!s->wset || dx > SEA_WN / 2 || dx < -SEA_WN / 2 || dz > SEA_WN / 2 || dz < -SEA_WN / 2) {
-        memset(s->wh, 0, SEA_WN * SEA_WN * 2);
-        memset(s->wv, 0, SEA_WN * SEA_WN * 2);
-        memset(s->wf, 0, SEA_WN * SEA_WN);
-        s->ox = nx;
-        s->oz = nz;
-        s->wset = true;
+    int dx = nx - *ox, dz = nz - *oz, m = n - 1;
+    if (fresh || dx > n / 2 || dx < -n / 2 || dz > n / 2 || dz < -n / 2) {
+        if (h) memset(h, 0, (size_t)(n * n) * 2);
+        if (v) memset(v, 0, (size_t)(n * n) * 2);
+        if (f) memset(f, 0, (size_t)(n * n));
+        *ox = nx;
+        *oz = nz;
         return;
     }
-    for (; s->oz != nz; s->oz += dz > 0 ? 1 : -1) {
-        int row = (dz > 0 ? s->oz : s->oz + SEA_WN - 1) & WM;
-        memset(s->wh + row * SEA_WN, 0, SEA_WN * 2);
-        memset(s->wv + row * SEA_WN, 0, SEA_WN * 2);
-        memset(s->wf + row * SEA_WN, 0, SEA_WN);
+    for (; *oz != nz; *oz += dz > 0 ? 1 : -1) {
+        int row = ((dz > 0 ? *oz : *oz + n - 1) & m) * n;
+        if (h) memset(h + row, 0, (size_t)n * 2);
+        if (v) memset(v + row, 0, (size_t)n * 2);
+        if (f) memset(f + row, 0, (size_t)n);
     }
-    for (; s->ox != nx; s->ox += dx > 0 ? 1 : -1) {
-        int col = (dx > 0 ? s->ox : s->ox + SEA_WN - 1) & WM;
-        for (int r = 0; r < SEA_WN; r++) {
-            s->wh[r * SEA_WN + col] = 0;
-            s->wv[r * SEA_WN + col] = 0;
-            s->wf[r * SEA_WN + col] = 0;
+    for (; *ox != nx; *ox += dx > 0 ? 1 : -1) {
+        int col = (dx > 0 ? *ox : *ox + n - 1) & m;
+        for (int k = col; k < n * n; k += n) {
+            if (h) h[k] = 0;
+            if (v) v[k] = 0;
+            if (f) f[k] = 0;
         }
     }
 }
@@ -340,15 +372,15 @@ static void follow(sea_t *s, float cx, float cz)
 /* one step of 1/30 s: speed += c^2 * curvature, height += speed */
 static void wave_step(sea_t *s)
 {
-    int n = SEA_WN;
+    const int n = SEA_VN;
     for (int z = 0; z < n; z++) {
         /* the seam of the torus never moves: it is the square's edge */
-        if (((z - s->oz) & WM) < 1 || ((z - s->oz) & WM) >= n - 1) continue;
-        const int16_t *h = s->wh + z * n, *u = s->wh + ((z - 1) & WM) * n, *d = s->wh + ((z + 1) & WM) * n;
+        if (((z - s->vz) & VM) < 1 || ((z - s->vz) & VM) >= n - 1) continue;
+        const int16_t *h = s->wh + z * n, *u = s->wh + ((z - 1) & VM) * n, *d = s->wh + ((z + 1) & VM) * n;
         int16_t *v = s->wv + z * n;
         int l = h[n - 1], c = h[0];
         for (int x = 0; x < n; x++) {
-            int r = h[(x + 1) & WM];
+            int r = h[(x + 1) & VM];
             int lap = l + r + u[x] + d[x] - 4 * c;
             int a = v[x];
             /* c = 3.2 m/s on 0.5 m cells: 0.2 * 30 (speed is per second) */
@@ -368,30 +400,32 @@ void sea_step(sea_t *s, float dt, float cx, float cz)
     if (s->t > SW_PER * 1.643f * 1000.0f) s->t = 0;
     blend_swell(s->swell, s->t, s->cur[0]);
     blend_swell(s->swell, s->t * S2_T + 3.1f, s->cur[1]);
-    follow(s, cx, cz);
+    mj_lap(PF_SEA);
+    int gx = mj_floor(cx / SEA_WCELL), gz = mj_floor(cz / SEA_WCELL);
+    follow(&s->ox, &s->oz, gx - SEA_WN / 2, gz - SEA_WN / 2, SEA_WN, !s->wset, NULL, NULL, s->wf);
+    follow(&s->vx, &s->vz, gx - SEA_VN / 2, gz - SEA_VN / 2, SEA_VN, !s->wset, s->wh, s->wv, NULL);
+    s->wset = true;
     s->wacc += dt;
     if (s->wacc > 0.08f) s->wacc = 0.08f;
-    int steps = 0;
     while (s->wacc >= 1.0f / 30.0f) {
         s->wacc -= 1.0f / 30.0f;
         wave_step(s);
-        steps++;
     }
-    if (steps) {
-        /* the foam thins out: half in a second and a half */
-        int k = steps * 4;
-        uint32_t *p = (uint32_t *)(void *)s->wf;
-        for (int i = 0; i < SEA_WN * SEA_WN / 4; i++) {
-            if (!p[i]) continue;
-            uint8_t *b = (uint8_t *)&p[i];
-            for (int j = 0; j < 4; j++) b[j] = (uint8_t)(b[j] - ((b[j] * k + 255) >> 8));
-        }
+    /* the foam thins out: half in a second and a half; a quarter of it each time */
+    int k = (int)(mj_min(dt, 0.12f) * (4.0f * 120.0f));
+    uint32_t *p = (uint32_t *)(void *)(s->wf + s->fade * (SEA_WN * SEA_WN / 4));
+    for (int i = 0; i < SEA_WN * SEA_WN / 16; i++) {
+        if (!p[i]) continue;
+        uint8_t *b = (uint8_t *)&p[i];
+        for (int j = 0; j < 4; j++) b[j] = (uint8_t)(b[j] - ((b[j] * k + 255) >> 8));
     }
+    s->fade = (s->fade + 1) & 3;
+    mj_lap(PF_WAKE);
 }
 
 /* ---- the mesh ---- */
 
-#define COLS 30
+#define COLS 22
 
 void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l, const sea_sil_t *sil)
 {
@@ -404,7 +438,7 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
     float tile = RP_TILE;
     rs_t st;
     memset(&st, 0, sizeof st);
-    st.tex = s->rip[s->ripi];
+    st.tex = s->rip;
     st.tex2 = s->bubbles;
     int8_t kind[2][COLS + 1];               /* bit 0 shallow, bit 1 foam, of the two rings */
     int cur = 0;
@@ -448,12 +482,12 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
                 float lat = rowt[j] * half;
                 float x = cam->pos.x + sy * d + cy * lat, z = cam->pos.z + cy * d - sy * lat;
                 float h = 0, sx = 0, sz = 0, fo = 0;
+                float gr = d < 520.0f ? sea_ground(s, x, z) : -20.0f;
                 if (vis > 0) {
-                    h = sea_height_full(s, x, z, &sx, &sz, &fo) * vis;
+                    h = (d < 22.0f ? height_at(s, x, z, gr, &sx, &sz, &fo) : height_far(s, x, z, gr, &sx, &sz, &fo)) * vis;
                     sx *= vis;
                     sz *= vis;
                 }
-                float gr = d < 520.0f ? sea_ground(s, x, z) : -20.0f;
                 rv_t *v = &f->v[first + j];
                 cam_project(cam, v3_make(x, h, z), v);
                 float dx = x - cam->pos.x, dz = z - cam->pos.z;
@@ -471,7 +505,7 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
                     float e = 2.0f * a - (cam->pos.y - h) * id;
                     int si = (int)((rowt[j] * 0.5f + 0.5f) * (SEA_SIL - 1) + 0.5f);
                     if (dist < sil->dist[si] && e < sil->tan_h[si]) {
-                        float k = 1.0f - mj_max(e, 0) / (sil->tan_h[si] + 1e-4f);
+                        float k = 1.0f - mj_max(e, 0) * mj_rcp(sil->tan_h[si] + 1e-4f);
                         idx -= 62.0f * mj_smooth(0, 0.35f, k);
                     }
                 }
@@ -533,6 +567,6 @@ void sea_mesh(sea_t *s, ras_frame_t *f, const mj_cam_t *cam, const mj_light_t *l
             }
             prev = first;
         }
-        d = d * 1.115f + 0.10f;
+        d = d * 1.135f + 0.12f;
     }
 }

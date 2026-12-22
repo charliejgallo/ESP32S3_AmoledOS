@@ -4,6 +4,9 @@
  */
 #include "mj.h"
 
+mj_prof_t *mj_lap_to;
+uint32_t mj_lap_t;
+
 #if defined(ESP_PLATFORM)
 #include "esp_heap_caps.h"
 #include "aos_hal.h"

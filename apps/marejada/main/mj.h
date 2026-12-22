@@ -136,8 +136,13 @@ static inline uint16_t rgb_pack(rgbf c)
 /* what each part of a frame took, in cycles; one set per core */
 enum {
     PF_STEP = 0,    /* the race: physics, rivals                             */
-    PF_SEA,         /* this frame's ocean, ripples, wake                      */
-    PF_GEOM,        /* transforming and binning                               */
+    PF_SEA,         /* this frame's ocean and its ripples                     */
+    PF_WAKE,        /* the simulated square                                   */
+    PF_LAND,        /* transforming and binning: the land, its outline        */
+    PF_TREES,
+    PF_THINGS,      /* docks, boats, buoys                                    */
+    PF_MESH,        /* the water                                              */
+    PF_SKIS,
     PF_SKY,
     PF_SOLID,       /* terrain, boats, skis, trees                            */
     PF_WATER,
@@ -149,3 +154,12 @@ enum {
     PF_N
 };
 typedef struct { uint32_t c[PF_N]; } mj_prof_t;
+/* building a frame, all on one core: what went by since the last lap is k's */
+extern mj_prof_t *mj_lap_to;
+extern uint32_t mj_lap_t;
+static inline void mj_lap(int k)
+{
+    uint32_t t = mj_cycles();
+    if (mj_lap_to) mj_lap_to->c[k] += t - mj_lap_t;
+    mj_lap_t = t;
+}

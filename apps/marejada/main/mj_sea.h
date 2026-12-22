@@ -17,7 +17,8 @@
 #include "mj.h"
 #include "mj_ras.h"
 
-#define SEA_WN      128             /* the simulated square: cells a side     */
+#define SEA_WN      128             /* the foam's square: cells a side        */
+#define SEA_VN      64              /* the simulated waves', in the middle    */
 #define SEA_WCELL   0.5f            /* metres                                 */
 #define SEA_LEVELS  20              /* tables along the distance              */
 
@@ -37,8 +38,10 @@ typedef struct {
     const int8_t  *ripple;          /* 16 x 128 x 128 x (sx, sz)              */
     const uint8_t *bubbles;
     int8_t   *cur[2];               /* now, at the two scales                 */
-    int8_t   *rip[2];               /* one per frame in flight                */
-    int       ripi;
+    /* the ripples now, in internal RAM if there is room. One table for the two
+     * frames in flight: the older one ends with ripples 30 ms younger */
+    uint8_t  *rip;                  /* 128 is flat                            */
+    bool      rip_fast;
     uint16_t *lut;                  /* [level][open, shallow][16 rows][256]   */
     /* the ground, for the depth: 8 bits, 1/8 m, 160 is sea level */
     const uint8_t *hm;
@@ -51,7 +54,10 @@ typedef struct {
     /* the simulated square */
     int16_t  *wh, *wv;              /* height 1/1024 m, and its speed         */
     uint8_t  *wf;                   /* foam                                   */
-    int       ox, oz;               /* the square's corner, in cells          */
+    int       ox, oz;               /* the foam's corner, in cells            */
+    int       vx, vz;               /* the waves': a smaller square in it     */
+    int       fade;                 /* which quarter of the foam thins next   */
+    int       weave;                /* which rows of the ripples move next    */
     bool      wset;
     float     wacc;
 } sea_t;

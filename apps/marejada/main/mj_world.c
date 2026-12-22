@@ -553,7 +553,9 @@ void world_draw(world_t *w, ras_frame_t *f, stcache_t *sc, const mats_t *mats, c
     }
     for (int i = 0; i < n; i++) draw_square(w, f, l, cam, v[i].c, steps);
     silhouette(w, cam, v, n);
+    mj_lap(PF_LAND);
     draw_trees(w, f, l, cam, v, n, cut);
+    mj_lap(PF_TREES);
 
     /* what is in view, the largest on the screen first: when there is no room
      * for all of it, what goes is the smallest */

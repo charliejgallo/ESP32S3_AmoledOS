@@ -247,12 +247,11 @@ static void draw_buoys(scene_t *s, ras_frame_t *f, const game_t *g)
     }
 }
 
-void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
+void scene_build(scene_t *s, const game_t *g, ras_frame_t *f)
 {
-    uint32_t t0 = mj_cycles(), t1;
+    mj_lap(PF_STEP);
     sea_ripples(&s->sea, s->cam.yaw);
-    t1 = mj_cycles();
-    if (pf) pf->c[PF_SEA] += t1 - t0;
+    mj_lap(PF_SEA);
     ras_frame_reset(f);
     stcache_reset(s->sc);
     view_sky_frame(&s->view, f, &s->cam);
@@ -260,6 +259,7 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
     int keep = 2600 + (g->n + 1) * 500 + 1420;
     world_draw(&s->world, f, s->sc, &s->mats, &s->view.light, &s->sea, &s->cam, s->detail, keep);
     draw_buoys(s, f, g);
+    mj_lap(PF_THINGS);
     /* far to near: what is near goes in last and is drawn first */
     int ord[GM_MAXR], n = 0;
     float dist[GM_MAXR];
@@ -279,6 +279,7 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
     /* the sea first: it always has its room. What is left is shared out among
      * the skis from the nearest, the last level of detail promised to all */
     sea_mesh(&s->sea, f, &s->cam, &s->view.light, &s->world.sil);
+    mj_lap(PF_MESH);
     int8_t q[GM_MAXR];
     int left = f->vcap - f->nv, least = 0;
     for (int k = 0; k < n; k++) {
@@ -315,5 +316,5 @@ void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf)
         if (v3_dot(d, d) > 9.0f) draw_racer(s, f, &gh, GM_MAXR, true, lod(&s->cam, gh.pos, s->detail) ? 2 : 1);
     }
     fx_draw(&s->fx, f, &s->cam);
-    if (pf) pf->c[PF_GEOM] += mj_cycles() - t1;
+    mj_lap(PF_SKIS);
 }

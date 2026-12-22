@@ -13,6 +13,10 @@
 #include "mj.h"
 
 #define RAS_BAND   16
+/* the scene is drawn at half the width and filled in on the way out: on the
+ * watch what costs is the pixel, and rows matter more than columns to a sea
+ * seen from low down. What is written over it keeps the full width */
+#define RAS_W      (MJ_W / 2)
 #define RAS_NBAND  (MJ_H / RAS_BAND)
 #define RAS_NEAR   0.35f            /* metres; 1/z = 1/RAS_NEAR is 65000      */
 #define RAS_ZK     (65000.0f * RAS_NEAR)
@@ -150,7 +154,7 @@ typedef struct {
 
 /* one per core */
 typedef struct {
-    uint16_t *c;                    /* MJ_W x RAS_BAND                        */
+    uint16_t *c;                    /* RAS_W x RAS_BAND                       */
     uint16_t *z;
     mj_prof_t pf;
 } ras_core_t;
@@ -178,6 +182,8 @@ void ras_sprite(ras_frame_t *f, int cls, const rsp_t *s);
 
 /* draws one band into the core's strip (the HUD is the caller's) */
 void ras_band(ras_core_t *c, const ras_frame_t *f, int band);
+/* the strip at its full width, MJ_W x RAS_BAND */
+void ras_out(const ras_core_t *c, uint16_t *out);
 
 /* mixes b over a, both in the panel's order; t 0..32 */
 static inline uint16_t ras_mix(uint16_t a, uint16_t b, int t)

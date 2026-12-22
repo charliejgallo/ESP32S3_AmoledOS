@@ -59,4 +59,4 @@ void scene_look(scene_t *s, int slot, const look_t *l);
 void scene_cam_reset(scene_t *s);
 /* after game_step: the camera, the spray, the geometry of one frame */
 void scene_step(scene_t *s, const game_t *g, float dt);
-void scene_build(scene_t *s, const game_t *g, ras_frame_t *f, mj_prof_t *pf);
+void scene_build(scene_t *s, const game_t *g, ras_frame_t *f);

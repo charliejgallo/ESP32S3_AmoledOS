@@ -39,7 +39,7 @@ static void raster(ras_core_t *co, const ras_frame_t *f)
 {
     for (int b = 0; b < RAS_NBAND; b++) {
         ras_band(co, f, b);
-        memcpy(s_fb + b * RAS_BAND * MJ_W, co->c, MJ_W * RAS_BAND * 2);
+        ras_out(co, s_fb + b * RAS_BAND * MJ_W);
     }
 }
 
@@ -57,7 +57,6 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "race")) {
         static scene_t sc;
         static game_t g;
-        mj_prof_t pf = { 0 };
         if (!scene_init(&sc) || !scene_place(&sc, atoi(argv[2]), atoi(argv[4]), strtof(argv[5], NULL))) return fprintf(stderr, "no scene\n"), 1;
         style_t me = { CR_CLASICA, 0, 8, 1, 8, 7 };
         look_t l;
@@ -80,7 +79,7 @@ int main(int argc, char **argv)
             g.ev = 0;
             scene_step(&sc, &g, 0.045f);
             if (getenv("ALL") || g.t >= until) {
-                scene_build(&sc, &g, &f, &pf);
+                scene_build(&sc, &g, &f);
                 full += f.full != 0;
                 fbits |= f.full;
                 fr++;

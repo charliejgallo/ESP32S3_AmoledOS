@@ -130,7 +130,8 @@ typedef struct {
     lv_obj_t *pause_again, *pause_cam;
 
     /* ---- measuring on the board ---- */
-    int8_t   bench;                 /* -1, or the place it is at              */
+    int8_t   bench, bench_n;        /* -1, or the place it is at; how many    */
+    uint32_t bench_ms;
 } app_t;
 
 /* marejada.c */

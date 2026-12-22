@@ -124,12 +124,13 @@ static bool raster_one(app_t *a, int core)
     if (b >= (uint32_t)s->nband) return true;
     ras_core_t *co = &a->core[core];
     ras_band(co, &s->rf, (int)b);
+    uint16_t *out = a->fb[s->fb] + b * RAS_BAND * MJ_W;
     uint32_t t0 = mj_cycles();
-    hud_band(&s->hf, co->c, (int)b);
+    ras_out(co, out);
     uint32_t t1 = mj_cycles();
-    memcpy(a->fb[s->fb] + b * RAS_BAND * MJ_W, co->c, MJ_W * RAS_BAND * 2);
-    co->pf.c[PF_HUD] += t1 - t0;
-    co->pf.c[PF_COPY] += mj_cycles() - t1;
+    hud_band(&s->hf, out, (int)b);
+    co->pf.c[PF_COPY] += t1 - t0;
+    co->pf.c[PF_HUD] += mj_cycles() - t1;
     if (__atomic_add_fetch(&a->bq[pick].done, 1, __ATOMIC_ACQ_REL) == (uint32_t)s->nband) {
         a->fb_seq[s->fb] = s->seq;
         __atomic_store_n(&a->fb_state[s->fb], FB_READY, __ATOMIC_RELEASE);
@@ -166,13 +167,13 @@ static void stats_heap(app_t *a)
 /* one line in the log, and on the card: the log's ring turns over */
 static void stats_line(app_t *a)
 {
-    static const char *const N[PF_N] = { "step", "sea", "geom", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
+    static const char *const N[PF_N] = { "step", "sea", "wake", "land", "trees", "things", "mesh", "skis", "sky", "solid", "water", "fx", "hud", "copy", "push", "wait" };
     uint32_t ms = now_ms() - a->stat_t0, n = a->n_pushed, nb = a->n_built;
     if (!ms || n < 10 || !nb) return;
-    char b[420];
+    char b[560];
     unsigned f10 = (unsigned)(n * 10000u / ms);
-    int k = snprintf(b, sizeof b, "place %d mode %d sky %d craft %d cam %d: %u frames, %u.%u fps, full %u, %u vertices %u triangles, internal %u psram %u, strips %s, %d buffers;",
-                     a->r_place, a->r_mode, a->r_sky, a->o.me.craft, a->o.cam, (unsigned)n, f10 / 10, f10 % 10, (unsigned)a->n_full, (unsigned)(a->sv / nb),
+    int k = snprintf(b, sizeof b, "place %d mode %d sky %d craft %d cam %d: %u frames (%u built), %u.%u fps, full %u, %u vertices %u triangles, internal %u psram %u, strips %s, %d buffers;",
+                     a->r_place, a->r_mode, a->r_sky, a->o.me.craft, a->o.cam, (unsigned)n, (unsigned)nb, f10 / 10, f10 % 10, (unsigned)a->n_full, (unsigned)(a->sv / nb),
                      (unsigned)(a->st / nb), (unsigned)a->min_int, (unsigned)a->min_ps,
 #if defined(ESP_PLATFORM)
                      esp_ptr_internal(a->core[0].c) && esp_ptr_internal(a->core[1].c) && esp_ptr_internal(a->core[0].z) && esp_ptr_internal(a->core[1].z) ? "internal" : "PSRAM",
@@ -435,7 +436,9 @@ static bool build_one(app_t *a, int live)
     if (dt > 0.12f) dt = 0.12f;
     s_dt = s_dt > 0 ? s_dt + (dt - s_dt) * 0.25f : dt;
     dt = s_dt;
-    uint32_t c0 = mj_cycles();
+    uint32_t c0;
+    mj_lap_to = pf;
+    mj_lap_t = mj_cycles();
     game_t *g = &a->game;
     racer_t *m = &g->r[g->me];
     if (a->look_dirty) {
@@ -476,8 +479,7 @@ static bool build_one(app_t *a, int live)
     if (live == LIVE_RACE) a->sc.cam_mode = a->o.cam;
     scene_step(&a->sc, g, dt);
     if (live != LIVE_RACE) a->sc.cam.cy = live == LIVE_MENU ? 128 : 116;
-    pf->c[PF_STEP] += mj_cycles() - c0;
-    scene_build(&a->sc, g, &s->rf, pf);
+    scene_build(&a->sc, g, &s->rf);
     c0 = mj_cycles();
     if (live == LIVE_RACE) {
         hud_events(&a->hud, g, ev);
@@ -586,9 +588,11 @@ static void canvas_show(app_t *a, int i, int rows)
 
 static void push_done(app_t *a)
 {
-    if (a->shown >= 0 && a->shown != a->push) a->fb_state[a->shown] = FB_FREE;
+    if (a->shown >= 0 && a->shown != a->push && a->fb_state[a->shown] == FB_SHOWN) a->fb_state[a->shown] = FB_FREE;
     a->shown = a->push;
-    a->fb_state[a->shown] = FB_SHOWN;
+    /* racing, what is on the panel is only wanted for the picture under a
+     * pause, and by then there is a newer one: good to draw in already */
+    a->fb_state[a->shown] = a->live == LIVE_RACE ? FB_FREE : FB_SHOWN;
     a->push = -1;
     a->n_pushed++;
     a->fps_n++;
@@ -604,7 +608,9 @@ static void push_done(app_t *a)
 
 static void pump(app_t *a)
 {
-    uint32_t t0 = now_ms();
+    static uint32_t out;                            /* when it was last here: LVGL's own time */
+    uint32_t t0 = now_ms(), c1 = mj_cycles();
+    if (c1 - out < 48000000u) a->core[1].pf.c[PF_WAIT] += c1 - out;
     int rows = a->live == LIVE_RACE || a->state == ST_RACE ? MJ_H : WIN_H;
     for (;;) {
         if (a->push < 0) {
@@ -643,6 +649,7 @@ static void pump(app_t *a)
         if (a->push < 0 && (!did || now_ms() - t0 > 24)) break;
         if (now_ms() - t0 > 60) break;                  /* touch and the rest wait */
     }
+    out = mj_cycles();
 }
 
 /* --------------------------------------------------------------------------
@@ -699,7 +706,7 @@ static void enter(app_t *a, int st)
             if (a->fb_state[i] == FB_READY && (best < 0 || (int32_t)(a->fb_seq[i] - a->fb_seq[best]) > 0)) best = i;
         }
         if (best >= 0) {
-            if (a->shown >= 0) a->fb_state[a->shown] = FB_FREE;
+            if (a->shown >= 0 && a->fb_state[a->shown] == FB_SHOWN) a->fb_state[a->shown] = FB_FREE;
             a->shown = best;
             a->fb_state[best] = FB_SHOWN;
         }
@@ -782,9 +789,9 @@ static void race_tick(app_t *a)
     if (a->o.sfx) mj_audio_engine(true, m->gas, mj_clamp(mj_abs(m->speed) / 30.0f, 0, 1), m->wet, mj_clamp(mj_abs(m->slip) / 8.0f, 0, 1));
     if (a->turbo && m->turbo < 0.02f) a->turbo = false;
     if (g->over && g->over_t > over_for(a)) app_go(a, ST_RESULT);
-    if (a->bench >= 0 && now_ms() - a->stat_t0 > 30000) {
+    if (a->bench >= 0 && now_ms() - a->stat_t0 > a->bench_ms) {
         stats_line(a);
-        if (++a->bench >= PL_N * 2) {
+        if (++a->bench >= a->bench_n) {
             a->bench = -1;
             a->pilot = false;
             app_go(a, ST_MENU);
@@ -938,7 +945,7 @@ static void sim_go(app_t *a)
 }
 #endif
 
-/* on the board, apps/marejada_dev.txt: "bench" rides 30 s of each place by
+/* on the board, apps/marejada_dev.txt: "bench [sSECONDS] [nSTAGES] [dDETAIL%]" rides 30 s of each place by
  * itself, first with rivals and then alone, and writes marejada_stats.txt */
 static void dev_file(app_t *a)
 {
@@ -950,6 +957,10 @@ static void dev_file(app_t *a)
     b[n] = 0;
     fclose(f);
     if (strstr(b, "bench")) {
+        const char *q;
+        a->bench_ms = (q = strstr(b, " s")) != NULL ? (uint32_t)strtol(q + 2, NULL, 10) * 1000u : 30000u;
+        a->bench_n = (q = strstr(b, " n")) != NULL ? (int8_t)strtol(q + 2, NULL, 10) : PL_N * 2;
+        if ((q = strstr(b, " d")) != NULL) a->sc.detail = (float)strtol(q + 2, NULL, 10) * 0.01f;
         a->bench = 0;
         a->pilot = true;
         app_race_opts(a);
