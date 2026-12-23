@@ -201,9 +201,9 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     lv_obj_align(reset, LV_ALIGN_BOTTOM_MID, 0, -116);
     lv_obj_set_height(reset, 34);
 
-    s_act.accel  = aos_label(page, "acel", aos_font_small, AOS_C_DIM);
+    s_act.accel  = aos_label(page, "", aos_font_small, AOS_C_DIM);
     lv_obj_align(s_act.accel, LV_ALIGN_BOTTOM_MID, 0, -88);
-    s_act.gyro   = aos_label(page, "giro", aos_font_small, AOS_C_DIM);
+    s_act.gyro   = aos_label(page, "", aos_font_small, AOS_C_DIM);
     lv_obj_align(s_act.gyro, LV_ALIGN_BOTTOM_MID, 0, -62);
     s_act.orient = aos_label(page, "-", aos_font_small, AOS_C_TEAL);
     lv_obj_align(s_act.orient, LV_ALIGN_BOTTOM_MID, 0, -36);

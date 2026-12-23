@@ -112,11 +112,11 @@ static void show_mode(bool flat)
     if (flat) {
         lv_obj_remove_flag(s_level.flat_view, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(s_level.side_view, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_level.mode_label, "plano");
+        lv_label_set_text(s_level.mode_label, _("plano"));
     } else {
         lv_obj_add_flag(s_level.flat_view, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(s_level.side_view, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(s_level.mode_label, "lateral");
+        lv_label_set_text(s_level.mode_label, _("lateral"));
     }
 }
 
@@ -279,7 +279,7 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     lv_obj_center(s_level.side_bubble);
 
     /* --- common --- */
-    s_level.mode_label = aos_label_boxed(page, "plano", aos_font_small,
+    s_level.mode_label = aos_label_boxed(page, _("plano"), aos_font_small,
                                          AOS_C_DIM, AOS_SCREEN_W, 20);
     lv_obj_align(s_level.mode_label, LV_ALIGN_BOTTOM_MID, 0, -4);
 

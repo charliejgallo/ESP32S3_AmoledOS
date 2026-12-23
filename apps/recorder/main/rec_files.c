@@ -192,6 +192,14 @@ void rec_files_pretty(char *out, size_t out_len, const char *name)
             *p = ' ';
         }
     }
+    /* The name the recorder gives is a word of ours, not the user's */
+    static const char ours[] = "grabacion ";
+    if (strncmp(out, ours, sizeof(ours) - 1) == 0) {
+        char number[REC_NAME_LEN];
+        snprintf(number, sizeof(number), "%s", out + sizeof(ours) - 1);
+        snprintf(out, out_len, _("Grabación %s"), number);
+        return;
+    }
     if (out[0] >= 'a' && out[0] <= 'z') {
         out[0] = (char)(out[0] - 'a' + 'A');
     }
@@ -273,9 +281,9 @@ void rec_files_when(char *out, size_t out_len, time_t when)
     int day_then = stamp.tm_year * 366 + stamp.tm_yday;
 
     if (day_now == day_then) {
-        snprintf(out, out_len, "hoy %02d:%02d", stamp.tm_hour, stamp.tm_min);
+        snprintf(out, out_len, _("hoy %02d:%02d"), stamp.tm_hour, stamp.tm_min);
     } else if (day_now - day_then == 1) {
-        snprintf(out, out_len, "ayer %02d:%02d", stamp.tm_hour, stamp.tm_min);
+        snprintf(out, out_len, _("ayer %02d:%02d"), stamp.tm_hour, stamp.tm_min);
     } else {
         snprintf(out, out_len, "%d %s %02d:%02d", stamp.tm_mday,
                  aos_month_name(stamp.tm_mon), stamp.tm_hour, stamp.tm_min);

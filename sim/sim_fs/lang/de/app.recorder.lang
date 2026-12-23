@@ -61,3 +61,15 @@ todavia no grabaste nada	noch nichts aufgenommen
 
 #: apps/recorder/main/recorder.c
 Grabaciones	Aufnahmen
+
+#: apps/recorder/main/rec_files.c
+hoy %02d:%02d	heute %02d:%02d
+
+#: apps/recorder/main/rec_files.c
+ayer %02d:%02d	gestern %02d:%02d
+
+#: apps/recorder/main/recorder.c
+Guardado\n%s	Gespeichert\n%s
+
+#: apps/recorder/main/rec_files.c
+Grabación %s	Aufnahme %s

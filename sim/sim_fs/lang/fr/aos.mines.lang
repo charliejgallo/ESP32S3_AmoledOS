@@ -25,3 +25,9 @@ CAVAR	CREUSER
 
 #: apps/buscaminas/main/buscaminas.c
 NUEVO	NOUVEAU
+
+#: apps/buscaminas/main/buscaminas.c
+1 mina	1 mine
+
+#: apps/buscaminas/main/buscaminas.c
+%d minas	%d mines

@@ -272,12 +272,12 @@ void cz_antiguedad(int64_t fecha, int64_t ahora, char *out, int max)
         return;
     }
     if (seg < 90) {
-        snprintf(out, max, "recien");
+        snprintf(out, max, "%s", _("recién"));
     } else if (seg < 5400) {
-        snprintf(out, max, "hace %d min", (int)(seg / 60));
+        snprintf(out, max, _("hace %d min"), (int)(seg / 60));
     } else if (seg < 172800) {
-        snprintf(out, max, "hace %d h", (int)(seg / 3600));
+        snprintf(out, max, _("hace %d h"), (int)(seg / 3600));
     } else {
-        snprintf(out, max, "hace %d dias", (int)(seg / 86400));
+        snprintf(out, max, _("hace %d días"), (int)(seg / 86400));
     }
 }

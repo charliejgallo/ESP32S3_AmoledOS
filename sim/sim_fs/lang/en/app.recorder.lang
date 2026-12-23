@@ -61,3 +61,15 @@ todavia no grabaste nada	nothing recorded yet
 
 #: apps/recorder/main/recorder.c
 Grabaciones	Recordings
+
+#: apps/recorder/main/rec_files.c
+hoy %02d:%02d	today %02d:%02d
+
+#: apps/recorder/main/rec_files.c
+ayer %02d:%02d	yesterday %02d:%02d
+
+#: apps/recorder/main/recorder.c
+Guardado\n%s	Saved\n%s
+
+#: apps/recorder/main/rec_files.c
+Grabación %s	Recording %s

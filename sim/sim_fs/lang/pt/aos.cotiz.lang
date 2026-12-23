@@ -58,3 +58,24 @@ Peso chileno	Peso chileno
 
 #: apps/cotiz/main/cz_api.c
 Peso uruguayo	Peso uruguaio
+
+#: apps/cotiz/main/cotiz.c
+dólar	dólar
+
+#: apps/cotiz/main/cotiz.c
+moneda	moeda
+
+#: apps/cotiz/main/cz_api.c
+recién	agora mesmo
+
+#: apps/cotiz/main/cz_api.c
+hace %d min	há %d min
+
+#: apps/cotiz/main/cz_api.c
+hace %d h	há %d h
+
+#: apps/cotiz/main/cz_api.c
+hace %d días	há %d dias
+
+#: apps/cotiz/main/cotiz.c
+compra %s	compra %s

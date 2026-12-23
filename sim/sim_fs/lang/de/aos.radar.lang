@@ -49,3 +49,6 @@ Radar	Radar
 
 #: apps/radar/main/radar.c
 Calibrar a 1 m	Auf 1 m kalibrieren
+
+#: apps/radar/main/radar.c
+%lu bien / %lu mal	%lu ok / %lu Fehler

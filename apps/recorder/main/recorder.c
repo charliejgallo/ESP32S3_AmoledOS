@@ -405,7 +405,7 @@ static void stop_recording(void)
     if (saved && s_ctx->file_count > 0) {
         char pretty[REC_NAME_LEN], message[96];
         rec_files_pretty(pretty, sizeof(pretty), s_ctx->files[0].name);
-        snprintf(message, sizeof(message), "Guardado\n%s", pretty);
+        snprintf(message, sizeof(message), _("Guardado\n%s"), pretty);
         aos_ui_toast(message, 1500);
     }
 }

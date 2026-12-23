@@ -179,7 +179,7 @@ static void construir_filas(void)
          * than by a label: at this width, one more word per row does not
          * fit. */
         lv_obj_t *tipo = lv_label_create(fila);
-        lv_label_set_text(tipo, esp->dolar ? "dolar" : "moneda");
+        lv_label_set_text(tipo, esp->dolar ? _("dólar") : _("moneda"));
         lv_obj_set_style_text_font(tipo, aos_font_small, 0);
         lv_obj_set_style_text_color(tipo, esp->dolar ? AOS_C_GREEN : AOS_C_TEAL, 0);
         lv_obj_set_pos(tipo, 14, 32);
@@ -225,7 +225,7 @@ static void pintar(void)
          * price goes small below, and is not shown when it is zero: 'tarjeta'
          * and one or two other houses do not carry it. */
         if (v->compra_cent > 0) {
-            snprintf(buf, sizeof(buf), "compra %s",
+            snprintf(buf, sizeof(buf), _("compra %s"),
                      cz_precio(v->compra_cent, num, sizeof(num)));
         } else {
             buf[0] = 0;

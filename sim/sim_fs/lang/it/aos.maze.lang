@@ -19,3 +19,6 @@ CERO	ZERO
 
 #: apps/laberinto/main/laberinto.c
 NUEVO	NUOVO
+
+#: apps/laberinto/main/laberinto.c
+ejes %d	assi %d

@@ -939,7 +939,7 @@ static void axes_cb(lv_event_t *event)
     aos_hal_pref_set_i32("maze_axes", s_z.axes);
 
     char buf[24];
-    snprintf(buf, sizeof(buf), "ejes %d", s_z.axes);
+    snprintf(buf, sizeof(buf), _("ejes %d"), s_z.axes);
     aos_ui_toast(buf, 900);
     aos_hal_beep(700, 40);
 }

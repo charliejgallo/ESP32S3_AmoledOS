@@ -25,3 +25,9 @@ CAVAR	SCAVA
 
 #: apps/buscaminas/main/buscaminas.c
 NUEVO	NUOVO
+
+#: apps/buscaminas/main/buscaminas.c
+1 mina	1 mina
+
+#: apps/buscaminas/main/buscaminas.c
+%d minas	%d mine

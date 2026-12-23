@@ -405,8 +405,15 @@ static void refresh_info(void)
         snprintf(best, sizeof(best), _("   mejor %d\""), s_m.best[s_m.level]);
     }
 
-    snprintf(buf, sizeof(buf), "%d minas   %u\"%s%s",
-             s_m.mines - s_m.flags, (unsigned)s_m.elapsed_s, best, estado);
+    int  left = s_m.mines - s_m.flags;
+    char mines[24];
+    if (left == 1) {
+        snprintf(mines, sizeof(mines), "%s", _("1 mina"));
+    } else {
+        snprintf(mines, sizeof(mines), _("%d minas"), left);
+    }
+    snprintf(buf, sizeof(buf), "%s   %u\"%s%s",
+             mines, (unsigned)s_m.elapsed_s, best, estado);
     lv_label_set_text(s_m.lbl_info, buf);
 }
 

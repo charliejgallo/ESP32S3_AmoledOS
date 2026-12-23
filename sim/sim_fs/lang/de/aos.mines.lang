@@ -25,3 +25,9 @@ CAVAR	GRABEN
 
 #: apps/buscaminas/main/buscaminas.c
 NUEVO	NEU
+
+#: apps/buscaminas/main/buscaminas.c
+1 mina	1 Mine
+
+#: apps/buscaminas/main/buscaminas.c
+%d minas	%d Minen

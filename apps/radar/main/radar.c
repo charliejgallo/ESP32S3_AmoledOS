@@ -217,7 +217,7 @@ static void ftm_tick(uint32_t now)
 
 static void draw(uint32_t now)
 {
-    char buf[80];
+    char buf[112];
     bool seen = s_r.pings_in && now - s_r.rx_ms < RD_LOST_MS;
 
     if (!s_r.up) {
@@ -283,8 +283,11 @@ static void draw(uint32_t now)
     } else if (!s_r.resp_known) {
         snprintf(buf, sizeof buf, "FTM: %s", _("esperando al respondedor"));
     } else if (s_r.ftm_state == 1) {
-        snprintf(buf, sizeof buf, "FTM: %u cm (%s %lu)  ·  %lu ok / %lu mal", s_r.ftm_cm, _("crudo"),
-                 (unsigned long)s_r.ftm_raw_cm, (unsigned long)s_r.ftm_sessions, (unsigned long)s_r.ftm_failures);
+        snprintf(buf, sizeof buf, "FTM: %u cm (%s %lu)  ·  ", s_r.ftm_cm, _("crudo"),
+                 (unsigned long)s_r.ftm_raw_cm);
+        size_t used = strlen(buf);
+        snprintf(buf + used, sizeof buf - used, _("%lu bien / %lu mal"),
+                 (unsigned long)s_r.ftm_sessions, (unsigned long)s_r.ftm_failures);
     } else if (s_r.ftm_state == 3) {
         snprintf(buf, sizeof buf, "FTM: %s (%lu)", _("sin respuesta"), (unsigned long)s_r.ftm_failures);
     } else {
