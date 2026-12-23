@@ -20,6 +20,7 @@ extern "C" {
 LV_FONT_DECLARE(aos_montserrat_14);
 LV_FONT_DECLARE(aos_montserrat_16);
 LV_FONT_DECLARE(aos_montserrat_20);
+LV_FONT_DECLARE(aos_montserrat_24);
 LV_FONT_DECLARE(aos_montserrat_28);
 LV_FONT_DECLARE(aos_montserrat_36);
 LV_FONT_DECLARE(aos_montserrat_48);

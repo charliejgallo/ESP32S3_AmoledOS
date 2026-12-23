@@ -170,9 +170,9 @@ void aos_notif_ui_show(const aos_notif_t *n, bool desde_historial)
     lv_obj_set_style_pad_column(cab, 8, 0);
     lv_obj_remove_flag(cab, LV_OBJ_FLAG_SCROLLABLE);
 
-    aos_label(cab, glifo_de(n->category), aos_font_body, color);
+    aos_label(cab, glifo_de(n->category), aos_font_read, color);
     if (app[0]) {
-        aos_label(cab, app, aos_font_small, AOS_C_DIM);
+        aos_label(cab, app, aos_font_note, AOS_C_DIM);
     }
     /* In LVGL 9 every lv_obj is born clickable, so without this the header
      * eats the touch meant for the background and the notification does not
@@ -225,7 +225,7 @@ void aos_notif_ui_show(const aos_notif_t *n, bool desde_historial)
         char cuantas[32];
         snprintf(cuantas, sizeof(cuantas), _("y %u mas"),
                  (unsigned)(n->repeticiones - 1));
-        lv_obj_t *lbl = aos_label(cuerpo, cuantas, aos_font_small, AOS_C_DIM);
+        lv_obj_t *lbl = aos_label(cuerpo, cuantas, aos_font_note, AOS_C_DIM);
         lv_obj_set_style_text_align(lbl, LV_TEXT_ALIGN_CENTER, 0);
     }
 
@@ -246,7 +246,7 @@ void aos_notif_ui_show(const aos_notif_t *n, bool desde_historial)
         lbl_msg = lv_label_create(cuerpo);
         lv_label_set_text(lbl_msg, mensaje);
         lv_label_set_long_mode(lbl_msg, LV_LABEL_LONG_WRAP);
-        lv_obj_set_style_text_font(lbl_msg, aos_font_body, 0);
+        lv_obj_set_style_text_font(lbl_msg, aos_font_read, 0);
         lv_obj_set_style_text_color(lbl_msg, AOS_C_TEXT, 0);
         lv_obj_set_style_text_align(lbl_msg, LV_TEXT_ALIGN_CENTER, 0);
         lv_obj_set_width(lbl_msg, lv_pct(100));
@@ -320,7 +320,7 @@ void aos_notif_ui_show(const aos_notif_t *n, bool desde_historial)
         if (borrar) lv_obj_add_flag(borrar, LV_OBJ_FLAG_CLICKABLE);
     } else {
         lv_obj_t *pista = aos_label(s_root, _("tocá para cerrar"),
-                                    aos_font_small, AOS_C_DIM);
+                                    aos_font_note, AOS_C_DIM);
         lv_obj_align(pista, LV_ALIGN_BOTTOM_MID, 0, -34);
         aos_make_decorative(pista);
     }

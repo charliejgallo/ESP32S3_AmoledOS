@@ -1043,6 +1043,12 @@ them, with Latin-1 (accents, tildes, umlauts). Old code with
 pointers `aos_font_huge/title/body/small`, or `&aos_montserrat_20` for a fixed
 size.
 
+A page of text that can grow (a list, a scrolling page) may use
+`aos_font_read` and `aos_font_note` instead of `body` and `small`: 20 and 16
+px, or 24 and 20 with Settings → Accessibility → Large text
+(`aos_a11y_large_text()` for a layout that has to make room). They exist from
+v0.26.0: an app that names them does not load on an older firmware.
+
 **The simulator and ESP-IDF are different compilers, and the second one
 rules.** The Mac is clang without `-Werror`; the board is GCC with IDF's
 warnings as errors. The first to bite is `-Werror=format-truncation`: to GCC a

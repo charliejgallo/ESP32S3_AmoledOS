@@ -490,8 +490,14 @@ static void shot_dump(const char *path)
         if (lv_obj_has_flag(c, LV_OBJ_FLAG_HIDDEN)) {
             continue;
         }
-        lv_draw_buf_t *top = lv_snapshot_take(c, LV_COLOR_FORMAT_ARGB8888);
-        if (!top) {
+        /* Not from LVGL's own 1 MB: with a phone connected a full screen of
+         * ARGB (644 KB) no longer fits there. */
+        static uint8_t shot[(AOS_SCREEN_W + 64) * (AOS_SCREEN_H + 64) * 4 + 64];
+        lv_draw_buf_t  top_buf, *top = &top_buf;
+        lv_draw_buf_init(top, AOS_SCREEN_W + 64, AOS_SCREEN_H + 64, LV_COLOR_FORMAT_ARGB8888,
+                         LV_STRIDE_AUTO, lv_draw_buf_align(shot, LV_COLOR_FORMAT_ARGB8888),
+                         sizeof(shot) - 64);
+        if (lv_snapshot_take_to_draw_buf(c, LV_COLOR_FORMAT_ARGB8888, top) != LV_RESULT_OK) {
             printf("[shot] could not snapshot an overlay\n");
             continue;
         }
@@ -516,7 +522,6 @@ static void shot_dump(const char *path)
                 }
             }
         }
-        lv_draw_buf_destroy(top);
     }
 
     FILE *f = fopen(path, "wb");

@@ -32,6 +32,8 @@ typedef enum {
 
 bool        aos_a11y_contrast(void);
 void        aos_a11y_set_contrast(bool on);
+bool        aos_a11y_large_text(void);
+void        aos_a11y_set_large_text(bool on);
 bool        aos_a11y_reduce_motion(void);
 void        aos_a11y_set_reduce_motion(bool on);
 aos_chime_t aos_a11y_chime(void);

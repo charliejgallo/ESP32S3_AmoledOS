@@ -2250,3 +2250,9 @@ Pantalla girada	Tela invertida
 
 #: components/aos_apps/aos_app_settings.c
 la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	a imagem de ponta-cabeça, para o outro pulso ou para usar pendurado
+
+#: components/aos_apps/aos_app_settings.c
+Texto grande	Texto grande
+
+#: components/aos_apps/aos_app_settings.c
+en Ajustes, el menú, los avisos y el centro de control	nos Ajustes, no menu, nas notificações e na central de controle

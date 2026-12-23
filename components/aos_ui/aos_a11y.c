@@ -16,13 +16,14 @@
 #include <time.h>
 
 #define KEY_CONTRAST "a11y_hc"
+#define KEY_LARGE    "a11y_big"
 #define KEY_MOTION   "a11y_rm"
 #define KEY_CHIME    "a11y_chime"
 #define KEY_SAYTIME  "a11y_say"
 #define KEY_NOTIF    "a11y_notif"
 
 static bool        s_loaded;
-static bool        s_contrast, s_motion, s_say_time, s_read_notif;
+static bool        s_contrast, s_large, s_motion, s_say_time, s_read_notif;
 static aos_chime_t s_chime;
 static int         s_last_slot = -1;    /* the minute last chimed, so it rings once */
 
@@ -33,6 +34,8 @@ static void load(void)
     }
     int32_t v = 0;
     s_contrast = aos_hal_pref_get_i32(KEY_CONTRAST, &v) && v;
+    v = 0;
+    s_large = aos_hal_pref_get_i32(KEY_LARGE, &v) && v;
     v = 0;
     s_motion = aos_hal_pref_get_i32(KEY_MOTION, &v) && v;
     v = 0;
@@ -47,6 +50,7 @@ static void load(void)
 }
 
 bool aos_a11y_contrast(void)      { load(); return s_contrast; }
+bool aos_a11y_large_text(void)    { load(); return s_large; }
 bool aos_a11y_reduce_motion(void) { load(); return s_motion; }
 aos_chime_t aos_a11y_chime(void)  { load(); return s_chime; }
 
@@ -55,6 +59,14 @@ void aos_a11y_set_contrast(bool on)
     load();
     s_contrast = on;
     aos_hal_pref_set_i32(KEY_CONTRAST, on ? 1 : 0);
+}
+
+void aos_a11y_set_large_text(bool on)
+{
+    load();
+    s_large = on;
+    aos_hal_pref_set_i32(KEY_LARGE, on ? 1 : 0);
+    aos_theme_text_size();
 }
 
 void aos_a11y_set_reduce_motion(bool on)

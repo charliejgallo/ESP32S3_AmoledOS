@@ -53,8 +53,9 @@ INC_DIR = os.path.join(OUT_DIR, "include")
 
 # Sizes the UI actually asks for. aos_theme.c maps them to the four roles:
 # huge=48 (watch faces), title=28, body=20, small=16. 14 is the LVGL default
-# and is used directly by a few widgets.
-SIZES = [14, 16, 20, 28, 36, 48]
+# and is used directly by a few widgets. 24 is the body of the system's
+# screens with Settings > Accessibility > Large text (v0.26.0).
+SIZES = [14, 16, 20, 24, 28, 36, 48]
 
 # Unicode ranges baked into every size:
 #
@@ -239,6 +240,8 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true",
                     help="report sizes without writing into the component")
+    ap.add_argument("--only", type=int, metavar="SIZE",
+                    help="generate just this size (the header lists them all)")
     args = ap.parse_args()
 
     check_tools()
@@ -253,6 +256,8 @@ def main():
 
     total_kb = 0.0
     for size in SIZES:
+        if args.only and size != args.only:
+            continue
         name = "%s%d" % (PREFIX, size)
         path = os.path.join(out_dir, name + ".c")
         generate(size, path)

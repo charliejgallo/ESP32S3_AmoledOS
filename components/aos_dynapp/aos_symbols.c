@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 3003 simbolos.
+ * Total: 3009 simbolos.
  */
 
 #include <stddef.h>
@@ -36,6 +36,7 @@ extern int abs;
 extern int acosf;
 extern int aos_a11y_chime;
 extern int aos_a11y_contrast;
+extern int aos_a11y_large_text;
 extern int aos_a11y_notif_arrived;
 extern int aos_a11y_read_notif;
 extern int aos_a11y_reduce_motion;
@@ -44,6 +45,7 @@ extern int aos_a11y_say_time_on;
 extern int aos_a11y_say_time_soon;
 extern int aos_a11y_set_chime;
 extern int aos_a11y_set_contrast;
+extern int aos_a11y_set_large_text;
 extern int aos_a11y_set_read_notif;
 extern int aos_a11y_set_reduce_motion;
 extern int aos_a11y_set_say_time;
@@ -153,6 +155,8 @@ extern int aos_folder_glyphs;
 extern int aos_folder_icon_create;
 extern int aos_font_body;
 extern int aos_font_huge;
+extern int aos_font_note;
+extern int aos_font_read;
 extern int aos_font_small;
 extern int aos_font_title;
 extern int aos_gesture_attach;
@@ -567,6 +571,7 @@ extern int aos_month_name;
 extern int aos_montserrat_14;
 extern int aos_montserrat_16;
 extern int aos_montserrat_20;
+extern int aos_montserrat_24;
 extern int aos_montserrat_28;
 extern int aos_montserrat_36;
 extern int aos_montserrat_48;
@@ -625,6 +630,7 @@ extern int aos_text_font_has;
 extern int aos_text_safe;
 extern int aos_theme_dim;
 extern int aos_theme_init;
+extern int aos_theme_text_size;
 extern int aos_touch_points;
 extern int aos_tr;
 extern int aos_trc;
@@ -3042,6 +3048,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(acosf),
     ESP_ELFSYM_EXPORT(aos_a11y_chime),
     ESP_ELFSYM_EXPORT(aos_a11y_contrast),
+    ESP_ELFSYM_EXPORT(aos_a11y_large_text),
     ESP_ELFSYM_EXPORT(aos_a11y_notif_arrived),
     ESP_ELFSYM_EXPORT(aos_a11y_read_notif),
     ESP_ELFSYM_EXPORT(aos_a11y_reduce_motion),
@@ -3050,6 +3057,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_a11y_say_time_soon),
     ESP_ELFSYM_EXPORT(aos_a11y_set_chime),
     ESP_ELFSYM_EXPORT(aos_a11y_set_contrast),
+    ESP_ELFSYM_EXPORT(aos_a11y_set_large_text),
     ESP_ELFSYM_EXPORT(aos_a11y_set_read_notif),
     ESP_ELFSYM_EXPORT(aos_a11y_set_reduce_motion),
     ESP_ELFSYM_EXPORT(aos_a11y_set_say_time),
@@ -3159,6 +3167,8 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_folder_icon_create),
     ESP_ELFSYM_EXPORT(aos_font_body),
     ESP_ELFSYM_EXPORT(aos_font_huge),
+    ESP_ELFSYM_EXPORT(aos_font_note),
+    ESP_ELFSYM_EXPORT(aos_font_read),
     ESP_ELFSYM_EXPORT(aos_font_small),
     ESP_ELFSYM_EXPORT(aos_font_title),
     ESP_ELFSYM_EXPORT(aos_gesture_attach),
@@ -3573,6 +3583,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_montserrat_14),
     ESP_ELFSYM_EXPORT(aos_montserrat_16),
     ESP_ELFSYM_EXPORT(aos_montserrat_20),
+    ESP_ELFSYM_EXPORT(aos_montserrat_24),
     ESP_ELFSYM_EXPORT(aos_montserrat_28),
     ESP_ELFSYM_EXPORT(aos_montserrat_36),
     ESP_ELFSYM_EXPORT(aos_montserrat_48),
@@ -3631,6 +3642,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_text_safe),
     ESP_ELFSYM_EXPORT(aos_theme_dim),
     ESP_ELFSYM_EXPORT(aos_theme_init),
+    ESP_ELFSYM_EXPORT(aos_theme_text_size),
     ESP_ELFSYM_EXPORT(aos_touch_points),
     ESP_ELFSYM_EXPORT(aos_tr),
     ESP_ELFSYM_EXPORT(aos_trc),

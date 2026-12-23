@@ -1726,7 +1726,7 @@ static void cat_cb(lv_event_t *event)
     lv_obj_set_scroll_dir(box, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(box, LV_SCROLLBAR_MODE_OFF);
 
-    aos_label(box, _("Que notificaciones mostrar"), aos_font_small, AOS_C_DIM);
+    aos_label(box, _("Que notificaciones mostrar"), aos_font_note, AOS_C_DIM);
 
     uint32_t mask = aos_hal_notif_categories();
     for (int c = 0; c < AOS_NOTIF_CATEGORY_COUNT; c++) {
@@ -1736,7 +1736,7 @@ static void cat_cb(lv_event_t *event)
          * text and the left edge of the list comes out ragged. With the same
          * width for all of them, the twelve boxes land in the same column. */
         lv_obj_set_width(cb, AOS_SCREEN_W - 110);
-        lv_obj_set_style_text_font(cb, aos_font_small, 0);
+        lv_obj_set_style_text_font(cb, aos_font_note, 0);
         lv_obj_set_style_text_color(cb, AOS_C_TEXT, 0);
         lv_obj_set_style_bg_color(cb, AOS_C_GREEN,
                                   LV_PART_INDICATOR | LV_STATE_CHECKED);
@@ -1753,7 +1753,7 @@ static void cat_cb(lv_event_t *event)
      * question "why does the phone keep ringing?". */
     lv_obj_t *pie = aos_label(box, _("Las llamadas pasan igual si esta puesto "
                                      "\"Llamadas siempre\""),
-                              aos_font_small, AOS_C_DIM);
+                              aos_font_note, AOS_C_DIM);
     lv_obj_set_width(pie, AOS_SCREEN_W - 50);
     lv_label_set_long_mode(pie, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(pie, LV_TEXT_ALIGN_CENTER, 0);
@@ -1852,7 +1852,7 @@ static lv_obj_t *glyph(lv_obj_t *parent, const char *g, lv_color_t color)
 /* A small grey caption over a card, left-aligned with the card's text. */
 static lv_obj_t *caption(lv_obj_t *parent, const char *text)
 {
-    lv_obj_t *l = aos_label(parent, text, aos_font_small, AOS_C_DIM);
+    lv_obj_t *l = aos_label(parent, text, aos_font_note, AOS_C_DIM);
     lv_obj_set_width(l, CONTENT_W - 12);
     lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_pad_top(l, 6, 0);
@@ -1862,7 +1862,7 @@ static lv_obj_t *caption(lv_obj_t *parent, const char *text)
 /* Grey explanatory text under a card. */
 static lv_obj_t *note(lv_obj_t *parent, const char *text)
 {
-    lv_obj_t *l = aos_label(parent, text, aos_font_small, AOS_C_DIM);
+    lv_obj_t *l = aos_label(parent, text, aos_font_note, AOS_C_DIM);
     lv_obj_set_width(l, CONTENT_W - 12);
     lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_WRAP);
     return l;
@@ -1917,6 +1917,19 @@ static void make_touchable(lv_obj_t *row, lv_event_cb_t cb, void *user_data,
     lv_obj_add_event_cb(row, cb, code, user_data);
 }
 
+/* What a row says, one text under the other, taking the width that is left. */
+static lv_obj_t *text_column(lv_obj_t *r)
+{
+    lv_obj_t *col = lv_obj_create(r);
+    lv_obj_remove_style_all(col);
+    lv_obj_set_height(col, LV_SIZE_CONTENT);
+    lv_obj_set_flex_grow(col, 1);
+    lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(col, 2, 0);
+    lv_obj_remove_flag(col, LV_OBJ_FLAG_CLICKABLE);
+    return col;
+}
+
 /* A category row: coloured dot with the icon, the name, the current value,
  * a chevron. */
 static lv_obj_t *nav_row(lv_obj_t *c, const char *g, lv_color_t color,
@@ -1933,15 +1946,28 @@ static lv_obj_t *nav_row(lv_obj_t *c, const char *g, lv_color_t color,
         lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
         lv_obj_center(glyph(dot, g, AOS_C_TEXT));
     }
-    lv_obj_t *name = aos_label(r, text, aos_font_body, AOS_C_TEXT);
+    /* With large text the two do not fit side by side: the value goes under
+     * the name. */
+    lv_obj_t *col = aos_a11y_large_text() ? text_column(r) : NULL;
+    lv_obj_t *name = aos_label(col ? col : r, text, aos_font_read, AOS_C_TEXT);
     lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_set_flex_grow(name, 1);
 
-    lv_obj_t *val = aos_label(r, "", aos_font_small, AOS_C_DIM);
+    lv_obj_t *val = aos_label(col ? col : r, "", aos_font_note, AOS_C_DIM);
     lv_label_set_long_mode(val, LV_LABEL_LONG_MODE_DOTS);
-    /* The name wins: a long value ("searching for the phone") is what gets
-     * the dots, never "Bluetooth". */
-    lv_obj_set_style_max_width(val, 112, 0);
+    if (col) {
+        lv_obj_set_width(name, lv_pct(100));
+        lv_obj_set_height(name, lv_font_get_line_height(aos_font_read));
+        lv_obj_set_width(val, lv_pct(100));
+        lv_obj_set_height(val, lv_font_get_line_height(aos_font_note));
+        if (!value_out) {
+            lv_obj_add_flag(val, LV_OBJ_FLAG_HIDDEN);
+        }
+    } else {
+        lv_obj_set_flex_grow(name, 1);
+        /* The name wins: a long value ("searching for the phone") is what
+         * gets the dots, never "Bluetooth". */
+        lv_obj_set_style_max_width(val, 112, 0);
+    }
     if (value_out) {
         *value_out = val;
     }
@@ -1968,19 +1994,12 @@ static lv_obj_t *switch_row2(lv_obj_t *c, const char *text, const char *desc,
                              bool on, lv_event_cb_t cb)
 {
     lv_obj_t *r = row_base(c);
-    lv_obj_t *col = lv_obj_create(r);
-    lv_obj_remove_style_all(col);
-    lv_obj_set_height(col, LV_SIZE_CONTENT);
-    lv_obj_set_flex_grow(col, 1);
-    lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_style_pad_row(col, 2, 0);
-    lv_obj_remove_flag(col, LV_OBJ_FLAG_CLICKABLE);
-
-    lv_obj_t *name = aos_label(col, text, aos_font_body, AOS_C_TEXT);
+    lv_obj_t *col = text_column(r);
+    lv_obj_t *name = aos_label(col, text, aos_font_read, AOS_C_TEXT);
     lv_obj_set_width(name, lv_pct(100));
     lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_WRAP);
     if (desc) {
-        lv_obj_t *d = aos_label(col, desc, aos_font_small, AOS_C_DIM);
+        lv_obj_t *d = aos_label(col, desc, aos_font_note, AOS_C_DIM);
         lv_obj_set_width(d, lv_pct(100));
         lv_label_set_long_mode(d, LV_LABEL_LONG_MODE_WRAP);
     }
@@ -2004,10 +2023,10 @@ static lv_obj_t *radio_row(lv_obj_t *c, const char *text, bool chosen,
                            lv_event_cb_t cb, int index)
 {
     lv_obj_t *r = row_base(c);
-    lv_obj_t *name = aos_label(r, text, aos_font_body, AOS_C_TEXT);
+    lv_obj_t *name = aos_label(r, text, aos_font_read, AOS_C_TEXT);
     lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_flex_grow(name, 1);
-    lv_obj_t *tick = aos_label(r, LV_SYMBOL_OK, aos_font_body, AOS_C_ACCENT);
+    lv_obj_t *tick = aos_label(r, LV_SYMBOL_OK, aos_font_read, AOS_C_ACCENT);
     if (!chosen) {
         lv_obj_add_flag(tick, LV_OBJ_FLAG_HIDDEN);
     }
@@ -2055,6 +2074,14 @@ static lv_obj_t *segmented(lv_obj_t *parent, const char *const *labels, int n,
     lv_obj_set_flex_flow(cont, LV_FLEX_FLOW_ROW);
     lv_obj_remove_flag(cont, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_user_data(cont, (void *)cb);
+    const lv_font_t *font = aos_font_note;
+    for (int i = 0; i < n; i++) {           /* small when one would not fit */
+        lv_point_t sz;
+        lv_text_get_size(&sz, labels[i], aos_font_note, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+        if (sz.x > (CONTENT_W - 6) / n - 8) {
+            font = aos_font_small;
+        }
+    }
     for (int i = 0; i < n; i++) {
         lv_obj_t *b = lv_obj_create(cont);
         lv_obj_remove_style_all(b);
@@ -2062,7 +2089,7 @@ static lv_obj_t *segmented(lv_obj_t *parent, const char *const *labels, int n,
         lv_obj_set_flex_grow(b, 1);
         lv_obj_set_style_radius(b, 11, 0);
         lv_obj_set_style_bg_color(b, lv_color_hex(0x3A3A3C), 0);
-        lv_obj_t *l = aos_label(b, labels[i], aos_font_small, AOS_C_DIM);
+        lv_obj_t *l = aos_label(b, labels[i], font, AOS_C_DIM);
         lv_obj_center(l);
         /* aos_label pins a colour; the label must inherit the one
          * seg_paint() sets on the segment instead. */
@@ -2167,6 +2194,9 @@ static void set_value(int kind, const char *text)
      * two seconds for twelve rows. */
     if (v && strcmp(lv_label_get_text(v), text) != 0) {
         lv_label_set_text(v, text);
+    }
+    if (v && text && text[0]) {
+        lv_obj_remove_flag(v, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
@@ -2311,6 +2341,8 @@ static void build_main(lv_obj_t *root)
         }
         nav_row(c, ROWS[i].g, lv_color_hex(ROWS[i].color), sub_title(k),
                 &s_set.value[k], open_sub_cb, (void *)(intptr_t)k);
+        /* until it has one: under the name, an empty line is still a line */
+        lv_obj_add_flag(s_set.value[k], LV_OBJ_FLAG_HIDDEN);
     }
     values_refresh();
 }
@@ -2341,7 +2373,7 @@ static void build_wifi(lv_obj_t *p)
     lv_obj_t *c = card(p);
     switch_row2(c, _("Wifi encendida"), NULL, aos_hal_net_enabled(), wifi_toggle_cb);
 
-    s_set.net_label = aos_label(p, "", aos_font_small, AOS_C_TEXT);
+    s_set.net_label = aos_label(p, "", aos_font_note, AOS_C_TEXT);
     lv_obj_set_width(s_set.net_label, CONTENT_W);
     lv_label_set_long_mode(s_set.net_label, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(s_set.net_label, LV_TEXT_ALIGN_CENTER, 0);
@@ -2361,9 +2393,9 @@ static void build_wifi(lv_obj_t *p)
     lv_obj_set_style_pad_hor(s_set.ap_row, 14, 0);
     lv_obj_remove_flag(s_set.ap_row, LV_OBJ_FLAG_SCROLLABLE);
     s_set.ap_row_ssid = aos_label(s_set.ap_row, aos_hal_net_ap_ssid(),
-                                  aos_font_small, AOS_C_TEXT);
+                                  aos_font_note, AOS_C_TEXT);
     lv_obj_align(s_set.ap_row_ssid, LV_ALIGN_LEFT_MID, 0, -10);
-    lv_obj_t *hint = aos_label(s_set.ap_row, _("ver clave y QR"), aos_font_small, AOS_C_DIM);
+    lv_obj_t *hint = aos_label(s_set.ap_row, _("ver clave y QR"), aos_font_note, AOS_C_DIM);
     lv_obj_align(hint, LV_ALIGN_LEFT_MID, 0, 12);
     lv_obj_align(glyph(s_set.ap_row, AOS_SG_CHEVRON_RIGHT, AOS_C_DIM), LV_ALIGN_RIGHT_MID, 0, 0);
     /* In LVGL 9 every lv_obj is born clickable: without this the labels eat
@@ -2377,7 +2409,7 @@ static void build_wifi(lv_obj_t *p)
     char ap_buf[160];
     snprintf(ap_buf, sizeof(ap_buf), _("Ya conectado, abri\nhttp://%s/wifi"),
              aos_hal_net_ap_ip());
-    s_set.ap_label = aos_label(p, ap_buf, aos_font_small, AOS_C_DIM);
+    s_set.ap_label = aos_label(p, ap_buf, aos_font_note, AOS_C_DIM);
     lv_obj_set_style_text_align(s_set.ap_label, LV_TEXT_ALIGN_CENTER, 0);
     if (!aos_hal_net_ap_active()) {
         lv_obj_add_flag(s_set.ap_label, LV_OBJ_FLAG_HIDDEN);
@@ -2446,7 +2478,7 @@ static void build_portal_access(lv_obj_t *p)
     }
     lv_obj_t *nota = aos_label(p, n ? _("En las demas redes, el reloj pregunta antes de dejar entrar a un navegador.")
                                     : _("Ninguna red de confianza: el reloj pregunta antes de dejar entrar a un navegador."),
-                               aos_font_small, AOS_C_DIM);
+                               aos_font_note, AOS_C_DIM);
     lv_obj_set_width(nota, CONTENT_W);
     lv_label_set_long_mode(nota, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(nota, LV_TEXT_ALIGN_CENTER, 0);
@@ -2460,7 +2492,7 @@ static void build_bt(lv_obj_t *p)
     lv_obj_t *c = card(p);
     switch_row2(c, _("Bluetooth"), NULL, aos_hal_bt_enabled(), bt_toggle_cb);
 
-    s_set.bt_label = aos_label(p, "", aos_font_small, AOS_C_TEXT);
+    s_set.bt_label = aos_label(p, "", aos_font_note, AOS_C_TEXT);
     lv_obj_set_width(s_set.bt_label, CONTENT_W);
     lv_label_set_long_mode(s_set.bt_label, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(s_set.bt_label, LV_TEXT_ALIGN_CENTER, 0);
@@ -2569,6 +2601,18 @@ static void a11y_contrast_cb(lv_event_t *event)
     aos_a11y_set_contrast(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
 }
 
+/* The page is built again at once, so the choice is seen where it is made;
+ * the main page and the menu, before they are seen again. */
+static void a11y_large_cb(lv_event_t *event)
+{
+    aos_a11y_set_large_text(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+    lv_obj_t *old = s_set.main;
+    build_main(s_set.root);
+    lv_obj_delete_async(old);
+    open_sub(SUB_A11Y, false);
+    aos_ui_request_menu();
+}
+
 static void a11y_motion_cb(lv_event_t *event)
 {
     aos_a11y_set_reduce_motion(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
@@ -2617,6 +2661,9 @@ static void a11y_notif_cb(lv_event_t *event)
 static void build_a11y(lv_obj_t *p)
 {
     lv_obj_t *c = card(p);
+    switch_row2(c, _("Texto grande"),
+                _("en Ajustes, el menú, los avisos y el centro de control"),
+                aos_a11y_large_text(), a11y_large_cb);
     switch_row2(c, _("Alto contraste"),
                 _("los textos grises del sistema, mucho más claros"),
                 aos_a11y_contrast(), a11y_contrast_cb);
@@ -2775,7 +2822,7 @@ static void dnd_time_cb(lv_event_t *event)
     lv_obj_set_style_pad_row(box, 14, 0);
 
     aos_label(box, s_set.dnd_which == 0 ? _("No molestar desde") : _("No molestar hasta"),
-              aos_font_body, AOS_C_TEXT);
+              aos_font_read, AOS_C_TEXT);
     lv_obj_t *fila = lv_obj_create(box);
     lv_obj_remove_style_all(fila);
     lv_obj_set_size(fila, AOS_SCREEN_W - 30, 110);
@@ -2880,7 +2927,7 @@ static void build_menu(lv_obj_t *p)
                 lv_obj_set_pos(dot(sk, 16, 0xFF9F0A), HX[j], HY[j]);
             }
         }
-        lv_obj_t *l = aos_label(cd, style_name(ORDER[i]), aos_font_small, AOS_C_TEXT);
+        lv_obj_t *l = aos_label(cd, style_name(ORDER[i]), aos_font_note, AOS_C_TEXT);
         lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -10);
 
         aos_make_decorative(cd);
@@ -2905,7 +2952,7 @@ static void clock12_cb(lv_event_t *event)
 static void build_time(lv_obj_t *p)
 {
     s_set.time_label = aos_label(p, "", aos_font_huge, AOS_C_TEXT);
-    s_set.date_label = aos_label(p, "", aos_font_small, AOS_C_DIM);
+    s_set.date_label = aos_label(p, "", aos_font_note, AOS_C_DIM);
     lv_obj_t *c = card(p);
     nav_row(c, NULL, AOS_C_CARD, _("Sincronizar ahora"), NULL, sync_cb, NULL);
     nav_row(c, NULL, AOS_C_CARD, _("Ajustar a mano"), NULL, clock_cb, NULL);
@@ -3038,11 +3085,11 @@ static lv_obj_t *pair(lv_obj_t *parent, const char *name, lv_color_t name_color)
     lv_obj_set_style_pad_column(r, 8, 0);
     lv_obj_remove_flag(r, LV_OBJ_FLAG_SCROLLABLE);
     /* One line: the name gets the dots when a translation runs long. */
-    lv_obj_t *n = aos_label(r, name, aos_font_small, name_color);
+    lv_obj_t *n = aos_label(r, name, aos_font_note, name_color);
     lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_set_height(n, lv_font_get_line_height(aos_font_small));
+    lv_obj_set_height(n, lv_font_get_line_height(aos_font_note));
     lv_obj_set_flex_grow(n, 1);
-    lv_obj_t *v = aos_label(r, "", aos_font_small, AOS_C_TEXT);
+    lv_obj_t *v = aos_label(r, "", aos_font_note, AOS_C_TEXT);
     aos_make_decorative(r);
     return v;
 }
@@ -3241,10 +3288,10 @@ static void build_energy(lv_obj_t *p)
     lv_obj_set_flex_grow(col, 1);
     lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(col, 2, 0);
-    st->state = aos_label(col, "", aos_font_small, AOS_C_DIM);
+    st->state = aos_label(col, "", aos_font_note, AOS_C_DIM);
     lv_obj_set_width(st->state, lv_pct(100));
     lv_label_set_long_mode(st->state, LV_LABEL_LONG_MODE_WRAP);
-    st->left = aos_label(col, "", aos_font_body, AOS_C_TEXT);
+    st->left = aos_label(col, "", aos_font_read, AOS_C_TEXT);
     lv_obj_set_width(st->left, lv_pct(100));
     lv_label_set_long_mode(st->left, LV_LABEL_LONG_MODE_DOTS);
     aos_make_decorative(top);
@@ -3309,15 +3356,15 @@ static void build_about(lv_obj_t *p)
     aos_label(c, aos_hal_device_name(), aos_font_title, AOS_C_TEXT);
     char buf[96];
     snprintf(buf, sizeof(buf), "AmoledOS %s", aos_hal_firmware_version());
-    aos_label(c, buf, aos_font_small, AOS_C_DIM);
-    aos_label(c, aos_hal_board_name(), aos_font_small, AOS_C_DIM);
+    aos_label(c, buf, aos_font_note, AOS_C_DIM);
+    aos_label(c, aos_hal_board_name(), aos_font_note, AOS_C_DIM);
 
     uint64_t total = 0, libre = 0;
     if (aos_hal_sd_usage(&total, &libre) && total) {
         lv_obj_t *c2 = card(p);
         lv_obj_set_style_pad_all(c2, 14, 0);
         lv_obj_set_style_pad_row(c2, 6, 0);
-        aos_label(c2, _("Tarjeta"), aos_font_small, AOS_C_TEXT);
+        aos_label(c2, _("Tarjeta"), aos_font_note, AOS_C_TEXT);
         lv_obj_t *bar = lv_bar_create(c2);
         lv_obj_set_size(bar, lv_pct(100), 8);
         lv_bar_set_range(bar, 0, 1000);
@@ -3326,7 +3373,7 @@ static void build_about(lv_obj_t *p)
         lv_obj_set_style_bg_color(bar, AOS_C_ACCENT, LV_PART_INDICATOR);
         snprintf(buf, sizeof(buf), _("%.1f de %.1f GB  ·  %d apps"),
                  (double)(total - libre) / 1e9, (double)total / 1e9, aos_ui_app_count());
-        aos_label(c2, buf, aos_font_small, AOS_C_DIM);
+        aos_label(c2, buf, aos_font_note, AOS_C_DIM);
     }
 
     /* The flash's own partition, where the installed watchfaces live: it
@@ -3337,7 +3384,7 @@ static void build_about(lv_obj_t *p)
         lv_obj_t *c4 = card(p);
         lv_obj_set_style_pad_all(c4, 14, 0);
         lv_obj_set_style_pad_row(c4, 6, 0);
-        aos_label(c4, _("Esferas (memoria interna)"), aos_font_small, AOS_C_TEXT);
+        aos_label(c4, _("Esferas (memoria interna)"), aos_font_note, AOS_C_TEXT);
         lv_obj_t *bar = lv_bar_create(c4);
         lv_obj_set_size(bar, lv_pct(100), 8);
         lv_bar_set_range(bar, 0, 1000);
@@ -3360,7 +3407,7 @@ static void build_about(lv_obj_t *p)
         snprintf(buf, sizeof(buf), _("%.1f de %.1f MB  ·  %d esferas instaladas"),
                  (double)f_used / 1e6, (double)f_total / 1e6, modules);
         /* German runs past the card: it wraps */
-        lv_obj_t *line = aos_label(c4, buf, aos_font_small, AOS_C_DIM);
+        lv_obj_t *line = aos_label(c4, buf, aos_font_note, AOS_C_DIM);
         lv_obj_set_width(line, lv_pct(100));
         lv_label_set_long_mode(line, LV_LABEL_LONG_MODE_WRAP);
     }
@@ -3562,14 +3609,14 @@ static void build_update(lv_obj_t *p)
     lv_obj_t *c = padded_card(p, 8);
     lv_obj_set_flex_align(c, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     snprintf(buf, sizeof(buf), "AmoledOS %s", aos_hal_firmware_version());
-    lv_obj_t *t = aos_label(c, buf, aos_font_body, AOS_C_TEXT);
+    lv_obj_t *t = aos_label(c, buf, aos_font_read, AOS_C_TEXT);
     lv_obj_set_width(t, lv_pct(100));
     lv_label_set_long_mode(t, LV_LABEL_LONG_MODE_WRAP);
-    s_set.upd_status = aos_label(c, "", aos_font_small, AOS_C_DIM);
+    s_set.upd_status = aos_label(c, "", aos_font_note, AOS_C_DIM);
     lv_obj_set_width(s_set.upd_status, lv_pct(100));
     lv_label_set_long_mode(s_set.upd_status, LV_LABEL_LONG_MODE_WRAP);
     s_set.upd_bar = bar_new(c, 8, AOS_C_ACCENT);
-    s_set.upd_notes = aos_label(c, "", aos_font_small, AOS_C_TEXT);
+    s_set.upd_notes = aos_label(c, "", aos_font_note, AOS_C_TEXT);
     lv_obj_set_width(s_set.upd_notes, lv_pct(100));
     lv_label_set_long_mode(s_set.upd_notes, LV_LABEL_LONG_MODE_WRAP);
 
@@ -3589,9 +3636,9 @@ static void build_update(lv_obj_t *p)
     s_set.upd_prev_cap = caption(p, _("VERSIÓN ANTERIOR"));
     s_set.upd_prev_card = card(p);
     lv_obj_t *r = row_base(s_set.upd_prev_card);
-    lv_obj_t *n = aos_label(r, _("Volver a"), aos_font_body, AOS_C_TEXT);
+    lv_obj_t *n = aos_label(r, _("Volver a"), aos_font_read, AOS_C_TEXT);
     lv_obj_set_flex_grow(n, 1);
-    s_set.upd_prev_ver = aos_label(r, "", aos_font_small, AOS_C_DIM);
+    s_set.upd_prev_ver = aos_label(r, "", aos_font_note, AOS_C_DIM);
     make_touchable(r, update_back_cb, NULL, LV_EVENT_SHORT_CLICKED);
     lv_obj_add_event_cb(r, update_back_cb, LV_EVENT_LONG_PRESSED, NULL);
 

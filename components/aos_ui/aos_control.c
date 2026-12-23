@@ -299,16 +299,16 @@ void aos_control_open(void)
     lv_obj_t *top = row(p, CONTENT_W - 8, 28);
     lv_obj_set_flex_align(top, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
-    s_cc.date = aos_label(top, "", aos_font_small, AOS_C_DIM);
+    s_cc.date = aos_label(top, "", aos_font_note, AOS_C_DIM);
     lv_obj_t *right = row(top, LV_SIZE_CONTENT, 28);
     lv_obj_set_style_pad_column(right, 12, 0);
-    s_cc.phone = aos_label(right, "", aos_font_small, AOS_C_DIM);
-    lv_obj_set_style_text_font(s_cc.phone, aos_font_small, 0);
-    s_cc.batt = aos_label(right, "", aos_font_small, AOS_C_TEXT);
+    s_cc.phone = aos_label(right, "", aos_font_note, AOS_C_DIM);
+    lv_obj_set_style_text_font(s_cc.phone, aos_font_note, 0);
+    s_cc.batt = aos_label(right, "", aos_font_note, AOS_C_TEXT);
     /* The glyphs inside those two labels come from the icon font, the digits
      * from the text font: a fallback chain, text first. */
     static lv_font_t mixed;
-    mixed = *aos_font_small;
+    mixed = *aos_font_note;
     mixed.fallback = &aos_settings_font;
     lv_obj_set_style_text_font(s_cc.phone, &mixed, 0);
     lv_obj_set_style_text_font(s_cc.batt, &mixed, 0);
@@ -330,11 +330,11 @@ void aos_control_open(void)
     lv_obj_set_flex_grow(mid, 1);
     lv_obj_set_style_pad_column(mid, 6, 0);
     glyph(mid, AOS_SG_MUSIC_NOTE, AOS_C_PINK);
-    s_cc.player = aos_label(mid, "", aos_font_body, AOS_C_TEXT);
+    s_cc.player = aos_label(mid, "", aos_font_read, AOS_C_TEXT);
     lv_obj_set_flex_grow(s_cc.player, 1);
     /* Height of one line: with the height free, DOTS wraps instead of
      * cutting, which is how the track's name ran out of the row. */
-    lv_obj_set_height(s_cc.player, lv_font_get_line_height(aos_font_body));
+    lv_obj_set_height(s_cc.player, lv_font_get_line_height(aos_font_read));
     lv_label_set_long_mode(s_cc.player, LV_LABEL_LONG_MODE_DOTS);
     aos_make_decorative(mid);
     s_cc.play = media_button(s_cc.music, AOS_SG_PLAY, AOS_MEDIA_PLAY_PAUSE);
@@ -344,7 +344,7 @@ void aos_control_open(void)
     /* Into Settings. */
     lv_obj_t *set = card(p, 46);
     glyph(set, AOS_SG_COG, AOS_C_DIM);
-    lv_obj_t *sl = aos_label(set, _("Ajustes"), aos_font_body, AOS_C_TEXT);
+    lv_obj_t *sl = aos_label(set, _("Ajustes"), aos_font_read, AOS_C_TEXT);
     lv_obj_set_flex_grow(sl, 1);
     glyph(set, AOS_SG_CHEVRON_RIGHT, lv_color_hex(0x636366));
     aos_make_decorative(set);

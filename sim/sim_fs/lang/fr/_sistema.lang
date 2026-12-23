@@ -2250,3 +2250,9 @@ Pantalla girada	Écran retourné
 
 #: components/aos_apps/aos_app_settings.c
 la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	l'image à l'envers, pour l'autre poignet ou pour la porter suspendue
+
+#: components/aos_apps/aos_app_settings.c
+Texto grande	Texte agrandi
+
+#: components/aos_apps/aos_app_settings.c
+en Ajustes, el menú, los avisos y el centro de control	dans les Réglages, le menu, les notifications et le centre de contrôle

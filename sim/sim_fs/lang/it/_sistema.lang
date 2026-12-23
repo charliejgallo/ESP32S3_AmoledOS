@@ -2250,3 +2250,9 @@ Pantalla girada	Schermo capovolto
 
 #: components/aos_apps/aos_app_settings.c
 la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	l'immagine capovolta, per l'altro polso o per appenderlo
+
+#: components/aos_apps/aos_app_settings.c
+Texto grande	Testo grande
+
+#: components/aos_apps/aos_app_settings.c
+en Ajustes, el menú, los avisos y el centro de control	in Impostazioni, menu, notifiche e centro di controllo

@@ -7,6 +7,7 @@
 #include "aos_quick.h"
 #include "aos_ui.h"
 #include "aos_theme.h"
+#include "aos_a11y.h"
 #include "aos_hal.h"
 #include "aos_i18n.h"
 #include "aos_settings_glyphs.h"
@@ -132,7 +133,7 @@ static void tile_cb(lv_event_t *event)
 }
 
 static void tile_new(lv_obj_t *parent, int kind, const char *g, const char *text,
-                     int32_t w, int32_t h)
+                     int32_t w, int32_t h, const lv_font_t *font)
 {
     lv_obj_t *t = lv_obj_create(parent);
     lv_obj_remove_style_all(t);
@@ -152,7 +153,7 @@ static void tile_new(lv_obj_t *parent, int kind, const char *g, const char *text
     lv_obj_set_style_text_font(ic, &aos_settings_font, 0);
     lv_obj_set_style_text_color(ic, AOS_C_DIM, 0);
 
-    lv_obj_t *l = aos_label(t, text, aos_font_small, AOS_C_DIM);
+    lv_obj_t *l = aos_label(t, text, font, AOS_C_DIM);
     lv_obj_set_width(l, w - 8);
     lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
@@ -173,13 +174,21 @@ lv_obj_t *aos_quick_tiles_create(lv_obj_t *parent, int32_t width, int32_t tile_h
     lv_obj_set_style_pad_column(tiles, 10, 0);
     lv_obj_remove_flag(tiles, LV_OBJ_FLAG_SCROLLABLE);
 
-    const int32_t w = (width - 20) / 3;
-    tile_new(tiles, TILE_WIFI,  AOS_SG_WIFI,                 _("Wifi"), w, tile_h);
-    tile_new(tiles, TILE_BT,    AOS_SG_BLUETOOTH,            _("Bluetooth"), w, tile_h);
-    tile_new(tiles, TILE_LIGHT, AOS_SG_FLASHLIGHT,           _("Linterna"), w, tile_h);
-    tile_new(tiles, TILE_AOD,   AOS_SG_WATCH_VARIANT,        _("Siempre encendido"), w, tile_h);
-    tile_new(tiles, TILE_SAVE,  AOS_SG_LEAF,                 _("Ahorro"), w, tile_h);
-    tile_new(tiles, TILE_DND,   AOS_SG_MOON_WANING_CRESCENT, _("No molestar"), w, tile_h);
+    /* Large text: two to a row where the page scrolls (Settings). The control
+     * centre has no room to give and keeps its six in small. */
+    int32_t w = (width - 20) / 3;
+    const lv_font_t *font = aos_font_small;
+    if (aos_a11y_large_text() && tile_h > 80) {
+        w = (width - 10) / 2;
+        tile_h += 14;
+        font = aos_font_note;
+    }
+    tile_new(tiles, TILE_WIFI,  AOS_SG_WIFI,                 _("Wifi"), w, tile_h, font);
+    tile_new(tiles, TILE_BT,    AOS_SG_BLUETOOTH,            _("Bluetooth"), w, tile_h, font);
+    tile_new(tiles, TILE_LIGHT, AOS_SG_FLASHLIGHT,           _("Linterna"), w, tile_h, font);
+    tile_new(tiles, TILE_AOD,   AOS_SG_WATCH_VARIANT,        _("Siempre encendido"), w, tile_h, font);
+    tile_new(tiles, TILE_SAVE,  AOS_SG_LEAF,                 _("Ahorro"), w, tile_h, font);
+    tile_new(tiles, TILE_DND,   AOS_SG_MOON_WANING_CRESCENT, _("No molestar"), w, tile_h, font);
     aos_quick_tiles_paint(tiles);
     return tiles;
 }
@@ -218,7 +227,7 @@ lv_obj_t *aos_quick_slider(lv_obj_t *parent, const char *g, int value,
     lv_obj_set_style_text_font(ic, &aos_settings_font, 0);
     lv_obj_set_style_text_color(ic, AOS_C_TEXT, 0);
     lv_obj_align(ic, LV_ALIGN_LEFT_MID, 16, 0);
-    lv_obj_t *val = aos_label(sl, "", aos_font_small, AOS_C_TEXT);
+    lv_obj_t *val = aos_label(sl, "", aos_font_note, AOS_C_TEXT);
     lv_obj_align(val, LV_ALIGN_RIGHT_MID, -18, 0);
     lv_label_set_text_fmt(val, "%d %%", value);
     aos_make_decorative(ic);

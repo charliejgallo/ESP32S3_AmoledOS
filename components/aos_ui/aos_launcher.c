@@ -321,7 +321,7 @@ static void add_list(lv_obj_t *cont, page_t *pg, int i)
     int n = aos_menu_folder_apps(c->folder, NULL, 0);
     char sub[32];
     snprintf(sub, sizeof(sub), "%d %s", n, n == 1 ? _("app") : _("apps"));
-    aos_label(col, sub, aos_font_small, AOS_C_DIM);
+    aos_label(col, sub, aos_font_note, AOS_C_DIM);
 }
 
 static void setup_grid(lv_obj_t *cont, page_t *pg)
@@ -354,18 +354,19 @@ static void add_grid(lv_obj_t *cont, page_t *pg, int i)
     if (i == 0 && pg->folder >= 0) {
         lv_obj_add_flag(cell, LV_OBJ_FLAG_FLEX_IN_NEW_TRACK);
     }
-    lv_obj_set_size(cell, 106, 124);
+    bool large = aos_a11y_large_text();         /* two to a row, not three */
+    lv_obj_set_size(cell, large ? 150 : 106, large ? 132 : 124);
     lv_obj_set_flex_flow(cell, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(cell, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(cell, 8, 0);
 
     make_icon(cell, c, ICON_GRID);
-    lv_obj_t *label = aos_label(cell, cell_name(c), aos_font_small, AOS_C_DIM);
+    lv_obj_t *label = aos_label(cell, cell_name(c), aos_font_note, AOS_C_DIM);
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     /* fixed one-line height: long names are clipped with an ellipsis
      * instead of splitting in two and knocking the grid out of line */
-    lv_obj_set_size(label, 104, 20);
+    lv_obj_set_size(label, large ? 148 : 104, large ? 26 : 20);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
 }
 

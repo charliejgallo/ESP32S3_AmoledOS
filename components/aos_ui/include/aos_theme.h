@@ -44,6 +44,14 @@ extern const lv_font_t *aos_font_title;  /* ~28 px, titles and menu    */
 extern const lv_font_t *aos_font_body;   /* ~20 px                     */
 extern const lv_font_t *aos_font_small;  /* ~16 px, status bar         */
 
+/* The same two for what is READ on the system's screens (Settings, menu,
+ * notifications, control centre): 20 and 16 px, or 24 and 20 with Settings >
+ * Accessibility > Large text. Only for layouts that let their text grow; an
+ * app with fixed boxes keeps aos_font_body and aos_font_small. */
+extern const lv_font_t *aos_font_read;
+extern const lv_font_t *aos_font_note;
+void aos_theme_text_size(void);          /* the setting changed */
+
 void aos_theme_init(void);
 
 /* Page container: black, no border, no scrolling, fills its parent. */

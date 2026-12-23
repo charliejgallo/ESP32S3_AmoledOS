@@ -1,12 +1,15 @@
 #include "aos_theme.h"
 #include "aos_fonts.h"
 #include "aos_i18n.h"
+#include "aos_a11y.h"
 #include <string.h>
 
 const lv_font_t *aos_font_huge   = NULL;
 const lv_font_t *aos_font_title  = NULL;
 const lv_font_t *aos_font_body   = NULL;
 const lv_font_t *aos_font_small  = NULL;
+const lv_font_t *aos_font_read   = NULL;
+const lv_font_t *aos_font_note   = NULL;
 
 /* Picks the compiled font closest to the requested size.
  *
@@ -26,6 +29,7 @@ static const lv_font_t *pick(int want)
         { 48, &aos_montserrat_48 },
         { 36, &aos_montserrat_36 },
         { 28, &aos_montserrat_28 },
+        { 24, &aos_montserrat_24 },
         { 20, &aos_montserrat_20 },
         { 16, &aos_montserrat_16 },
         { 14, &aos_montserrat_14 },
@@ -44,8 +48,16 @@ static const lv_font_t *pick(int want)
     return best;
 }
 
+void aos_theme_text_size(void)
+{
+    bool large = aos_a11y_large_text();
+    aos_font_read = pick(large ? 24 : 20);
+    aos_font_note = pick(large ? 20 : 16);
+}
+
 void aos_theme_init(void)
 {
+    aos_theme_text_size();
     aos_font_huge  = pick(48);
     aos_font_title = pick(28);
     aos_font_body  = pick(20);

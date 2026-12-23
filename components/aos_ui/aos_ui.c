@@ -317,7 +317,7 @@ void aos_ui_toast(const char *text, uint32_t ms)
     lv_obj_remove_flag(s_toast, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_align(s_toast, LV_ALIGN_CENTER, 0, 120);
 
-    lv_obj_t *label = aos_label(s_toast, text, aos_font_body, AOS_C_TEXT);
+    lv_obj_t *label = aos_label(s_toast, text, aos_font_read, AOS_C_TEXT);
     lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(label, LV_SIZE_CONTENT);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);

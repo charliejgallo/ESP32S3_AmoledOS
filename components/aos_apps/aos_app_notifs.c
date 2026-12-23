@@ -109,7 +109,7 @@ static void lista_construir(lv_obj_t *page)
         } else {
             snprintf(cab, sizeof(cab), "%s", aos_hal_bt_peer());
         }
-        lv_obj_t *l = aos_label(page, cab, aos_font_small, AOS_C_DIM);
+        lv_obj_t *l = aos_label(page, cab, aos_font_note, AOS_C_DIM);
         lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
         lv_obj_set_width(l, AOS_SCREEN_W - 60);
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
@@ -117,7 +117,7 @@ static void lista_construir(lv_obj_t *page)
 
     if (n == 0) {
         lv_obj_t *vacio = aos_label(page, _("No hay notificaciones"),
-                                    aos_font_body, AOS_C_DIM);
+                                    aos_font_read, AOS_C_DIM);
         lv_obj_set_width(vacio, AOS_SCREEN_W - 60);
         lv_label_set_long_mode(vacio, LV_LABEL_LONG_MODE_WRAP);
         lv_obj_set_style_text_align(vacio, LV_TEXT_ALIGN_CENTER, 0);
@@ -125,7 +125,7 @@ static void lista_construir(lv_obj_t *page)
 
         if (aos_hal_bt_state() != AOS_BT_CONNECTED) {
             lv_obj_t *pista = aos_label(page, _("El telefono no esta conectado"),
-                                        aos_font_small, AOS_C_DIM);
+                                        aos_font_note, AOS_C_DIM);
             lv_obj_set_width(pista, AOS_SCREEN_W - 60);
             lv_label_set_long_mode(pista, LV_LABEL_LONG_MODE_WRAP);
             lv_obj_set_style_text_align(pista, LV_TEXT_ALIGN_CENTER, 0);
@@ -174,11 +174,11 @@ static void lista_construir(lv_obj_t *page)
         snprintf(cab, sizeof(cab), "%s%s%s", app,
                  (app[0] && hora[0]) ? "  ·  " : "", hora);
 
-        lv_obj_t *l1 = aos_label(card, cab, aos_font_small, AOS_C_DIM);
+        lv_obj_t *l1 = aos_label(card, cab, aos_font_note, AOS_C_DIM);
         lv_label_set_long_mode(l1, LV_LABEL_LONG_DOT);
         lv_obj_set_width(l1, AOS_SCREEN_W - 90);
 
-        lv_obj_t *l2 = aos_label(card, titulo, aos_font_body, AOS_C_TEXT);
+        lv_obj_t *l2 = aos_label(card, titulo, aos_font_read, AOS_C_TEXT);
         lv_label_set_long_mode(l2, LV_LABEL_LONG_DOT);
         lv_obj_set_width(l2, AOS_SCREEN_W - 90);
 

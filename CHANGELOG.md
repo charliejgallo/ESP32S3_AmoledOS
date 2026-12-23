@@ -5,6 +5,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Unreleased
 
+- **Large text**, in Settings → Accessibility: Settings, the menu,
+  notifications, the messages that pop up and the control centre go from
+  20/16 px to 24/20. The rows make room (the value under the name, the tiles
+  and the grid two to a row) and the page changes as it is switched. Apps and
+  watchfaces keep their sizes. A 24 px font more in the firmware.
 - **The screen upside down**, in Settings → Screen and in the portal: for the
   other wrist, or a watch that hangs. The touch and the accelerometer turn
   with the picture, so every app and game works as it is. On the pixels sent

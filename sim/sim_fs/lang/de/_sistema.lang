@@ -2245,3 +2245,9 @@ Pantalla girada	Bildschirm gedreht
 
 #: components/aos_apps/aos_app_settings.c
 la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	das Bild auf dem Kopf, fürs andere Handgelenk oder zum Aufhängen
+
+#: components/aos_apps/aos_app_settings.c
+Texto grande	Großer Text
+
+#: components/aos_apps/aos_app_settings.c
+en Ajustes, el menú, los avisos y el centro de control	in Einstellungen, Menü, Mitteilungen und Kontrollzentrum

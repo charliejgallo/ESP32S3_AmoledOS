@@ -2250,3 +2250,9 @@ Pantalla girada	Upside-down screen
 
 #: components/aos_apps/aos_app_settings.c
 la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	the picture turned around, for the other wrist or to hang it
+
+#: components/aos_apps/aos_app_settings.c
+Texto grande	Large text
+
+#: components/aos_apps/aos_app_settings.c
+en Ajustes, el menú, los avisos y el centro de control	in Settings, the menu, notifications and the control centre
