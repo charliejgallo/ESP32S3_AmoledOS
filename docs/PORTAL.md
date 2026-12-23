@@ -82,7 +82,8 @@ POST /api/esferas/quitar         id=face.x: removes a watchface from the card,
                                  out of the flash and the card (docs/FACES.md)
 POST /api/ajustes                any subset: nombre brillo volumen aod aod_brillo
                                  pant_activa aod_dura (screen timeouts, seconds; 0 =
-                                 automatic / never) levantar (raise to wake) dnd_prog
+                                 automatic / never) levantar (raise to wake) girada
+                                 (picture upside down) dnd_prog
                                  dnd_desde dnd_hasta (do not disturb's schedule, minutes
                                  after midnight) esfera
                                  menu ahorro cuidar panel_slp chip_slp tz wifi bt

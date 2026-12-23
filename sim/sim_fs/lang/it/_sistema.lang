@@ -2238,3 +2238,15 @@ Formato de 12 horas	Formato 12 ore
 9:05 p. m. en vez de 21:05	9:05 PM invece di 21:05
 a. m.	AM
 p. m.	PM
+
+#: components/aos_apps/aos_app_level.c
+plano	in piano
+
+#: components/aos_apps/aos_app_level.c
+lateral	di lato
+
+#: components/aos_apps/aos_app_settings.c
+Pantalla girada	Schermo capovolto
+
+#: components/aos_apps/aos_app_settings.c
+la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	l'immagine capovolta, per l'altro polso o per appenderlo

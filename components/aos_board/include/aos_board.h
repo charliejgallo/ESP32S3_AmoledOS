@@ -115,6 +115,7 @@ typedef struct {
 } aos_imu_sample_t;
 
 bool     aos_board_imu_read(aos_imu_sample_t *out);
+void     aos_board_imu_flip(bool on);   /* axes of a screen turned 180 degrees */
 void     aos_board_imu_poll(void);      /* step counter and orientation */
 
 /* The last three minutes of accelerometer samples, as the poll saw them (25 Hz),

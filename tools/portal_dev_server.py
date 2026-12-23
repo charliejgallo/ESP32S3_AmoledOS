@@ -736,7 +736,7 @@ class Handler(BaseHTTPRequestHandler):
                     return por
             self._send(200, json.dumps({
                 "brillo": i("bright", 80), "volumen": i("volume", 50),
-                "aod": i("aod", 0), "aod_brillo": i("aod_bright", 10),
+                "aod": i("aod", 0), "girada": i("disp_flip", 0), "aod_brillo": i("aod_bright", 10),
                 "esfera": d.get("face", "digital"),
                 "esferas": [{"id": "digital", "nombre": "Digital"},
                             {"id": "analog", "nombre": "Analogica"},
@@ -920,7 +920,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/ajustes":
             largo = int(self.headers.get("Content-Length") or 0)
             campos = parse_qs(self.rfile.read(largo).decode())
-            claves = {"brillo": "bright", "volumen": "volume", "aod": "aod",
+            claves = {"brillo": "bright", "volumen": "volume", "aod": "aod", "girada": "disp_flip",
                       "aod_brillo": "aod_bright", "esfera": "face", "menu": "launcher",
                       "ahorro": "pwr_save", "cuidar": "batt_care",
                       "panel_slp": "panel_slp", "chip_slp": "light_slp", "tz": "tz",

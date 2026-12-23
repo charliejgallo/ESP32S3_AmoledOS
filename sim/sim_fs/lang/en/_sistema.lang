@@ -2238,3 +2238,15 @@ a. m.	AM
 p. m.	PM
 Básquet	Basketball
 Adiviná	Who Am I
+
+#: components/aos_apps/aos_app_level.c
+plano	flat
+
+#: components/aos_apps/aos_app_level.c
+lateral	on its side
+
+#: components/aos_apps/aos_app_settings.c
+Pantalla girada	Upside-down screen
+
+#: components/aos_apps/aos_app_settings.c
+la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	the picture turned around, for the other wrist or to hang it

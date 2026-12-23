@@ -5,9 +5,17 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Unreleased
 
+- **The screen upside down**, in Settings → Screen and in the portal: for the
+  other wrist, or a watch that hangs. The touch and the accelerometer turn
+  with the picture, so every app and game works as it is. On the pixels sent
+  and not in the panel (`aos_flip.h`), so both boards have it.
 - **Gemas, Dados and Flappy no longer show Spanish in the other languages**:
   the level and the chain in Gemas, the number of dice and the last rolls in
   Dados, the points and the record in Flappy.
+- The same in Buscaminas (the mines left), Cotizaciones (how old a price is,
+  "buy"), the Recorder (today, yesterday, saved, the recordings' names),
+  Laberinto, the Level and Radar, after a search of every app. Truco stays in
+  Spanish: its calls are the game.
 
 ## v0.25.0 — 2026-12-22
 

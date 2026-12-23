@@ -658,8 +658,10 @@ static void cal_press_cb(lv_event_t *event)
     lv_point_t p;
     lv_indev_get_point(lv_indev_active(), &p);   /* in raw units: raw is active */
 
-    s_set.cal_rx[s_set.cal_paso] = p.x;
-    s_set.cal_ry[s_set.cal_paso] = p.y;
+    /* in the glass's axes, with the picture turned or not: see ex/ey below */
+    bool flipped = aos_hal_display_flipped();
+    s_set.cal_rx[s_set.cal_paso] = flipped ? AOS_SCREEN_W - 1 - p.x : p.x;
+    s_set.cal_ry[s_set.cal_paso] = flipped ? AOS_SCREEN_H - 1 - p.y : p.y;
     s_set.cal_paso++;
 
     if (s_set.cal_paso < CAL_PUNTOS) {
@@ -669,8 +671,8 @@ static void cal_press_cb(lv_event_t *event)
 
     int32_t ex[CAL_PUNTOS], ey[CAL_PUNTOS];
     for (int i = 0; i < CAL_PUNTOS; i++) {
-        ex[i] = CAL_OBJETIVO[i].x;
-        ey[i] = CAL_OBJETIVO[i].y;
+        ex[i] = flipped ? AOS_SCREEN_W - 1 - CAL_OBJETIVO[i].x : CAL_OBJETIVO[i].x;
+        ey[i] = flipped ? AOS_SCREEN_H - 1 - CAL_OBJETIVO[i].y : CAL_OBJETIVO[i].y;
     }
     /* The five raw pairs go to the log: they ARE the measurement, and with
      * the targets known they say where the digitiser's window is. */
@@ -2498,6 +2500,11 @@ static void aod_seg_cb(int i)
     aos_hal_screen_timeouts_set(a, AOD_S[i]);
 }
 
+static void flip_cb(lv_event_t *event)
+{
+    aos_hal_display_flip(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+}
+
 static void build_display(lv_obj_t *p)
 {
     aos_quick_slider(p, AOS_SG_WHITE_BALANCE_SUNNY, aos_hal_brightness_get(), 5, 100, CONTENT_W, 48, brightness_value_cb);
@@ -2512,6 +2519,9 @@ static void build_display(lv_obj_t *p)
     switch_row2(c, _("Levantar la muñeca"),
                 _("girar la muñeca hacia vos enciende la pantalla"),
                 aos_hal_raise_wake_enabled(), raise_wake_cb);
+    switch_row2(c, _("Pantalla girada"),
+                _("la imagen dada vuelta, para la otra muñeca o para llevarlo colgado"),
+                aos_hal_display_flipped(), flip_cb);
 
     caption(p, _("BRILLO ATENUADA"));
     aos_quick_slider(p, AOS_SG_BRIGHTNESS_6, aos_hal_aod_brightness_get(), 1, 40, CONTENT_W, 48, aod_brightness_cb);

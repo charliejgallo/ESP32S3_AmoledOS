@@ -70,6 +70,8 @@
  "confirmar_wifi": "Désactiver le Wi-Fi ? Cette page ne répondra plus.",
  "levantar": "Lever pour activer",
  "levantar_pie": "Tourner le poignet vers toi allume l'écran.",
+ "girada": "Écran retourné",
+ "girada_pie": "L'image à l'envers, pour l'autre poignet ou pour la porter suspendue.",
  "dnd_prog": "Ne pas déranger programmé",
  "dnd_prog_pie": "Tous les jours, entre ces deux heures.",
  "dnd_horas": "De / à",

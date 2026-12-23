@@ -45,6 +45,8 @@
 #include "driver/gpio.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
+#include "esp_lcd_panel_interface.h"
+#include "aos_flip.h"
 #include "esp_lcd_panel_commands.h"
 #include "esp_pm.h"
 #include "esp_sleep.h"
@@ -225,6 +227,7 @@ static char          s_board_name[48] = "desconocida";
 /* Panel handles: display_start() gets them from the BSP and keeps them so the
  * driver IC can be put to sleep and woken. */
 static esp_lcd_panel_handle_t    s_panel;
+static volatile bool             s_flipped;     /* the picture upside down (aos_flip.h) */
 static esp_lcd_panel_io_handle_t s_panel_io;
 static bool                      s_panel_asleep;
 static bool                      s_panel_sleep_enabled = false;  /* off: SLPOUT flashes, see POWER.md 6b */
@@ -5462,6 +5465,16 @@ static void touch_decode_publish(const uint8_t r[AOS_TOUCH_REGS])
         p2 = false;
     }
 
+    /* The chip's axes turned with the picture. Everybody downstream, LVGL
+     * and the apps that read the frames, gets them the way the screen is
+     * seen; only the calibration turns them back (aos_ui_touch_map). */
+    if (s_flipped) {
+        x1 = BSP_LCD_H_RES - 1 - x1; y1 = BSP_LCD_V_RES - 1 - y1;
+        x2 = BSP_LCD_H_RES - 1 - x2; y2 = BSP_LCD_V_RES - 1 - y2;
+        x1 = x1 < 0 ? 0 : x1; y1 = y1 < 0 ? 0 : y1;
+        x2 = x2 < 0 ? 0 : x2; y2 = y2 < 0 ? 0 : y2;
+    }
+
     /* For LVGL: exactly what esp_lcd_touch_cst816s_read_data() would leave */
     s_touch_lvgl_x = x1;
     s_touch_lvgl_y = y1;
@@ -5651,6 +5664,12 @@ static esp_err_t touch_read_frame(esp_lcd_touch_handle_t tp)
     portENTER_CRITICAL(&tp->data.lock);
     count = tp->data.points > 2 ? 2 : tp->data.points;
     for (int i = 0; i < count; i++) {
+        if (s_flipped) {
+            int nx = BSP_LCD_H_RES - 1 - tp->data.coords[i].x;
+            int ny = BSP_LCD_V_RES - 1 - tp->data.coords[i].y;
+            tp->data.coords[i].x = (uint16_t)(nx < 0 ? 0 : nx);
+            tp->data.coords[i].y = (uint16_t)(ny < 0 ? 0 : ny);
+        }
         fx[i] = (int16_t)tp->data.coords[i].x;
         fy[i] = (int16_t)tp->data.coords[i].y;
     }
@@ -7052,6 +7071,39 @@ static void panel_clear_gram(esp_lcd_panel_handle_t panel)
     heap_caps_free(black);
 }
 
+/* The panel's draw_bitmap with the picture turned: the one door everything
+ * LVGL flushes goes through. The buffer is LVGL's own and it is done with
+ * it, so the pixels are turned where they are. */
+static esp_err_t (*s_panel_draw)(esp_lcd_panel_t *panel, int x0, int y0, int x1, int y1,
+                                 const void *px);
+
+static esp_err_t panel_draw_flip(esp_lcd_panel_t *panel, int x0, int y0, int x1, int y1,
+                                 const void *px)
+{
+    if (s_flipped) {
+        aos_flip_pixels((void *)px, (size_t)(x1 - x0) * (size_t)(y1 - y0));
+        aos_flip_rect(BSP_LCD_H_RES, BSP_LCD_V_RES, &x0, &y0, &x1, &y1);
+    }
+    return s_panel_draw(panel, x0, y0, x1, y1, px);
+}
+
+bool aos_hal_display_flipped(void)
+{
+    return s_flipped;
+}
+
+void aos_hal_display_flip(bool on)
+{
+    if (on == s_flipped) {
+        return;
+    }
+    s_flipped = on;
+    aos_board_imu_flip(on);
+    aos_hal_pref_set_i32("disp_flip", on ? 1 : 0);
+    lv_obj_invalidate(lv_screen_active());
+    lv_obj_invalidate(lv_layer_top());
+}
+
 static lv_display_t *display_start(void)
 {
     lvgl_port_cfg_t port_cfg = ESP_LVGL_PORT_INIT_CONFIG();
@@ -7094,6 +7146,8 @@ static lv_display_t *display_start(void)
     s_panel    = panel;
     s_panel_io = io;
     panel_clear_gram(panel);
+    s_panel_draw       = panel->draw_bitmap;
+    panel->draw_bitmap = panel_draw_flip;
 
     /* Light sleep isolates every GPIO (ESP_SLEEP_GPIO_RESET_WORKAROUND):
      * chip select and the QSPI lines float while the chip sleeps, and the
@@ -7362,6 +7416,10 @@ bool aos_hal_init(void)
     if (aos_hal_pref_get_i32("raise_wake", &saved)) {
         s_raise_wake = (saved != 0);
     }
+    if (aos_hal_pref_get_i32("disp_flip", &saved)) {
+        s_flipped = (saved != 0);       /* before the first picture */
+        aos_board_imu_flip(s_flipped);
+    }
 
 
     /* The LVGL task's default stack (ESP_LVGL_PORT_INIT_CONFIG) is 7168 bytes,
@@ -7618,6 +7676,39 @@ void aos_hal_worker_sleep(uint32_t ms)
 /* Direct blit to the panel (see aos_hal.h)                                    */
 /* -------------------------------------------------------------------------- */
 
+/* The same upside down. The frame is the app's and stays as it is, so each
+ * strip is turned into a buffer of ours: two, in PSRAM, because the last one
+ * is still being sent while the next is filled. Kept once asked for. */
+static bool blit_flipped(int x, int y, int w, int h, const uint8_t *px)
+{
+    static uint8_t *strip[2];
+    static int      turn;
+    const size_t    cap = (size_t)BSP_LCD_H_RES * AOS_DRAW_ROWS * 2u;
+    if (w > BSP_LCD_H_RES) {
+        return false;
+    }
+    for (int i = 0; i < 2; i++) {
+        if (!strip[i] && !(strip[i] = heap_caps_aligned_alloc(64, cap, MALLOC_CAP_SPIRAM))) {
+            return false;
+        }
+    }
+    for (int row = 0; row < h; row += AOS_DRAW_ROWS) {
+        int    rows  = h - row < AOS_DRAW_ROWS ? h - row : AOS_DRAW_ROWS;
+        size_t n     = (size_t)w * (size_t)rows;
+        int    x0 = x, y0 = y + row, x1 = x + w, y1 = y + row + rows;
+        aos_flip_copy(strip[turn], px, n);
+        esp_cache_msync(strip[turn], n * 2u,
+                        ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
+        aos_flip_rect(BSP_LCD_H_RES, BSP_LCD_V_RES, &x0, &y0, &x1, &y1);
+        if (s_panel_draw(s_panel, x0, y0, x1, y1, strip[turn]) != ESP_OK) {
+            return false;
+        }
+        turn = !turn;
+        px += n * 2u;
+    }
+    return true;
+}
+
 bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be)
 {
     if (!s_panel || s_panel_asleep || !rgb565_be || w <= 0 || h <= 0) {
@@ -7630,6 +7721,9 @@ bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be)
      * PSRAM behind it. Write the lines back first, or the panel shows a
      * mixture of this frame and the previous one. */
     size_t bytes = (size_t)w * (size_t)h * 2u;
+    if (s_flipped) {
+        return blit_flipped(x, y, w, h, rgb565_be);
+    }
     if (esp_ptr_external_ram(rgb565_be)) {
         esp_cache_msync((void *)rgb565_be, bytes,
                         ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);

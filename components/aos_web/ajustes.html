@@ -90,6 +90,11 @@
       <span data-t="levantar_pie">Girar la muñeca hacia vos enciende la pantalla.</span></div>
     <label class="interruptor"><input type="checkbox" id="levantar"><i></i></label>
   </div>
+  <div class="ajuste">
+    <div class="texto"><b data-t="girada">Pantalla girada</b>
+      <span data-t="girada_pie">La imagen dada vuelta, para la otra muñeca o para llevarlo colgado.</span></div>
+    <label class="interruptor"><input type="checkbox" id="girada"><i></i></label>
+  </div>
 
   <h2 data-t="h_sonido">Sonido</h2>
   <div class="ajuste columna">
@@ -273,6 +278,7 @@ const TR = {
     tz_otra: "Other (POSIX)...", guardado: "saved", fallo: "failed: ",
     confirmar_wifi: "Turn the wifi off? This page will stop responding.",
     levantar: "Raise to wake", levantar_pie: "Turning your wrist towards you lights the screen.",
+    girada: "Upside-down screen", girada_pie: "The picture turned around, for the other wrist or to hang the watch.",
     dnd_prog: "Scheduled do not disturb", dnd_prog_pie: "Every day, between these two times.",
     dnd_horas: "From / to", dnd_activo: "active now",
     h_respaldo: "Backup", bajar_resp: "Download a backup",
@@ -330,6 +336,7 @@ const TR = {
     tz_otra: "Andere (POSIX)...", guardado: "gespeichert", fallo: "fehlgeschlagen: ",
     confirmar_wifi: "WLAN ausschalten? Diese Seite antwortet dann nicht mehr.",
     levantar: "Handgelenk heben", levantar_pie: "Das Handgelenk zu dir drehen schaltet den Bildschirm ein.",
+    girada: "Bildschirm gedreht", girada_pie: "Das Bild auf dem Kopf, für das andere Handgelenk oder zum Aufhängen.",
     dnd_prog: "Nicht stören nach Zeitplan", dnd_prog_pie: "Jeden Tag zwischen diesen zwei Uhrzeiten.",
     dnd_horas: "Von / bis", dnd_activo: "gerade aktiv",
     h_respaldo: "Sicherung", bajar_resp: "Sicherung herunterladen",
@@ -420,6 +427,7 @@ function pintar(s) {
   if ($("pant_activa").value === "") $("pant_activa").value = "0";
   $("aod_dura").value = String(s.aod_dura === undefined ? 300 : s.aod_dura);
   $("levantar").checked = s.levantar !== 0;
+  $("girada").checked = s.girada === 1;
   $("dnd_prog").checked = !!s.dnd_prog;
   const hhmm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   $("dnd_desde").value = hhmm(s.dnd_desde || 0);
@@ -528,6 +536,7 @@ for (const id of ["aod_brillo", "volumen"]) {
 
 $("dnd").onchange = e => guardar({ notif: e.target.checked ? 0 : 1 });
 $("levantar").onchange = e => guardar({ levantar: e.target.checked ? 1 : 0 });
+$("girada").onchange = e => guardar({ girada: e.target.checked ? 1 : 0 });
 $("dnd_prog").onchange = e => guardar({ dnd_prog: e.target.checked ? 1 : 0 });
 const minutos = v => { const [h, m] = v.split(":").map(Number); return h * 60 + m; };
 $("dnd_desde").onchange = e => { if (e.target.value) guardar({ dnd_desde: minutos(e.target.value) }); };

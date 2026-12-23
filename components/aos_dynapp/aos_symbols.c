@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 3000 simbolos.
+ * Total: 3003 simbolos.
  */
 
 #include <stddef.h>
@@ -90,6 +90,7 @@ extern int aos_audio_open;
 extern int aos_audio_open_src;
 extern int aos_audio_read;
 extern int aos_audio_seek;
+extern int aos_board_imu_flip;
 extern int aos_board_imu_gyro_enable;
 extern int aos_board_imu_gyro_enabled;
 extern int aos_board_imu_orientation;
@@ -214,6 +215,8 @@ extern int aos_hal_device_name_applied;
 extern int aos_hal_device_name_set;
 extern int aos_hal_device_name_valid;
 extern int aos_hal_display_blit;
+extern int aos_hal_display_flip;
+extern int aos_hal_display_flipped;
 extern int aos_hal_display_is_on;
 extern int aos_hal_display_on;
 extern int aos_hal_display_set_state;
@@ -3093,6 +3096,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_audio_open_src),
     ESP_ELFSYM_EXPORT(aos_audio_read),
     ESP_ELFSYM_EXPORT(aos_audio_seek),
+    ESP_ELFSYM_EXPORT(aos_board_imu_flip),
     ESP_ELFSYM_EXPORT(aos_board_imu_gyro_enable),
     ESP_ELFSYM_EXPORT(aos_board_imu_gyro_enabled),
     ESP_ELFSYM_EXPORT(aos_board_imu_orientation),
@@ -3217,6 +3221,8 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_device_name_set),
     ESP_ELFSYM_EXPORT(aos_hal_device_name_valid),
     ESP_ELFSYM_EXPORT(aos_hal_display_blit),
+    ESP_ELFSYM_EXPORT(aos_hal_display_flip),
+    ESP_ELFSYM_EXPORT(aos_hal_display_flipped),
     ESP_ELFSYM_EXPORT(aos_hal_display_is_on),
     ESP_ELFSYM_EXPORT(aos_hal_display_on),
     ESP_ELFSYM_EXPORT(aos_hal_display_set_state),

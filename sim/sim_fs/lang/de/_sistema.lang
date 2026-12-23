@@ -2233,3 +2233,15 @@ a. m.	AM
 p. m.	PM
 Básquet	Basketball
 Adiviná	Wer bin ich
+
+#: components/aos_apps/aos_app_level.c
+plano	flach
+
+#: components/aos_apps/aos_app_level.c
+lateral	seitlich
+
+#: components/aos_apps/aos_app_settings.c
+Pantalla girada	Bildschirm gedreht
+
+#: components/aos_apps/aos_app_settings.c
+la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	das Bild auf dem Kopf, fürs andere Handgelenk oder zum Aufhängen

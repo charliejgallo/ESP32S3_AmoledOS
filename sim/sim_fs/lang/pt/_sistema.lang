@@ -2238,3 +2238,15 @@ Formato de 12 horas	Formato de 12 horas
 9:05 p. m. en vez de 21:05	9:05 PM em vez de 21:05
 a. m.	AM
 p. m.	PM
+
+#: components/aos_apps/aos_app_level.c
+plano	plano
+
+#: components/aos_apps/aos_app_level.c
+lateral	de lado
+
+#: components/aos_apps/aos_app_settings.c
+Pantalla girada	Tela invertida
+
+#: components/aos_apps/aos_app_settings.c
+la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	a imagem de ponta-cabeça, para o outro pulso ou para usar pendurado

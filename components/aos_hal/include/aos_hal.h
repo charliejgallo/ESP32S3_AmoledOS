@@ -1760,6 +1760,14 @@ void aos_hal_worker_sleep(uint32_t ms);
  * -------------------------------------------------------------------------- */
 bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be);
 
+/* The picture turned 180 degrees, for the other wrist or a watch that hangs
+ * the other way up. Kept in the settings ("disp_flip"). The touch and the
+ * accelerometer turn with it, so an app sees nothing: up is always the top
+ * of what is on the screen. With the LVGL lock taken. The simulator only
+ * remembers it. */
+bool aos_hal_display_flipped(void);
+void aos_hal_display_flip(bool on);
+
 /* --------------------------------------------------------------------------
  * TCP stream (aos_tcp.c, both HALs; branch rtsp)
  *

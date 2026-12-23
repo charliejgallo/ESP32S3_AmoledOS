@@ -74,6 +74,13 @@ bool aos_imu_start(i2c_master_bus_handle_t bus)
     return true;
 }
 
+static volatile bool s_flipped;
+
+void aos_board_imu_flip(bool on)
+{
+    s_flipped = on;
+}
+
 bool aos_board_imu_read(aos_imu_sample_t *out)
 {
     if (!s_present || !out) {
@@ -122,6 +129,12 @@ bool aos_board_imu_read(aos_imu_sample_t *out)
     out->gx = data.gyroX;
     out->gy = data.gyroY;
     out->gz = data.gyroZ;
+    if (s_flipped) {                /* half a turn around the screen's axis */
+        out->ax = -out->ax;
+        out->ay = -out->ay;
+        out->gx = -out->gx;
+        out->gy = -out->gy;
+    }
     out->temperature = data.temperature;
     out->valid = true;
     return true;

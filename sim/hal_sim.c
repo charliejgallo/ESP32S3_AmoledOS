@@ -2987,6 +2987,19 @@ bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be)
     return false;               /* no panel here: the app draws through LVGL */
 }
 
+/* The window is not turned: only the setting is kept. */
+bool aos_hal_display_flipped(void)
+{
+    int32_t v = 0;
+    return aos_hal_pref_get_i32("disp_flip", &v) && v;
+}
+
+void aos_hal_display_flip(bool on)
+{
+    aos_hal_pref_set_i32("disp_flip", on ? 1 : 0);
+    printf("[hal] picture %s\n", on ? "upside down" : "the right way up");
+}
+
 void aos_hal_device_name_applied(const char *name)
 {
     printf("[hal] the watch is now %s.local\n", name);

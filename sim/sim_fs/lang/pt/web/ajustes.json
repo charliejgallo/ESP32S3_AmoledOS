@@ -70,6 +70,8 @@
  "confirmar_wifi": "Desligar o Wi-Fi? Esta página vai parar de responder.",
  "levantar": "Levantar para despertar",
  "levantar_pie": "Virar o pulso para você acende a tela.",
+ "girada": "Tela invertida",
+ "girada_pie": "A imagem de ponta-cabeça, para o outro pulso ou para usar pendurado.",
  "dnd_prog": "Não perturbe programado",
  "dnd_prog_pie": "Todos os dias, entre estes dois horários.",
  "dnd_horas": "De / até",

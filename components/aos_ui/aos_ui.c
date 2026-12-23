@@ -1590,6 +1590,14 @@ static float map_axis(float raw, float a, float b,
 
 void aos_ui_touch_map(int32_t rx, int32_t ry, int32_t *sx, int32_t *sy)
 {
+    /* The fit belongs to the glass. With the picture turned the HAL hands
+     * the points turned too: back to the chip's axes, fitted, and turned
+     * again. */
+    bool flipped = aos_hal_display_flipped();
+    if (flipped) {
+        rx = AOS_SCREEN_W - 1 - rx;
+        ry = AOS_SCREEN_H - 1 - ry;
+    }
     float x = map_axis((float)rx, s_cal_ax, s_cal_bx,
                        AOS_TOUCH_RAW_MIN, AOS_TOUCH_RAW_X_MAX,
                        AOS_TOUCH_ANCHOR_LEFT, AOS_TOUCH_ANCHOR_RIGHT,
@@ -1605,6 +1613,10 @@ void aos_ui_touch_map(int32_t rx, int32_t ry, int32_t *sx, int32_t *sy)
     if (y > AOS_SCREEN_H - 1) y = AOS_SCREEN_H - 1;
     *sx = (int32_t)(x + 0.5f);
     *sy = (int32_t)(y + 0.5f);
+    if (flipped) {
+        *sx = AOS_SCREEN_W - 1 - *sx;
+        *sy = AOS_SCREEN_H - 1 - *sy;
+    }
 }
 
 void aos_ui_touch_stats(uint32_t *reads, uint32_t *presses)

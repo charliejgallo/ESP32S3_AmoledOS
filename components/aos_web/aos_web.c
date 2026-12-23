@@ -3275,10 +3275,10 @@ static esp_err_t ajustes_get_handler(httpd_req_t *req)
     bool dnd_on;
     int dnd_from, dnd_to;
     aos_hal_notif_dnd_schedule_get(&dnd_on, &dnd_from, &dnd_to);
-    snprintf(item, sizeof(item), "\"pant_activa\":%u,\"aod_dura\":%u,\"levantar\":%d,"
+    snprintf(item, sizeof(item), "\"pant_activa\":%u,\"aod_dura\":%u,\"levantar\":%d,\"girada\":%d,"
              "\"dnd_prog\":%d,\"dnd_desde\":%d,\"dnd_hasta\":%d,\"dnd_ahora\":%d,",
              (unsigned)act_s, (unsigned)aod_s, aos_hal_raise_wake_enabled() ? 1 : 0,
-             dnd_on ? 1 : 0, dnd_from, dnd_to, aos_hal_notif_dnd_active() ? 1 : 0);
+             aos_hal_display_flipped() ? 1 : 0, dnd_on ? 1 : 0, dnd_from, dnd_to, aos_hal_notif_dnd_active() ? 1 : 0);
     httpd_resp_sendstr_chunk(req, item);
 
     const char *actual = aos_watchface_current();
@@ -3416,6 +3416,10 @@ static esp_err_t ajustes_post_handler(httpd_req_t *req)
     }
     if (httpd_query_key_value(body, "levantar", v, sizeof(v)) == ESP_OK) {
         aos_hal_raise_wake_enable(atoi(v) != 0);
+        aplicados++;
+    }
+    if (httpd_query_key_value(body, "girada", v, sizeof(v)) == ESP_OK) {
+        aos_hal_display_flip(atoi(v) != 0);
         aplicados++;
     }
     {
