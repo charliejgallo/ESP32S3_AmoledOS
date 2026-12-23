@@ -8,7 +8,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **The screen upside down**, in Settings → Screen and in the portal: for the
   other wrist, or a watch that hangs. The touch and the accelerometer turn
   with the picture, so every app and game works as it is. On the pixels sent
-  and not in the panel (`aos_flip.h`), so both boards have it.
+  and not in the panel (`aos_flip.h`), so both boards have it. Tried on the
+  v2: touch and gestures right, five watchfaces at the same fps both ways, 29
+  KB of PSRAM. Full-screen games and video not measured.
 - **Gemas, Dados and Flappy no longer show Spanish in the other languages**:
   the level and the chain in Gemas, the number of dice and the last rolls in
   Dados, the points and the record in Flappy.
