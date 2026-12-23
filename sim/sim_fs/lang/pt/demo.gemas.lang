@@ -67,3 +67,9 @@ SALIR	SAIR
 
 #: apps/gemas/main/gemas.c
 OTRA VEZ	DE NOVO
+
+#: apps/gemas/main/gemas.c
+NIVEL %d	NIVEL %d
+
+#: apps/gemas/main/gemas.c
+CADENA x%d	CADEIA x%d

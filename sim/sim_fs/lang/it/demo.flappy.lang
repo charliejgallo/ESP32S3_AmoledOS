@@ -6,7 +6,7 @@
 # Una linea sin traducir (las dos mitades iguales) se ve en espanol.
 
 #: apps/flappy/main/flappy.c
-tocar para empezar\nrecord  %d	tocca per iniziare\nrecord  %d
+tocar para empezar\nrécord  %d	tocca per iniziare\nrecord  %d
 
 #: apps/flappy/main/flappy.c
 Perdiste	Hai perso
@@ -16,3 +16,15 @@ Pausa	Pausa
 
 #: apps/flappy/main/flappy.c
 tocar para reiniciar	tocca per ricominciare
+
+#: apps/flappy/main/flappy.c
+1 punto	1 punto
+
+#: apps/flappy/main/flappy.c
+%d puntos	%d punti
+
+#: apps/flappy/main/flappy.c
+¡nuevo récord!	nuovo record!
+
+#: apps/flappy/main/flappy.c
+récord  %d	record  %d

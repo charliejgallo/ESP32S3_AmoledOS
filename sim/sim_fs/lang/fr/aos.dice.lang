@@ -10,3 +10,12 @@ agita la placa para tirar	secoue la montre pour lancer
 
 #: apps/dados/main/dados.c
 TIRAR	LANCER
+
+#: apps/dados/main/dados.c
+1 dado	1 dé
+
+#: apps/dados/main/dados.c
+%d dados	%d dés
+
+#: apps/dados/main/dados.c
+últimas:	derniers :

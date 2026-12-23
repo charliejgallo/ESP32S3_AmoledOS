@@ -3,6 +3,12 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Unreleased
+
+- **Gemas, Dados and Flappy no longer show Spanish in the other languages**:
+  the level and the chain in Gemas, the number of dice and the last rolls in
+  Dados, the points and the record in Flappy.
+
 ## v0.25.0 — 2026-12-22
 
 **The watch speaks, learns three more languages and races jet

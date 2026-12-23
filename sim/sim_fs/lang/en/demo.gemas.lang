@@ -67,3 +67,9 @@ SALIR	EXIT
 
 #: apps/gemas/main/gemas.c
 OTRA VEZ	AGAIN
+
+#: apps/gemas/main/gemas.c
+NIVEL %d	LEVEL %d
+
+#: apps/gemas/main/gemas.c
+CADENA x%d	CHAIN x%d

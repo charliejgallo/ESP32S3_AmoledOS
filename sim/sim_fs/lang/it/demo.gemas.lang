@@ -67,3 +67,9 @@ SALIR	ESCI
 
 #: apps/gemas/main/gemas.c
 OTRA VEZ	ANCORA
+
+#: apps/gemas/main/gemas.c
+NIVEL %d	LIVELLO %d
+
+#: apps/gemas/main/gemas.c
+CADENA x%d	CATENA x%d

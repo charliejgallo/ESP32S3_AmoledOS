@@ -164,6 +164,16 @@ static void refresh_total(bool settled)
                                 settled ? AOS_C_TEXT : AOS_C_DIM, 0);
 }
 
+/* "1 dado" / "5 dados", each a whole phrase for the translator */
+static void count_text(char *buf, size_t cap)
+{
+    if (s_dice.count == 1) {
+        snprintf(buf, cap, "%s", _("1 dado"));
+    } else {
+        snprintf(buf, cap, _("%d dados"), s_dice.count);
+    }
+}
+
 static void refresh_history(void)
 {
     if (s_dice.hist_n == 0) {
@@ -172,8 +182,8 @@ static void refresh_history(void)
     }
     /* "999" per roll plus the separator: six entries fit with room to
      * spare. */
-    char buf[64];
-    int  used = snprintf(buf, sizeof(buf), "%s", "ultimas:");
+    char buf[80];
+    int  used = snprintf(buf, sizeof(buf), "%s", _("últimas:"));
     for (int i = 0; i < s_dice.hist_n && used < (int)sizeof(buf) - 8; i++) {
         used += snprintf(buf + used, sizeof(buf) - (size_t)used, "%s%d",
                          i ? " - " : "  ", s_dice.hist[i]);
@@ -310,7 +320,7 @@ static void count_cb(lv_event_t *event)
     aos_hal_pref_set_i32("dice_count", next);
 
     char buf[24];
-    snprintf(buf, sizeof(buf), "%d dado%s", next, next == 1 ? "" : "s");
+    count_text(buf, sizeof(buf));
     lv_label_set_text(s_dice.lbl_count, buf);
 
     show_dice();
@@ -487,8 +497,7 @@ static void *create(aos_app_t *self, lv_obj_t *root)
                 aos_font_title, count_cb, (void *)(intptr_t)1, NULL);
     {
         char buf[24];
-        snprintf(buf, sizeof(buf), "%d dado%s", s_dice.count,
-                 s_dice.count == 1 ? "" : "s");
+        count_text(buf, sizeof(buf));
         s_dice.lbl_count = aos_label_boxed(page, buf, aos_font_body, AOS_C_TEXT,
                                            160, 28);
         lv_obj_set_pos(s_dice.lbl_count, (AOS_SCREEN_W - 160) / 2, 290);

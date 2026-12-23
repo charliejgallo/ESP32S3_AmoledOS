@@ -67,3 +67,9 @@ SALIR	BEENDEN
 
 #: apps/gemas/main/gemas.c
 OTRA VEZ	NOCHMAL
+
+#: apps/gemas/main/gemas.c
+NIVEL %d	LEVEL %d
+
+#: apps/gemas/main/gemas.c
+CADENA x%d	KETTE x%d

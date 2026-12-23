@@ -10,3 +10,12 @@ agita la placa para tirar	shake the board to roll
 
 #: apps/dados/main/dados.c
 TIRAR	ROLL
+
+#: apps/dados/main/dados.c
+1 dado	1 die
+
+#: apps/dados/main/dados.c
+%d dados	%d dice
+
+#: apps/dados/main/dados.c
+últimas:	last:

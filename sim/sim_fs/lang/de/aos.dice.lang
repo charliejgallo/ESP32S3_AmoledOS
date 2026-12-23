@@ -10,3 +10,12 @@ agita la placa para tirar	Board schütteln zum Würfeln
 
 #: apps/dados/main/dados.c
 TIRAR	WÜRFELN
+
+#: apps/dados/main/dados.c
+1 dado	1 Würfel
+
+#: apps/dados/main/dados.c
+%d dados	%d Würfel
+
+#: apps/dados/main/dados.c
+últimas:	zuletzt:

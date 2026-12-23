@@ -10,3 +10,12 @@ agita la placa para tirar	agita l'orologio per lanciare
 
 #: apps/dados/main/dados.c
 TIRAR	LANCIA
+
+#: apps/dados/main/dados.c
+1 dado	1 dado
+
+#: apps/dados/main/dados.c
+%d dados	%d dadi
+
+#: apps/dados/main/dados.c
+últimas:	ultimi:

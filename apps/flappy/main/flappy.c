@@ -189,7 +189,7 @@ static void game_reset(flappy_t *game)
     lv_label_set_text(game->score_label, "0");
 
     char detail[64];
-    snprintf(detail, sizeof(detail), _("tocar para empezar\nrecord  %d"), game->best);
+    snprintf(detail, sizeof(detail), _("tocar para empezar\nrécord  %d"), game->best);
     overlay_show(game, "Flappy", detail);
 }
 
@@ -202,13 +202,21 @@ static void game_over(flappy_t *game)
     game->state = STATE_DEAD;
     aos_hal_beep(220, 180);
 
-    char detail[80];
+    /* whole phrases, one per form: the translator gets no stems */
+    char points[32];
+    if (game->score == 1) {
+        snprintf(points, sizeof(points), "%s", _("1 punto"));
+    } else {
+        snprintf(points, sizeof(points), _("%d puntos"), game->score);
+    }
+    char detail[96];
+    int  used = snprintf(detail, sizeof(detail), "%s\n", points);
     if (game->score > game->best) {
         game->best = game->score;
         aos_hal_pref_set_i32("flappy_best", (int32_t)game->best);
-        snprintf(detail, sizeof(detail), "%d puntos\nnuevo record!", game->score);
+        snprintf(detail + used, sizeof(detail) - (size_t)used, "%s", _("¡nuevo récord!"));
     } else {
-        snprintf(detail, sizeof(detail), "%d puntos\nrecord  %d", game->score, game->best);
+        snprintf(detail + used, sizeof(detail) - (size_t)used, _("récord  %d"), game->best);
     }
     overlay_show(game, _("Perdiste"), detail);
 }

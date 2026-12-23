@@ -332,7 +332,7 @@ static void hud_refresh(app_t *a)
     format_score(buf, sizeof(buf), a->score);
     lv_label_set_text(a->lbl_score, buf);
 
-    snprintf(buf, sizeof(buf), "NIVEL %d", a->level);
+    snprintf(buf, sizeof(buf), _("NIVEL %d"), a->level);
     lv_label_set_text(a->lbl_level, buf);
 
     int w = a->level_need ? (BOARD_PX * a->level_pts / a->level_need) : 0;
@@ -360,7 +360,7 @@ static void level_up(app_t *a)
     gm_fx_flash(&a->fx, 90, 8);
 
     char buf[24];
-    snprintf(buf, sizeof(buf), "NIVEL %d", a->level);
+    snprintf(buf, sizeof(buf), _("NIVEL %d"), a->level);
     gm_fx_text(&a->fx, AOS_SCREEN_W / 2, BOARD_Y + BOARD_PX / 2 - 30, buf,
                0xFFD60A, true);
 }
@@ -595,7 +595,7 @@ static bool resolve_step(app_t *a)
 
     if (a->combo >= 2) {
         char buf[20];
-        snprintf(buf, sizeof(buf), "CADENA x%d", clampi(a->combo, 1, COMBO_MAX));
+        snprintf(buf, sizeof(buf), _("CADENA x%d"), clampi(a->combo, 1, COMBO_MAX));
         gm_fx_text(&a->fx, AOS_SCREEN_W / 2, BOARD_Y + 40, buf, 0xFFD60A, true);
         gm_fx_shake(&a->fx, 4);
     }

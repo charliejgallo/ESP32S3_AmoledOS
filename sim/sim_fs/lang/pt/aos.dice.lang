@@ -10,3 +10,12 @@ agita la placa para tirar	agite o relógio para rolar
 
 #: apps/dados/main/dados.c
 TIRAR	ROLAR
+
+#: apps/dados/main/dados.c
+1 dado	1 dado
+
+#: apps/dados/main/dados.c
+%d dados	%d dados
+
+#: apps/dados/main/dados.c
+últimas:	últimas:
