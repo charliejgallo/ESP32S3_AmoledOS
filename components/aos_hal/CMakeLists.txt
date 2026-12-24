@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "aos_hal_esp32.c" "aos_audio.c" "aos_lvmem.c" "aos_http.c" "aos_scan.c" "aos_notif.c" "aos_steps.c" "aos_device_name.c" "aos_link.c" "aos_link_esp32.c" "aos_stats.c" "aos_soc.c" "aos_tcp.c" "aos_h264.c" "aos_h264_hot.c" "aos_radio.c" "aos_aac_esp.c" "aos_fetch.c" "aos_update.c" "aos_prefs_kv.c" "aos_kvfile.c" "aos_app_prefs.c" "aos_tts.c"
+    SRCS "aos_hal_esp32.c" "aos_audio.c" "aos_lvmem.c" "aos_http.c" "aos_scan.c" "aos_notif.c" "aos_steps.c" "aos_device_name.c" "aos_link.c" "aos_link_esp32.c" "aos_stats.c" "aos_soc.c" "aos_tcp.c" "aos_h264.c" "aos_h264_hot.c" "aos_radio.c" "aos_aac_esp.c" "aos_fetch.c" "aos_update.c" "aos_prefs_kv.c" "aos_kvfile.c" "aos_app_prefs.c" "aos_tts.c" "aos_spiffs_gc.c"
     INCLUDE_DIRS "include"
     REQUIRES aos_ble aos_board lvgl esp_wifi esp_netif nvs_flash esp_timer espressif__mdns lwip esp_mm
              waveshare__esp32_s3_touch_amoled_1_8 espressif__esp_lcd_touch
@@ -17,6 +17,16 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_lcd_new_panel_i
 # The downloaded mDNS component does not say that there is no IPv6: added on
 # the way out (aos_mdns_nsec.h).
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=mdns_priv_if_write")
+
+# Making room in the internal flash by the blocks that give it (aos_spiffs_gc.c).
+# It uses SPIFFS's own insides, whose headers the IDF keeps to itself.
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=SPIFFS_gc" "-Wl,--wrap=spiffs_gc_check"
+                      "-u __wrap_SPIFFS_gc")
+if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    idf_component_get_property(SPIFFS_DIR spiffs COMPONENT_DIR)
+    set_source_files_properties(aos_spiffs_gc.c PROPERTIES INCLUDE_DIRECTORIES "${SPIFFS_DIR}/spiffs/src"
+                                COMPILE_FLAGS -Wno-tautological-compare)
+endif()
 
 # The H.264 decoder's fast part, loaded in internal RAM only while a decoder
 # is open (aos_h264_hot.c). The entries are what the rest of tinyh264 calls of

@@ -15,16 +15,21 @@ Newest first. Versions are git tags; what is above the latest tag is on
   browser draws the letters and the pictures and the watch only puts them
   together (`faces/face_lienzo`). It is a module: it also loads on v0.25.0,
   where saving a big design may take half a minute (the next point).
-  Measured on the watch: a design is on the screen 0.1 to 0.5 s after it is
+  Measured on the watch: a design is on the screen 0.1 to 0.7 s after it is
   chosen, read a slice at a time with the screen never held up for more than
   0.1 s; the internal heap does not change (143 KB).
-- **Writing to the flash no longer fails with room to spare.** The flash's
-  file system (SPIFFS) cleans at most ten blocks per write, the least worn
-  first even if they are full, and then says it is full: with 2.4 MB free, a
-  72 KB file went in at the seventh try. Uploads to the flash, the Store's
-  watchfaces and the ones copied from the card now have it make room first
-  (`aos_hal_flash_fs_make_room()`), and four of its files can be open at once
-  instead of two.
+- **Writing to the flash no longer fails with room to spare, and is ten times
+  faster.** The flash's file system (SPIFFS) cleaned at most ten blocks per
+  write, the oldest first even if they were full, and then said it was full:
+  with 2.4 MB free, a 72 KB file went in at the seventh try, some 30 s. Now
+  it cleans the blocks with the most deleted in them (`aos_spiffs_gc.c`, put
+  in by the linker: the IDF is not changed), and uploads, the Store's
+  watchfaces and the ones copied from the card have it make room before they
+  write (`aos_hal_flash_fs_make_room()`). Measured on the watch: ten saves in
+  a row of 72 and 92 KB, all at the first try, 2 to 3.5 s each. On the Mac,
+  over the IDF's own SPIFFS (`tools/spiffs_gc_test`), 7,700 random saves with
+  none failed and every byte read back, against 123 failed out of 1,329. Four
+  of its files can be open at once instead of two.
 - **A setup assistant on the first switch-on**: language, touch calibration,
   Wi-Fi, time zone and 12 hours, phone, the gestures and buttons, and the
   portal's address (`aos_setup.c`). Each page can be skipped. The Wi-Fi takes
