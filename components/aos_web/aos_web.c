@@ -29,7 +29,10 @@
 #include "src/libs/lodepng/lodepng.h"  /* pagina(): inflate */
 #include "esp_log.h"
 #include "esp_heap_caps.h"
-#include "lwip/sockets.h"
+#include "freertos/idf_additions.h"
+#include "freertos/semphr.h"
+#include "miniz.h"          /* the ROM's: tdefl */
+#include "esp_rom_crc.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -1253,6 +1256,153 @@ static void json_escape(char *dst, size_t dst_len, const char *src)
     dst[w] = 0;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Answers compressed as they go                                              */
+/*                                                                            */
+/* On battery the wifi sleeps between beacons and what the server sends goes  */
+/* at some 45 KB/s, whatever the size of the pieces, and meanwhile it answers */
+/* nobody else: the home page's picture of the screen, 483 KB, took 10 to 20  */
+/* s and the next page looked as if it did not open (Charlie, 2026-12-24).    */
+/* A browser takes it gzipped, some thirty times smaller. The compressor is   */
+/* in the chip's ROM; what it works with, 167 KB, in PSRAM only meanwhile.    */
+/* It wants over 6 KB of stack, more than the server has: it runs in a       */
+/* task of its own, with the stack in PSRAM too, that lives as long as the    */
+/* answer. Whoever does not say gzip (curl, a script) gets it as it is.       */
+/* -------------------------------------------------------------------------- */
+
+#define PACK_OUT    8192
+#define PACK_STACK  (16 * 1024) /* in PSRAM; 6 KB overflowed on the watch */
+
+typedef struct {
+    httpd_req_t      *req;
+    tdefl_compressor *z;        /* NULL: as it is */
+    uint8_t          *out;
+    size_t            n;        /* waiting in 'out' */
+    uint32_t          crc, in, sent;
+    esp_err_t         err;
+    TaskHandle_t      task;
+    SemaphoreHandle_t done;
+    StaticSemaphore_t done_mem;
+    struct {                    /* one call to tdefl_compress(), there and back */
+        const uint8_t *data;
+        size_t         in, out;
+        tdefl_flush    flush;
+        tdefl_status   st;
+    } job;
+} pack_t;
+
+/* Nothing here touches the flash: a stack in PSRAM is fine. */
+static void pack_task(void *arg)
+{
+    pack_t *p = arg;
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        p->job.st = tdefl_compress(p->z, p->job.data, &p->job.in, p->out + p->n, &p->job.out, p->job.flush);
+        xSemaphoreGive(p->done);
+    }
+}
+
+/* After the type and the headers, before the first byte. */
+static void pack_open(pack_t *p, httpd_req_t *req)
+{
+    memset(p, 0, sizeof(*p));
+    p->req = req;
+    char accepts[64] = "";
+    httpd_req_get_hdr_value_str(req, "Accept-Encoding", accepts, sizeof(accepts));
+    httpd_resp_set_hdr(req, "Vary", "Accept-Encoding");
+    if (!strstr(accepts, "gzip")) {
+        return;
+    }
+    p->z = heap_caps_malloc(sizeof(tdefl_compressor), MALLOC_CAP_SPIRAM);
+    p->out = heap_caps_malloc(PACK_OUT, MALLOC_CAP_SPIRAM);
+    p->done = xSemaphoreCreateBinaryStatic(&p->done_mem);
+    if (!p->z || !p->out ||
+        tdefl_init(p->z, NULL, NULL, TDEFL_GREEDY_PARSING_FLAG | 8) != TDEFL_STATUS_OKAY ||
+        xTaskCreatePinnedToCoreWithCaps(pack_task, "web_gz", PACK_STACK, p, uxTaskPriorityGet(NULL),
+                                        &p->task, tskNO_AFFINITY, MALLOC_CAP_SPIRAM) != pdPASS) {
+        free(p->z);
+        free(p->out);
+        p->z = NULL;
+        p->out = NULL;
+        return;
+    }
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    static const uint8_t HEAD[10] = { 0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 0xFF };
+    memcpy(p->out, HEAD, sizeof(HEAD));
+    p->n = sizeof(HEAD);
+}
+
+static void pack_send(pack_t *p)
+{
+    if (p->n && p->err == ESP_OK) {
+        p->err = httpd_resp_send_chunk(p->req, (const char *)p->out, (ssize_t)p->n);
+        p->sent += p->n;
+    }
+    p->n = 0;
+}
+
+static void pack_run(pack_t *p, const uint8_t *data, size_t len, tdefl_flush flush)
+{
+    while (p->err == ESP_OK) {
+        p->job.data = data;
+        p->job.in = len;
+        p->job.out = PACK_OUT - p->n;
+        p->job.flush = flush;
+        xTaskNotifyGive(p->task);
+        xSemaphoreTake(p->done, portMAX_DELAY);
+        tdefl_status st = p->job.st;
+        data += p->job.in;
+        len -= p->job.in;
+        p->n += p->job.out;
+        if (st < TDEFL_STATUS_OKAY) {
+            p->err = ESP_FAIL;
+        } else if (p->n == PACK_OUT) {
+            pack_send(p);
+        } else if (st == TDEFL_STATUS_DONE || (len == 0 && flush == TDEFL_NO_FLUSH)) {
+            break;
+        }
+    }
+}
+
+static esp_err_t pack_write(pack_t *p, const void *data, size_t len)
+{
+    if (p->err != ESP_OK || len == 0) {
+        return p->err;          /* a chunk of nothing would close the answer */
+    }
+    if (!p->z) {
+        p->sent += len;
+        return p->err = httpd_resp_send_chunk(p->req, data, (ssize_t)len);
+    }
+    p->crc = esp_rom_crc32_le(p->crc, data, len);
+    p->in += len;
+    pack_run(p, data, len, TDEFL_NO_FLUSH);
+    return p->err;
+}
+
+/* The end of it, and of the answer if nothing went wrong. */
+static esp_err_t pack_close(pack_t *p)
+{
+    if (p->z) {
+        pack_run(p, NULL, 0, TDEFL_FINISH);
+        if (PACK_OUT - p->n < 8) {
+            pack_send(p);
+        }
+        for (int i = 0; i < 4; i++) {
+            p->out[p->n + i] = (uint8_t)(p->crc >> (8 * i));
+            p->out[p->n + 4 + i] = (uint8_t)(p->in >> (8 * i));
+        }
+        p->n += 8;
+        pack_send(p);
+        ESP_LOGI(TAG, "%.40s: %u bytes went as %u, stacks %u and %u free", p->req->uri, (unsigned)p->in,
+                 (unsigned)p->sent, (unsigned)uxTaskGetStackHighWaterMark(NULL),
+                 (unsigned)uxTaskGetStackHighWaterMark(p->task));
+        vTaskDeleteWithCaps(p->task);           /* it is waiting for a job */
+        free(p->z);
+        free(p->out);
+    }
+    return p->err == ESP_OK ? httpd_resp_send_chunk(p->req, NULL, 0) : p->err;
+}
+
 /* Sends a page that is kept gzipped, which is how a browser takes it. A
  * client that does not say it accepts gzip (curl, a script) gets it opened:
  * the same deflate, past gzip's 10 bytes of header and before its 8 of tail
@@ -1676,8 +1826,6 @@ static esp_err_t captura_handler(httpd_req_t *req)
     wr32(cab + 38, 2835);                        /* 72 dpi, in px/metre      */
     wr32(cab + 42, 2835);
 
-    /* CAPTURE_ROWS at a time and not one by one: each send is a trip over the
-     * network, and the server answers nobody else until the last one. */
     uint8_t *fila = heap_caps_malloc(fila_bytes * CAPTURE_ROWS, MALLOC_CAP_SPIRAM);
     if (!fila) {
         aos_ui_snapshot_release();
@@ -1689,7 +1837,9 @@ static esp_err_t captura_handler(httpd_req_t *req)
     httpd_resp_set_hdr(req, "Content-Disposition",
                        "inline; filename=\"amoledos.bmp\"");
 
-    esp_err_t r = httpd_resp_send_chunk(req, (const char *)cab, BMP_HEADER_LEN);
+    pack_t pk;
+    pack_open(&pk, req);
+    esp_err_t r = pack_write(&pk, cab, BMP_HEADER_LEN);
 
     /* Bottom-up, which is how a BMP is stored. And from RGB565 to 8-bit BGR
      * replicating the high bits -(v << 3) | (v >> 2)- rather than merely
@@ -1711,7 +1861,7 @@ static esp_err_t captura_handler(httpd_req_t *req)
             *dst++ = 0;
         }
         if (++filas == CAPTURE_ROWS || y == 0) {
-            r = httpd_resp_send_chunk(req, (const char *)fila, (ssize_t)(filas * fila_bytes));
+            r = pack_write(&pk, fila, filas * fila_bytes);
             filas = 0;
         }
     }
@@ -1719,10 +1869,7 @@ static esp_err_t captura_handler(httpd_req_t *req)
     free(fila);
     aos_ui_snapshot_release();      /* ALWAYS: otherwise 322 KB of PSRAM walk away */
 
-    if (r != ESP_OK) {
-        return r;                   /* the socket was cut; the chunked stream is not closed */
-    }
-    return httpd_resp_send_chunk(req, NULL, 0);
+    return pack_close(&pk);         /* closes nothing if the socket was cut */
 }
 
 static esp_err_t lang_set_handler(httpd_req_t *req)
@@ -3058,16 +3205,13 @@ static esp_err_t not_found_handler(httpd_req_t *req, httpd_err_code_t err)
         httpd_resp_set_type(req, "application/json; charset=utf-8");
         httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
         size_t got;
-        esp_err_t r = ESP_OK;
-        while ((got = fread(b, 1, UPLOAD_CHUNK, f)) > 0) {
-            if (httpd_resp_send_chunk(req, b, got) != ESP_OK) {
-                r = ESP_FAIL;
-                break;
-            }
+        pack_t pk;
+        pack_open(&pk, req);
+        while ((got = fread(b, 1, UPLOAD_CHUNK, f)) > 0 && pack_write(&pk, b, got) == ESP_OK) {
         }
         free(b);
         fclose(f);
-        return r == ESP_OK ? httpd_resp_send_chunk(req, NULL, 0) : r;
+        return pack_close(&pk);
     }
     size_t len = strcspn(uri + 1, "?#");
     if (req->method != HTTP_GET || uri[0] != '/' || !app_page_name_ok(uri + 1, len)) {
@@ -3093,16 +3237,14 @@ static esp_err_t not_found_handler(httpd_req_t *req, httpd_err_code_t err)
     /* asked again every time: a page updated on the card shows on reload */
     httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
     size_t got;
-    esp_err_t ret = ESP_OK;
-    while ((got = fread(buffer, 1, UPLOAD_CHUNK, file)) > 0) {
-        if (httpd_resp_send_chunk(req, buffer, got) != ESP_OK) {
-            ret = ESP_FAIL;
-            break;
-        }
+    pack_t pk;
+    pack_open(&pk, req);
+    while ((got = fread(buffer, 1, UPLOAD_CHUNK, file)) > 0 &&
+           pack_write(&pk, buffer, got) == ESP_OK) {
     }
     free(buffer);
     fclose(file);
-    return ret == ESP_OK ? httpd_resp_send_chunk(req, NULL, 0) : ret;
+    return pack_close(&pk);
 }
 
 /* /3d was the 3D viewer's page when it lived in the firmware, and the app
@@ -4310,21 +4452,6 @@ static esp_err_t gate(httpd_req_t *req)
     return handler(req);
 }
 
-/* Every piece of an answer goes out as soon as it is written. The server
- * sends each chunk in three writes (its length, the data, an end of line), and
- * with Nagle's algorithm the small ones wait for the other side to confirm the
- * one before: on battery the wifi sleeps between beacons and each wait is some
- * 100 ms. The portal's home page asks for the screen's picture, and with the
- * watch on battery that took 10 to 20 s in which nobody else was answered:
- * the next page looked as if it did not open (Charlie, 2026-12-24). */
-static esp_err_t on_open(httpd_handle_t server, int fd)
-{
-    (void)server;
-    int one = 1;
-    setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
-    return ESP_OK;
-}
-
 esp_err_t aos_web_start(void)
 {
     if (s_server) {
@@ -4332,7 +4459,6 @@ esp_err_t aos_web_start(void)
     }
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.open_fn = on_open;
     /* From the size of the array, NOT from a hand-written number. It was at 24
      * with a comment saying "21 routes + margin", and on adding the
      * exchange-rate and sensor ones the array reached 26: for the last two
