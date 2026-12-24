@@ -18,6 +18,12 @@ Newest first. Versions are git tags; what is above the latest tag is on
   Measured on the watch: a design is on the screen 0.1 to 0.7 s after it is
   chosen, read a slice at a time with the screen never held up for more than
   0.1 s; the internal heap does not change (143 KB).
+- **The portal answers at once on battery.** Its home page asks for a picture
+  of the screen, which went out row by row, each one waiting for the other
+  side to confirm: 10 to 20 s with the watch on battery, in which it answered
+  nobody else and the next page looked as if it did not open. It goes in
+  pieces of 16 rows, and nothing the portal sends waits any more
+  (`TCP_NODELAY`).
 - **Writing to the flash no longer fails with room to spare, and is ten times
   faster.** The flash's file system (SPIFFS) cleaned at most ten blocks per
   write, the oldest first even if they were full, and then said it was full:

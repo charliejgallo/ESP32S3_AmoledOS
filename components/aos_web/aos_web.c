@@ -29,6 +29,7 @@
 #include "src/libs/lodepng/lodepng.h"  /* pagina(): inflate */
 #include "esp_log.h"
 #include "esp_heap_caps.h"
+#include "lwip/sockets.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -1586,6 +1587,7 @@ static esp_err_t lang_get_handler(httpd_req_t *req)
 /* -------------------------------------------------------------------------- */
 
 #define BMP_HEADER_LEN 54
+#define CAPTURE_ROWS   16      /* 17 KB, in PSRAM */
 
 static void wr16(uint8_t *p, uint16_t v)
 {
@@ -1674,7 +1676,9 @@ static esp_err_t captura_handler(httpd_req_t *req)
     wr32(cab + 38, 2835);                        /* 72 dpi, in px/metre      */
     wr32(cab + 42, 2835);
 
-    uint8_t *fila = malloc(fila_bytes);
+    /* CAPTURE_ROWS at a time and not one by one: each send is a trip over the
+     * network, and the server answers nobody else until the last one. */
+    uint8_t *fila = heap_caps_malloc(fila_bytes * CAPTURE_ROWS, MALLOC_CAP_SPIRAM);
     if (!fila) {
         aos_ui_snapshot_release();
         httpd_resp_set_status(req, "503 Service Unavailable");
@@ -1690,9 +1694,10 @@ static esp_err_t captura_handler(httpd_req_t *req)
     /* Bottom-up, which is how a BMP is stored. And from RGB565 to 8-bit BGR
      * replicating the high bits -(v << 3) | (v >> 2)- rather than merely
      * shifting: without that, pure white comes out 0xF8, a dirty grey. */
+    int filas = 0;
     for (int y = snap.h - 1; y >= 0 && r == ESP_OK; y--) {
         const uint16_t *src = (const uint16_t *)(snap.data + (size_t)y * snap.stride);
-        uint8_t *dst = fila;
+        uint8_t *dst = fila + (size_t)filas * fila_bytes;
         for (int x = 0; x < snap.w; x++) {
             uint16_t px = src[x];
             uint8_t r5 = (uint8_t)((px >> 11) & 0x1F);
@@ -1703,9 +1708,12 @@ static esp_err_t captura_handler(httpd_req_t *req)
             *dst++ = (uint8_t)((r5 << 3) | (r5 >> 2));
         }
         for (uint32_t p = (uint32_t)snap.w * 3u; p < fila_bytes; p++) {
-            fila[p] = 0;
+            *dst++ = 0;
         }
-        r = httpd_resp_send_chunk(req, (const char *)fila, fila_bytes);
+        if (++filas == CAPTURE_ROWS || y == 0) {
+            r = httpd_resp_send_chunk(req, (const char *)fila, (ssize_t)(filas * fila_bytes));
+            filas = 0;
+        }
     }
 
     free(fila);
@@ -4302,6 +4310,21 @@ static esp_err_t gate(httpd_req_t *req)
     return handler(req);
 }
 
+/* Every piece of an answer goes out as soon as it is written. The server
+ * sends each chunk in three writes (its length, the data, an end of line), and
+ * with Nagle's algorithm the small ones wait for the other side to confirm the
+ * one before: on battery the wifi sleeps between beacons and each wait is some
+ * 100 ms. The portal's home page asks for the screen's picture, and with the
+ * watch on battery that took 10 to 20 s in which nobody else was answered:
+ * the next page looked as if it did not open (Charlie, 2026-12-24). */
+static esp_err_t on_open(httpd_handle_t server, int fd)
+{
+    (void)server;
+    int one = 1;
+    setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+    return ESP_OK;
+}
+
 esp_err_t aos_web_start(void)
 {
     if (s_server) {
@@ -4309,6 +4332,7 @@ esp_err_t aos_web_start(void)
     }
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.open_fn = on_open;
     /* From the size of the array, NOT from a hand-written number. It was at 24
      * with a comment saying "21 routes + margin", and on adding the
      * exchange-rate and sensor ones the array reached 26: for the last two
