@@ -540,8 +540,15 @@ IDF only reads it when `sdkconfig` is absent, so delete `sdkconfig` before the
 first build. A plain `idf.py build` is the candidate.
 
 Still on the table, none of it measured alone: the WiFi buffers at 6/6/6
-(-6.6 K), mDNS's task and allocations in PSRAM through its own Kconfig, the
+(-6.6 K), the
 BLE controller without scanning and with 3 activities, and
 `HEAP_PLACE_FUNCTION_INTO_FLASH` (7.5 K, +16 % per full render). The next
 thing that presses on internal RAM decides whether any of them is worth its
 bisection.
+
+**2026-12-24 (v0.26.0)**: mDNS's task and allocations in PSRAM through its own
+Kconfig, taken. Watchface idle, internal free: 138.4 K before, 143.8 K after,
+in the same build as the compressed fonts and `-Os` on the code that does not
+draw (which free no internal RAM). `charlie.local` answers in 5 to 15 ms.
+A client that also asks for an IPv6 address waits its own timeout (5 s in
+macOS's `curl`): IPv6 is off (section 6.4) and the watch does not say so.
