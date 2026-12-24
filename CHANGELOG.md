@@ -3,7 +3,7 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Unreleased
+## v0.26.0 — 2026-12-24
 
 - **Lienzo ("Canvas"), a watchface drawn by you**, with its editor in the
   portal (`/face_lienzo`): a background painted by hand (brushes, shapes,
