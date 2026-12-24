@@ -39,6 +39,7 @@
  * job runs.
  */
 #include "aos_store.h"
+#include "aos_web_pack.h"
 
 #include "aos_hal.h"
 #include "aos_fetch.h"
@@ -1004,24 +1005,9 @@ esp_err_t aos_store_catalog_handler(httpd_req_t *req)
     if (!f) {
         return fail_reply(req, 404, "todavia no se bajo el catalogo");
     }
-    char *buf = BIG(4096);
-    if (!buf) {
-        fclose(f);
-        return fail_reply(req, 400, "sin memoria");
-    }
     httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
-    size_t n;
-    esp_err_t r = ESP_OK;
-    while (r == ESP_OK && (n = fread(buf, 1, 4096, f)) > 0) {
-        r = httpd_resp_send_chunk(req, buf, n);
-    }
-    fclose(f);
-    free(buf);
-    if (r == ESP_OK) {
-        r = httpd_resp_send_chunk(req, NULL, 0);
-    }
-    return r;
+    return aos_web_send_file(req, f);   /* 280 KB: 6 to 14 s as it is, a third of it gzipped */
 }
 
 /* POST /api/store: accion=refrescar | cancelar | reiniciado; fuente=<address> */

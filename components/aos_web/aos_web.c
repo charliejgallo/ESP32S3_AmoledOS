@@ -1,4 +1,5 @@
 #include "aos_web.h"
+#include "aos_web_pack.h"
 #include <math.h>
 #include <ctype.h>
 #include <stdlib.h>
@@ -1401,6 +1402,23 @@ static esp_err_t pack_close(pack_t *p)
         free(p->out);
     }
     return p->err == ESP_OK ? httpd_resp_send_chunk(p->req, NULL, 0) : p->err;
+}
+
+esp_err_t aos_web_send_file(httpd_req_t *req, FILE *f)
+{
+    char *b = heap_caps_malloc(UPLOAD_CHUNK, MALLOC_CAP_SPIRAM);
+    if (!b) {
+        fclose(f);
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "sin memoria");
+    }
+    size_t got;
+    pack_t pk;
+    pack_open(&pk, req);
+    while ((got = fread(b, 1, UPLOAD_CHUNK, f)) > 0 && pack_write(&pk, b, got) == ESP_OK) {
+    }
+    free(b);
+    fclose(f);
+    return pack_close(&pk);
 }
 
 /* Sends a page that is kept gzipped, which is how a browser takes it. A
@@ -3197,21 +3215,9 @@ static esp_err_t not_found_handler(httpd_req_t *req, httpd_err_code_t err)
         if (!f) {
             return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no existe");
         }
-        char *b = malloc(UPLOAD_CHUNK);
-        if (!b) {
-            fclose(f);
-            return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "sin memoria");
-        }
         httpd_resp_set_type(req, "application/json; charset=utf-8");
         httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
-        size_t got;
-        pack_t pk;
-        pack_open(&pk, req);
-        while ((got = fread(b, 1, UPLOAD_CHUNK, f)) > 0 && pack_write(&pk, b, got) == ESP_OK) {
-        }
-        free(b);
-        fclose(f);
-        return pack_close(&pk);
+        return aos_web_send_file(req, f);
     }
     size_t len = strcspn(uri + 1, "?#");
     if (req->method != HTTP_GET || uri[0] != '/' || !app_page_name_ok(uri + 1, len)) {
@@ -3228,23 +3234,10 @@ static esp_err_t not_found_handler(httpd_req_t *req, httpd_err_code_t err)
     if (!file) {
         return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no existe");
     }
-    char *buffer = malloc(UPLOAD_CHUNK);
-    if (!buffer) {
-        fclose(file);
-        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "sin memoria");
-    }
     httpd_resp_set_type(req, "text/html; charset=utf-8");
     /* asked again every time: a page updated on the card shows on reload */
     httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
-    size_t got;
-    pack_t pk;
-    pack_open(&pk, req);
-    while ((got = fread(buffer, 1, UPLOAD_CHUNK, file)) > 0 &&
-           pack_write(&pk, buffer, got) == ESP_OK) {
-    }
-    free(buffer);
-    fclose(file);
-    return pack_close(&pk);
+    return aos_web_send_file(req, file);
 }
 
 /* /3d was the 3D viewer's page when it lived in the firmware, and the app

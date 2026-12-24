@@ -3,6 +3,11 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Unreleased
+
+- **The portal's Store opens sooner**: its list, 280 KB since it is in six
+  languages, goes gzipped, a third of the size. As it was it took 6 to 14 s.
+
 ## v0.26.0 — 2026-12-24
 
 - **Lienzo ("Canvas"), a watchface drawn by you**, with its editor in the
