@@ -162,6 +162,8 @@ int main(int argc, char **argv)
         char notes[256];
         aos_update_notes("de", notes, sizeof notes);
         ok("notes in German", strstr(notes, "Deutsch") != NULL, notes);
+        aos_update_notes("pt", notes, sizeof notes);
+        ok("notes in Portuguese", strstr(notes, "Um teste") != NULL, notes);
         aos_update_notes("fr", notes, sizeof notes);
         ok("notes in French fall back to English", strstr(notes, "English") != NULL, notes);
         ok("custom source said", st.custom_source && strstr(st.source_host, "127.0.0.1"), st.source_host);

@@ -311,6 +311,8 @@ of the power button, and notifications read as they arrive. The voices
 *System*, where French, Italian and Portuguese are too: each a whole language
 in one download, not reviewed by native speakers.
 
+<img src="docs/img/large-text.png" width="330" alt="Settings with the usual text and with large text">
+
 **Launcher.** Three styles — a vertical list with the watchOS scale-and-fade
 effect, a grid, and a honeycomb.
 
@@ -712,6 +714,25 @@ zombie and Turbo's muscle car. Photos, Pixel Art, Buscaminas, Laberinto,
 Golf's aiming map and Mila zoom with a pinch too; Control PC's mouse face is
 a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 `gesture()` callback. More in [apps/visor3d/README.md](apps/visor3d/README.md).
+
+#### New in v0.26.0
+
+A watchface you draw yourself, and a system that is easier to start and to
+read.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/face-lienzo.png" width="200"><br>**Lienzo** ("Canvas") — a watchface drawn by you in the portal: a painted background or a photo, digits or hands, and the watch's figures where you drag them. More in [faces/face_lienzo](faces/face_lienzo/README.md). | <img src="docs/img/face-lienzo-gatito.png" width="200"><br>The digits can be drawn by hand too: a quick kitten, captured on the watch. | <img src="docs/img/lienzo-editor.png" width="300"><br>The editor, `/face_lienzo`, on a phone or a computer. Several designs, kept in the watch; no card needed. |
+| <img src="docs/img/setup-language.png" width="200"><br>**Setup assistant** — on the first switch-on: language, touch calibration, Wi-Fi, time zone, phone, gestures and buttons. Each page can be skipped, and it stays in Settings → About. | <img src="docs/img/setup-wifi.png" width="200"><br>The Wi-Fi with two QR codes: the first joins the watch's network, the second opens the form on the phone. | <img src="docs/img/setup-guide.png" width="200"><br>And how the watch is used, on one page. |
+| <img src="docs/img/settings-large.png" width="200"><br>**Large text** — Settings, the menu, notifications and the control centre go from 20 and 16 px to 24 and 20. | <img src="docs/img/colour-filters-one.png" width="200"><br>**Colour filters** — normal, greyscale, inverted, and three for colour blindness, over everything the screen shows. | <img src="docs/img/screen-flip.png" width="200"><br>**Upside-down screen** — picture, touch and accelerometer turned together, for the other wrist or to hang it. |
+
+The same menu through the six filters:
+
+<img src="docs/img/colour-filters.png" width="760" alt="The menu with no filter, greyscale, inverted colours, protanopia, deuteranopia and tritanopia">
+
+The portal answers at once on battery, big files go into the flash ten times
+faster, the firmware is 340 KB smaller, and the Store's descriptions and the
+update's notes are in the six languages.
 
 #### New in v0.25.0
 

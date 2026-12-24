@@ -20,5 +20,6 @@
  "guardando": "salvataggio...",
  "guardado": "salvato",
  "err_guardar": "impossibile salvare",
- "err_placa": "impossibile parlare con l'orologio"
+ "err_placa": "impossibile parlare con l'orologio",
+ "nav_remoto": "Telecomando"
 }

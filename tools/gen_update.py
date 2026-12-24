@@ -22,7 +22,7 @@ What it says:
     abi      AOS_ABI_VERSION of this firmware (components/aos_ui/include/
              aos_app.h). When it is not the running one's, the watch warns
              that the card's apps have to follow.
-    notes_es, notes_en, notes_de
+    notes_es, notes_en, notes_de, notes_fr, notes_it, notes_pt
              a few lines about the version, shown under the offer, in the
              watch's language (English when its language has none). Keep
              them short: the watch keeps 640 bytes of each.
@@ -40,6 +40,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOTES_MAX = 640
+CODES = ("es", "en", "de", "fr", "it", "pt")     # v0.25.0 and before read the first three
 
 
 def abi_version():
@@ -57,8 +58,8 @@ def main():
     ap.add_argument("--repo", default="charliejgallo/ESP32S3_AmoledOS")
     ap.add_argument("--url", help="the image's address, when it is not the release's asset")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
-    ap.add_argument("--notes-dir", help="a folder with es.txt, en.txt and de.txt")
-    for code in ("es", "en", "de"):
+    ap.add_argument("--notes-dir", help="a folder with es.txt, en.txt, de.txt, fr.txt, it.txt and pt.txt")
+    for code in CODES:
         ap.add_argument("--notes-" + code, default="")
     ap.add_argument("--out", default=os.path.join(REPO, "build", "amoledos-update.json"))
     a = ap.parse_args()
@@ -70,7 +71,7 @@ def main():
         sys.exit("%s is not an ESP app image (amoledos.bin, not the merged one)" % a.bin)
 
     notes = {}
-    for code in ("es", "en", "de"):
+    for code in CODES:
         text = getattr(a, "notes_" + code)
         if a.notes_dir and os.path.exists(os.path.join(a.notes_dir, code + ".txt")):
             text = open(os.path.join(a.notes_dir, code + ".txt"), encoding="utf-8").read()
@@ -88,7 +89,7 @@ def main():
         "size": len(img),
         "sha256": hashlib.sha256(img).hexdigest(),
     }
-    for code in ("es", "en", "de"):
+    for code in CODES:
         if notes[code]:
             m["notes_" + code] = notes[code]
 

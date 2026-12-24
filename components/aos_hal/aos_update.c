@@ -7,7 +7,7 @@
  *   {"schema":1,"ver":"v0.18.0","date":"2026-11-26","abi":2,
  *    "url":"https://github.com/<owner>/<repo>/releases/download/v0.18.0/amoledos.bin",
  *    "size":4081536,"sha256":"<64 hex>",
- *    "notes_es":"...","notes_en":"...","notes_de":"..."}
+ *    "notes_es":"...","notes_en":"...","notes_de":"...", also _fr _it _pt}
  *
  * Flat on purpose: the firmware has no JSON parser of its own (cJSON is not
  * in the simulator), and reading six known keys does not need one.
@@ -76,6 +76,7 @@
 
 #define MANIFEST_MAX    (16 * 1024)
 #define NOTES_MAX       640
+#define LANG_N          6
 #define URL_MAX         512
 #define PREF_SOURCE     "upd_url"       /* NVS keys are 15 characters at most */
 #define STACK           8192
@@ -88,10 +89,10 @@ typedef struct {
     char     sha[65];
     uint32_t size;
     int      abi;
-    char     notes[3][NOTES_MAX];       /* es, en, de */
+    char     notes[LANG_N][NOTES_MAX];  /* in LANGS' order */
 } offer_t;
 
-static const char *const LANGS[3] = { "es", "en", "de" };
+static const char *const LANGS[LANG_N] = { "es", "en", "de", "fr", "it", "pt" };
 
 AOS_BSS_PSRAM static offer_t  s_offer;
 AOS_BSS_PSRAM static offer_t  s_tmp;     /* the manifest being read */
@@ -439,7 +440,7 @@ static void job_check(void)
               json_str(js, "sha256", o->sha, sizeof o->sha) && hex64(o->sha) &&
               json_num(js, "size", &size) && size > 0;
     json_str(js, "date", o->date, sizeof o->date);
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < LANG_N; i++) {
         char key[12];
         snprintf(key, sizeof key, "notes_%s", LANGS[i]);
         json_str(js, key, o->notes[i], NOTES_MAX);
@@ -720,7 +721,7 @@ void aos_update_notes(const char *lang, char *out, size_t len)
     LOCK();
     if (s_have_offer) {
         int want = 1;                   /* English, unless asked otherwise */
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < LANG_N; i++) {
             if (lang && strcmp(lang, LANGS[i]) == 0) {
                 want = i;
             }

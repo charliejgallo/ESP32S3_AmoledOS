@@ -20,5 +20,6 @@
  "guardando": "salvando...",
  "guardado": "salvo",
  "err_guardar": "não foi possível salvar",
- "err_placa": "não foi possível falar com o relógio"
+ "err_placa": "não foi possível falar com o relógio",
+ "nav_remoto": "Controle remoto"
 }

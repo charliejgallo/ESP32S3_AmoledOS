@@ -48,6 +48,7 @@ def manifest(base, good):
         'notes_es': 'Prueba en español: ñandú, café.\nSegunda línea.',
         'notes_en': 'A test, in English.',
         'notes_de': 'Ein Test, auf Deutsch: Größe.',
+        'notes_pt': 'Um teste, em português.',
     }, ensure_ascii=True).encode()
 
 

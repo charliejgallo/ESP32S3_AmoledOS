@@ -106,8 +106,8 @@ const TR = {
     l_hora: "The time", o_24: "24 hours", o_12: "12 hours, with AM/PM",
     guardar: "Save", guardado: "saved: the watch picks it up within 10 s, or when the screen next lights",
     fallo: "failed: ",
-    p_dias: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
-    p_meses: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+    p_dias: "sun mon tue wed thu fri sat",
+    p_meses: "jan feb mar apr may jun jul aug sep oct nov dec",
     p_bat: "discharging", p_pasos: "steps", p_cielo: "Partly cloudy", p_max: "max", p_min: "min",
     p_viento: "wind", p_hum: "humidity", p_avisos: "notifications", p_dia: "days"
   },
@@ -128,8 +128,8 @@ const TR = {
     l_hora: "Die Uhrzeit", o_24: "24 Stunden", o_12: "12 Stunden, mit AM/PM",
     guardar: "Speichern", guardado: "gespeichert: die Uhr übernimmt es in 10 s oder wenn der Bildschirm wieder angeht",
     fallo: "fehlgeschlagen: ",
-    p_dias: ["so", "mo", "di", "mi", "do", "fr", "sa"],
-    p_meses: ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"],
+    p_dias: "so mo di mi do fr sa",
+    p_meses: "jan feb mär apr mai jun jul aug sep okt nov dez",
     p_bat: "entlädt", p_pasos: "Schritte", p_cielo: "Leicht bewölkt", p_max: "max", p_min: "min",
     p_viento: "Wind", p_hum: "Feuchte", p_avisos: "Mitteilungen", p_dia: "Tage"
   }
@@ -141,8 +141,8 @@ const ES = {
   d_date: "la fecha y la hora al segundo", d_battery: "una barra, si carga, los voltios, la temperatura",
   d_steps: "los pasos de hoy contra la meta", d_uptime: "cuánto hace que el reloj está encendido",
   d_weather: "el tiempo del lugar de Clima", d_notif: "cuántos avisos, por app",
-  p_dias: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-  p_meses: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+  p_dias: "dom lun mar mié jue vie sáb",
+  p_meses: "ene feb mar abr may jun jul ago sep oct nov dic",
   p_bat: "descargando", p_pasos: "pasos", p_cielo: "Algo nublado", p_max: "máx", p_min: "mín",
   p_viento: "viento", p_hum: "humedad", p_avisos: "avisos", p_dia: "días"
 };
@@ -334,7 +334,7 @@ function barra(pct) {
 }
 function salida(c) {
   const d = new Date();
-  const dm = tx("p_dias")[d.getDay()] + " " + String(d.getDate()).padStart(2) + " " + tx("p_meses")[d.getMonth()];
+  const dm = tx("p_dias").split(" ")[d.getDay()] + " " + String(d.getDate()).padStart(2) + " " + tx("p_meses").split(" ")[d.getMonth()];
   switch (c) {
     case "date": return [[[2, dm + " " + d.getFullYear() + " "], [3, dos(d.getHours()) + ":" + dos(d.getMinutes()) + ":" + dos(d.getSeconds())]]];
     case "battery": return [barra(72), [[2, tx("p_bat")], [1, "  3.91 V  31°C"]]];
@@ -421,7 +421,7 @@ function dibujar() {
   const hora = (cfg.h12 ? String(h).padStart(2) : dos(h)) + ":" + dos(d.getMinutes());
   texto(hora, MX - 4, TIME_Y - 6, P[1], "bold 96px " + MONO, true);
   if (ampm) texto(ampm, MX - 4 + 5 * 58 + 8, TIME_Y + 46, P[1], "20px " + MONO);
-  const dm = tx("p_dias")[d.getDay()] + " " + String(d.getDate()).padStart(2) + " " + tx("p_meses")[d.getMonth()];
+  const dm = tx("p_dias").split(" ")[d.getDay()] + " " + String(d.getDate()).padStart(2) + " " + tx("p_meses").split(" ")[d.getMonth()];
   fila([[2, dm + " " + d.getFullYear()]], DATE_Y);
   ctx.fillStyle = P[2];
   ctx.fillRect(MX, RULE_Y + 13, COLS * CW, 2);

@@ -9,5 +9,6 @@
  "e2": "Praia",
  "e2_pie": "O mar pega a cor do céu e as ondas crescem com o vento. O guarda-sol só abre com tempo bom e o veleiro não sai quando chove.",
  "guardar": "Salvar",
- "guardado": "salvo: aparece quando a tela acender de novo"
+ "guardado": "salvo: aparece quando a tela acender de novo",
+ "pie": "No relógio, tocar na hora também muda de lugar. A previsão é a da cidade escolhida em <a href=\"/clima\" style=\"color:var(--accent)\">Clima</a>."
 }

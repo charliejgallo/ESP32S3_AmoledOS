@@ -9,5 +9,6 @@
  "e2": "Spiaggia",
  "e2_pie": "Il mare prende il colore del cielo e le onde crescono con il vento. L'ombrellone si apre solo col bel tempo e la barca a vela resta in porto quando piove.",
  "guardar": "Salva",
- "guardado": "salvato: si vede alla prossima accensione dello schermo"
+ "guardado": "salvato: si vede alla prossima accensione dello schermo",
+ "pie": "Sull'orologio, toccare l'ora cambia anche il luogo. Le previsioni sono quelle della città scelta in <a href=\"/clima\" style=\"color:var(--accent)\">Meteo</a>."
 }

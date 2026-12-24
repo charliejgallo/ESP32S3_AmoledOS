@@ -258,6 +258,20 @@ def shot_name(url):
     return os.path.basename(url)
 
 
+# What a release brings that is not an item of the Store: under "New in", after
+# the apps and the watchfaces. (group, picture of docs/img, name, line).
+NEW_FEATURES = {
+    "v0.26.0": [
+        ("Watchfaces", "face-lienzo-gatito.png", "Canvas, by hand", "Captured on the watch: a kitten and the time in digits, all drawn by hand in the browser"),
+        ("The system", "setup-language.png", "Setup assistant", "A new watch asks for the language, the touch calibration, the Wi-Fi and the time zone, and shows its gestures"),
+        ("The system", "setup-wifi.png", "Wi-Fi by QR code", "Two codes for the phone's camera and nothing to type on the watch"),
+        ("The system", "colour-filters-one.png", "Colour filters", "The menu through the six: normal, greyscale, inverted, and three for colour blindness. Apps, faces, games and video too"),
+        ("The system", "settings-large.png", "Large text", "Settings, the menu, notifications and the control centre in larger letters"),
+        ("The system", "screen-flip.png", "Upside-down screen", "The picture, the touch and the accelerometer turned together, for the other wrist or to hang it"),
+    ],
+}
+
+
 def new_items(store_items, prev_path):
     """What this release's catalogue has that the previous release's did not:
     the apps first, then the watchfaces, each in the catalogue's order."""
@@ -284,13 +298,15 @@ def new_html(items, release, title):
            f'  <h2>New in {esc(release)}</h2>',
            f'  <p class="intro">{lead} <a href="{REPO}/releases/tag/{esc(release)}">The release notes</a>.</p>',
            ]
+    more = NEW_FEATURES.get(release, [])
     groups = [("Apps", [x for x in items if x["kind"] == "app"]),
               ("Watchfaces", [x for x in items if x["kind"] == "face"])]
-    both = all(g for _, g in groups)
+    groups += [(g, []) for g in dict.fromkeys(m[0] for m in more) if g not in ("Apps", "Watchfaces")]
+    groups = [(g, x) for g, x in groups if x or any(m[0] == g for m in more)]
     for label, group in groups:
-        if not group:
-            continue
-        if both:
+        if label == "The system":
+            out.append(f'  <h3 class="sub">{label}</h3>')
+        elif len(groups) > 1:
             out.append(f'  <h3 class="sub">{label} · {len(group)}</h3>')
         out.append('  <ul class="faces new-list">')
         for i in group:
@@ -301,6 +317,10 @@ def new_html(items, release, title):
                        f'<span class="watch"><img loading="lazy" src="shots/{esc(shot)}" width="368" height="448" '
                        f'alt="The {esc(name)} {kind}"></span>'
                        f'<b>{esc(name)}</b><span>{esc(about)}</span></button></li>')
+        for _, shot, name, about in (m for m in more if m[0] == label):
+            out.append(f'    <li><div class="face"><span class="watch"><img loading="lazy" src="img/{esc(shot)}" '
+                       f'width="368" height="448" alt="{esc(name)}"></span>'
+                       f'<b>{esc(name)}</b><span>{esc(about)}</span></div></li>')
         out.append("  </ul>")
     out.append("</section>")
     return "\n".join(out)

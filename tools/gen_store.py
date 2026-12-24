@@ -25,7 +25,7 @@ Where each piece comes from:
                              the app says them of itself: it is run once with
                              AOS_SIM_STOREDUMP (sim/build/amoledos_sim must be
                              built from this tree)
-    sim/sim_fs/lang/{en,de}/_sistema.lang   the names in English and German
+    sim/sim_fs/lang/*/_sistema.lang   the names in the other languages
     --apps, --lang           the files themselves: the same apps.zip and
                              lang.zip the release carries
 
@@ -112,7 +112,7 @@ def main():
     pictures = a.pictures or "https://raw.githubusercontent.com/%s/%s/docs/img/" % (a.repo, a.release)
     src = json.load(open(os.path.join(REPO, "store", "catalog.json"), encoding="utf-8"))
     apps_dump, faces_dump = sim_dump()
-    tr = {"en": names("en"), "de": names("de")}
+    tr = {code: names(code) for code in ("en", "de", "fr", "it", "pt")}
     sysdoc = json.load(open(os.path.join(REPO, "store", "system.json"), encoding="utf-8"))
     card_only = {e["code"] for e in sysdoc["items"] if e["kind"] == "lang"}
 
@@ -165,7 +165,7 @@ def main():
         return [pictures + os.path.basename(p) for p in found[:4]]
 
     def name3(es):
-        return {"es": es, "en": tr["en"].get(es, es), "de": tr["de"].get(es, es)}
+        return dict({"es": es}, **{code: tr[code].get(es, es) for code in tr})
 
     items, missing = [], []
     for e in src["apps"]:

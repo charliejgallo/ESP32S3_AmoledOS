@@ -51,7 +51,9 @@ const TR = {
     e1: "City", e1_pie: "The windows and the street lamps light as the day goes, the street shines when it rains, the chimney smokes in the cold and snow stays on the roofs.",
     e2: "Beach", e2_pie: "The sea takes the sky's colour and the waves grow with the wind. The parasol only opens in fine weather and the sailing boat stays in when it rains.",
     guardar: "Save",
-    guardado: "saved: it shows when the screen next lights"
+    guardado: "saved: it shows when the screen next lights",
+    /* with a link: it goes in as HTML (data-t-html) */
+    pie: 'On the watch, a tap on the time changes the place too. The forecast is that of the city chosen in <a href="/clima" style="color:var(--accent)">Weather</a>.'
   },
   de: {
     titulo: "Landschaft",
@@ -61,12 +63,11 @@ const TR = {
     e1: "Stadt", e1_pie: "Fenster und Laternen gehen an, wenn das Licht geht, die Straße glänzt bei Regen, der Schornstein raucht bei Kälte und der Schnee bleibt auf den Dächern.",
     e2: "Strand", e2_pie: "Das Meer nimmt die Farbe des Himmels an und die Wellen wachsen mit dem Wind. Der Sonnenschirm geht nur bei schönem Wetter auf und das Segelboot bleibt bei Regen im Hafen.",
     guardar: "Speichern",
-    guardado: "gespeichert: zu sehen, wenn der Bildschirm wieder angeht"
+    guardado: "gespeichert: zu sehen, wenn der Bildschirm wieder angeht",
+    /* with a link: it goes in as HTML (data-t-html) */
+    pie: 'Auf der Uhr wechselt ein Tippen auf die Uhrzeit den Ort auch. Die Vorhersage ist die der Stadt, die in <a href="/clima" style="color:var(--accent)">Wetter</a> gewählt wurde.'
   }
 };
-/* el pie lleva un enlace: su traduccion entra como HTML (data-t-html) */
-TR.en.pie = 'On the watch, a tap on the time changes the place too. The forecast is that of the city chosen in <a href="/clima" style="color:var(--accent)">Weather</a>.';
-TR.de.pie = 'Auf der Uhr wechselt ein Tippen auf die Uhrzeit den Ort auch. Die Vorhersage ist die der Stadt, die in <a href="/clima" style="color:var(--accent)">Wetter</a> gewählt wurde.';
 
 const $ = aos.$;
 const tx = (clave, es) => aos.idioma() === "es" ? es : aos.t(clave);

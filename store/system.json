@@ -5,7 +5,10 @@
   "name": {
    "es": "Sistema",
    "en": "System",
-   "de": "System"
+   "de": "System",
+   "fr": "Système",
+   "it": "Sistema",
+   "pt": "Sistema"
   }
  },
  "items": [
@@ -16,12 +19,18 @@
    "name": {
     "es": "Francés",
     "en": "French",
-    "de": "Französisch"
+    "de": "Französisch",
+    "fr": "Français",
+    "it": "Francese",
+    "pt": "Francês"
    },
    "about": {
     "es": "El sistema, todas las apps y esferas y el portal web en francés. No lo revisaron hablantes nativos.",
     "en": "The system, every app and watchface and the web portal in French. Not reviewed by native speakers.",
-    "de": "Das System, alle Apps und Zifferblätter und das Webportal auf Französisch. Nicht von Muttersprachlern geprüft."
+    "de": "Das System, alle Apps und Zifferblätter und das Webportal auf Französisch. Nicht von Muttersprachlern geprüft.",
+    "fr": "Le système, toutes les apps, tous les cadrans et le portail web en français. Non relu par des locuteurs natifs.",
+    "it": "Il sistema, tutte le app, i quadranti e il portale web in francese. Non rivisto da madrelingua.",
+    "pt": "O sistema, todos os apps e mostradores e o portal web em francês. Não revisado por falantes nativos."
    },
    "colors": [
     "5E5CE6",
@@ -35,12 +44,18 @@
    "name": {
     "es": "Italiano",
     "en": "Italian",
-    "de": "Italienisch"
+    "de": "Italienisch",
+    "fr": "Italien",
+    "it": "Italiano",
+    "pt": "Italiano"
    },
    "about": {
     "es": "El sistema, todas las apps y esferas y el portal web en italiano. No lo revisaron hablantes nativos.",
     "en": "The system, every app and watchface and the web portal in Italian. Not reviewed by native speakers.",
-    "de": "Das System, alle Apps und Zifferblätter und das Webportal auf Italienisch. Nicht von Muttersprachlern geprüft."
+    "de": "Das System, alle Apps und Zifferblätter und das Webportal auf Italienisch. Nicht von Muttersprachlern geprüft.",
+    "fr": "Le système, toutes les apps, tous les cadrans et le portail web en italien. Non relu par des locuteurs natifs.",
+    "it": "Il sistema, tutte le app, i quadranti e il portale web in italiano. Non rivisto da madrelingua.",
+    "pt": "O sistema, todos os apps e mostradores e o portal web em italiano. Não revisado por falantes nativos."
    },
    "colors": [
     "5E5CE6",
@@ -54,12 +69,18 @@
    "name": {
     "es": "Portugués (Brasil)",
     "en": "Portuguese (Brazil)",
-    "de": "Portugiesisch (Brasilien)"
+    "de": "Portugiesisch (Brasilien)",
+    "fr": "Portugais (Brésil)",
+    "it": "Portoghese (Brasile)",
+    "pt": "Português (Brasil)"
    },
    "about": {
     "es": "El sistema, todas las apps y esferas y el portal web en portugués. No lo revisaron hablantes nativos.",
     "en": "The system, every app and watchface and the web portal in Portuguese. Not reviewed by native speakers.",
-    "de": "Das System, alle Apps und Zifferblätter und das Webportal auf Portugiesisch. Nicht von Muttersprachlern geprüft."
+    "de": "Das System, alle Apps und Zifferblätter und das Webportal auf Portugiesisch. Nicht von Muttersprachlern geprüft.",
+    "fr": "Le système, toutes les apps, tous les cadrans et le portail web en portugais. Non relu par des locuteurs natifs.",
+    "it": "Il sistema, tutte le app, i quadranti e il portale web in portoghese. Non rivisto da madrelingua.",
+    "pt": "O sistema, todos os apps e mostradores e o portal web em português. Não revisado por falantes nativos."
    },
    "colors": [
     "5E5CE6",
@@ -73,12 +94,18 @@
    "name": {
     "es": "Voz en español",
     "en": "Spanish voice",
-    "de": "Stimme auf Spanisch"
+    "de": "Stimme auf Spanisch",
+    "fr": "Voix en espagnol",
+    "it": "Voce in spagnolo",
+    "pt": "Voz em espanhol"
    },
    "about": {
     "es": "Para que el reloj hable en español: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
     "en": "So the watch speaks Spanish: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
-    "de": "Damit die Uhr Spanisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+    "de": "Damit die Uhr Spanisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0).",
+    "fr": "Pour que la montre parle en espagnol : dire l'heure, le cadran Parlant, lire les notifications et ce que lisent les apps. PicoTTS (Apache-2.0).",
+    "it": "Per far parlare l'orologio in spagnolo: dire l'ora, il quadrante Parlante, leggere le notifiche e quello che leggono le app. PicoTTS (Apache-2.0).",
+    "pt": "Para o relógio falar em espanhol: dizer a hora, o mostrador Falado, ler as notificações e o que os apps lerem. PicoTTS (Apache-2.0)."
    },
    "colors": [
     "0A84FF",
@@ -102,12 +129,18 @@
    "name": {
     "es": "Voz en inglés",
     "en": "English voice",
-    "de": "Stimme auf Englisch"
+    "de": "Stimme auf Englisch",
+    "fr": "Voix en anglais",
+    "it": "Voce in inglese",
+    "pt": "Voz em inglês"
    },
    "about": {
     "es": "Para que el reloj hable en inglés: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
     "en": "So the watch speaks English: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
-    "de": "Damit die Uhr Englisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+    "de": "Damit die Uhr Englisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0).",
+    "fr": "Pour que la montre parle en anglais : dire l'heure, le cadran Parlant, lire les notifications et ce que lisent les apps. PicoTTS (Apache-2.0).",
+    "it": "Per far parlare l'orologio in inglese: dire l'ora, il quadrante Parlante, leggere le notifiche e quello che leggono le app. PicoTTS (Apache-2.0).",
+    "pt": "Para o relógio falar em inglês: dizer a hora, o mostrador Falado, ler as notificações e o que os apps lerem. PicoTTS (Apache-2.0)."
    },
    "colors": [
     "0A84FF",
@@ -131,12 +164,18 @@
    "name": {
     "es": "Voz en alemán",
     "en": "German voice",
-    "de": "Stimme auf Deutsch"
+    "de": "Stimme auf Deutsch",
+    "fr": "Voix en allemand",
+    "it": "Voce in tedesco",
+    "pt": "Voz em alemão"
    },
    "about": {
     "es": "Para que el reloj hable en alemán: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
     "en": "So the watch speaks German: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
-    "de": "Damit die Uhr Deutsch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+    "de": "Damit die Uhr Deutsch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0).",
+    "fr": "Pour que la montre parle en allemand : dire l'heure, le cadran Parlant, lire les notifications et ce que lisent les apps. PicoTTS (Apache-2.0).",
+    "it": "Per far parlare l'orologio in tedesco: dire l'ora, il quadrante Parlante, leggere le notifiche e quello che leggono le app. PicoTTS (Apache-2.0).",
+    "pt": "Para o relógio falar em alemão: dizer a hora, o mostrador Falado, ler as notificações e o que os apps lerem. PicoTTS (Apache-2.0)."
    },
    "colors": [
     "0A84FF",
@@ -160,12 +199,18 @@
    "name": {
     "es": "Voz en francés",
     "en": "French voice",
-    "de": "Stimme auf Französisch"
+    "de": "Stimme auf Französisch",
+    "fr": "Voix en français",
+    "it": "Voce in francese",
+    "pt": "Voz em francês"
    },
    "about": {
     "es": "Para que el reloj hable en francés: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
     "en": "So the watch speaks French: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
-    "de": "Damit die Uhr Französisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+    "de": "Damit die Uhr Französisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0).",
+    "fr": "Pour que la montre parle en français : dire l'heure, le cadran Parlant, lire les notifications et ce que lisent les apps. PicoTTS (Apache-2.0).",
+    "it": "Per far parlare l'orologio in francese: dire l'ora, il quadrante Parlante, leggere le notifiche e quello che leggono le app. PicoTTS (Apache-2.0).",
+    "pt": "Para o relógio falar em francês: dizer a hora, o mostrador Falado, ler as notificações e o que os apps lerem. PicoTTS (Apache-2.0)."
    },
    "colors": [
     "0A84FF",
@@ -189,12 +234,18 @@
    "name": {
     "es": "Voz en italiano",
     "en": "Italian voice",
-    "de": "Stimme auf Italienisch"
+    "de": "Stimme auf Italienisch",
+    "fr": "Voix en italien",
+    "it": "Voce in italiano",
+    "pt": "Voz em italiano"
    },
    "about": {
     "es": "Para que el reloj hable en italiano: decir la hora, la esfera Hablada, leer los avisos y lo que lean las apps. PicoTTS (Apache-2.0).",
     "en": "So the watch speaks Italian: saying the time, the Hablada face, reading notifications and whatever apps read out. PicoTTS (Apache-2.0).",
-    "de": "Damit die Uhr Italienisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0)."
+    "de": "Damit die Uhr Italienisch spricht: die Uhrzeit ansagen, das Zifferblatt Hablada, Mitteilungen und was Apps vorlesen. PicoTTS (Apache-2.0).",
+    "fr": "Pour que la montre parle en italien : dire l'heure, le cadran Parlant, lire les notifications et ce que lisent les apps. PicoTTS (Apache-2.0).",
+    "it": "Per far parlare l'orologio in italiano: dire l'ora, il quadrante Parlante, leggere le notifiche e quello che leggono le app. PicoTTS (Apache-2.0).",
+    "pt": "Para o relógio falar em italiano: dizer a hora, o mostrador Falado, ler as notificações e o que os apps lerem. PicoTTS (Apache-2.0)."
    },
    "colors": [
     "0A84FF",

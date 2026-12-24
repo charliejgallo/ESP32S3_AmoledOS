@@ -61,6 +61,15 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **`<name>.local` opens at once** from a computer that also asks for an IPv6
   address (macOS): the watch now says it has none, and before the computer
   waited 5 s for an answer. Measured: 5.2 s before, 0.2 to 0.5 s now.
+- **The Store in six languages**: what it says of each app, watchface,
+  language and voice is now in French, Italian and Portuguese too (131 texts
+  each; they fell back to English), and so are a new version's notes on the
+  watch.
+- After a check of every catalogue and page in the five languages: the pages
+  of Sensores, Paisaje and Terminal had a word or a line left in Spanish or in
+  English, and the packs inside the firmware lacked 60 phrases, the setup
+  assistant's among them: a new watch without a card would have asked them in
+  Spanish.
 - **A v2 that was never calibrated starts from its glass's known window** and
   not from nothing, which put the finger up to 55 px off.
 - Time zones in the portal: Mexico has no summer time since 2022, and

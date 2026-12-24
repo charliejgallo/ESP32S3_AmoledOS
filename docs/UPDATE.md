@@ -64,12 +64,12 @@ the apps of ABI 2, so they keep working until the Store updates them.
  "url": "https://github.com/charliejgallo/ESP32S3_AmoledOS/releases/download/v0.18.0/amoledos.bin",
  "size": 4102432,
  "sha256": "…",
- "notes_es": "…", "notes_en": "…", "notes_de": "…"
+ "notes_es": "…", "notes_en": "…", "notes_de": "…", "notes_fr": "…", "notes_it": "…", "notes_pt": "…"
 }
 ```
 
 ```bash
-python3 tools/gen_update.py --ver v0.18.0 --notes-dir notes/   # es.txt, en.txt, de.txt
+python3 tools/gen_update.py --ver v0.18.0 --notes-dir notes/   # es, en, de, fr, it and pt .txt
 ```
 
 It is one flat object on purpose: the firmware reads its keys without a JSON

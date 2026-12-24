@@ -33,5 +33,7 @@
  "p_viento": "vento",
  "p_hum": "umidità",
  "p_avisos": "notifiche",
- "p_dia": "giorni"
+ "p_dia": "giorni",
+ "p_dias": "dom lun mar mer gio ven sab",
+ "p_meses": "gen feb mar apr mag giu lug ago set ott nov dic"
 }

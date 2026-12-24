@@ -9,5 +9,6 @@
  "e2": "Plage",
  "e2_pie": "La mer prend la couleur du ciel et les vagues grossissent avec le vent. Le parasol ne s'ouvre que par beau temps et le voilier reste au port quand il pleut.",
  "guardar": "Enregistrer",
- "guardado": "enregistré : visible au prochain allumage de l'écran"
+ "guardado": "enregistré : visible au prochain allumage de l'écran",
+ "pie": "Sur la montre, toucher l'heure change aussi de lieu. Les prévisions sont celles de la ville choisie dans <a href=\"/clima\" style=\"color:var(--accent)\">Météo</a>."
 }

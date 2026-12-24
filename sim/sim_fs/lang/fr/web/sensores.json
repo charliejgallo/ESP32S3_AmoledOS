@@ -20,5 +20,6 @@
  "guardando": "enregistrement...",
  "guardado": "enregistré",
  "err_guardar": "impossible d'enregistrer",
- "err_placa": "impossible de joindre la montre"
+ "err_placa": "impossible de joindre la montre",
+ "nav_remoto": "Télécommande"
 }
