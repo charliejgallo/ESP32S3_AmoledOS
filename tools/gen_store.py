@@ -205,7 +205,8 @@ def main():
         items.append({
             "kind": "face", "id": e["id"], "file": e["file"], "cat": "esferas",
             "name": name3(d["name"]), "about": e["about"],
-            "shots": shots(e["shots"])[:1],
+            # a face's other pictures are strips of several: only a list shows more
+            "shots": shots(e["shots"]) if isinstance(e["shots"], list) else shots(e["shots"])[:1],
             "size": sum(f["size"] for f in files), "files": files,
         })
 

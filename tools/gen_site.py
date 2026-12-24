@@ -263,6 +263,9 @@ def shot_name(url):
 NEW_FEATURES = {
     "v0.26.0": [
         ("Watchfaces", "face-lienzo-gatito.png", "Canvas, by hand", "Captured on the watch: a kitten and the time in digits, all drawn by hand in the browser"),
+        ("Watchfaces", "face-lienzo-simetria.png", "Canvas, with symmetry", "A few strokes repeated twelve times around the centre, under two hands"),
+        ("Watchfaces", "face-lienzo-garabato.png", "Canvas, a doodle", "A paper background, a drawing, and digits of one's own"),
+        ("Watchfaces", "face-lienzo-agujas.png", "Canvas, with hands", "Dial marks over a gradient, the Moon's phase, the date and the battery as a bar"),
         ("The system", "setup-language.png", "Setup assistant", "A new watch asks for the language, the touch calibration, the Wi-Fi and the time zone, and shows its gestures"),
         ("The system", "setup-wifi.png", "Wi-Fi by QR code", "Two codes for the phone's camera and nothing to type on the watch"),
         ("The system", "colour-filters-one.png", "Colour filters", "The menu through the six: normal, greyscale, inverted, and three for colour blindness. Apps, faces, games and video too"),
@@ -307,7 +310,8 @@ def new_html(items, release, title):
         if label == "The system":
             out.append(f'  <h3 class="sub">{label}</h3>')
         elif len(groups) > 1:
-            out.append(f'  <h3 class="sub">{label} · {len(group)}</h3>')
+            n = "" if any(m[0] == label for m in more) else f" · {len(group)}"
+            out.append(f'  <h3 class="sub">{label}{n}</h3>')
         out.append('  <ul class="faces new-list">')
         for i in group:
             name, about = en(i["name"]), en(i.get("about"))
