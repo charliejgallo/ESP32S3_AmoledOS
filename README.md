@@ -36,6 +36,19 @@ in a plain and a keychain version.</em></p>
 
 ## What it does
 
+**A setup assistant.** A new watch asks what it needs the first time it is
+switched on (v0.26.0): the language, the touch calibration, the Wi-Fi, the
+time zone and the phone, and then shows the gestures and the buttons. The
+Wi-Fi password is typed on the phone, and two QR codes take you there. Any
+page can be skipped. [What each page asks](#3-first-boot).
+
+<p align="center">
+  <img src="docs/img/setup-language.png" width="180" alt="Setup assistant: the list of languages">
+  <img src="docs/img/setup-wifi.png" width="180" alt="Setup assistant: a QR code to join the watch's network">
+  <img src="docs/img/setup-time.png" width="180" alt="Setup assistant: the time and the time zone">
+  <img src="docs/img/setup-guide.png" width="180" alt="Setup assistant: the gestures and the buttons">
+</p>
+
 **Watch.** Seven watchfaces in the firmware, each with a dimmed always-on
 variant. On AMOLED a black pixel is switched off, so a nearly black face costs
 almost nothing to leave lit.
@@ -1118,17 +1131,25 @@ into any folder of the card from the browser (up to 8 MB a file). The apps are r
 
 ### 3. First boot
 
-A new watch opens the **setup assistant** by itself (v0.26.0): language, touch
-calibration, Wi-Fi, time zone, phone, and the gestures and buttons to use it.
-Any page can be skipped, and it stays in Settings → About this watch → **Setup
-assistant**.
+A new watch opens the **setup assistant** by itself (v0.26.0). It has seven
+pages, forwards and back one at a time, and any of them can be skipped:
 
-| Language | Wi-Fi, from the phone | How it works |
+| 1. Language | 2. Touch screen | 3. Wi-Fi | 4. Time |
+|---|---|---|---|
+| <img src="docs/img/setup-language.png" width="180" alt="Setup assistant: the list of languages"> | <img src="docs/img/setup-touch.png" width="180" alt="Setup assistant: the touch calibration"> | <img src="docs/img/setup-wifi.png" width="180" alt="Setup assistant: a QR code to join the watch's network"> | <img src="docs/img/setup-time.png" width="180" alt="Setup assistant: the time and the time zone"> |
+| Spanish, English and German are in the firmware; the others show if the card has them. | Five crosses to touch, so the watch learns where your finger lands. | **Connect** shows a QR: the phone's camera joins the watch's own network with it. Then a second one opens the page to choose your Wi-Fi and type its password. | Your time zone, and 12 or 24 hours. The clock sets itself from the internet. |
+
+| 5. Phone | 6. How it works | 7. All set |
 |---|---|---|
-| <img src="docs/img/setup-language.png" width="200" alt="Setup assistant: the list of languages"> | <img src="docs/img/setup-wifi.png" width="200" alt="Setup assistant: a QR code to join the watch's network"> | <img src="docs/img/setup-guide.png" width="200" alt="Setup assistant: the gestures and the buttons"> |
+| <img src="docs/img/setup-phone.png" width="180" alt="Setup assistant: pairing an iPhone"> | <img src="docs/img/setup-guide.png" width="180" alt="Setup assistant: the gestures and the buttons"> | <img src="docs/img/setup-done.png" width="180" alt="Setup assistant: the QR code of the watch's portal"> |
+| Pairs an iPhone, for its notifications and its music. | The gestures and the two buttons. | A QR to the watch's portal, where the Store is. |
 
-The same by hand. The watch starts in Spanish; the settings are **Ajustes** in
-the launcher.
+On the phone, stay on the watch's network even if it says there is **no
+internet**. A watch that was already in use does not see the assistant after an
+update. To open it again: Settings → About this watch → **Setup assistant**.
+
+The same by hand, or if you skipped it. The watch starts in Spanish; the
+settings are **Ajustes** in the launcher.
 
 1. **Language**: Ajustes → Idioma → English or Deutsch. The packs from
    `lang.zip` are used if they are on the card; the binary carries its own
@@ -1143,9 +1164,10 @@ the launcher.
 
 #### Connecting to Wi-Fi
 
-The watch has no keyboard, so your network and its password are typed on a
-phone (or a computer), in a page the watch serves from a small network of
-its own.
+The assistant does this with two QR codes. From Settings, for another network or
+a watch already in use, it goes like this. The watch has no keyboard, so your
+network and its password are typed on a phone (or a computer), in a page the
+watch serves from a small network of its own.
 
 | 1. On the watch | 2. Its own network | 3–4. On the phone |
 |---|---|---|

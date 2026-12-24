@@ -346,6 +346,18 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 18px;
 @media (max-width: 1000px) { .new-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .new-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
 
+/* the setup assistant, page by page: one row, which slides where it does not fit */
+.setup-strip {
+  list-style: none; counter-reset: sstep; margin: 0; padding: 4px 2px 12px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(138px, 1fr); gap: 15px;
+  overflow-x: auto; scroll-snap-type: x proximity;
+}
+.setup-strip li { counter-increment: sstep; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; }
+.setup-strip .watch { margin-bottom: 8px; box-shadow: 0 0 0 1px #34343c; }
+.setup-strip b { font-size: 15px; }
+.setup-strip b::before { content: counter(sstep) ". "; color: var(--accent); }
+.setup-strip li > span:last-child { color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+
 /* Wi-Fi, step by step: a picture beside each step it shows */
 .wifi-title { margin-top: 34px !important; scroll-margin-top: 70px; font-size: 22px; }
 .wifi-lead { color: var(--muted); max-width: 860px; margin: 0 0 14px; }

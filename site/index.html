@@ -230,16 +230,37 @@
   <h3>After the install</h3>
   <ol class="steps">
     <li>Put in a <strong>microSD card formatted as FAT32</strong>. An empty one is fine.</li>
-    <li>The watch starts in Spanish: <strong>Ajustes → Idioma</strong> switches it to English or German.
-      Then calibrate the touch, in Settings → Touch.</li>
-    <li><strong>Wi-Fi</strong>: the watch has no keyboard, so a phone types your network's password.
-      <a href="#wifi">Step by step, below</a>.</li>
-    <li>Open the portal at <code>amoledos.local</code> (or the address shown in Settings → Wi-Fi) and get the
+    <li>A new watch opens its <strong>setup assistant</strong>: follow it, or skip any page.
+      <a href="#setup">What it asks, below</a>.</li>
+    <li>Open the portal: scan the QR on the assistant's last page, or go to <code>amoledos.local</code> (or the address shown in Settings → Wi-Fi) and get the
       apps and faces you want from the <strong>Store</strong>.</li>
   </ol>
 
-  <h3 id="wifi" class="wifi-title">Connecting to Wi-Fi</h3>
-  <p class="wifi-lead">The watch has no keyboard, so your network and its password are typed on a phone (or a
+  <h3 id="setup" class="wifi-title">The setup assistant</h3>
+  <p class="wifi-lead">The first time it is switched on, the watch asks what it needs, one page at a time. Your
+    Wi-Fi password is typed on the phone, not on the watch.</p>
+  <ol class="setup-strip" tabindex="0" aria-label="The seven pages of the setup assistant">
+      <li><span class="watch"><img loading="lazy" src="img/setup-language.png" width="368" height="448" alt="Setup assistant: the list of languages"></span>
+        <b>Language</b><span>Spanish, English and German; more if the card has them</span></li>
+      <li><span class="watch"><img loading="lazy" src="img/setup-touch.png" width="368" height="448" alt="Setup assistant: the touch calibration"></span>
+        <b>Touch screen</b><span>Five crosses, and the watch learns where your finger lands</span></li>
+      <li><span class="watch"><img loading="lazy" src="img/setup-wifi.png" width="368" height="448" alt="Setup assistant: a QR code to join the watch's network"></span>
+        <b>Wi-Fi</b><span>One QR joins the watch's network, a second opens the page to pick yours</span></li>
+      <li><span class="watch"><img loading="lazy" src="img/setup-time.png" width="368" height="448" alt="Setup assistant: the time and the time zone"></span>
+        <b>Time</b><span>Your time zone, and 12 or 24 hours</span></li>
+      <li><span class="watch"><img loading="lazy" src="img/setup-phone.png" width="368" height="448" alt="Setup assistant: pairing an iPhone"></span>
+        <b>Phone</b><span>Pairs an iPhone, for its notifications and music</span></li>
+      <li><span class="watch"><img loading="lazy" src="img/setup-guide.png" width="368" height="448" alt="Setup assistant: the gestures and the buttons"></span>
+        <b>How it works</b><span>The gestures and the two buttons</span></li>
+      <li><span class="watch"><img loading="lazy" src="img/setup-done.png" width="368" height="448" alt="Setup assistant: the QR code of the watch's portal"></span>
+        <b>All set</b><span>A QR to the watch's portal, where the Store is</span></li>
+  </ol>
+  <p class="small wifi-note">On the phone, stay on the watch's network even if it says there is <strong>no
+    internet</strong>. A watch that was already in use does not see the assistant after an update. To open it
+    again: Settings → About this watch → <strong>Setup assistant</strong>.</p>
+
+  <h3 id="wifi" class="wifi-title">Connecting to Wi-Fi from Settings</h3>
+  <p class="wifi-lead">For another network, or if you skipped the assistant. The watch has no keyboard, so your network and its password are typed on a phone (or a
     computer), in a page the watch serves from a small network of its own. Five steps, a couple of minutes.</p>
   <ol class="wifi-steps">
     <li>
