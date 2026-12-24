@@ -32,6 +32,32 @@ project(amoledos)
 # measured at -4.5 K of IRAM in all (docs/RAM-AUDIT.md, section 7); not
 # worth a bisection of its own, so it is not applied.
 
+# Built for size: code that waits for a finger, the network or a radio, never
+# for the next frame. What draws (LVGL's core and its 565/8888 blending), the
+# HAL, the codecs and lwip keep -O2. The option goes after the global one, so
+# it wins.
+foreach(comp aos_apps aos_ui aos_web aos_ble aos_usb bt wpa_supplicant
+             espressif__mdns esp_http_client esp_http_server http_parser)
+    idf_component_get_property(lib ${comp} COMPONENT_LIB)
+    get_target_property(kind ${lib} TYPE)
+    if(NOT kind STREQUAL "INTERFACE_LIBRARY")
+        # With -Os GCC no longer sees the lengths it needs to accept our
+        # bounded snprintf()s, and calls them possibly truncated.
+        target_compile_options(${lib} PRIVATE -Os -Wno-format-truncation)
+    endif()
+endforeach()
+idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
+idf_component_get_property(lvgl_dir lvgl__lvgl COMPONENT_DIR)
+file(GLOB_RECURSE LVGL_SMALL
+    ${lvgl_dir}/src/widgets/*.c ${lvgl_dir}/src/themes/*.c
+    ${lvgl_dir}/src/layouts/*.c ${lvgl_dir}/src/others/*.c
+    ${lvgl_dir}/src/libs/qrcode/*.c
+    ${lvgl_dir}/src/draw/sw/blend/lv_draw_sw_blend_to_al88.c
+    ${lvgl_dir}/src/draw/sw/blend/lv_draw_sw_blend_to_i1.c
+    ${lvgl_dir}/src/draw/sw/blend/lv_draw_sw_blend_to_l8.c)
+set_source_files_properties(${LVGL_SMALL} TARGET_DIRECTORY ${lvgl_lib}
+    PROPERTIES COMPILE_OPTIONS "-Os")
+
 # Genera la tabla de simbolos que ven las apps dinamicas y habilita
 # 'idf.py so' para compilar los .so de las apps.
 include(elf_loader OPTIONAL)

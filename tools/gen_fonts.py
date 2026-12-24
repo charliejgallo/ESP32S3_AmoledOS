@@ -40,11 +40,13 @@ run tools/gen_symbols.py so the dynamic apps can see the new fonts.
 """
 
 import argparse
+import glob
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(REPO, "sim", "lvgl", "scripts", "built_in_font")
@@ -56,6 +58,11 @@ INC_DIR = os.path.join(OUT_DIR, "include")
 # and is used directly by a few widgets. 24 is the body of the system's
 # screens with Settings > Accessibility > Large text (v0.26.0).
 SIZES = [14, 16, 20, 24, 28, 36, 48]
+
+# Sizes stored run-length encoded and drawn by aos_font_rle.c (v0.26.0):
+# 465 KB of bitmaps become 231. The three small ones, which are most of what
+# a screen draws, would only give 24 KB more.
+RLE_SIZES = [24, 28, 36, 48]
 
 # Unicode ranges baked into every size:
 #
@@ -161,10 +168,26 @@ def fix_include(path):
         fh.write(src)
 
 
-def generate(size, out_path):
+def use_rle(path):
+    """Point a compressed font at our decoder, which may read two bytes past
+    the last glyph."""
+    with open(path, encoding="utf-8") as fh:
+        src = fh.read()
+    src, a = re.subn(r"(\.get_glyph_bitmap = )lv_font_get_bitmap_fmt_txt",
+                     r"\1aos_font_get_bitmap_rle", src)
+    src, b = re.subn(r"(glyph_bitmap\[\] = \{.*?)\n\};", r"\1,\n\n    0x0, 0x0\n};",
+                     src, count=1, flags=re.S)
+    src, c = re.subn(r'#include "lvgl\.h"\n', '#include "aos_fonts.h"\n', src)
+    if (a, b, c) != (1, 1, 1):
+        die("unexpected font file %s (lv_font_conv changed?)" % path)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(src)
+
+
+def generate(size, out_path, rle):
     cmd = [
         "lv_font_conv",
-        "--no-compress", "--no-prefilter",
+        *([] if rle else ["--no-compress"]), "--no-prefilter",
         "--bpp", str(BPP),
         "--size", str(size),
         "--font", TEXT_FONT, "-r", TEXT_RANGE,
@@ -175,6 +198,34 @@ def generate(size, out_path):
     ]
     subprocess.run(cmd, check=True, cwd=FONT_DIR)
     fix_include(out_path)
+    if rle:
+        use_rle(out_path)
+
+
+def test_rle(sizes):
+    """Every glyph of every size, plain by LVGL against RLE by our decoder."""
+    lvgl = os.path.join(REPO, "sim", "lvgl")
+    tmp = tempfile.mkdtemp(prefix="aos_fonts_")
+    srcs, table = [], []
+    for size in sizes:
+        for tag, rle in (("plain", False), ("rle", True)):
+            name = "f_%s_%d" % (tag, size)
+            generate(size, os.path.join(tmp, name + ".c"), rle)
+            srcs.append(os.path.join(tmp, name + ".c"))
+        table.append("P(%d)" % size)
+    exe = os.path.join(tmp, "t")
+    subprocess.run(["cc", "-O2", "-Wall", "-DFONTS=" + " ".join(table),
+                    "-DLV_CONF_INCLUDE_SIMPLE", "-I" + os.path.join(REPO, "sim"),
+                    "-I" + lvgl, "-I" + INC_DIR,
+                    os.path.join(REPO, "tools", "font_rle_harness.c"),
+                    os.path.join(OUT_DIR, "aos_font_rle.c"),
+                    os.path.join(OUT_DIR, PREFIX + "14.c"), *srcs,        # LVGL's default font
+                    *glob.glob(os.path.join(REPO, "sim", "build", "**", "liblvgl.a"), recursive=True),
+                    *subprocess.check_output(["pkg-config", "--libs", "sdl2"], text=True).split(),
+                    "-lm", "-o", exe], check=True)
+    rc = subprocess.run([exe]).returncode
+    shutil.rmtree(tmp)
+    sys.exit(rc)
 
 
 def glyph_count(path):
@@ -224,6 +275,9 @@ def write_header():
         lines.append("LV_FONT_DECLARE(%s%d);" % (PREFIX, s))
     lines += [
         "",
+        "/* Draws the sizes stored run-length encoded (aos_font_rle.c). */",
+        "const void *aos_font_get_bitmap_rle(lv_font_glyph_dsc_t *g, lv_draw_buf_t *draw_buf);",
+        "",
         "#ifdef __cplusplus",
         "}",
         "#endif",
@@ -242,9 +296,13 @@ def main():
                     help="report sizes without writing into the component")
     ap.add_argument("--only", type=int, metavar="SIZE",
                     help="generate just this size (the header lists them all)")
+    ap.add_argument("--test", action="store_true",
+                    help="compare the RLE decoder with LVGL's plain fonts (needs sim/build)")
     args = ap.parse_args()
 
     check_tools()
+    if args.test:
+        test_rle(SIZES)
     out_dir = OUT_DIR if not args.check else os.path.join("/tmp", "aos_fonts_check")
     inc_dir = INC_DIR
     os.makedirs(out_dir, exist_ok=True)
@@ -260,7 +318,7 @@ def main():
             continue
         name = "%s%d" % (PREFIX, size)
         path = os.path.join(out_dir, name + ".c")
-        generate(size, path)
+        generate(size, path, size in RLE_SIZES)
         kb = bitmap_kb(path)
         total_kb += kb
         print("  %-24s %4d glyphs  %6.1f KB bitmap" % (name, glyph_count(path), kb))

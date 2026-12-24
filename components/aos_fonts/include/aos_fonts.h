@@ -25,6 +25,9 @@ LV_FONT_DECLARE(aos_montserrat_28);
 LV_FONT_DECLARE(aos_montserrat_36);
 LV_FONT_DECLARE(aos_montserrat_48);
 
+/* Draws the sizes stored run-length encoded (aos_font_rle.c). */
+const void *aos_font_get_bitmap_rle(lv_font_glyph_dsc_t *g, lv_draw_buf_t *draw_buf);
+
 #ifdef __cplusplus
 }
 #endif
