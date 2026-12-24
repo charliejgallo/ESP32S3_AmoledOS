@@ -215,6 +215,9 @@ CONFIG_ESP_WIFI_MGMT_SBUF_NUM=16
 CONFIG_LWIP_TCP_WND_DEFAULT=16384
 CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
 
+# The send buffer stays at its 5760: 16384 was tried on the watch (2026-12-24,
+# weak signal, Bluetooth on) and the portal's downloads took the same.
+
 # Mueve el .bss de lwip, net80211, pp y wpa_supplicant a PSRAM. No son reservas
 # de malloc (para eso ya esta SPIRAM_TRY_ALLOCATE_WIFI_LWIP) sino variables
 # globales que se ubican AL ENLAZAR: cada componente trae el esquema
