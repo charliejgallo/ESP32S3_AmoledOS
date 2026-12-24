@@ -16,13 +16,17 @@ Newest first. Versions are git tags; what is above the latest tag is on
   blue-yellow) that move what the eye loses to colours it tells apart. On
   the pixels sent, so apps, faces, games and video have them too
   (`aos_filter.h`). The always-on display is never inverted: it would be a
-  white screen all day.
-- **The touch no longer fails for a second or two after the screen lights**
-  by the button or the portal: the chip was asleep and did not answer. It is
-  woken every 100 ms until it does, instead of read in vain 30 times a second.
+  white screen all day. Measured on the watch, all five: the same frame rate
+  (Lluvia 14 fps, Agujas 28), up to 20 points more of one core in a face that
+  repaints everything, no internal RAM.
+- **No more touch errors when the screen lights** by the button or the
+  portal: the chip is asleep and does not answer. It is called every 100 ms
+  until it does, instead of read in vain 30 times a second; a finger wakes it
+  by itself. On the watch, lit six times with nobody touching: asleep from
+  0.1 to 2.8 s in four of them, no errors in the log.
 - **`<name>.local` opens at once** from a computer that also asks for an IPv6
   address (macOS): the watch now says it has none, and before the computer
-  waited 5 s for an answer.
+  waited 5 s for an answer. Measured: 5.2 s before, 0.2 to 0.5 s now.
 - **A v2 that was never calibrated starts from its glass's known window** and
   not from nothing, which put the finger up to 55 px off.
 - Time zones in the portal: Mexico has no summer time since 2022, and
