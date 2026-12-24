@@ -1007,7 +1007,7 @@ esp_err_t aos_store_catalog_handler(httpd_req_t *req)
     }
     httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
-    return aos_web_send_file(req, f);   /* 280 KB: 6 to 14 s as it is, a third of it gzipped */
+    return aos_web_send_file(req, f);   /* 280 KB; gzipped, a third of it and half the time */
 }
 
 /* POST /api/store: accion=refrescar | cancelar | reiniciado; fuente=<address> */

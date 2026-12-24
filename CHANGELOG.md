@@ -6,7 +6,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
 ## Unreleased
 
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
-  languages, goes gzipped, a third of the size. As it was it took 6 to 14 s.
+  languages, goes gzipped, a third of the size: about 4 s where it took 7 to
+  8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.
 
 ## v0.26.0 — 2026-12-24
 
