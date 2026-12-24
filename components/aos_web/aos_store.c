@@ -470,6 +470,9 @@ static const char *fetch_into(const char *url, const char *path, uint32_t size,
     if (!k->f) {
         return "could not create the file";
     }
+    if (strncmp(part, "/spiffs/", 8) == 0) {
+        aos_hal_flash_fs_make_room(size);
+    }
     mbedtls_sha256_init(&k->sha);
     mbedtls_sha256_starts(&k->sha, 0);
     aos_fetch_t *f = &s_dl;

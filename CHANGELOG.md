@@ -13,7 +13,18 @@ Newest first. Versions are git tags; what is above the latest tag is on
   ring or as a bar; free text. Undo, a dimmed preview, several designs, a
   copy to a file. Everything is kept in the flash, so it needs no card. The
   browser draws the letters and the pictures and the watch only puts them
-  together (`faces/face_lienzo`). It is a module: it also loads on v0.25.0.
+  together (`faces/face_lienzo`). It is a module: it also loads on v0.25.0,
+  where saving a big design may take half a minute (the next point).
+  Measured on the watch: a design is on the screen 0.1 to 0.5 s after it is
+  chosen, read a slice at a time with the screen never held up for more than
+  0.1 s; the internal heap does not change (143 KB).
+- **Writing to the flash no longer fails with room to spare.** The flash's
+  file system (SPIFFS) cleans at most ten blocks per write, the least worn
+  first even if they are full, and then says it is full: with 2.4 MB free, a
+  72 KB file went in at the seventh try. Uploads to the flash, the Store's
+  watchfaces and the ones copied from the card now have it make room first
+  (`aos_hal_flash_fs_make_room()`), and four of its files can be open at once
+  instead of two.
 - **A setup assistant on the first switch-on**: language, touch calibration,
   Wi-Fi, time zone and 12 hours, phone, the gestures and buttons, and the
   portal's address (`aos_setup.c`). Each page can be skipped. The Wi-Fi takes

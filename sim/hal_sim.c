@@ -650,6 +650,8 @@ bool aos_hal_flash_fs_usage(uint32_t *total_bytes, uint32_t *used_bytes)
     return true;
 }
 
+bool aos_hal_flash_fs_make_room(uint32_t bytes) { (void)bytes; return true; }
+
 bool aos_hal_sd_usage(uint64_t *total_bytes, uint64_t *free_bytes)
 {
     if (total_bytes) *total_bytes = 32ULL * 1024 * 1024 * 1024;

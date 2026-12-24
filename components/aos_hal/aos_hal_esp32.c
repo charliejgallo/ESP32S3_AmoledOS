@@ -1279,6 +1279,33 @@ bool aos_hal_flash_fs_usage(uint32_t *total_bytes, uint32_t *used_bytes)
     return true;
 }
 
+bool aos_hal_flash_fs_make_room(uint32_t bytes)
+{
+    /* what SPIFFS spends on headers (5 of every 256 bytes) and on its index */
+    uint32_t want = bytes + bytes / 24 + 4096;
+    uint32_t total = 0, used = 0;
+    if (!aos_hal_flash_fs_usage(&total, &used) || used + want > total) {
+        return false;
+    }
+    int64_t t0 = esp_timer_get_time();
+    esp_log_level_t was = esp_log_level_get("SPIFFS");
+    esp_log_level_set("SPIFFS", ESP_LOG_NONE);      /* it calls every round that falls short an error */
+    esp_err_t err;
+    int rounds = 0;
+    while ((err = esp_spiffs_gc(CONFIG_BSP_SPIFFS_PARTITION_LABEL, want)) == ESP_ERR_NOT_FINISHED &&
+           esp_timer_get_time() - t0 < 40 * 1000000LL) {
+        rounds++;
+        vTaskDelay(pdMS_TO_TICKS(20));              /* whoever waits to read a file gets its turn */
+    }
+    esp_log_level_set("SPIFFS", was);
+    if (rounds || err != ESP_OK) {
+        ESP_LOGI(TAG, "flash: room for %u bytes %s after %d rounds, %u ms", (unsigned)bytes,
+                 err == ESP_OK ? "made" : "NOT made", rounds + 1,
+                 (unsigned)((esp_timer_get_time() - t0) / 1000));
+    }
+    return err == ESP_OK;
+}
+
 const char *aos_hal_path_sd_root(void)
 {
     return s_sd_mounted ? BSP_SD_MOUNT_POINT : NULL;

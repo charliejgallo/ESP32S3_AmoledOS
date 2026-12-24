@@ -1326,7 +1326,17 @@ async function leer(b) {
 /* ------------------------------------------------------------ the watch -- */
 
 const URLF = (n) => "?dir=faces&name=" + n;
-async function subir(nombre, cuerpo) { const r = await fetch("/api/upload" + URLF(nombre), { method: "POST", body: cuerpo }); if (!r.ok) throw new Error(await r.text() || r.status); }
+/* Up to v0.25.0 the flash may say it is full with megabytes free: each try
+   makes it erase a few more of the blocks it had let go of, and in the end it
+   fits. From v0.26.0 on the watch does that by itself before writing. */
+async function subir(nombre, cuerpo) {
+  for (const hasta = Date.now() + 90000; ;) {
+    const r = await fetch("/api/upload" + URLF(nombre), { method: "POST", body: cuerpo });
+    if (r.ok) return;
+    const e = await r.text();
+    if (r.status !== 500 || !e.includes("error de escritura") || Date.now() > hasta) throw new Error(e || r.status);
+  }
+}
 async function bajarDe(nombre) { const r = await fetch("/api/download" + URLF(nombre) + "&_=" + Date.now()); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
 const escribirCfg = () => subir("face_lienzo.cfg", "diseno=" + enReloj + "\nsello=" + Date.now().toString(36) + "\ntocar=" + (tocar ? 1 : 0) + "\n");
 const escribirIdx = () => { for (const k in idx) if (!archivos[k]) delete idx[k]; return subir("lienzo_idx.json", JSON.stringify(idx)); };

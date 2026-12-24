@@ -542,6 +542,14 @@ bool aos_hal_sd_usage(uint64_t *total_bytes, uint64_t *free_bytes);
  * Store checks it before writing a face. (v0.24.0) */
 bool aos_hal_flash_fs_usage(uint32_t *total_bytes, uint32_t *used_bytes);
 
+/* Before writing 'bytes' to a file under /spiffs: has SPIFFS erase what was
+ * deleted until they fit. Left to itself it cleans at most ten blocks per
+ * write, the least worn first even if they are full of live data, and gives
+ * up saying the flash is full with megabytes free (seen 2026-12-24: a 72 KB
+ * file went in at the seventh try). It takes from nothing to several seconds,
+ * so never from the UI task. False if they do not fit. (v0.26.0) */
+bool aos_hal_flash_fs_make_room(uint32_t bytes);
+
 /* -------------------------------------------------------------------------- */
 /* Persistent settings (NVS on the board, a file in the simulator)             */
 /* -------------------------------------------------------------------------- */

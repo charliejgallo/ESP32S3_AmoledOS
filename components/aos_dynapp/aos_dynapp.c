@@ -1631,6 +1631,7 @@ static int faces_sync_from_card(void)
             continue;
         }
         int64_t t0 = esp_timer_get_time();
+        aos_hal_flash_fs_make_room((uint32_t)sc.st_size);
         if (!face_copy(card, flash, sc.st_mtime)) {
             ESP_LOGE(TAG, "faces: could not copy %s into the flash", item->d_name);
             continue;

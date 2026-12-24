@@ -73,8 +73,11 @@ when the minute turns only the minute is redrawn. There is no `frame()`:
 nothing runs between one second and the next.
 
 The file is described in [lz_format.h](main/lz_format.h). It is read
-chunk by chunk and every size in it is checked, since it can come from
-anywhere: a damaged one shows what can be read of it.
+4 KB at a time from a timer, with the design that was there still on the
+screen, and put together once it is whole: the flash gives some 50 to 300
+KB/s, and read in one go the screen would stop for up to a second. Every size
+in it is checked, since it can come from anywhere: a damaged one shows what
+can be read of it.
 
 ## Files
 

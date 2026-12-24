@@ -704,11 +704,20 @@ static esp_err_t upload_handler(httpd_req_t *req)
         mkdir(dir_path, 0777);
     }
 
+    /* Before the fopen, which leaves the file empty: whoever reads it meanwhile
+     * still finds the old one. Without room for both, again after it. */
+    bool flash = strncmp(path, "/spiffs/", 8) == 0;
+    bool room = !flash || aos_hal_flash_fs_make_room(req->content_len);
+
     FILE *file = fopen(path, "wb");
     if (!file) {
         ESP_LOGE(TAG, "could not create %s", path);
         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "no se pudo escribir");
         return ESP_FAIL;
+    }
+
+    if (!room) {
+        aos_hal_flash_fs_make_room(req->content_len);
     }
 
     char *buffer = malloc(UPLOAD_CHUNK);

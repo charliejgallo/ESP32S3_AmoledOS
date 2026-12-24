@@ -131,6 +131,9 @@ CONFIG_ELF_LOADER_NUMBER_SYMBOLS=4
 CONFIG_BSP_DISPLAY_LVGL_BUF_HEIGHT=24
 CONFIG_BSP_SD_FORMAT_ON_MOUNT_FAIL=n
 CONFIG_BSP_SPIFFS_FORMAT_ON_MOUNT_FAIL=y
+# Files of the flash open at once (it was 2): the page of a face may be saving
+# while the face reads and the preferences are written.
+CONFIG_BSP_SPIFFS_MAX_FILES=4
 
 # --- microSD: nombres de archivo largos --------------------------------------
 # Por defecto FATFS viene en 8.3, y con eso "hello_app.so" (9 caracteres antes

@@ -44,6 +44,8 @@ extern void lv_image_cache_drop(const void *src);
 #define W               368
 #define H               448
 #define CFG_EVERY_MS    4000
+#define READ_SLICE      (4 * 1024)
+#define MAX_FILE        (1024 * 1024)
 
 /* what a file may ask for: it can come from anywhere */
 #define MAX_CHUNK       (1536 * 1024)
@@ -117,7 +119,15 @@ typedef struct lienzo {
     uint32_t  cfg_ms;
 
     pic_t     lit, dim;         /* the two backgrounds */
-    long      dim_at;           /* where the dimmed one is in the file */
+    uint8_t  *dim_z;            /* the dimmed one as it came, until it is needed */
+    uint32_t  dim_len;
+    struct {                    /* a design being read, a slice at a time */
+        lv_timer_t *timer;
+        FILE       *fp;
+        char       *buf;
+        uint8_t    *mem;
+        uint32_t    size, len, next, t0;
+    } rd;
     font_t    font[MAX_FONTS];
     int       nfonts;
     list_t    list[MAX_LISTS];
@@ -476,72 +486,43 @@ static void design_free(lienzo_t *f)
     memset(f->font, 0, sizeof(f->font));
     memset(f->list, 0, sizeof(f->list));
     f->nels = f->nfonts = f->nlists = 0;
-    f->dim_at = 0;
+    free(f->dim_z);
+    f->dim_z = NULL;
     f->weather = false;
     f->loaded = false;
 }
 
-/* The chunk's data, padding left behind; NULL if it is not all there. */
-static uint8_t *chunk_read(FILE *fp, uint32_t len)
-{
-    uint8_t *p = malloc(len ? len : 1);
-    if (p && fread(p, 1, len, fp) != len) {
-        free(p);
-        p = NULL;
-    }
-    if (p && (len & 3)) {
-        fseek(fp, 4 - (long)(len & 3), SEEK_CUR);
-    }
-    return p;
-}
+static void hint_show(lienzo_t *f);
+static void look_apply(lienzo_t *f);
 
-static bool design_load(lienzo_t *f)
+/* A design in memory, cut before the editor's part: 'len' bytes from the
+ * header on. What the screen shows is let go of only now. */
+static void design_build(lienzo_t *f, const uint8_t *mem, uint32_t len, uint32_t t0)
 {
     design_free(f);
-    if (f->design <= 0) {
-        return false;
-    }
-    char path[140];
-    design_path(path, sizeof(path), f->design);
-    FILE *fp = fopen(path, "rb");
-    if (!fp) {
-        return false;
-    }
-    uint32_t t0 = up_ms();
-    lz_head_t head;
-    fseek(fp, 0, SEEK_END);
-    long size = ftell(fp);
-    fseek(fp, 0, SEEK_SET);
-    if (fread(&head, 1, sizeof(head), fp) != sizeof(head) || memcmp(head.magic, "LNZ1", 4) != 0 ||
-        head.version != LZ_VERSION || (long)head.len != size) {
-        /* half a file: the page is still sending it */
-        fclose(fp);
-        return false;
-    }
     int bad = 0;
-    for (int i = 0; i < head.chunks; i++) {
+    for (uint32_t at = sizeof(lz_head_t); at + sizeof(lz_chunk_t) <= len;) {
         lz_chunk_t c;
-        long at = ftell(fp);
-        if (fread(&c, 1, sizeof(c), fp) != sizeof(c) || c.len > MAX_CHUNK || memcmp(c.id, "JSON", 4) == 0) {
+        memcpy(&c, mem + at, sizeof(c));
+        const uint8_t *p = mem + at + sizeof(c);
+        if (c.len > len - at - sizeof(c)) {
+            bad++;
             break;
         }
-        if (memcmp(c.id, "BAOD", 4) == 0) {
-            f->dim_at = at;             /* read when the screen first dims */
-            fseek(fp, (long)((c.len + 3u) & ~3u), SEEK_CUR);
-            continue;
-        }
+        at += sizeof(c) + ((c.len + 3u) & ~3u);
         static const struct { char id[5]; int8_t kind; } EL[] = {
             { "TEXT", E_TEXT }, { "HAND", E_HAND }, { "ARC_", E_ARC }, { "BAR_", E_BAR },
             { "ISET", E_ISET }, { "SPRT", E_SPRITE },
         };
-        uint8_t *p = chunk_read(fp, c.len);
-        if (!p) {
-            bad++;
-            break;
-        }
         bool ok = true;
         if (memcmp(c.id, "BACK", 4) == 0) {
             ok = pic_read(f, p, c.len, &f->lit, NULL, NULL) > 0;
+        } else if (memcmp(c.id, "BAOD", 4) == 0) {
+            /* kept as it came (a few KB) and opened when the screen first dims */
+            free(f->dim_z);
+            f->dim_z = malloc(c.len ? c.len : 1);
+            f->dim_len = c.len;
+            if (f->dim_z) memcpy(f->dim_z, p, c.len);
         } else if (memcmp(c.id, "FONT", 4) == 0) {
             ok = font_read(f, p, c.len);
         } else if (memcmp(c.id, "LIST", 4) == 0) {
@@ -554,44 +535,103 @@ static bool design_load(lienzo_t *f)
             }
         }
         bad += !ok;
-        free(p);
     }
-    fclose(fp);
 
     f->back = lv_image_create(f->root);
     lv_obj_remove_flag(f->back, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_move_to_index(f->back, 0);
     lv_obj_add_flag(f->back, LV_OBJ_FLAG_HIDDEN);
     f->loaded = true;
-    aos_hal_log("lienzo", "design %d: %d things, %d fonts, %d bad, %lu ms", f->design, f->nels, f->nfonts,
-                bad, (unsigned long)(up_ms() - t0));
+    aos_hal_log("lienzo", "design %d: %d things, %d fonts, %d bad, read in %lu ms, built in %lu", f->design,
+                f->nels, f->nfonts, bad, (unsigned long)(t0 - f->rd.t0), (unsigned long)(up_ms() - t0));
+}
+
+/* The flash's file system reads some 50 KB/s, more than a second for a design
+ * with a lot of drawing in it: read in one go, the screen would stop for that
+ * long. So a timer reads a slice at a time, the design that was there stays on
+ * the screen, and the new one is put together once it is whole. */
+static void load_stop(lienzo_t *f)
+{
+    if (f->rd.timer) {
+        lv_timer_delete(f->rd.timer);
+    }
+    if (f->rd.fp) {
+        fclose(f->rd.fp);
+    }
+    free(f->rd.mem);
+    free(f->rd.buf);
+    memset(&f->rd, 0, sizeof(f->rd));
+}
+
+static void load_step(lv_timer_t *t)
+{
+    lienzo_t *f = lv_timer_get_user_data(t);
+    uint32_t want = LV_MIN(READ_SLICE, f->rd.size - f->rd.len);
+    size_t got = fread(f->rd.mem + f->rd.len, 1, want, f->rd.fp);
+    f->rd.len += (uint32_t)got;
+    bool end = got != want || f->rd.len == f->rd.size;
+    while (!end && f->rd.next + sizeof(lz_chunk_t) <= f->rd.len) {
+        lz_chunk_t c;
+        memcpy(&c, f->rd.mem + f->rd.next, sizeof(c));
+        if (memcmp(c.id, "JSON", 4) == 0 || c.len > MAX_CHUNK) {
+            f->rd.len = f->rd.next;     /* the rest is the editor's */
+            end = true;
+        } else {
+            f->rd.next += sizeof(c) + ((c.len + 3u) & ~3u);
+        }
+    }
+    if (end) {
+        design_build(f, f->rd.mem, f->rd.len, up_ms());
+        load_stop(f);
+        hint_show(f);
+        look_apply(f);
+    }
+}
+
+/* Starts reading f->design. False if there is nothing to read. */
+static bool load_start(lienzo_t *f)
+{
+    load_stop(f);
+    if (f->design <= 0) {
+        return false;
+    }
+    char path[140];
+    design_path(path, sizeof(path), f->design);
+    FILE *fp = f->rd.fp = fopen(path, "rb");
+    if (!fp) {
+        return false;
+    }
+    f->rd.t0 = up_ms();
+    f->rd.buf = malloc(READ_SLICE);     /* a FILE reads by little bits on its own */
+    if (f->rd.buf) {
+        setvbuf(fp, f->rd.buf, _IOFBF, READ_SLICE);
+    }
+    fseek(fp, 0, SEEK_END);
+    long size = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    lz_head_t head;
+    if (size > (long)sizeof(head) && size <= MAX_FILE && fread(&head, 1, sizeof(head), fp) == sizeof(head) &&
+        memcmp(head.magic, "LNZ1", 4) == 0 && head.version == LZ_VERSION && (long)head.len == size &&
+        (f->rd.mem = malloc((size_t)size)) != NULL) {
+        memcpy(f->rd.mem, &head, sizeof(head));
+        f->rd.size = (uint32_t)size;
+        f->rd.len = f->rd.next = sizeof(head);
+        f->rd.timer = lv_timer_create(load_step, 10, f);
+    }
+    if (!f->rd.timer) {
+        load_stop(f);                   /* half a file: the page is still sending it */
+        return false;
+    }
     return true;
 }
 
 /* The dimmed background, the first time it is needed. */
 static void dim_load(lienzo_t *f)
 {
-    if (!f->dim_at || f->dim.mem) {
-        return;
-    }
-    char path[140];
-    design_path(path, sizeof(path), f->design);
-    FILE *fp = fopen(path, "rb");
-    lz_chunk_t c;
-    if (!fp) {
-        return;
-    }
-    fseek(fp, f->dim_at, SEEK_SET);
-    if (fread(&c, 1, sizeof(c), fp) == sizeof(c) && memcmp(c.id, "BAOD", 4) == 0 && c.len <= MAX_CHUNK) {
-        uint8_t *p = chunk_read(fp, c.len);
-        if (p) {
-            pic_read(f, p, c.len, &f->dim, NULL, NULL);
-            free(p);
-        }
-    }
-    fclose(fp);
-    if (!f->dim.mem) {
-        f->dim_at = 0;
+    if (f->dim_z && !f->dim.mem) {
+        pic_read(f, f->dim_z, f->dim_len, &f->dim, NULL, NULL);
+        free(f->dim_z);
+        f->dim_z = NULL;
     }
 }
 
@@ -966,7 +1006,7 @@ static void cfg_path(char *out, size_t n)
 /* Reads the file; true if there is another design to open. */
 static bool cfg_load(lienzo_t *f)
 {
-    int design = 0;
+    int design = -1;
     char stamp[24] = "", path[140], txt[200];
     bool tap = false;
     f->cfg_ms = up_ms();
@@ -992,6 +1032,9 @@ static bool cfg_load(lienzo_t *f)
             line = next;
         }
     }
+    if (design < 0) {
+        return false;           /* not there, or being written right now: as it was */
+    }
     f->tap = tap;
     if (design == f->design && strcmp(stamp, f->stamp) == 0) {
         return false;
@@ -1003,7 +1046,10 @@ static bool cfg_load(lienzo_t *f)
 
 static void design_open(lienzo_t *f)
 {
-    design_load(f);
+    if (load_start(f)) {
+        return;                 /* what was there stays until it is whole */
+    }
+    design_free(f);
     hint_show(f);
     look_apply(f);
 }
@@ -1081,7 +1127,7 @@ static void refresh(void *ctx, const struct tm *now_in)
         }
         read_local(d);
     } else {
-        if (t - f->cfg_ms >= CFG_EVERY_MS && (cfg_load(f) || (!f->loaded && f->design > 0))) {
+        if (t - f->cfg_ms >= CFG_EVERY_MS && (cfg_load(f) || (!f->loaded && !f->rd.timer && f->design > 0))) {
             design_open(f);
             return;
         }
@@ -1148,6 +1194,7 @@ static void destroy(void *ctx)
     if (f->d.req) {
         aos_hal_http_release(f->d.req);     /* the slots are the whole system's */
     }
+    load_stop(f);
     design_free(f);
     lv_free(f);
 }
