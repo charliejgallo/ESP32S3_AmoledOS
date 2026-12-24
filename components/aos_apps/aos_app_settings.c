@@ -23,6 +23,7 @@
 #include "aos_a11y.h"
 #include "aos_wifi_share.h"
 #include "aos_pair_ui.h"
+#include "aos_settings_screens.h"
 #include "aos_access.h"      /* the portal's trusted networks and sessions */
 #include "aos_settings_glyphs.h"
 #include "aos_quick.h"
@@ -2658,6 +2659,17 @@ static void a11y_notif_cb(lv_event_t *event)
     aos_a11y_set_read_notif(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
 }
 
+static lv_obj_t *s_filter_check[AOS_FILTER_COUNT];
+
+static void a11y_filter_cb(lv_event_t *event)
+{
+    int sel = (int)(intptr_t)lv_event_get_user_data(event);
+    aos_hal_display_set_filter((aos_filter_mode_t)sel);
+    for (int i = 0; i < AOS_FILTER_COUNT; i++) {
+        lv_obj_set_flag(s_filter_check[i], LV_OBJ_FLAG_HIDDEN, i != sel);
+    }
+}
+
 static void build_a11y(lv_obj_t *p)
 {
     lv_obj_t *c = card(p);
@@ -2697,6 +2709,19 @@ static void build_a11y(lv_obj_t *p)
     if (!aos_hal_say_has(NULL)) {
         note(p, _("No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen."));
     }
+
+    caption(p, _("FILTRO DE COLOR"));
+    lv_obj_t *c4 = card(p);
+    const char *const filters[AOS_FILTER_COUNT] = {
+        _("Ninguno"), _("Escala de grises"), _("Colores invertidos"),
+        _("Rojo y verde (protanopia)"), _("Verde y rojo (deuteranopia)"),
+        _("Azul y amarillo (tritanopia)"),
+    };
+    for (int i = 0; i < AOS_FILTER_COUNT; i++) {
+        s_filter_check[i] = radio_row(c4, filters[i], (int)aos_hal_display_filter() == i,
+                                      a11y_filter_cb, i);
+    }
+    note(p, _("Vale para toda la pantalla, también en las apps y las esferas."));
 }
 
 static void build_sound(lv_obj_t *p)
@@ -3347,6 +3372,12 @@ static void build_touch(lv_obj_t *p)
               "chip tactil, sin correccion."));
 }
 
+static void setup_cb(lv_event_t *event)
+{
+    (void)event;
+    aos_setup_open();
+}
+
 static void build_about(lv_obj_t *p)
 {
     lv_obj_t *c = card(p);
@@ -3415,6 +3446,8 @@ static void build_about(lv_obj_t *p)
     lv_obj_t *c3 = card(p);
     nav_row(c3, AOS_SG_CHART_BOX_OUTLINE, lv_color_hex(0x636366), _("Diagnóstico"),
             NULL, open_sub_cb, (void *)(intptr_t)SUB_DIAG);
+    nav_row(c3, AOS_SG_WATCH_VARIANT, AOS_C_ACCENT, _("Asistente de inicio"),
+            NULL, setup_cb, NULL);
 
     caption(p, _("PORTAL"));
     portal_qr(p, "/", _("Todo esto y mas, desde el navegador"));
@@ -4234,6 +4267,30 @@ static void *create(aos_app_t *self, lv_obj_t *root)
     }
 #endif
     return &s_set;
+}
+
+/* aos_settings_screens.h: the ones the setup assistant opens. */
+void aos_settings_open_calibration(void) { cal_cb(NULL); }
+void aos_settings_open_clock(void)       { clock_cb(NULL); }
+void aos_settings_open_pairing(void)     { bt_pair_cb(NULL); }
+
+bool aos_settings_screen_open(void)
+{
+    return s_set.cal_box || s_set.clock_box || s_set.bt_box;
+}
+
+bool aos_settings_screen_back(void)
+{
+    if (s_set.clock_box) {
+        clock_close();
+    } else if (s_set.cal_box) {
+        cal_cerrar();
+    } else if (s_set.bt_box) {
+        bt_box_close_cb(NULL);
+    } else {
+        return false;
+    }
+    return true;
 }
 
 /* Back: first close whichever second screen is open, and only then leave

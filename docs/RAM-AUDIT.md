@@ -551,4 +551,7 @@ Kconfig, taken. Watchface idle, internal free: 138.4 K before, 143.8 K after,
 in the same build as the compressed fonts and `-Os` on the code that does not
 draw (which free no internal RAM). `charlie.local` answers in 5 to 15 ms.
 A client that also asks for an IPv6 address waits its own timeout (5 s in
-macOS's `curl`): IPv6 is off (section 6.4) and the watch does not say so.
+macOS's `curl`): IPv6 is off (section 6.4) and the watch did not say so. Since
+v0.26.0 it does: every answer with its IPv4 address carries the NSEC record
+that RFC 6762 (section 6.1) asks for, "there is no AAAA under this name"
+(`components/aos_hal/aos_mdns_nsec.h`, tested with `tools/nsec_harness.c`).

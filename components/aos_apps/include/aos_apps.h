@@ -30,6 +30,12 @@ void aos_app_life_get(aos_app_t *app);
 void aos_app_notifs_get(aos_app_t *app);
 void aos_app_settings_get(aos_app_t *app);
 
+/* The setup assistant (aos_setup.c). check() goes once at boot, with the
+ * apps registered: it opens by itself only on a watch nobody has used. */
+void aos_setup_check(void);
+void aos_setup_open(void);
+void aos_setup_close(void);
+
 /* Alarm service: it has to be called periodically from the main loop so the
  * alarms sound even with the app closed. */
 void aos_alarm_service_tick(void);

@@ -375,11 +375,11 @@ function t(k) { const v = aos.t(k); return v === k ? (ES[k] !== undefined ? ES[k
 /* Zonas en formato POSIX, que es lo que entiende la libc del reloj. El signo
    va al reves: ART3 es UTC-3. */
 const ZONAS = [
-  ["ART3", "Argentina / Uruguay / Brasil (UTC-3)"],
+  ["ART3", "Argentina / Uruguay / Paraguay / Brasil (UTC-3)"],
   ["<-04>4<-03>,M9.1.6/24,M4.1.6/24", "Chile (UTC-4, con verano)"],
   ["<-05>5", "Colombia / Perú / Ecuador (UTC-5)"],
-  ["<-04>4", "Bolivia / Venezuela / Paraguay inv. (UTC-4)"],
-  ["CST6CDT,M4.1.0,M10.5.0", "México, Ciudad de México (UTC-6)"],
+  ["<-04>4", "Bolivia / Venezuela (UTC-4)"],
+  ["CST6", "México, Ciudad de México (UTC-6)"],
   ["EST5EDT,M3.2.0,M11.1.0", "EE.UU. Este (UTC-5, con verano)"],
   ["CST6CDT,M3.2.0,M11.1.0", "EE.UU. Centro (UTC-6, con verano)"],
   ["MST7MDT,M3.2.0,M11.1.0", "EE.UU. Montaña (UTC-7, con verano)"],

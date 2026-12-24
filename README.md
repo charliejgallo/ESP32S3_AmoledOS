@@ -293,7 +293,8 @@ once it stops.
 | [hablada](faces/face_hablada/README.md) | [fútbol](faces/face_futbol/README.md) | [partidas](faces/face_partidas/README.md) | [tocadiscos](faces/face_tocadiscos/README.md) | [básquet](faces/face_basquet/README.md) |
 
 **Accessibility, and a voice** (v0.25.0). Settings → Accessibility: high
-contrast, reduced motion, an hourly chime, the time out loud with two clicks
+contrast, reduced motion, large text and colour filters (v0.26.0: greyscale,
+inverted, and three for colour blindness), an hourly chime, the time out loud with two clicks
 of the power button, and notifications read as they arrive. The voices
 (Spanish, English, German, French, Italian) come from the portal's Store, in
 *System*, where French, Italian and Portuguese are too: each a whole language
@@ -1085,7 +1086,17 @@ into any folder of the card from the browser (up to 8 MB a file). The apps are r
 
 ### 3. First boot
 
-The watch starts in Spanish; the settings are **Ajustes** in the launcher.
+A new watch opens the **setup assistant** by itself (v0.26.0): language, touch
+calibration, Wi-Fi, time zone, phone, and the gestures and buttons to use it.
+Any page can be skipped, and it stays in Settings → About this watch → **Setup
+assistant**.
+
+| Language | Wi-Fi, from the phone | How it works |
+|---|---|---|
+| <img src="docs/img/setup-language.png" width="200" alt="Setup assistant: the list of languages"> | <img src="docs/img/setup-wifi.png" width="200" alt="Setup assistant: a QR code to join the watch's network"> | <img src="docs/img/setup-guide.png" width="200" alt="Setup assistant: the gestures and the buttons"> |
+
+The same by hand. The watch starts in Spanish; the settings are **Ajustes** in
+the launcher.
 
 1. **Language**: Ajustes → Idioma → English or Deutsch. The packs from
    `lang.zip` are used if they are on the card; the binary carries its own

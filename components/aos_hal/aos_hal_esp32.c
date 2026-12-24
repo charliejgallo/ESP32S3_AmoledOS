@@ -46,7 +46,9 @@
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_interface.h"
+#include "aos_filter.h"
 #include "aos_flip.h"
+#include "aos_mdns_nsec.h"
 #include "esp_lcd_panel_commands.h"
 #include "esp_pm.h"
 #include "esp_sleep.h"
@@ -3784,6 +3786,20 @@ int aos_hal_mic_level(void)
  * changes. With this, http://amoledos.local/ is enough from any device on the
  * network (macOS and iOS resolve .local out of the box; on Android an app is
  * usually needed). */
+/* Every packet mdns sends goes through here (CMakeLists.txt, --wrap). The two
+ * enums of its private header travel as the ints they are, and 'data' is one
+ * of its static buffers of MDNS_MAX_PACKET_SIZE. */
+size_t __real_mdns_priv_if_write(int tcpip_if, int ip_protocol, const esp_ip_addr_t *ip,
+                                 uint16_t port, uint8_t *data, size_t len);
+size_t __wrap_mdns_priv_if_write(int tcpip_if, int ip_protocol, const esp_ip_addr_t *ip,
+                                 uint16_t port, uint8_t *data, size_t len)
+{
+#if !CONFIG_LWIP_IPV6
+    len = aos_nsec_add(data, len, 1460);
+#endif
+    return __real_mdns_priv_if_write(tcpip_if, ip_protocol, ip, port, data, len);
+}
+
 static bool s_mdns_started;
 
 static void mdns_up(void)
@@ -4457,6 +4473,12 @@ const char *aos_hal_net_ap_pass(void)
 
 const char *aos_hal_net_ap_ip(void)   { return s_ap_ip; }
 bool        aos_hal_net_ap_active(void) { return s_ap_active; }
+
+int aos_hal_net_ap_stations(void)
+{
+    wifi_sta_list_t list;
+    return s_ap_active && esp_wifi_ap_get_sta_list(&list) == ESP_OK ? list.num : 0;
+}
 
 bool aos_hal_net_ap_set_config(const char *ssid, const char *pass,
                                aos_ap_pass_mode_t mode)
@@ -5443,6 +5465,9 @@ static volatile bool     s_touch_swallow;
  * state is what decides the default (docs/POWER.md, 2026-09-25). */
 static bool              s_touch_sleep_enabled = true;   /* checked on the board */
 static bool              s_touch_chip_sleeping;
+/* It stopped answering with the screen lit: it fell asleep by itself (it
+ * does, a second or two after the screen comes on). Since when, 0 = not. */
+static uint32_t          s_touch_lost_ms;
 static volatile uint32_t s_touch_isr_count;
 static volatile uint32_t s_touch_wakes;
 static volatile bool     s_touch_lvgl_pressed;
@@ -5542,17 +5567,29 @@ static void touch_task(void *arg)
         esp_err_t ret = ESP_FAIL;
         xSemaphoreTake(s_touch_i2c, portMAX_DELAY);
         uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
-        if (want_sleep != s_touch_chip_sleeping) {
+        if (want_sleep != s_touch_chip_sleeping || s_touch_lost_ms) {
             /* 0xFE = 0 lets the chip fall into its auto-sleep; anything else
              * keeps it awake (touch_disable_autosleep). */
             const uint8_t w[2] = { 0xFE, want_sleep ? 0x00 : 0xFF };
             if (i2c_master_transmit(s_touch_dev, w, sizeof(w), 50) == ESP_OK) {
                 s_touch_chip_sleeping = want_sleep;
+                if (s_touch_lost_ms) {
+                    ESP_LOGI(TAG, "touch: the chip slept %u ms with the screen lit",
+                             (unsigned)(now - s_touch_lost_ms));
+                    s_touch_lost_ms = 0;
+                }
             }
             last_awake_ms = now;
         }
-        if (lit) {
-            ret = esp_lcd_panel_io_rx_param(s_touch_tp->io, 0x00, r, sizeof(r));
+        /* Asleep it does not answer: it is not asked again until the write
+         * above goes through, tried every 100 ms. A finger wakes it, and its
+         * INT brings us here at once. */
+        if (lit && !s_touch_lost_ms) {
+            const uint8_t first = 0x00;
+            ret = i2c_master_transmit_receive(s_touch_dev, &first, 1, r, sizeof(r), 50);
+            if (ret != ESP_OK) {
+                s_touch_lost_ms = now ? now : 1;
+            }
         }
         if (!want_sleep && now - last_awake_ms >= 5000) {
             /* The CST820 puts itself back to sleep after its own resets;
@@ -7071,15 +7108,28 @@ static void panel_clear_gram(esp_lcd_panel_handle_t panel)
     heap_caps_free(black);
 }
 
-/* The panel's draw_bitmap with the picture turned: the one door everything
- * LVGL flushes goes through. The buffer is LVGL's own and it is done with
- * it, so the pixels are turned where they are. */
+/* The panel's draw_bitmap with the colour filter and the picture turned: the
+ * one door everything LVGL flushes goes through. The buffer is LVGL's own and
+ * it is done with it, so the pixels are changed where they are. */
+static aos_filter_t s_filter;
+
+/* Inverted, the dimmed face would be a white screen lit all day: the
+ * always-on display keeps its black. The UI repaints it all when the state
+ * changes (aos_ui.c). */
+static bool filter_on(void)
+{
+    return s_filter.mode && (s_filter.mode != AOS_FILTER_INVERT ||
+                             s_display_state == AOS_DISPLAY_ACTIVE);
+}
 static esp_err_t (*s_panel_draw)(esp_lcd_panel_t *panel, int x0, int y0, int x1, int y1,
                                  const void *px);
 
 static esp_err_t panel_draw_flip(esp_lcd_panel_t *panel, int x0, int y0, int x1, int y1,
                                  const void *px)
 {
+    if (filter_on()) {
+        aos_filter_pixels(&s_filter, (uint16_t *)px, px, (size_t)(x1 - x0) * (size_t)(y1 - y0));
+    }
     if (s_flipped) {
         aos_flip_pixels((void *)px, (size_t)(x1 - x0) * (size_t)(y1 - y0));
         aos_flip_rect(BSP_LCD_H_RES, BSP_LCD_V_RES, &x0, &y0, &x1, &y1);
@@ -7100,6 +7150,22 @@ void aos_hal_display_flip(bool on)
     s_flipped = on;
     aos_board_imu_flip(on);
     aos_hal_pref_set_i32("disp_flip", on ? 1 : 0);
+    lv_obj_invalidate(lv_screen_active());
+    lv_obj_invalidate(lv_layer_top());
+}
+
+aos_filter_mode_t aos_hal_display_filter(void)
+{
+    return (aos_filter_mode_t)s_filter.mode;
+}
+
+void aos_hal_display_set_filter(aos_filter_mode_t mode)
+{
+    if ((int)mode == s_filter.mode) {
+        return;
+    }
+    aos_filter_build(&s_filter, (int)mode);
+    aos_hal_pref_set_i32("disp_filter", s_filter.mode);
     lv_obj_invalidate(lv_screen_active());
     lv_obj_invalidate(lv_layer_top());
 }
@@ -7420,7 +7486,9 @@ bool aos_hal_init(void)
         s_flipped = (saved != 0);       /* before the first picture */
         aos_board_imu_flip(s_flipped);
     }
-
+    if (aos_hal_pref_get_i32("disp_filter", &saved)) {
+        aos_filter_build(&s_filter, (int)saved);
+    }
 
     /* The LVGL task's default stack (ESP_LVGL_PORT_INIT_CONFIG) is 7168 bytes,
      * and that is not enough: decoder_info() in lv_tjpgd.c allocates its work
@@ -7676,10 +7744,10 @@ void aos_hal_worker_sleep(uint32_t ms)
 /* Direct blit to the panel (see aos_hal.h)                                    */
 /* -------------------------------------------------------------------------- */
 
-/* The same upside down. The frame is the app's and stays as it is, so each
- * strip is turned into a buffer of ours: two, in PSRAM, because the last one
+/* The same upside down or filtered. The frame is the app's and stays as it is,
+ * so each strip goes changed into a buffer of ours: two, in PSRAM, because the last one
  * is still being sent while the next is filled. Kept once asked for. */
-static bool blit_flipped(int x, int y, int w, int h, const uint8_t *px)
+static bool blit_changed(int x, int y, int w, int h, const uint8_t *px)
 {
     static uint8_t *strip[2];
     static int      turn;
@@ -7696,10 +7764,18 @@ static bool blit_flipped(int x, int y, int w, int h, const uint8_t *px)
         int    rows  = h - row < AOS_DRAW_ROWS ? h - row : AOS_DRAW_ROWS;
         size_t n     = (size_t)w * (size_t)rows;
         int    x0 = x, y0 = y + row, x1 = x + w, y1 = y + row + rows;
-        aos_flip_copy(strip[turn], px, n);
+        if (s_flipped) {
+            aos_flip_copy(strip[turn], px, n);
+            aos_flip_rect(BSP_LCD_H_RES, BSP_LCD_V_RES, &x0, &y0, &x1, &y1);
+        }
+        const void *from = s_flipped ? (const void *)strip[turn] : (const void *)px;
+        if (filter_on()) {
+            aos_filter_pixels(&s_filter, (uint16_t *)strip[turn], from, n);
+        } else if (!s_flipped) {
+            memcpy(strip[turn], px, n * 2u);
+        }
         esp_cache_msync(strip[turn], n * 2u,
                         ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
-        aos_flip_rect(BSP_LCD_H_RES, BSP_LCD_V_RES, &x0, &y0, &x1, &y1);
         if (s_panel_draw(s_panel, x0, y0, x1, y1, strip[turn]) != ESP_OK) {
             return false;
         }
@@ -7721,8 +7797,8 @@ bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be)
      * PSRAM behind it. Write the lines back first, or the panel shows a
      * mixture of this frame and the previous one. */
     size_t bytes = (size_t)w * (size_t)h * 2u;
-    if (s_flipped) {
-        return blit_flipped(x, y, w, h, rgb565_be);
+    if (s_flipped || filter_on()) {
+        return blit_changed(x, y, w, h, rgb565_be);
     }
     if (esp_ptr_external_ram(rgb565_be)) {
         esp_cache_msync((void *)rgb565_be, bytes,

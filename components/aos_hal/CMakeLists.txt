@@ -14,6 +14,10 @@ idf_component_register(
 # __wrap_esp_lcd_new_panel_io_spi en aos_hal_esp32.c).
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_lcd_new_panel_io_spi" "-Wl,--wrap=i2s_new_channel")
 
+# The downloaded mDNS component does not say that there is no IPv6: added on
+# the way out (aos_mdns_nsec.h).
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=mdns_priv_if_write")
+
 # The H.264 decoder's fast part, loaded in internal RAM only while a decoder
 # is open (aos_h264_hot.c). The entries are what the rest of tinyh264 calls of
 # it; the script checks them against the library and says which they are.

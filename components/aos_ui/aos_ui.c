@@ -450,6 +450,17 @@ aos_app_t *aos_ui_app_find(const char *id)
  * when the one that covers it FINISHES, so as not to change anything about how
  * the animations look. ---------------------------------------------------- */
 
+/* A screen that covers everything without being an app: the setup assistant
+ * (aos_setup.c). It takes "back", and hides while the screen is dimmed or
+ * off, which is the face's. */
+static lv_obj_t *s_modal;
+static void (*s_modal_back)(void);
+
+static bool modal_covers(void)
+{
+    return s_modal && !lv_obj_has_flag(s_modal, LV_OBJ_FLAG_HIDDEN);
+}
+
 static void watchface_show(void)
 {
     aos_watchface_resume();
@@ -463,11 +474,11 @@ static void watchface_show(void)
 static void watchface_hide_if_covered(lv_anim_t *anim)
 {
     (void)anim;
-    if (s_watchface && (s_current || s_launcher_visible || aos_control_visible())) {
+    if (s_watchface && (s_current || s_launcher_visible || aos_control_visible() || modal_covers())) {
         lv_obj_add_flag(s_watchface, LV_OBJ_FLAG_HIDDEN);
         /* under an app it goes altogether (the launcher and the control
          * centre come and go too quickly to pay for building it again) */
-        if (s_current) {
+        if (s_current || modal_covers()) {
             aos_watchface_suspend();
         }
     }
@@ -480,7 +491,7 @@ static void watchface_hide_if_covered(lv_anim_t *anim)
  * whatever LVGL drew on top would be painted over. */
 bool aos_ui_face_unobstructed(void)
 {
-    if (s_toast || s_current || s_launcher_visible || aos_control_visible() ||
+    if (s_toast || s_current || s_launcher_visible || aos_control_visible() || modal_covers() ||
         (s_statusbar && !lv_obj_has_flag(s_statusbar, LV_OBJ_FLAG_HIDDEN))) {
         return false;
     }
@@ -503,6 +514,17 @@ void aos_ui_face_hide_if_covered(void)
 void aos_ui_face_show(void)
 {
     watchface_show();
+}
+
+void aos_ui_set_modal(lv_obj_t *box, void (*back)(void))
+{
+    s_modal = box;
+    s_modal_back = back;
+    if (box) {
+        watchface_hide_if_covered(NULL);
+    } else if (!s_current && !s_launcher_visible) {
+        watchface_show();
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -705,7 +727,7 @@ bool aos_ui_open(const char *id)
  * (main.c on the board). In the launcher it is never offered. */
 bool aos_ui_button(int action)
 {
-    if (s_launcher_visible || !s_current || !s_current->button) {
+    if (s_launcher_visible || !s_current || !s_current->button || s_modal) {
         return false;
     }
     return s_current->button(s_current, s_current->inst, action);
@@ -762,6 +784,10 @@ void aos_ui_back(void)
     }
     if (aos_notif_ui_visible()) {
         aos_notif_ui_close();
+        return;
+    }
+    if (s_modal) {
+        s_modal_back();
         return;
     }
     if (aos_watchface_picker_visible()) {
@@ -1249,6 +1275,13 @@ static void handle_gesture(lv_dir_t dir)
         return;
     }
 
+    if (s_modal) {
+        if (dir == LV_DIR_RIGHT) {
+            s_modal_back();
+        }
+        return;
+    }
+
     /* The control centre goes back up the way it came, and only that way: a
      * swipe right would also be a fast drag of its brightness slider. */
     if (aos_control_visible()) {
@@ -1417,6 +1450,15 @@ static void cal_load(void)
     if (aos_hal_pref_get_i32("cal_bx", &v)) s_cal_bx = (float)v / 100.0f;
     if (aos_hal_pref_get_i32("cal_ay", &v)) s_cal_ay = (float)v / 10000.0f;
     if (aos_hal_pref_get_i32("cal_by", &v)) s_cal_by = (float)v / 100.0f;
+
+    /* Never calibrated, on a v2: start from its window (see above) and not
+     * from the identity, which puts the finger up to 55 px off. That was a
+     * whole row of the setup assistant's list of languages. Not saved: a
+     * calibration still replaces it, and a reset to the identity stays. */
+    if (!aos_hal_pref_get_i32("cal_ay", &v) && strstr(aos_hal_board_name(), "(v2)")) {
+        s_cal_ay = 340.0f / 447.0f;
+        s_cal_by = 55.0f;
+    }
 
     /* Logged at boot so the portal's log says whether the panel is calibrated
      * at all: an identity fit is what a wiped or rejected calibration leaves
@@ -1739,8 +1781,16 @@ void aos_ui_tick(void)
         s_display_state_dirty = false;
         aos_display_state_t state = s_pending_display_state;
 
+        /* the inverted colours are left out of the dimmed face (aos_hal.h) */
+        if (aos_hal_display_filter() == AOS_FILTER_INVERT) {
+            lv_obj_invalidate(lv_screen_active());
+        }
+
         if (state == AOS_DISPLAY_ACTIVE) {
             aos_watchface_set_aod(false);
+            if (s_modal) {
+                lv_obj_remove_flag(s_modal, LV_OBJ_FLAG_HIDDEN);
+            }
         } else {
             /* on dimming we go back to the clock: the face is the only thing
              * worth leaving lit. The notification is closed: otherwise it
@@ -1748,6 +1798,10 @@ void aos_ui_tick(void)
              * on the first touch. */
             aos_notif_ui_close();
             aos_ui_home();
+            if (s_modal) {
+                lv_obj_add_flag(s_modal, LV_OBJ_FLAG_HIDDEN);
+                watchface_show();
+            }
             aos_watchface_set_aod(true);
         }
     }
@@ -1762,7 +1816,7 @@ void aos_ui_tick(void)
      * corrects itself: with something covering it and no animation in flight,
      * there is no reason for it to still be visible. Asking about the
      * animations is what avoids cutting a transition short. */
-    if (s_watchface && (s_current || s_launcher_visible || aos_control_visible()) &&
+    if (s_watchface && (s_current || s_launcher_visible || aos_control_visible() || modal_covers()) &&
         !lv_obj_has_flag(s_watchface, LV_OBJ_FLAG_HIDDEN) &&
         lv_anim_count_running() == 0) {
         watchface_hide_if_covered(NULL);
@@ -1856,7 +1910,7 @@ void aos_ui_tick(void)
     }
 
     aos_ui_statusbar_refresh();
-    if (!s_current && !s_launcher_visible) {
+    if (!s_current && !s_launcher_visible && !modal_covers()) {
         aos_watchface_refresh();
     }
 }

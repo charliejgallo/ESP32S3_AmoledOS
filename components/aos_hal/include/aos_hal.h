@@ -1319,6 +1319,7 @@ void aos_hal_net_forget(void);
 bool        aos_hal_net_ap_start(void);     /* brings up the setup AP */
 void        aos_hal_net_ap_stop(void);
 bool        aos_hal_net_ap_active(void);
+int         aos_hal_net_ap_stations(void);  /* phones joined to it now */
 const char *aos_hal_net_ap_ssid(void);      /* AmoledOS-XXXX, or the chosen one */
 const char *aos_hal_net_ap_pass(void);
 const char *aos_hal_net_ap_ip(void);        /* nearly always 192.168.4.1 */
@@ -1767,6 +1768,22 @@ bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be);
  * remembers it. */
 bool aos_hal_display_flipped(void);
 void aos_hal_display_flip(bool on);
+
+/* A colour filter over everything on the screen, kept in the settings
+ * ("disp_filter"). It is applied on the way to the panel (aos_filter.h): an
+ * app sees nothing, and /api/captura shows the picture without it. With the
+ * LVGL lock taken. The simulator applies it to its screenshots only. */
+typedef enum {
+    AOS_FILTER_NONE = 0,
+    AOS_FILTER_GREY,
+    AOS_FILTER_INVERT,          /* not on the always-on display: it would be white */
+    AOS_FILTER_PROTANOPIA,      /* these three move what the eye loses to */
+    AOS_FILTER_DEUTERANOPIA,    /* colours it tells apart                 */
+    AOS_FILTER_TRITANOPIA,
+    AOS_FILTER_COUNT
+} aos_filter_mode_t;
+aos_filter_mode_t aos_hal_display_filter(void);
+void              aos_hal_display_set_filter(aos_filter_mode_t mode);
 
 /* --------------------------------------------------------------------------
  * TCP stream (aos_tcp.c, both HALs; branch rtsp)

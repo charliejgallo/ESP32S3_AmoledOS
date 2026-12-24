@@ -1006,7 +1006,7 @@ Red de configuracion	Einrichtungsnetz
 clave	Passwort
 
 #: components/aos_apps/aos_app_settings.c
-Escanea el QR con la camara del celular	QR-Code mit der Handykamera scannen
+Escanea el QR con la camara del celular	QR-Code mit der Telefonkamera scannen
 
 #: components/aos_apps/aos_app_settings.c
 Red de configuracion apagada	Setup-Netzwerk aus
@@ -2251,3 +2251,162 @@ Texto grande	Großer Text
 
 #: components/aos_apps/aos_app_settings.c
 en Ajustes, el menú, los avisos y el centro de control	in Einstellungen, Menü, Mitteilungen und Kontrollzentrum
+
+#: components/aos_apps/aos_setup.c
+Argentina, Uruguay, Paraguay, Brasil	Argentinien, Uruguay, Paraguay, Brasilien
+
+#: components/aos_apps/aos_setup.c
+Chile	Chile
+
+#: components/aos_apps/aos_setup.c
+Bolivia, Venezuela	Bolivien, Venezuela
+
+#: components/aos_apps/aos_setup.c
+Colombia, Perú, Ecuador	Kolumbien, Peru, Ecuador
+
+#: components/aos_apps/aos_setup.c
+México (Ciudad de México)	Mexiko (Mexiko-Stadt)
+
+#: components/aos_apps/aos_setup.c
+EE. UU., este	USA, Ostküste
+
+#: components/aos_apps/aos_setup.c
+EE. UU., centro	USA, Mitte
+
+#: components/aos_apps/aos_setup.c
+EE. UU., montaña	USA, Rocky Mountains
+
+#: components/aos_apps/aos_setup.c
+EE. UU., Pacífico	USA, Westküste
+
+#: components/aos_apps/aos_setup.c
+Reino Unido, Portugal	Großbritannien, Portugal
+
+#: components/aos_apps/aos_setup.c
+España, Francia, Alemania, Italia	Deutschland, Frankreich, Italien, Spanien
+
+#: components/aos_apps/aos_setup.c
+Grecia, Finlandia, Ucrania	Griechenland, Finnland, Ukraine
+
+#: components/aos_apps/aos_setup.c
+Turquía, Moscú	Türkei, Moskau
+
+#: components/aos_apps/aos_setup.c
+India	Indien
+
+#: components/aos_apps/aos_setup.c
+China, Singapur	China, Singapur
+
+#: components/aos_apps/aos_setup.c
+Japón, Corea	Japan, Korea
+
+#: components/aos_apps/aos_setup.c
+Australia (Sídney)	Australien (Sydney)
+
+#: components/aos_apps/aos_setup.c
+Nueva Zelanda	Neuseeland
+
+#: components/aos_apps/aos_setup.c
+Pantalla táctil	Touchscreen
+
+#: components/aos_apps/aos_setup.c
+Tocá el centro de cinco cruces y el reloj ajusta dónde cae tu dedo.	Tippe die Mitte von fünf Kreuzen an, dann weiß die Uhr, wo dein Finger landet.
+
+#: components/aos_apps/aos_setup.c
+Repetir	Nochmal
+
+#: components/aos_apps/aos_setup.c
+Para la hora, el clima, la Tienda y el portal web. Se configura desde el teléfono: el reloj arma su propia red y vos le decís cuál es la tuya.	Für Uhrzeit, Wetter, Store und Webportal. Eingerichtet wird es am Telefon: Die Uhr öffnet ein eigenes Netz und du sagst ihr, welches deines ist.
+
+#: components/aos_apps/aos_setup.c
+Conectar	Verbinden
+
+#: components/aos_apps/aos_setup.c
+1 de 2: escaneá con la cámara del teléfono y unite a la red del reloj	1 von 2: mit der Telefonkamera scannen und dem Netz der Uhr beitreten
+
+#: components/aos_apps/aos_setup.c
+2 de 2: ahora escaneá este y elegí tu wifi en la página que se abre	2 von 2: jetzt diesen scannen und auf der Seite dein WLAN wählen
+
+#: components/aos_apps/aos_setup.c
+El teléfono va a avisar que esa red no tiene internet: quedate en ella.	Das Telefon meldet, dass dieses Netz kein Internet hat: trotzdem verbunden bleiben.
+
+#: components/aos_apps/aos_setup.c
+Conectando...	Verbinden...
+
+#: components/aos_apps/aos_setup.c
+No se pudo conectar. Casi siempre es la clave; y la red tiene que ser de 2,4 GHz.	Verbindung fehlgeschlagen. Meist liegt es am Passwort; und das Netz muss 2,4 GHz haben.
+
+#: components/aos_apps/aos_setup.c
+El teléfono ya puede volver a su wifi de siempre.	Das Telefon kann jetzt zurück in sein gewohntes WLAN.
+
+#: components/aos_apps/aos_setup.c
+Tu zona horaria	Deine Zeitzone
+
+#: components/aos_apps/aos_setup.c
+Teléfono	Telefon
+
+#: components/aos_apps/aos_setup.c
+Con un iPhone emparejado, el reloj muestra sus notificaciones y maneja la música. Con Android todavía no.	Mit einem gekoppelten iPhone zeigt die Uhr dessen Mitteilungen und steuert die Musik. Android geht noch nicht.
+
+#: components/aos_apps/aos_setup.c
+Cómo se usa	So geht's
+
+#: components/aos_apps/aos_setup.c
+Tus apps: deslizá hacia arriba	Deine Apps: nach oben wischen
+
+#: components/aos_apps/aos_setup.c
+Centro de control: deslizá hacia abajo	Kontrollzentrum: nach unten wischen
+
+#: components/aos_apps/aos_setup.c
+Volver: deslizá hacia la derecha	Zurück: nach rechts wischen
+
+#: components/aos_apps/aos_setup.c
+Otra esfera: mantené el dedo sobre ella	Anderes Zifferblatt: Finger darauf halten
+
+#: components/aos_apps/aos_setup.c
+Botón PWR: prende y apaga la pantalla	PWR-Taste: Bildschirm an und aus
+
+#: components/aos_apps/aos_setup.c
+Botón BOOT: volver; mantenido, va a la hora	BOOT-Taste: zurück; gehalten: zur Uhrzeit
+
+#: components/aos_apps/aos_setup.c
+¡Listo!	Fertig!
+
+#: components/aos_apps/aos_setup.c
+Desde el navegador, el portal del reloj: más apps y esferas en la Tienda, tus fotos y tu música.	Im Browser das Portal der Uhr: mehr Apps und Zifferblätter im Store, deine Fotos und deine Musik.
+
+#: components/aos_apps/aos_setup.c
+El wifi queda para cuando quieras, en Ajustes. Con él llegan la hora, la Tienda y el portal.	WLAN geht auch später, in den Einstellungen. Damit kommen Uhrzeit, Store und Portal.
+
+#: components/aos_apps/aos_setup.c
+Este asistente queda en Ajustes, Acerca del reloj.	Dieser Assistent bleibt in Einstellungen, Über diese Uhr.
+
+#: components/aos_apps/aos_setup.c
+Siguiente	Weiter
+
+#: components/aos_apps/aos_app_settings.c
+FILTRO DE COLOR	FARBFILTER
+
+#: components/aos_apps/aos_app_settings.c
+Ninguno	Keiner
+
+#: components/aos_apps/aos_app_settings.c
+Escala de grises	Graustufen
+
+#: components/aos_apps/aos_app_settings.c
+Colores invertidos	Umgekehrte Farben
+
+#: components/aos_apps/aos_app_settings.c
+Rojo y verde (protanopia)	Rot und Grün (Protanopie)
+
+#: components/aos_apps/aos_app_settings.c
+Verde y rojo (deuteranopia)	Grün und Rot (Deuteranopie)
+
+#: components/aos_apps/aos_app_settings.c
+Azul y amarillo (tritanopia)	Blau und Gelb (Tritanopie)
+
+#: components/aos_apps/aos_app_settings.c
+Vale para toda la pantalla, también en las apps y las esferas.	Gilt für den ganzen Bildschirm, auch in Apps und Zifferblättern.
+
+#: components/aos_apps/aos_app_settings.c
+Asistente de inicio	Einrichtungsassistent

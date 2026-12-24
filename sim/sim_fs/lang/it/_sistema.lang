@@ -2256,3 +2256,162 @@ Texto grande	Testo grande
 
 #: components/aos_apps/aos_app_settings.c
 en Ajustes, el menú, los avisos y el centro de control	in Impostazioni, menu, notifiche e centro di controllo
+
+#: components/aos_apps/aos_setup.c
+Argentina, Uruguay, Paraguay, Brasil	Argentina, Uruguay, Paraguay, Brasile
+
+#: components/aos_apps/aos_setup.c
+Chile	Cile
+
+#: components/aos_apps/aos_setup.c
+Bolivia, Venezuela	Bolivia, Venezuela
+
+#: components/aos_apps/aos_setup.c
+Colombia, Perú, Ecuador	Colombia, Perù, Ecuador
+
+#: components/aos_apps/aos_setup.c
+México (Ciudad de México)	Messico (Città del Messico)
+
+#: components/aos_apps/aos_setup.c
+EE. UU., este	USA, est
+
+#: components/aos_apps/aos_setup.c
+EE. UU., centro	USA, centro
+
+#: components/aos_apps/aos_setup.c
+EE. UU., montaña	USA, montagne
+
+#: components/aos_apps/aos_setup.c
+EE. UU., Pacífico	USA, Pacifico
+
+#: components/aos_apps/aos_setup.c
+Reino Unido, Portugal	Regno Unito, Portogallo
+
+#: components/aos_apps/aos_setup.c
+España, Francia, Alemania, Italia	Italia, Francia, Germania, Spagna
+
+#: components/aos_apps/aos_setup.c
+Grecia, Finlandia, Ucrania	Grecia, Finlandia, Ucraina
+
+#: components/aos_apps/aos_setup.c
+Turquía, Moscú	Turchia, Mosca
+
+#: components/aos_apps/aos_setup.c
+India	India
+
+#: components/aos_apps/aos_setup.c
+China, Singapur	Cina, Singapore
+
+#: components/aos_apps/aos_setup.c
+Japón, Corea	Giappone, Corea
+
+#: components/aos_apps/aos_setup.c
+Australia (Sídney)	Australia (Sydney)
+
+#: components/aos_apps/aos_setup.c
+Nueva Zelanda	Nuova Zelanda
+
+#: components/aos_apps/aos_setup.c
+Pantalla táctil	Schermo tattile
+
+#: components/aos_apps/aos_setup.c
+Tocá el centro de cinco cruces y el reloj ajusta dónde cae tu dedo.	Tocca il centro di cinque croci e l'orologio impara dove cade il dito.
+
+#: components/aos_apps/aos_setup.c
+Repetir	Ripeti
+
+#: components/aos_apps/aos_setup.c
+Para la hora, el clima, la Tienda y el portal web. Se configura desde el teléfono: el reloj arma su propia red y vos le decís cuál es la tuya.	Per l'ora, il meteo, lo Store e il portale web. Si configura dal telefono: l'orologio crea una sua rete e tu gli dici qual è la tua.
+
+#: components/aos_apps/aos_setup.c
+Conectar	Connetti
+
+#: components/aos_apps/aos_setup.c
+1 de 2: escaneá con la cámara del teléfono y unite a la red del reloj	1 di 2: scansiona con la fotocamera del telefono ed entra nella rete dell'orologio
+
+#: components/aos_apps/aos_setup.c
+2 de 2: ahora escaneá este y elegí tu wifi en la página que se abre	2 di 2: ora scansiona questo e scegli il tuo Wi-Fi nella pagina che si apre
+
+#: components/aos_apps/aos_setup.c
+El teléfono va a avisar que esa red no tiene internet: quedate en ella.	Il telefono dirà che la rete non ha internet: resta connesso.
+
+#: components/aos_apps/aos_setup.c
+Conectando...	Connessione...
+
+#: components/aos_apps/aos_setup.c
+No se pudo conectar. Casi siempre es la clave; y la red tiene que ser de 2,4 GHz.	Connessione non riuscita. Quasi sempre è la password; e la rete deve essere a 2,4 GHz.
+
+#: components/aos_apps/aos_setup.c
+El teléfono ya puede volver a su wifi de siempre.	Ora il telefono può tornare al suo solito Wi-Fi.
+
+#: components/aos_apps/aos_setup.c
+Tu zona horaria	Il tuo fuso orario
+
+#: components/aos_apps/aos_setup.c
+Teléfono	Telefono
+
+#: components/aos_apps/aos_setup.c
+Con un iPhone emparejado, el reloj muestra sus notificaciones y maneja la música. Con Android todavía no.	Con un iPhone abbinato, l'orologio mostra le notifiche e controlla la musica. Con Android non ancora.
+
+#: components/aos_apps/aos_setup.c
+Cómo se usa	Come si usa
+
+#: components/aos_apps/aos_setup.c
+Tus apps: deslizá hacia arriba	Le tue app: scorri verso l'alto
+
+#: components/aos_apps/aos_setup.c
+Centro de control: deslizá hacia abajo	Centro di controllo: scorri verso il basso
+
+#: components/aos_apps/aos_setup.c
+Volver: deslizá hacia la derecha	Indietro: scorri verso destra
+
+#: components/aos_apps/aos_setup.c
+Otra esfera: mantené el dedo sobre ella	Altro quadrante: tieni il dito sopra
+
+#: components/aos_apps/aos_setup.c
+Botón PWR: prende y apaga la pantalla	Tasto PWR: accende e spegne lo schermo
+
+#: components/aos_apps/aos_setup.c
+Botón BOOT: volver; mantenido, va a la hora	Tasto BOOT: indietro; tenuto, torna all'ora
+
+#: components/aos_apps/aos_setup.c
+¡Listo!	Fatto!
+
+#: components/aos_apps/aos_setup.c
+Desde el navegador, el portal del reloj: más apps y esferas en la Tienda, tus fotos y tu música.	Dal browser, il portale dell'orologio: altre app e quadranti nello Store, le tue foto e la tua musica.
+
+#: components/aos_apps/aos_setup.c
+El wifi queda para cuando quieras, en Ajustes. Con él llegan la hora, la Tienda y el portal.	Il Wi-Fi può aspettare: è in Impostazioni. Con lui arrivano l'ora, lo Store e il portale.
+
+#: components/aos_apps/aos_setup.c
+Este asistente queda en Ajustes, Acerca del reloj.	Questo assistente resta in Impostazioni, Info orologio.
+
+#: components/aos_apps/aos_setup.c
+Siguiente	Avanti
+
+#: components/aos_apps/aos_app_settings.c
+FILTRO DE COLOR	FILTRO COLORE
+
+#: components/aos_apps/aos_app_settings.c
+Ninguno	Nessuno
+
+#: components/aos_apps/aos_app_settings.c
+Escala de grises	Scala di grigi
+
+#: components/aos_apps/aos_app_settings.c
+Colores invertidos	Colori invertiti
+
+#: components/aos_apps/aos_app_settings.c
+Rojo y verde (protanopia)	Rosso e verde (protanopia)
+
+#: components/aos_apps/aos_app_settings.c
+Verde y rojo (deuteranopia)	Verde e rosso (deuteranopia)
+
+#: components/aos_apps/aos_app_settings.c
+Azul y amarillo (tritanopia)	Blu e giallo (tritanopia)
+
+#: components/aos_apps/aos_app_settings.c
+Vale para toda la pantalla, también en las apps y las esferas.	Vale per tutto lo schermo, anche nelle app e nei quadranti.
+
+#: components/aos_apps/aos_app_settings.c
+Asistente de inicio	Assistente iniziale

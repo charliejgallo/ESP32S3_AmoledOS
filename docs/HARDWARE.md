@@ -122,6 +122,16 @@ Writing any non-zero value to register `0xFE` disables auto-sleep. It also puts
 itself back to sleep after its own internal reset, so the firmware rewrites that
 register every 5 seconds.
 
+Asleep, it does not acknowledge its address at all, and lighting the screen
+without a finger (the button, the portal) finds it that way: from v0.26.0 the
+first failed read stops the reading, and the `0xFE` write is tried every 100 ms
+until the chip answers. The log says once how long it slept ("the chip slept
+N ms with the screen lit").
+
+The window its glass covers is the central 340 rows, stretched over 0..447, so
+a v2 with no calibration of its own starts from `y = 340/447 * raw + 55`
+(`aos_ui.c`, `cal_load()`) and not from the identity.
+
 The same chip also **detects swipes itself** and stops sending intermediate
 coordinates during a fast one, so LVGL never gathers the 50 px it needs to
 declare a gesture. Apps with horizontal pages have to ask

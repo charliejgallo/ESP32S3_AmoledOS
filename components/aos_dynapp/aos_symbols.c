@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 3010 simbolos.
+ * Total: 3022 simbolos.
  */
 
 #include <stddef.h>
@@ -220,10 +220,12 @@ extern int aos_hal_device_name_applied;
 extern int aos_hal_device_name_set;
 extern int aos_hal_device_name_valid;
 extern int aos_hal_display_blit;
+extern int aos_hal_display_filter;
 extern int aos_hal_display_flip;
 extern int aos_hal_display_flipped;
 extern int aos_hal_display_is_on;
 extern int aos_hal_display_on;
+extern int aos_hal_display_set_filter;
 extern int aos_hal_display_set_state;
 extern int aos_hal_display_state;
 extern int aos_hal_firmware_version;
@@ -316,6 +318,7 @@ extern int aos_hal_net_ap_pass_mode;
 extern int aos_hal_net_ap_set_config;
 extern int aos_hal_net_ap_ssid;
 extern int aos_hal_net_ap_start;
+extern int aos_hal_net_ap_stations;
 extern int aos_hal_net_ap_stop;
 extern int aos_hal_net_enable;
 extern int aos_hal_net_enabled;
@@ -616,6 +619,14 @@ extern int aos_radio_stop;
 extern int aos_radio_title_at_read;
 extern int aos_rtc_start;
 extern int aos_settings_font;
+extern int aos_settings_open_calibration;
+extern int aos_settings_open_clock;
+extern int aos_settings_open_pairing;
+extern int aos_settings_screen_back;
+extern int aos_settings_screen_open;
+extern int aos_setup_check;
+extern int aos_setup_close;
+extern int aos_setup_open;
 extern int aos_soc_ceiling;
 extern int aos_soc_from_ocv;
 extern int aos_soc_init;
@@ -665,6 +676,7 @@ extern int aos_ui_request_snapshot;
 extern int aos_ui_request_toast;
 extern int aos_ui_request_watchface;
 extern int aos_ui_request_watchface_picker;
+extern int aos_ui_set_modal;
 extern int aos_ui_show_launcher;
 extern int aos_ui_snapshot_peek;
 extern int aos_ui_snapshot_release;
@@ -3233,10 +3245,12 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_device_name_set),
     ESP_ELFSYM_EXPORT(aos_hal_device_name_valid),
     ESP_ELFSYM_EXPORT(aos_hal_display_blit),
+    ESP_ELFSYM_EXPORT(aos_hal_display_filter),
     ESP_ELFSYM_EXPORT(aos_hal_display_flip),
     ESP_ELFSYM_EXPORT(aos_hal_display_flipped),
     ESP_ELFSYM_EXPORT(aos_hal_display_is_on),
     ESP_ELFSYM_EXPORT(aos_hal_display_on),
+    ESP_ELFSYM_EXPORT(aos_hal_display_set_filter),
     ESP_ELFSYM_EXPORT(aos_hal_display_set_state),
     ESP_ELFSYM_EXPORT(aos_hal_display_state),
     ESP_ELFSYM_EXPORT(aos_hal_firmware_version),
@@ -3329,6 +3343,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_net_ap_set_config),
     ESP_ELFSYM_EXPORT(aos_hal_net_ap_ssid),
     ESP_ELFSYM_EXPORT(aos_hal_net_ap_start),
+    ESP_ELFSYM_EXPORT(aos_hal_net_ap_stations),
     ESP_ELFSYM_EXPORT(aos_hal_net_ap_stop),
     ESP_ELFSYM_EXPORT(aos_hal_net_enable),
     ESP_ELFSYM_EXPORT(aos_hal_net_enabled),
@@ -3629,6 +3644,14 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_radio_title_at_read),
     ESP_ELFSYM_EXPORT(aos_rtc_start),
     ESP_ELFSYM_EXPORT(aos_settings_font),
+    ESP_ELFSYM_EXPORT(aos_settings_open_calibration),
+    ESP_ELFSYM_EXPORT(aos_settings_open_clock),
+    ESP_ELFSYM_EXPORT(aos_settings_open_pairing),
+    ESP_ELFSYM_EXPORT(aos_settings_screen_back),
+    ESP_ELFSYM_EXPORT(aos_settings_screen_open),
+    ESP_ELFSYM_EXPORT(aos_setup_check),
+    ESP_ELFSYM_EXPORT(aos_setup_close),
+    ESP_ELFSYM_EXPORT(aos_setup_open),
     ESP_ELFSYM_EXPORT(aos_soc_ceiling),
     ESP_ELFSYM_EXPORT(aos_soc_from_ocv),
     ESP_ELFSYM_EXPORT(aos_soc_init),
@@ -3678,6 +3701,7 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_ui_request_toast),
     ESP_ELFSYM_EXPORT(aos_ui_request_watchface),
     ESP_ELFSYM_EXPORT(aos_ui_request_watchface_picker),
+    ESP_ELFSYM_EXPORT(aos_ui_set_modal),
     ESP_ELFSYM_EXPORT(aos_ui_show_launcher),
     ESP_ELFSYM_EXPORT(aos_ui_snapshot_peek),
     ESP_ELFSYM_EXPORT(aos_ui_snapshot_release),

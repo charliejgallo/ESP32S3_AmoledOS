@@ -257,6 +257,12 @@ void app_main(void)
     int loaded = aos_dynapp_scan();
     ESP_LOGI(TAG, "dynamic apps loaded: %d", loaded);
 
+    /* the first switch-on: language, touch, Wi-Fi, time... */
+    if (aos_hal_lock(portMAX_DELAY)) {
+        aos_setup_check();
+        aos_hal_unlock();
+    }
+
     /* This is where the BLE stack will start in phase F5. The F0 measurement
      * script -aos_ble_measure_start()- was left in components/aos_ble/ with
      * nobody calling it: it switches WiFi and the radio off and on to take the

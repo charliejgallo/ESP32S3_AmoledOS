@@ -2582,7 +2582,20 @@ bool aos_hal_scan_status(aos_scan_status_t *out)
     return true;
 }
 
-aos_net_state_t aos_hal_net_state(void) { return AOS_NET_CONNECTED; }
+/* "At home" unless AOS_SIM_NET says otherwise: none (a watch with no network
+ * saved), connecting or failed. */
+static const char *sim_net(void)
+{
+    const char *env = getenv("AOS_SIM_NET");
+    return env ? env : "";
+}
+
+aos_net_state_t aos_hal_net_state(void)
+{
+    const char *n = sim_net();
+    return !strcmp(n, "none") ? AOS_NET_OFF : !strcmp(n, "connecting") ? AOS_NET_CONNECTING
+         : !strcmp(n, "failed") ? AOS_NET_FAILED : AOS_NET_CONNECTED;
+}
 void aos_hal_net_low_latency(bool on) { (void)on; }   /* the desktop has no power save */
 const char *aos_hal_net_ssid(void)      { return "simulator"; }
 int         aos_hal_net_rssi(void)      { return -54; }
@@ -2641,7 +2654,7 @@ int aos_hal_net_scan_result(aos_wifi_ap_t *out, int max)
     s_scan_bg_at = 0;
     return aos_hal_net_scan(out, max);
 }
-bool        aos_hal_net_has_credentials(void) { return s_net_creds; }
+bool        aos_hal_net_has_credentials(void) { return s_net_creds && strcmp(sim_net(), "none") != 0; }
 void        aos_hal_net_forget(void)    { s_net_creds = false; }
 
 /* The AP's name and password ARE really simulated, with the real preferences:
@@ -2727,6 +2740,13 @@ bool aos_hal_net_ap_active(void)
     return s_net_ap;
 }
 const char *aos_hal_net_ap_ip(void)     { return "192.168.4.1"; }
+
+/* AOS_SIM_STA=1: a phone has joined the setup network. */
+int aos_hal_net_ap_stations(void)
+{
+    const char *env = getenv("AOS_SIM_STA");
+    return s_net_ap && env ? atoi(env) : 0;
+}
 
 const char *aos_hal_net_ap_ssid(void)
 {
@@ -2998,6 +3018,19 @@ void aos_hal_display_flip(bool on)
 {
     aos_hal_pref_set_i32("disp_flip", on ? 1 : 0);
     printf("[hal] picture %s\n", on ? "upside down" : "the right way up");
+}
+
+aos_filter_mode_t aos_hal_display_filter(void)
+{
+    int32_t v = 0;
+    return aos_hal_pref_get_i32("disp_filter", &v) && v > 0 && v < AOS_FILTER_COUNT
+        ? (aos_filter_mode_t)v : AOS_FILTER_NONE;
+}
+
+void aos_hal_display_set_filter(aos_filter_mode_t mode)
+{
+    aos_hal_pref_set_i32("disp_filter", (int32_t)mode);
+    printf("[hal] colour filter %d\n", (int)mode);
 }
 
 void aos_hal_device_name_applied(const char *name)

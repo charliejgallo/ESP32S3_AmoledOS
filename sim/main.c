@@ -9,6 +9,7 @@
 #include "lvgl.h"
 #include <SDL2/SDL.h>
 #include "aos_ui.h"
+#include "../components/aos_hal/aos_filter.h"
 #include "aos_i18n.h"
 #include "aos_apps.h"
 #include "aos_hal.h"
@@ -522,6 +523,20 @@ static void shot_dump(const char *path)
                 }
             }
         }
+    }
+
+    /* The colour filter, as the panel gets it: RGB565 with its bytes swapped. */
+    static aos_filter_t filter;
+    aos_filter_build(&filter, (int)aos_hal_display_filter());
+    for (size_t i = 0; filter.mode && i < (size_t)w * h; i++) {
+        uint8_t *px = rgb + i * 3;
+        uint16_t v = (uint16_t)((px[0] >> 3) << 11 | (px[1] >> 2) << 5 | px[2] >> 3);
+        v = (uint16_t)(v << 8 | v >> 8);
+        aos_filter_pixels(&filter, &v, &v, 1);
+        v = (uint16_t)(v << 8 | v >> 8);
+        px[0] = (uint8_t)((v >> 11) * 255 / 31);
+        px[1] = (uint8_t)((v >> 5 & 63) * 255 / 63);
+        px[2] = (uint8_t)((v & 31) * 255 / 31);
     }
 
     FILE *f = fopen(path, "wb");
@@ -1670,6 +1685,10 @@ int main(void)
             aos_ui_show_launcher();
         } else if (strcmp(view, "control") == 0) {
             aos_control_open();             /* the control centre, v0.5.1 */
+        } else if (strcmp(view, "setup") == 0) {
+            aos_setup_open();               /* AOS_SIM_SETUP=<page> */
+        } else if (strcmp(view, "firstboot") == 0) {
+            aos_setup_check();              /* as at boot: needs empty prefs */
         } else if (strcmp(view, "icontest") == 0) {
             icontest_build();
         } else {
