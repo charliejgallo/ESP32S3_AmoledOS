@@ -75,6 +75,7 @@ in `faces/face_hello`.
 | **Departures** (`face.partidas`) | the departures board of an airport or a station, in split-flap letters | The time in four big flaps and, under it, four to six departures to other cities: the local time there (worked out from its POSIX TZ string with World's code, summer time included, without touching the watch's zone), the city, a made-up flight or train number and its status (on time, boarding, delayed: each city leaves on the hour there, every one, two or three hours), sorted by time. When something changes its letters turn flap by flap through their drum, two frames a flap, a line left to right, with a short click on the speaker. Yellow, white or green letters, airport or train station, the click and the cities on its page, `/face_partidas`. Still it draws nothing; turning, only the flaps that turn. Dimmed, the time alone in grey ([its README](../faces/face_partidas/README.md)). |
 | **Turntable** (`face.tocadiscos`) | a record turning on a turntable seen from above, the time and the date on its label | **The tonearm is the minute hand**: the stylus runs from the record's edge to the run-out across the hour and glides back at the next. The record turns at 10 rpm while the watch's music plays (the label then shows the song's title, the arm follows its position and the 33's lamp is lit) and stops while it is paused; without music it turns at 4 rpm for 20 s after the screen lights or a touch, then coasts to a stop. **A tap on the label** pauses, plays on or plays the last song heard. **Drag a finger on the record** to scratch it: it stops under the finger and turns with it either way, and with the player stopped the speaker plays what the groove holds at the finger's speed, backwards too. Black, red translucent or picture-disc vinyl, a walnut, aluminium or matte black plinth, the arm on the song or the minutes and the sound on its page, `/face_tocadiscos`. Nothing is rotated as an image: every pixel of the platter knows its radius and angle, and turning is a lookup in a polar texture. Dimmed, two faint rings, the arm as a line and the time ([its README](../faces/face_tocadiscos/README.md)). |
 | **Basketball** (`face.basquet`) | a hoop seen from the front, the ball on the court's floor, the time on the arena's scoreboard: the hours the home side's points, the minutes the visitors' ("HOME 10 - 25 AWAY"), the date | **A swipe up that starts on the ball shoots it**: the swipe's speed and length are the power, its slant the aim; elsewhere a swipe up is still the launcher. The ball flies in three dimensions through the camera's projection, spins, bounces off the backboard, the rim (a torus) and the floor, and rolls back; a tap dribbles it, tilting rolls it sideways before a throw. In a basket "¡CANASTA!" blinks on the scoreboard in the watch's language, the net swings, the crowd cheers and, with a voice on the card (v0.25.0), the watch calls it; baskets in a row are counted. The teams' colours, an arena with a parquet or a street court at dusk, the difficulty (the rim's size and distance, and how much the watch forgives), the sound and the commentator on its page, `/face_basquet`. The court is drawn once; a frame sends only the ball's, the net's or the scoreboard's rows, and with the ball resting nothing. Dimmed, the scoreboard alone in grey ([its README](../faces/face_basquet/README.md)). |
+| **Canvas** (`face.lienzo`) | a face of your own, drawn in the browser: a background painted by hand or a photo, the time in digits or with hands, and the watch's figures where you want them | The editor is its page, `/face_lienzo`, made for a phone as much as for a computer: brushes, shapes, bucket, symmetry and layers; any font of the device, with outline and shadow, or **digits and hands drawn by you**; date, battery, steps, weather, alarm, phone, notifications, Moon and seconds as text, with an icon, in a ring or as a bar; undo, a dimmed preview, several designs saved. Kept in the flash: **it needs no card**. A tap can go to the next design |
 
 ### Home's list
 
@@ -418,6 +419,20 @@ the resting ball, and then the system's swipes are held off
 backboard and the scoreboard are a full-resolution buffer in PSRAM drawn
 once; the ball, the rim and the net are drawn over a copy of the rectangles
 that changed.
+
+### Canvas's files
+
+<img src="img/face-lienzo-variantes.png" width="760" alt="Canvas: hands over a gradient, a drawing with symmetry, digits drawn by hand, a digital one with rings, and dimmed">
+
+Canvas's designs are files beside the face, `lienzo_<n>.lnz`, written by its
+page and described in `faces/face_lienzo/main/lz_format.h`; `lienzo_idx.json`
+has their names and thumbnails, for the page only; and `face_lienzo.cfg` says
+which one is on the screen (`diseno=<n>`), carries a stamp that changes with
+every save (`sello`) and whether a tap goes to the next one (`tocar`, `0` or
+`1`). The face reads it when it is made, when the screen lights and every 4 s
+while it is lit. The browser draws the fonts, the hands and the icons, and
+flattens everything still into one picture; the watch puts the pieces
+together, each thing that changes an LVGL object that redraws only itself.
 
 ## Choosing one
 

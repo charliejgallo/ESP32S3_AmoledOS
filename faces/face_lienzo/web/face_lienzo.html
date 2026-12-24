@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AmoledOS - Lienzo</title>
+<link rel="stylesheet" href="/aos.css">
+<!-- The editor of the Lienzo ("Canvas") face, docs/FACES.md. A design is a
+     list of things from bottom to top (doc.els); prims() turns each into the
+     few primitives the watch knows, and both the preview and the file are
+     made from them, so what is seen here is what is sent. Saved in dir=faces:
+       lienzo_<n>.lnz     a design (faces/face_lienzo/main/lz_format.h)
+       lienzo_idx.json    their names and thumbnails, for this page only
+       face_lienzo.cfg    diseno=<n>, sello=<changes with every save>,
+                          tocar=0|1 (a tap goes on to the next design) -->
+<style>
+  [hidden] { display: none !important; }
+  body { overscroll-behavior-y: contain; }
+  .lz { display: grid; grid-template-columns: 368px 1fr; gap: 20px; align-items: start; }
+  .lz-izq { position: sticky; top: 12px; }
+  .lz-marco { position: relative; width: 100%; max-width: 368px; aspect-ratio: 368 / 448; margin: 0 auto;
+              border-radius: 13%/10.7%; overflow: hidden; background: #000; touch-action: none;
+              box-shadow: 0 0 0 5px #1b1b20, 0 0 0 6px #2c2c31; user-select: none; -webkit-user-select: none; }
+  .lz-hoja { position: absolute; inset: 0; transform-origin: 0 0; }
+  .lz-hoja canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .lz-caja { position: absolute; border: 1.5px solid #0a84ff; border-radius: 4px; pointer-events: none;
+             box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+  .lz-pomo { position: absolute; right: -13px; bottom: -13px; width: 26px; height: 26px; border-radius: 50%;
+             background: #0a84ff; border: 3px solid #fff; box-sizing: border-box; }
+  .lz-guia { position: absolute; background: #ff375f; pointer-events: none; }
+  .lz-barra { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 0; }
+  .lz button.sec.on { background: var(--accent); color: #fff; }
+  .lz-tira { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; padding: 4px 2px 10px; }
+  .lz-dis { flex: none; width: 84px; background: none; border: 0; padding: 0; color: var(--text); font-size: 12px;
+            text-align: center; }
+  .lz-dis span { display: block; width: 84px; height: 102px; border-radius: 13px; background: #000 center/cover;
+                 border: 2px solid var(--line); margin-bottom: 4px; font-size: 34px; line-height: 96px; color: var(--dim); }
+  .lz-dis.sel span { border-color: var(--accent); }
+  .lz-dis b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lz-dis i { color: var(--green); font-style: normal; font-size: 11px; }
+  .lz-panel { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .lz-panel h3 { margin: 0 0 8px; font-size: 14px; }
+  .lz-mas { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lz-capa { display: flex; align-items: center; gap: 4px; border-radius: 9px; padding: 2px 4px 2px 10px; cursor: pointer; }
+  .lz-capa.sel { background: var(--accent-soft); }
+  .lz-capa .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .lz-capa button { background: none; color: var(--text); padding: 7px 7px; font-size: 14px; line-height: 1; }
+  .lz-capa button.no { opacity: .25; }
+  .lz-campo { display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: center; margin: 7px 0; font-size: 13.5px; }
+  .lz-campo > span { color: var(--dim); }
+  .lz-campo input[type=text], .lz-campo select, .lz-campo textarea { padding: 7px 10px; font-size: 14px; }
+  .lz-campo input[type=range] { margin: 0; }
+  .lz-campo .f { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .lz input[type=color] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; flex: none; }
+  .lz-muestras { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lz-muestras button { width: 28px; height: 28px; border-radius: 50%; padding: 0; border: 2px solid var(--line); }
+  .lz-muestras button.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .lz-nota { color: var(--dim); font-size: 13px; margin: 6px 0 0; }
+  .lz-tilde { display: flex; gap: 8px; align-items: center; font-size: 13.5px; margin: 8px 0; cursor: pointer; }
+  @media (max-width: 900px) {
+    .lz { grid-template-columns: 1fr; gap: 12px; }
+    .lz-izq { top: 56px; z-index: 5; background: var(--bg); padding: 6px 0 8px; }
+    .lz-marco { width: min(100%, 48vh * 368 / 448); }
+    .lz.dibujando .lz-marco { width: min(100%, 62vh * 368 / 448); }
+    .lz-barra { margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:960px">
+  <div class="top"><h1 data-t="titulo">Lienzo</h1></div>
+  <p class="sub" data-t="bajada">Tu propia esfera, dibujada desde acá: un fondo a mano o una foto, la hora en
+  números o con agujas, y los datos del reloj donde quieras. Se guarda en el reloj, sin tarjeta.</p>
+  <nav class="paginas"></nav>
+
+  <div class="lz-tira" id="tira"></div>
+  <div class="lz-panel" id="recuperar" hidden>
+    <span data-t="hay_borrador">Quedó un diseño sin guardar de la última vez.</span>
+    <div class="fila" style="margin-top:8px"><button class="chica" id="rec_si" data-t="seguir">Seguir con él</button>
+    <button class="sec chica" id="rec_no" data-t="descartar">Descartar</button></div>
+  </div>
+
+  <div class="lz" id="lz">
+    <div class="lz-izq">
+      <div class="lz-marco" id="marco"><div class="lz-hoja" id="hoja">
+        <canvas id="lienzo" width="368" height="448"></canvas>
+        <div class="lz-caja" id="caja" hidden><div class="lz-pomo"></div></div>
+        <div class="lz-guia" id="gx" style="left:50%;top:0;width:1px;height:100%" hidden></div>
+        <div class="lz-guia" id="gy" style="top:50%;left:0;height:1px;width:100%" hidden></div>
+      </div></div>
+      <div class="lz-barra" id="lz_barra"></div>
+    </div>
+    <div id="panel"></div>
+  </div>
+  <input type="file" id="f_foto" accept="image/*" hidden>
+  <input type="file" id="f_abrir" accept=".lnz" hidden>
+</div>
+
+<script src="/aos.js"></script>
+<script>
+const ES = {
+  en_reloj: "en el reloj", sin_nombre: "Mi esfera",
+  t_dibujo: "Dibujo", t_foto: "Foto", t_hora: "Hora", t_agujas: "Agujas", t_marcas: "Marcas", t_dato: "Dato", t_texto: "Texto",
+  agregar: "Agregar", capas: "Lo que hay, de adelante hacia atrás", fondo: "Fondo", diseno: "El diseño", nombre: "Nombre",
+  color: "Color", degrade: "Degradé", opacidad: "Opacidad", tamano: "Tamaño", letra: "Letra", grosor: "Grosor",
+  l_mia: "Dibujada por vos", dibujar_num: "Dibujar los números", contorno: "Contorno", sombra: "Sombra", espacio: "Separación",
+  mayus: "En mayúsculas", formato: "Formato", texto: "Texto", insertar: "Poner un dato…", dibujar: "Dibujar", listo: "Listo",
+  estilo: "Estilo", segundero: "Segundero", color_seg: "Color del segundero", dib_h: "Dibujar la de la hora",
+  dib_m: "Dibujar la de los minutos", dib_s: "Dibujar el segundero", forma: "Forma", girar: "Girar", ancho: "Ancho",
+  color_ic: "Color del ícono", natural: "Colores propios", dato: "Dato",
+  atenuada: "Se ve con la pantalla atenuada", brillo_aod: "Brillo atenuada", duplicar: "Duplicar", borrar: "Borrar", centrar: "Centrar",
+  llenar: "Llenar la pantalla", cambiar: "Cambiar la foto",
+  deshacer: "Deshacer", rehacer: "Rehacer", ver_aod: "Atenuada", guardar: "Guardar en el reloj", guardando: "Guardando…",
+  guardado: "guardado: el reloj lo muestra en unos segundos", fallo: "no se pudo: ", bajar: "Guardar una copia", subir: "Abrir una copia",
+  borrar_dis: "Borrar este diseño", seguro_borrar: "¿Borrar este diseño del reloj?", seguro_salir: "Hay cambios sin guardar. ¿Dejarlos?",
+  tocar: "Tocar la esfera pasa al diseño siguiente", lugar: "Lugar libre en el reloj: ", no_entra: "no entra: borrá algún diseño",
+  copia_mala: "ese archivo no es un diseño de Lienzo", ya_borrado: "borrado",
+  e_blanco: "En blanco", e_digital: "Digital", e_agujas: "Con agujas", e_foto: "Con una foto",
+  h_lapiz: "Lápiz", h_marcador: "Marcador", h_aerosol: "Aerosol", h_goma: "Goma", h_linea: "Línea", h_rect: "Rectángulo",
+  h_elipse: "Óvalo", h_balde: "Balde", h_gotero: "Gotero", relleno: "Relleno", simetria: "Simetría", sim_no: "Sin simetría", sim_esp: "Espejo",
+  sim_n: " puntas", vaciar: "Vaciar", acercar: "Acercar",
+  g_dig: "Dibujá cada número en su casillero, con la base sobre la línea.", g_aguja: "Dibujá la aguja apuntando a las 12: gira sobre el punto.",
+  g_nada: "Elegí algo en la pantalla para cambiarlo, o agregá algo nuevo.", falta_letra: "Esa letra no está en este equipo: si guardás desde acá se usa otra.",
+  a_clasica: "Clásicas", a_baston: "Bastón", a_fina: "Finas", a_espada: "Espada", a_dibujadas: "Dibujadas por vos",
+  m_rayas: "Rayas", m_rayas60: "Rayas y minutos", m_puntos: "Puntos", m_numeros: "Números", m_cuatro: "12, 3, 6 y 9", m_romanos: "Romanos",
+  f_circulo: "Círculo", f_marco: "Siguiendo la pantalla", f_rect: "Entera", f_redonda: "Redonda",
+  s_texto: "Solo el valor", s_icono: "Ícono y valor", s_arriba: "Ícono arriba", s_solo: "Solo el ícono", s_aro: "Aro", s_barra: "Barra",
+  k_fecha: "Fecha", k_bateria: "Batería", k_pasos: "Pasos", k_clima: "Clima", k_alarma: "Próxima alarma", k_telefono: "Batería del teléfono",
+  k_avisos: "Avisos", k_luna: "Luna", k_segundos: "Segundos", k_semana: "Semana del año",
+  d_hora: "Hora", d_h: "Hora sin cero", d_min: "Minutos", d_seg: "Segundos", d_ampm: "AM/PM", d_h24: "Hora, siempre de 24", d_h12: "Hora, siempre de 12",
+  d_dia: "Día (vie)", d_diasemana: "Día (viernes)", d_num: "Número del día", d_num2: "Número con cero", d_mes: "Mes (dic)", d_mesl: "Mes (diciembre)",
+  d_mesnum: "Mes en número", d_anio: "Año", d_semana: "Semana del año", d_diaanio: "Día del año", d_bateria: "Batería", d_pasos: "Pasos",
+  d_meta: "Meta de pasos", d_pasospct: "Pasos, % de la meta", d_temp: "Temperatura", d_tmin: "Mínima", d_tmax: "Máxima", d_cielo: "Cielo",
+  d_alarma: "Próxima alarma", d_telefono: "Batería del teléfono", d_avisos: "Avisos", d_luna: "Fase de la luna", d_lunapct: "Luna, % iluminada",
+  w_cielo: "Despejado|Despejado|Algo nublado|Algo nublado|Nublado|Niebla|Llovizna|Lluvia|Nieve|Tormenta",
+  w_luna: "Luna nueva|Creciente|Cuarto creciente|Gibosa creciente|Luna llena|Gibosa menguante|Cuarto menguante|Menguante",
+  nota_idioma: "Los días y los meses quedan en el idioma que el reloj tiene ahora."
+};
+const TR = {
+  en: {
+    titulo: "Canvas", bajada: "A watchface of your own, drawn from here: a background by hand or a photo, the time in digits or with hands, and the watch's figures wherever you want them. It is kept in the watch, no card needed.",
+    hay_borrador: "A design was left unsaved last time.", seguir: "Go on with it", descartar: "Discard",
+    en_reloj: "on the watch", sin_nombre: "My face",
+    t_dibujo: "Drawing", t_foto: "Photo", t_hora: "Time", t_agujas: "Hands", t_marcas: "Dial marks", t_dato: "Figure", t_texto: "Text",
+    agregar: "Add", capas: "What is there, front to back", fondo: "Background", diseno: "The design", nombre: "Name",
+    color: "Colour", degrade: "Gradient", opacidad: "Opacity", tamano: "Size", letra: "Font", grosor: "Weight",
+    l_mia: "Drawn by you", dibujar_num: "Draw the digits", contorno: "Outline", sombra: "Shadow", espacio: "Spacing",
+    mayus: "In capitals", formato: "Format", texto: "Text", insertar: "Insert a figure…", dibujar: "Draw", listo: "Done",
+    estilo: "Style", segundero: "Second hand", color_seg: "Second hand's colour", dib_h: "Draw the hour hand",
+    dib_m: "Draw the minute hand", dib_s: "Draw the second hand", forma: "Shape", girar: "Turn", ancho: "Width",
+    color_ic: "Icon's colour", natural: "Natural colours", dato: "Figure",
+    atenuada: "Shown with the screen dimmed", brillo_aod: "Dimmed brightness", duplicar: "Duplicate", borrar: "Delete", centrar: "Centre",
+    llenar: "Fill the screen", cambiar: "Change the photo",
+    deshacer: "Undo", rehacer: "Redo", ver_aod: "Dimmed", guardar: "Save to the watch", guardando: "Saving…",
+    guardado: "saved: the watch shows it in a few seconds", fallo: "it could not be done: ", bajar: "Save a copy", subir: "Open a copy",
+    borrar_dis: "Delete this design", seguro_borrar: "Delete this design from the watch?", seguro_salir: "There are unsaved changes. Leave them?",
+    tocar: "A tap on the face goes to the next design", lugar: "Free space on the watch: ", no_entra: "it does not fit: delete a design",
+    copia_mala: "that file is not a Canvas design", ya_borrado: "deleted",
+    e_blanco: "Blank", e_digital: "Digital", e_agujas: "With hands", e_foto: "With a photo",
+    h_lapiz: "Pencil", h_marcador: "Marker", h_aerosol: "Spray", h_goma: "Eraser", h_linea: "Line", h_rect: "Rectangle",
+    h_elipse: "Oval", h_balde: "Bucket", h_gotero: "Picker", relleno: "Filled", simetria: "Symmetry", sim_no: "No symmetry", sim_esp: "Mirror",
+    sim_n: " points", vaciar: "Clear", acercar: "Zoom",
+    g_dig: "Draw each digit in its cell, its foot on the line.", g_aguja: "Draw the hand pointing at 12: it turns about the dot.",
+    g_nada: "Pick something on the screen to change it, or add something new.", falta_letra: "That font is not on this device: saving from here uses another.",
+    a_clasica: "Classic", a_baston: "Baton", a_fina: "Thin", a_espada: "Sword", a_dibujadas: "Drawn by you",
+    m_rayas: "Ticks", m_rayas60: "Ticks and minutes", m_puntos: "Dots", m_numeros: "Numbers", m_cuatro: "12, 3, 6 and 9", m_romanos: "Roman",
+    f_circulo: "Circle", f_marco: "Along the screen", f_rect: "Whole", f_redonda: "Round",
+    s_texto: "Value only", s_icono: "Icon and value", s_arriba: "Icon above", s_solo: "Icon only", s_aro: "Ring", s_barra: "Bar",
+    k_fecha: "Date", k_bateria: "Battery", k_pasos: "Steps", k_clima: "Weather", k_alarma: "Next alarm", k_telefono: "Phone battery",
+    k_avisos: "Notifications", k_luna: "Moon", k_segundos: "Seconds", k_semana: "Week of the year",
+    d_hora: "Hour", d_h: "Hour, no zero", d_min: "Minutes", d_seg: "Seconds", d_ampm: "AM/PM", d_h24: "Hour, always 24 h", d_h12: "Hour, always 12 h",
+    d_dia: "Day (Fri)", d_diasemana: "Day (Friday)", d_num: "Day of the month", d_num2: "Day, with a zero", d_mes: "Month (Dec)", d_mesl: "Month (December)",
+    d_mesnum: "Month as a number", d_anio: "Year", d_semana: "Week of the year", d_diaanio: "Day of the year", d_bateria: "Battery", d_pasos: "Steps",
+    d_meta: "Step goal", d_pasospct: "Steps, % of the goal", d_temp: "Temperature", d_tmin: "Lowest", d_tmax: "Highest", d_cielo: "Sky",
+    d_alarma: "Next alarm", d_telefono: "Phone battery", d_avisos: "Notifications", d_luna: "Moon phase", d_lunapct: "Moon, % lit",
+    w_cielo: "Clear|Clear|Partly cloudy|Partly cloudy|Cloudy|Fog|Drizzle|Rain|Snow|Storm",
+    w_luna: "New moon|Waxing crescent|First quarter|Waxing gibbous|Full moon|Waning gibbous|Last quarter|Waning crescent",
+    nota_idioma: "The days and the months stay in the language the watch has now."
+  },
+  de: {
+    titulo: "Leinwand", bajada: "Ein eigenes Zifferblatt, von hier aus gezeichnet: ein Hintergrund von Hand oder ein Foto, die Uhrzeit in Ziffern oder mit Zeigern und die Werte der Uhr, wo du sie haben willst. Es bleibt in der Uhr, ohne Karte.",
+    hay_borrador: "Vom letzten Mal ist ein Entwurf ungespeichert geblieben.", seguir: "Weitermachen", descartar: "Verwerfen",
+    en_reloj: "auf der Uhr", sin_nombre: "Mein Zifferblatt",
+    t_dibujo: "Zeichnung", t_foto: "Foto", t_hora: "Uhrzeit", t_agujas: "Zeiger", t_marcas: "Markierungen", t_dato: "Wert", t_texto: "Text",
+    agregar: "Hinzufügen", capas: "Was da ist, von vorn nach hinten", fondo: "Hintergrund", diseno: "Der Entwurf", nombre: "Name",
+    color: "Farbe", degrade: "Verlauf", opacidad: "Deckkraft", tamano: "Größe", letra: "Schrift", grosor: "Stärke",
+    l_mia: "Von dir gezeichnet", dibujar_num: "Ziffern zeichnen", contorno: "Umriss", sombra: "Schatten", espacio: "Abstand",
+    mayus: "In Großbuchstaben", formato: "Format", texto: "Text", insertar: "Wert einfügen…", dibujar: "Zeichnen", listo: "Fertig",
+    estilo: "Stil", segundero: "Sekundenzeiger", color_seg: "Farbe des Sekundenzeigers", dib_h: "Stundenzeiger zeichnen",
+    dib_m: "Minutenzeiger zeichnen", dib_s: "Sekundenzeiger zeichnen", forma: "Form", girar: "Drehen", ancho: "Breite",
+    color_ic: "Farbe des Symbols", natural: "Natürliche Farben", dato: "Wert",
+    atenuada: "Bei gedimmtem Bildschirm sichtbar", brillo_aod: "Helligkeit gedimmt", duplicar: "Duplizieren", borrar: "Löschen", centrar: "Zentrieren",
+    llenar: "Bildschirm füllen", cambiar: "Foto wechseln",
+    deshacer: "Zurück", rehacer: "Vor", ver_aod: "Gedimmt", guardar: "Auf der Uhr speichern", guardando: "Speichert…",
+    guardado: "gespeichert: die Uhr zeigt es in ein paar Sekunden", fallo: "es ging nicht: ", bajar: "Kopie speichern", subir: "Kopie öffnen",
+    borrar_dis: "Diesen Entwurf löschen", seguro_borrar: "Diesen Entwurf von der Uhr löschen?", seguro_salir: "Es gibt ungespeicherte Änderungen. Verwerfen?",
+    tocar: "Ein Tippen wechselt zum nächsten Entwurf", lugar: "Freier Platz auf der Uhr: ", no_entra: "es passt nicht: lösche einen Entwurf",
+    copia_mala: "diese Datei ist kein Leinwand-Entwurf", ya_borrado: "gelöscht",
+    e_blanco: "Leer", e_digital: "Digital", e_agujas: "Mit Zeigern", e_foto: "Mit einem Foto",
+    h_lapiz: "Stift", h_marcador: "Marker", h_aerosol: "Spray", h_goma: "Radierer", h_linea: "Linie", h_rect: "Rechteck",
+    h_elipse: "Oval", h_balde: "Eimer", h_gotero: "Pipette", relleno: "Gefüllt", simetria: "Symmetrie", sim_no: "Keine Symmetrie", sim_esp: "Spiegel",
+    sim_n: " Zacken", vaciar: "Leeren", acercar: "Zoom",
+    g_dig: "Zeichne jede Ziffer in ihr Feld, mit dem Fuß auf der Linie.", g_aguja: "Zeichne den Zeiger auf 12 Uhr: er dreht sich um den Punkt.",
+    g_nada: "Wähle etwas auf dem Bildschirm, um es zu ändern, oder füge etwas hinzu.", falta_letra: "Diese Schrift gibt es auf diesem Gerät nicht: beim Speichern von hier wird eine andere verwendet.",
+    a_clasica: "Klassisch", a_baston: "Stab", a_fina: "Dünn", a_espada: "Schwert", a_dibujadas: "Von dir gezeichnet",
+    m_rayas: "Striche", m_rayas60: "Striche und Minuten", m_puntos: "Punkte", m_numeros: "Zahlen", m_cuatro: "12, 3, 6 und 9", m_romanos: "Römisch",
+    f_circulo: "Kreis", f_marco: "Am Bildschirmrand", f_rect: "Ganz", f_redonda: "Rund",
+    s_texto: "Nur der Wert", s_icono: "Symbol und Wert", s_arriba: "Symbol oben", s_solo: "Nur das Symbol", s_aro: "Ring", s_barra: "Balken",
+    k_fecha: "Datum", k_bateria: "Akku", k_pasos: "Schritte", k_clima: "Wetter", k_alarma: "Nächster Wecker", k_telefono: "Akku des Telefons",
+    k_avisos: "Mitteilungen", k_luna: "Mond", k_segundos: "Sekunden", k_semana: "Kalenderwoche",
+    d_hora: "Stunde", d_h: "Stunde ohne Null", d_min: "Minuten", d_seg: "Sekunden", d_ampm: "AM/PM", d_h24: "Stunde, immer 24 h", d_h12: "Stunde, immer 12 h",
+    d_dia: "Tag (Fr)", d_diasemana: "Tag (Freitag)", d_num: "Tag des Monats", d_num2: "Tag mit Null", d_mes: "Monat (Dez)", d_mesl: "Monat (Dezember)",
+    d_mesnum: "Monat als Zahl", d_anio: "Jahr", d_semana: "Kalenderwoche", d_diaanio: "Tag des Jahres", d_bateria: "Akku", d_pasos: "Schritte",
+    d_meta: "Schrittziel", d_pasospct: "Schritte, % des Ziels", d_temp: "Temperatur", d_tmin: "Tiefstwert", d_tmax: "Höchstwert", d_cielo: "Himmel",
+    d_alarma: "Nächster Wecker", d_telefono: "Akku des Telefons", d_avisos: "Mitteilungen", d_luna: "Mondphase", d_lunapct: "Mond, % beleuchtet",
+    w_cielo: "Klar|Klar|Leicht bewölkt|Leicht bewölkt|Bewölkt|Nebel|Niesel|Regen|Schnee|Gewitter",
+    w_luna: "Neumond|Zunehmend|Erstes Viertel|Zunehmender Mond|Vollmond|Abnehmender Mond|Letztes Viertel|Abnehmend",
+    nota_idioma: "Tage und Monate bleiben in der Sprache, die die Uhr jetzt hat."
+  }
+};
+const $ = aos.$;
+const tx = (k) => aos.idioma() === "es" ? (ES[k] || k) : aos.t(k);
+const W = 368, H = 448;
+
+/* ------------------------------------------------------------- helpers -- */
+
+function h(tag, props, ...hijos) {
+  const e = document.createElement(tag);
+  for (const k in props || {}) {
+    if (k === "style") e.style.cssText = props[k];
+    else if (k in e) e[k] = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  e.append(...hijos.filter(x => x !== null && x !== undefined && x !== false));
+  return e;
+}
+function tela(w, a) { const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, a); return c; }
+function copia(c) { const n = tela(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; }
+const acotar = (v, a, b) => Math.min(b, Math.max(a, v));
+const dos = (n) => String(n).padStart(2, "0");
+
+/* --------------------------------------------------- what the watch tells -- */
+
+/* name: [code, what the preview shows] */
+const NUMEROS = {
+  hora: [0, t => dos(t.getHours())], h: [1, t => t.getHours()], min: [2, t => dos(t.getMinutes())], seg: [3, t => dos(t.getSeconds())],
+  num: [4, t => t.getDate()], num2: [5, t => dos(t.getDate())], mesnum: [6, t => dos(t.getMonth() + 1)], anio: [7, t => t.getFullYear()],
+  bateria: [9, () => 76], pasos: [10, () => 6214], meta: [11, () => 8000], pasospct: [12, () => 77],
+  temp: [13, () => 23], tmin: [14, () => 14], tmax: [15, () => 27], alarma: [16, () => "07:30"], telefono: [17, () => 58],
+  avisos: [18, () => 3], lunapct: [19, () => 86], h24: [20, t => dos(t.getHours())], h12: [21, t => t.getHours() % 12 || 12],
+  semana: [22, t => { const d = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+    return Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); }],
+  diaanio: [23, t => Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(t.getFullYear(), 0, 1)) / 864e5) + 1]
+};
+const PALABRAS = {   /* name: [what picks it, the words, which one now] */
+  dia: [0, () => dias("short"), t => t.getDay()], diasemana: [0, () => dias("long"), t => t.getDay()],
+  mes: [1, () => meses("short"), t => t.getMonth()], mesl: [1, () => meses("long"), t => t.getMonth()],
+  cielo: [2, () => tx("w_cielo").split("|"), () => 2], luna: [3, () => tx("w_luna").split("|"), () => 3],
+  ampm: [4, () => ["AM", "PM"], t => t.getHours() >= 12 ? 1 : 0]
+};
+const DATOS_MENU = ["hora", "h", "min", "seg", "ampm", "h24", "h12", "dia", "diasemana", "num", "num2", "mes", "mesl", "mesnum", "anio",
+  "semana", "diaanio", "bateria", "pasos", "meta", "pasospct", "temp", "tmin", "tmax", "cielo", "alarma", "telefono", "avisos", "luna", "lunapct"];
+function fechas(op, fecha) {
+  const f = new Intl.DateTimeFormat(aos.idioma(), Object.assign({ timeZone: "UTC" }, op));
+  return f.format(fecha).replace(/\.$/, "");
+}
+const dias = (l) => [...Array(7)].map((_, i) => fechas({ weekday: l }, new Date(Date.UTC(2023, 0, 1 + i))));
+const meses = (l) => [...Array(12)].map((_, i) => fechas({ month: l }, new Date(Date.UTC(2023, i, 15))));
+
+const FUENTES_V = { hora12: 0, hora24: 1, min: 2, seg: 3, bateria: 4, pasos: 5, telefono: 6, luna: 7, temp: 8 };
+function valor(f) {        /* 0..1, for the preview */
+  const t = new Date();
+  return ({ hora12: ((t.getHours() % 12) * 60 + t.getMinutes()) / 720, hora24: (t.getHours() * 60 + t.getMinutes()) / 1440,
+    min: (t.getMinutes() * 60 + t.getSeconds()) / 3600, seg: t.getSeconds() / 60, bateria: .76, pasos: .77, telefono: .58, luna: .86, temp: .69 })[f];
+}
+
+/* A template, "{dia} {num}", as pieces: {n: name} or {c: one character}. */
+function partes(tpl) {
+  const r = [];
+  tpl.split(/(\{\w+\})/).forEach(p => {
+    const m = /^\{(\w+)\}$/.exec(p);
+    if (m && (NUMEROS[m[1]] || PALABRAS[m[1]])) r.push({ n: m[1] });
+    else for (const c of letras(p)) r.push({ c });
+  });
+  return r;
+}
+const letras = (s) => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(s)].map(x => x.segment) : Array.from(s);
+const mayus = (s, si) => si ? s.toLocaleUpperCase(aos.idioma()) : s;
+function muestra(tpl, m) {     /* the characters it shows now */
+  const t = new Date(), r = [];
+  for (const p of partes(tpl)) {
+    if (p.c) r.push(...letras(mayus(p.c, m)));
+    else if (NUMEROS[p.n]) r.push(...String(NUMEROS[p.n][1](t)));
+    else { const q = PALABRAS[p.n]; r.push(...letras(mayus(q[1]()[q[2](t)], m))); }
+  }
+  return r;
+}
+
+/* ---------------------------------------------------------------- fonts -- */
+
+const LETRAS = [["Sistema", "system-ui, sans-serif"], ["Serif", "Georgia, serif"], ["Mono", "ui-monospace, Menlo, monospace"]];
+const LETRAS_SI = ["Montserrat", "Roboto", "Avenir Next", "Futura", "Gill Sans", "Helvetica Neue", "Arial Rounded MT Bold", "Arial Black", "Impact",
+  "DIN Condensed", "DIN Alternate", "Oswald", "Segoe UI", "Bahnschrift", "Verdana", "Trebuchet MS", "Didot", "Bodoni 72", "Baskerville", "Palatino",
+  "Times New Roman", "Rockwell", "American Typewriter", "Courier New", "Copperplate", "Papyrus", "Marker Felt", "Noteworthy", "Chalkboard SE",
+  "Chalkduster", "Bradley Hand", "Comic Sans MS", "Snell Roundhand", "Zapfino", "Savoye LET", "Party LET", "Brush Script MT", "Luminari", "Phosphate"];
+const medidor = tela(8, 8).getContext("2d");
+function hayLetra(n) {
+  const anchoDe = (f) => { medidor.font = "40px " + f; return medidor.measureText("mmmwwwiii01237").width; };
+  return ["monospace", "serif", "sans-serif"].some(b => anchoDe("'" + n + "', " + b) !== anchoDe(b));
+}
+function familia(n) {
+  const b = LETRAS.find(x => x[0] === n);
+  return b ? b[1] : "'" + n + "', system-ui, sans-serif";
+}
+
+/* A character drawn: its picture, where it goes from the pen and the baseline,
+   and how far the pen moves. The same one is shown here and sent to the watch. */
+const glifos = new Map();
+const CELDA = { cols: 3, w: 122, h: 112, orden: "123456789:0-" };   /* the digits drawn by hand, twice as big */
+let telaId = 0;
+const idTela = (c) => c ? (c._id || (c._id = ++telaId)) : 0;
+function claveLetra(l) {
+  return [l.fam, l.px, l.peso, l.color, l.cont ? l.cont + l.cw : "", l.sombra ? 1 : 0, l.fam === "*" ? idTela(l.dig) : ""].join("/");
+}
+const aColor = (l) => l.fam === "*" || !!l.cont || !!l.sombra;
+function glifo(l, c) {
+  const k = claveLetra(l) + "|" + c;
+  let g = glifos.get(k);
+  if (g) return g;
+  if (glifos.size > 3000) glifos.clear();
+  g = l.fam === "*" ? glifoDibujado(l, c) : glifoLetra(l, c);
+  glifos.set(k, g);
+  return g;
+}
+function ponerLetra(x, l) { x.font = (l.peso || 400) + " " + l.px + "px " + familia(l.fam); x.textBaseline = "alphabetic"; x.textAlign = "left"; }
+function glifoLetra(l, c) {
+  ponerLetra(medidor, l);
+  const m = medidor.measureText(c);
+  const cw = l.cont ? l.cw : 0, so = l.sombra ? Math.max(2, l.px * .06) : 0, pad = Math.ceil(cw + so * 2) + 1;
+  const x0 = Math.floor(-m.actualBoundingBoxLeft) - pad, x1 = Math.ceil(m.actualBoundingBoxRight) + pad;
+  const y0 = Math.floor(-m.actualBoundingBoxAscent) - pad, y1 = Math.ceil(m.actualBoundingBoxDescent) + pad;
+  let adv = m.width, corre = 0;
+  if (/^[0-9]$/.test(c)) {        /* every digit as wide as the widest: the time does not dance */
+    adv = Math.max(...[..."0123456789"].map(d => medidor.measureText(d).width));
+    corre = Math.round((adv - m.width) / 2);
+  }
+  const g = { adv: Math.round(adv), ox: x0 + corre, oy: y0, tela: null };
+  if (/^\s$/.test(c) || x1 - x0 <= 2 * pad) return g;
+  const t = tela(x1 - x0, y1 - y0), x = t.getContext("2d");
+  ponerLetra(x, l);
+  x.translate(-x0, -y0);
+  if (so) { x.shadowColor = "rgba(0,0,0,.75)"; x.shadowBlur = so * 1.4; x.shadowOffsetY = so * .6; }
+  if (cw) {
+    x.strokeStyle = l.cont; x.lineWidth = cw * 2; x.lineJoin = "round"; x.strokeText(c, 0, 0);
+    x.shadowColor = "transparent";
+  }
+  x.fillStyle = l.color; x.fillText(c, 0, 0);
+  g.tela = t;
+  return g;
+}
+function glifoDibujado(l, c) {
+  const i = CELDA.orden.indexOf(c), k = l.px / CELDA.h;
+  const vacio = { adv: Math.round(l.px * .3), ox: 0, oy: 0, tela: null };
+  if (i < 0 || !l.dig) return i < 0 && !/^\s$/.test(c) ? glifoLetra(Object.assign({}, l, { fam: "Sistema" }), c) : vacio;
+  const cx = (i % CELDA.cols) * CELDA.w, cy = Math.floor(i / CELDA.cols) * CELDA.h;
+  const b = bordes(l.dig, cx * 2, cy * 2, CELDA.w * 2, CELDA.h * 2);
+  if (!b) return Object.assign(vacio, { adv: Math.round(l.px * .5) });
+  let ancho = b.w / 2;
+  if (/^[0-9]$/.test(c)) {
+    if (!l.dig._max) l.dig._max = Math.max(...[..."0123456789"].map(d => {
+      const j = CELDA.orden.indexOf(d), q = bordes(l.dig, (j % 3) * CELDA.w * 2, Math.floor(j / 3) * CELDA.h * 2, CELDA.w * 2, CELDA.h * 2);
+      return q ? q.w / 2 : 0;
+    }));
+    ancho = l.dig._max;
+  }
+  const w = Math.max(1, Math.round(b.w / 2 * k)), a = Math.max(1, Math.round(b.h / 2 * k)), t = tela(w, a), x = t.getContext("2d");
+  x.imageSmoothingQuality = "high";
+  x.drawImage(l.dig, b.x, b.y, b.w, b.h, 0, 0, w, a);
+  const adv = Math.round((ancho + 8) * k);
+  /* the baseline is the cell's line, 16 above its foot */
+  return { adv, ox: Math.round((adv - w) / 2), oy: Math.round((b.y / 2 - cy - (CELDA.h - 16)) * k), tela: t };
+}
+/* the box of what is painted, or null */
+function bordes(c, x0, y0, w, a) {
+  x0 = x0 || 0; y0 = y0 || 0; w = w || c.width; a = a || c.height;
+  const d = c.getContext("2d", { willReadFrequently: true }).getImageData(x0, y0, w, a).data;
+  let mx = w, my = a, Mx = -1, My = -1;
+  for (let y = 0, i = 3; y < a; y++) for (let x = 0; x < w; x++, i += 4) if (d[i] > 3) {
+    if (x < mx) mx = x; if (x > Mx) Mx = x; if (y < my) my = y; My = y;
+  }
+  return Mx < 0 ? null : { x: x0 + mx, y: y0 + my, w: Mx - mx + 1, h: My - my + 1 };
+}
+function anchoTexto(l, cs, esp) { return cs.reduce((s, c) => s + glifo(l, c).adv + esp, 0) - (cs.length ? esp : 0); }
+/* half the height of a digit: what puts a line of text in the middle of its place */
+function medio(l) { const g = glifo(Object.assign({}, l, { cont: "", sombra: false }), l.fam === "*" ? "0" : "8"); return g.tela ? Math.round(-g.oy - g.tela.height / 2) : Math.round(l.px * .35); }
+
+/* ---------------------------------------------------------------- icons -- */
+
+/* In a square of 24, stroke 2: "f" pieces are filled. */
+const ICONOS = {
+  bateria: [["M3.5 7.5h14a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 2 15V9a1.5 1.5 0 0 1 1.5-1.5z"], ["M4.6 10h9.4v4H4.6zM20.4 10h1.6v4h-1.6z", "f"]],
+  pasos: [["M8.2 2.6c2 0 3.2 2 3.2 4.500s-.9 4.600-3 4.600S5 9.700 5 7.200s1.200-4.600 3.200-4.600zM5.700 13.200h4.900c.3 1.900-.6 3.500-2.300 3.500s-2.700-1.500-2.600-3.500zM15.900 6.800c2 0 3.200 2.100 3.200 4.600s-1.300 4.500-3.400 4.500-3-2.100-3-4.600 1.200-4.500 3.200-4.500zM13.500 17.400h4.900c.1 2-.9 3.500-2.600 3.500s-2.600-1.600-2.300-3.500z", "f"]],
+  calendario: [["M5 5h14a1.500 1.500 0 0 1 1.500 1.500v12A1.500 1.500 0 0 1 19 20H5a1.500 1.500 0 0 1-1.500-1.500v-12A1.500 1.500 0 0 1 5 5zM8 2.800V6M16 2.800V6"], ["M4 8.500h16v2H4z", "f"]],
+  alarma: [["M12 6a7.300 7.300 0 1 1 0 14.600A7.300 7.300 0 0 1 12 6zM12 9.600v4l2.600 1.600M2.800 6.600l3.400-3M21.200 6.600l-3.400-3"]],
+  telefono: [["M8 2.500h8A1.500 1.500 0 0 1 17.500 4v16a1.500 1.500 0 0 1-1.500 1.500H8A1.500 1.500 0 0 1 6.500 20V4A1.500 1.500 0 0 1 8 2.500zM10.600 18.600h2.800"]],
+  avisos: [["M12 3.200a5.800 5.800 0 0 1 5.800 5.800c0 5 2 6.800 2 6.800H4.200s2-1.800 2-6.800A5.800 5.800 0 0 1 12 3.200zM10 19.200a2.100 2.100 0 0 0 4 0"]],
+  crono: [["M12 6a7.300 7.300 0 1 1 0 14.600A7.300 7.300 0 0 1 12 6zM12 13.200V9.600M9.800 2.800h4.400M12 2.800V6"]],
+};
+function icono(x, n, cx, cy, s, col) {
+  x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 24, s / 24);
+  x.strokeStyle = x.fillStyle = col; x.lineWidth = 2; x.lineCap = x.lineJoin = "round";
+  for (const [d, f] of ICONOS[n]) f ? x.fill(new Path2D(d)) : x.stroke(new Path2D(d));
+  x.restore();
+}
+/* the ten skies of the watch (lz_data.h, wx_sky) */
+function cielo(x, k, cx, cy, s, col, nat) {
+  x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 24, s / 24);
+  x.lineCap = x.lineJoin = "round";
+  const sol = nat ? "#ffd60a" : col, luna = nat ? "#e8e2c8" : col, agua = nat ? "#64d2ff" : col;
+  const nube = nat ? (k >= 5 ? "#b8bec8" : "#e5e8ee") : col;
+  const unSol = (a, b, r) => {
+    x.fillStyle = x.strokeStyle = sol; x.lineWidth = r * .36;
+    x.beginPath(); x.arc(a, b, r, 0, 7); x.fill();
+    for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, c = Math.cos(q), t = Math.sin(q);
+      x.beginPath(); x.moveTo(a + c * r * 1.5, b + t * r * 1.5); x.lineTo(a + c * r * 2.05, b + t * r * 2.05); x.stroke(); }
+  };
+  const unaLuna = (a, b, r) => { x.fillStyle = luna; x.beginPath(); x.arc(a, b, r, .6, 4.8); x.arc(a + r * .5, b - r * .4, r * .84, 4.35, 1.05, true); x.fill(); };
+  const unaNube = (a, b, z) => {
+    const p = new Path2D(); p.arc(a - 4.6 * z, b, 3.4 * z, 0, 7); p.closePath();
+    const q = new Path2D(); q.arc(a, b - 2.6 * z, 4.8 * z, 0, 7);
+    const w = new Path2D(); w.arc(a + 5 * z, b - .2 * z, 3.6 * z, 0, 7);
+    const r = new Path2D(); r.rect(a - 4.6 * z, b - .6 * z, 9.6 * z, 4 * z);
+    if (k === 2 || k === 3) { x.globalCompositeOperation = "destination-out"; x.lineWidth = 2.4;
+      for (const t of [p, q, w, r]) { x.stroke(t); x.fill(t); } x.globalCompositeOperation = "source-over"; }
+    x.fillStyle = nube; for (const t of [p, q, w, r]) x.fill(t);
+  };
+  const gotas = (n, l, g) => { x.strokeStyle = agua; x.lineWidth = g;
+    for (let i = 0; i < n; i++) { const a = 12 + (i - (n - 1) / 2) * 4.6; x.beginPath(); x.moveTo(a + .8, 17.600); x.lineTo(a + .8 - l * .4, 17.600 + l); x.stroke(); } };
+  if (k === 0) unSol(12, 12, 4.8);
+  else if (k === 1) unaLuna(12, 12, 8);
+  else if (k === 2) { unSol(15.6, 8.400, 3.500); unaNube(10.400, 16.400, 1); }
+  else if (k === 3) { unaLuna(16, 8, 5); unaNube(10.400, 16.400, 1); }
+  else if (k === 4) unaNube(12, 14, 1.2);
+  else if (k === 5) { unaNube(12, 11, 1.1); x.strokeStyle = nube; x.lineWidth = 1.7;
+    for (const [y, a, b] of [[17.800, 4, 18], [21, 7, 20]]) { x.beginPath(); x.moveTo(a, y); x.lineTo(b, y); x.stroke(); } }
+  else {
+    unaNube(12, 11, 1.1);
+    if (k === 6) gotas(3, 1.6, 1.500);
+    else if (k === 7) gotas(3, 4.400, 1.800);
+    else if (k === 8) { x.fillStyle = nat ? "#ffffff" : col; for (const [a, b] of [[7.500, 18.200], [12.200, 20.600], [16.800, 18.200]]) { x.beginPath(); x.arc(a, b, 1.35, 0, 7); x.fill(); } }
+    else { x.fillStyle = sol; x.fill(new Path2D("M13.400 15.200l-4.200 4.600h2.700l-1 3.700 4.300-5h-2.800z")); }
+  }
+  x.restore();
+}
+/* the Moon as the north sees it, k of n from the new one */
+function luna(x, k, n, cx, cy, s, col, nat) {
+  const r = s * .46, f = k / n, c = Math.cos(f * 2 * Math.PI), crece = f <= .5;
+  const claro = nat ? "#e8e2c8" : col;
+  x.save(); x.translate(cx, cy);
+  x.fillStyle = claro; x.globalAlpha *= .2; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.globalAlpha /= .2;
+  x.beginPath();
+  x.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, !crece);
+  x.ellipse(0, 0, Math.abs(c) * r, r, 0, Math.PI / 2, -Math.PI / 2, crece ? c > 0 : c < 0);
+  if (k) x.fill();
+  x.restore();
+}
+
+/* ------------------------------------------------- from things to pieces -- */
+
+/* the pieces: {p:"fijo", caja, dib(ctx)}            never changes
+               {p:"texto", tpl, m, l, x, y, al, esp}  y is the baseline
+               {p:"aguja", src, w, h, ax, ay, dib(ctx), x, y}
+               {p:"arco"...} {p:"barra"...}           as lz_format.h
+               {p:"fotos", src, n, caja, dib(ctx, k)} one picture out of n */
+const DATOS = {
+  fecha: { ic: "calendario", tpl: "{dia} {num}", col: "#ff453a" }, bateria: { ic: "bateria", tpl: "{bateria}%", v: "bateria", col: "#30d158" },
+  pasos: { ic: "pasos", tpl: "{pasos}", v: "pasos", col: "#ff9f0a" }, clima: { set: "cielo", tpl: "{temp}°", v: "temp", col: "#64d2ff" },
+  alarma: { ic: "alarma", tpl: "{alarma}", col: "#bf5af2" }, telefono: { ic: "telefono", tpl: "{telefono}%", v: "telefono", col: "#409cff" },
+  avisos: { ic: "avisos", tpl: "{avisos}", col: "#ff375f" }, luna: { set: "luna", tpl: "{lunapct}%", v: "luna", col: "#e8e2c8" },
+  segundos: { ic: "crono", tpl: "{seg}", v: "seg", col: "#ffd60a" }, semana: { ic: "calendario", tpl: "{semana}", col: "#5ac8fa" }
+};
+const FORMATOS_HORA = ["{hora}:{min}", "{h}:{min}", "{hora}\n{min}", "{hora}:{min}:{seg}", "{hora}", "{min}", "{seg}", "{hora}.{min}", "{h}:{min} {ampm}"];
+const FORMATOS_FECHA = ["{dia} {num}", "{diasemana} {num}", "{num} {mes}", "{dia} {num} {mes}", "{num}/{mesnum}", "{num2}.{mesnum}.{anio}", "{diasemana}", "{mesl}", "{num}"];
+const ROMANOS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+
+const letraDe = (e) => ({ fam: e.fam, px: Math.round(e.px), peso: e.peso, color: e.color, cont: e.cont || "", cw: e.cw || 0, sombra: e.sombra, dig: e.dig });
+
+function renglones(e, x, y, al) {
+  const l = letraDe(e), rs = e.tpl.split("\n"), paso = Math.round(e.px * (e.t === "hora" ? .92 : 1.25)), m = medio(l);
+  return rs.map((tpl, i) => ({ p: "texto", tpl, m: e.mayus, l, x: Math.round(x), y: Math.round(y + (i - (rs.length - 1) / 2) * paso) + m, al, esp: Math.round(e.esp || 0) }));
+}
+function borde(a, r, marco) {    /* a point of the dial at angle a from twelve, and the way out */
+  const c = Math.sin(a), s = -Math.cos(a);
+  let t = r;
+  if (marco) { const hx = r, hy = r * H / W, n = 7; t = 1 / Math.pow(Math.pow(Math.abs(c) / hx, n) + Math.pow(Math.abs(s) / hy, n), 1 / n); }
+  return [c * t, s * t, c, s];
+}
+function dibujarMarcas(x, e) {
+  const marco = e.forma === "marco", r = e.r, g = r / 170;
+  x.save(); x.translate(e.x, e.y); x.strokeStyle = x.fillStyle = e.color; x.lineCap = "round";
+  const largo60 = e.estilo === "rayas60";
+  if (e.estilo === "rayas" || largo60) for (let i = 0; i < 60; i++) {
+    if (i % 5 && !largo60) continue;
+    const [a, b, c, s] = borde(i * Math.PI / 30, r, marco), q = i % 5 ? 7 * g : (i % 15 ? 16 : 22) * g;
+    x.lineWidth = (i % 5 ? 2 : i % 15 ? 5 : 7) * g; x.globalAlpha = e.opa * (i % 5 ? .55 : 1);
+    x.beginPath(); x.moveTo(a - c * x.lineWidth / 2, b - s * x.lineWidth / 2); x.lineTo(a - c * q, b - s * q); x.stroke();
+  } else if (e.estilo === "puntos") for (let i = 0; i < 12; i++) {
+    const q = (i % 3 ? 5 : 8) * g, [a, b, c, s] = borde(i * Math.PI / 6, r - q, marco);
+    x.beginPath(); x.arc(a, b, q, 0, 7); x.fill();
+  } else {
+    const px = Math.max(8, (e.px || 34) * g);
+    x.font = (e.peso || 400) + " " + px + "px " + familia(e.fam); x.textAlign = "center"; x.textBaseline = "alphabetic";
+    const m = x.measureText("8"), alto = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    for (let i = 0; i < 12; i++) {
+      if (e.estilo === "cuatro" && i % 3) continue;
+      const [a, b] = borde(i * Math.PI / 6, r - px * .6, marco);
+      x.fillText(e.estilo === "romanos" ? ROMANOS[i] : String(i || 12), a, b + alto);
+    }
+  }
+  x.restore();
+}
+/* a hand pointing up, its pivot at 0,0 */
+function dibujarAguja(x, e, q) {
+  const r = e.r, seg = q === "s", L = seg ? r * .95 : q === "m" ? r * .88 : r * .58, g = r / 170;
+  const col = seg ? e.colorSeg : e.color;
+  x.fillStyle = x.strokeStyle = col; x.lineCap = "round"; x.lineJoin = "round";
+  if (e.sombra) { x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 5 * g; x.shadowOffsetY = 2 * g; }
+  if (seg) {
+    x.lineWidth = 3 * g; x.beginPath(); x.moveTo(0, r * .17); x.lineTo(0, -L); x.stroke();
+    x.beginPath(); x.arc(0, 0, 7 * g, 0, 7); x.fill();
+    x.shadowColor = "transparent"; x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(0, 0, 2.5 * g, 0, 7); x.fill();
+    return;
+  }
+  const w = (q === "h" ? 15 : 11) * g;
+  if (e.estilo === "fina") { x.lineWidth = (q === "h" ? 6 : 4) * g; x.beginPath(); x.moveTo(0, r * .1); x.lineTo(0, -L); x.stroke(); }
+  else if (e.estilo === "espada") {
+    x.beginPath(); x.moveTo(-w * .35, r * .12); x.lineTo(-w * .85, -L * .72); x.lineTo(0, -L); x.lineTo(w * .85, -L * .72); x.lineTo(w * .35, r * .12); x.closePath(); x.fill();
+  } else if (e.estilo === "baston") { x.lineWidth = w; x.beginPath(); x.moveTo(0, -r * .13); x.lineTo(0, -L + w / 2); x.stroke();
+    x.lineWidth = w * .42; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -r * .13); x.stroke(); }
+  else { x.beginPath(); x.moveTo(-w * .6, r * .13); x.lineTo(-w * .5, -L + w * .4); x.quadraticCurveTo(0, -L - w * .5, w * .5, -L + w * .4); x.lineTo(w * .6, r * .13); x.arc(0, r * .13, w * .6, 0, Math.PI); x.closePath(); x.fill(); }
+  x.beginPath(); x.arc(0, 0, (q === "h" ? 11 : 9) * g, 0, 7); x.fill();
+}
+const DIB_AGUJA = { h: "mh", m: "mm", s: "ms" }, FUENTE_AGUJA = { h: "hora12", m: "min", s: "seg" };
+
+function prims(e) {
+  const r = [];
+  if (e.t === "dibujo") {
+    const b = e.img && (e.img._b === undefined ? (e.img._b = bordes(e.img)) : e.img._b);
+    if (b) r.push({ p: "fijo", caja: [b.x, b.y, b.w, b.h], dib: x => x.drawImage(e.img, 0, 0) });
+  } else if (e.t === "foto" && e.img) {
+    const w = e.img.width * e.s, a = e.img.height * e.s, q = e.rot * Math.PI / 180, c = Math.abs(Math.cos(q)), s = Math.abs(Math.sin(q));
+    const d = e.forma === "redonda" ? Math.min(w, a) : 0, cw = d || w * c + a * s, ca = d || w * s + a * c;
+    r.push({ p: "fijo", foto: !e.png, caja: [e.x - cw / 2, e.y - ca / 2, cw, ca], dib: x => {
+      x.save(); x.translate(e.x, e.y); if (d) { x.beginPath(); x.arc(0, 0, d / 2, 0, 7); x.clip(); }
+      x.rotate(q); x.imageSmoothingQuality = "high"; x.drawImage(e.img, -w / 2, -a / 2, w, a); x.restore(); } });
+  } else if (e.t === "marcas") {
+    const a = e.forma === "marco" ? e.r * H / W : e.r;
+    r.push({ p: "fijo", caja: [e.x - e.r, e.y - a, e.r * 2, a * 2], opaPropia: true, dib: x => dibujarMarcas(x, e) });
+  } else if (e.t === "agujas") {
+    for (const q of ["h", "m", "s"]) {
+      if (q === "s" && !e.seg) continue;
+      if (e.estilo === "dibujadas") {
+        const c = e[DIB_AGUJA[q]], b = c && (c._b === undefined ? (c._b = bordes(c)) : c._b), k = e.r / 170;
+        if (b) r.push({ p: "aguja", src: FUENTE_AGUJA[q], x: e.x, y: e.y, w: Math.ceil(b.w * k) + 2, h: Math.ceil(b.h * k) + 2,
+          ax: Math.round((W / 2 - b.x) * k) + 1, ay: Math.round((H / 2 - b.y) * k) + 1,
+          dib: x => { x.imageSmoothingQuality = "high"; x.drawImage(c, b.x, b.y, b.w, b.h, Math.round((b.x - W / 2) * k), Math.round((b.y - H / 2) * k), b.w * k, b.h * k); } });
+      } else {
+        const m = Math.ceil(12 * e.r / 170) + 9, top = Math.ceil(e.r * (q === "s" ? .95 : q === "m" ? .92 : .62)) + 9, pie = Math.ceil(e.r * .2) + 9;
+        r.push({ p: "aguja", src: FUENTE_AGUJA[q], x: e.x, y: e.y, w: m * 2, h: top + pie, ax: m, ay: top, dib: x => dibujarAguja(x, e, q) });
+      }
+    }
+  } else if (e.t === "hora" || e.t === "texto") {
+    r.push(...renglones(e, e.x, e.y, 1));
+  } else if (e.t === "dato") {
+    const D = DATOS[e.k], l = letraDe(e), px = e.px, m = medio(l), ci = e.colorIc;
+    const ic = (cx, cy, s) => {
+      s = Math.round(s); cx = Math.round(cx); cy = Math.round(cy);
+      const caja = [cx - (s >> 1) - 1, cy - (s >> 1) - 1, s + 2, s + 2];
+      if (D.set) r.push({ p: "fotos", src: D.set, n: D.set === "luna" ? 16 : 10, caja,
+        dib: (x, k) => D.set === "luna" ? luna(x, k, 16, cx, cy, s, ci, e.nat) : cielo(x, k, cx, cy, s, ci, e.nat) });
+      else r.push({ p: "fijo", caja, dib: x => icono(x, D.ic, cx, cy, s, ci) });
+    };
+    const tex = (x, y, al, k) => {
+      const q = k ? Object.assign({}, l, { px: Math.round(px * k) }) : l;
+      r.push({ p: "texto", tpl: e.tpl.replace(/\n/g, " "), m: e.mayus, l: q, x: Math.round(x), y: Math.round(y) + (k ? medio(q) : m), al, esp: Math.round(e.esp || 0) });
+    };
+    const w = anchoTexto(l, muestra(e.tpl, e.mayus), e.esp || 0), is = px * 1.15;
+    if (e.estilo === "texto") tex(e.x, e.y, 1);
+    else if (e.estilo === "solo") ic(e.x, e.y, px * 1.6);
+    else if (e.estilo === "arriba") { ic(e.x, e.y - px * .7, px * 1.35); tex(e.x, e.y + px * .6, 1); }
+    else if (e.estilo === "aro") {
+      const R = Math.round(px * 1.75), g = Math.max(3, Math.round(px * .28));
+      r.push({ p: "arco", src: D.v, cx: Math.round(e.x), cy: Math.round(e.y), r: R, g, de: D.v === "seg" ? 0 : -135, barre: D.v === "seg" ? 360 : 270, col: ci, bg: ci, bgo: .22 });
+      ic(e.x, e.y - px * .72, px * .85); tex(e.x, e.y + px * .28, 1, .92);
+    } else {
+      const tw = is + px * .35 + w, x0 = e.x - tw / 2, bar = e.estilo === "barra";
+      ic(x0 + is / 2, e.y - (bar ? px * .35 : 0), is); tex(x0 + is + px * .35, e.y - (bar ? px * .35 : 0), 0);
+      if (bar) { const bw = Math.round(px * 5 * (e.ancho || 1)), bh = Math.max(4, Math.round(px * .32));
+        r.push({ p: "barra", src: D.v, x: Math.round(e.x - bw / 2), y: Math.round(e.y + px * .5), w: bw, h: bh, col: ci, bg: ci, bgo: .22 }); }
+    }
+  }
+  return r;
+}
+
+/* ------------------------------------------------------------- drawing -- */
+
+function caminoTexto(p, f) {      /* each character with its pen */
+  const cs = muestra(p.tpl, p.m);
+  let x = p.x - (p.al === 1 ? Math.trunc(anchoTexto(p.l, cs, p.esp) / 2) : 0);
+  for (const c of cs) { const g = glifo(p.l, c); if (g.tela) f(g, x + g.ox, p.y + g.oy); x += g.adv + p.esp; }
+}
+const suma = (a, b) => { if (!a) return b; const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]);
+  return [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y]; };
+function cajaDe(p) {
+  if (p.caja) return p.caja;
+  if (p.p === "texto") { let c = null; caminoTexto(p, (g, x, y) => { c = suma(c, [x, y, g.tela.width, g.tela.height]); }); return c; }
+  if (p.p === "arco") { const r = p.r + p.g / 2; return [p.cx - r, p.cy - r, 2 * r, 2 * r]; }
+  if (p.p === "barra") return [p.x, p.y, p.w, p.h];
+  const r = Math.max(p.ay, p.h - p.ay); return [p.x - r, p.y - r, 2 * r, 2 * r];
+}
+function caja(e) { let c = null; for (const p of prims(e)) { const q = cajaDe(p); if (q) c = suma(c, q); } return c; }
+
+function dibPrim(x, p, opa) {
+  x.save(); x.globalAlpha = opa;
+  if (p.p === "fijo") p.dib(x);
+  else if (p.p === "texto") caminoTexto(p, (g, a, b) => x.drawImage(g.tela, a, b));
+  else if (p.p === "fotos") p.dib(x, p.src === "luna" ? 6 : 2);
+  else if (p.p === "aguja") {
+    const t = tela(p.w, p.h), y = t.getContext("2d"); y.translate(p.ax, p.ay); p.dib(y);
+    x.translate(p.x, p.y); x.rotate(valor(p.src) * 2 * Math.PI); x.drawImage(t, -p.ax, -p.ay);
+  } else if (p.p === "arco") {
+    const a = (p.de - 90) * Math.PI / 180, b = p.barre * Math.PI / 180;
+    x.lineWidth = p.g; x.lineCap = "round";
+    x.globalAlpha = opa * p.bgo; x.strokeStyle = p.bg; x.beginPath(); x.arc(p.cx, p.cy, p.r, a, a + b); x.stroke();
+    x.globalAlpha = opa; x.strokeStyle = p.col; x.beginPath(); x.arc(p.cx, p.cy, p.r, a, a + b * valor(p.src)); x.stroke();
+  } else {
+    const barra = (w) => { x.beginPath(); x.roundRect ? x.roundRect(p.x, p.y, w, p.h, p.h / 2) : x.rect(p.x, p.y, w, p.h); x.fill(); };
+    x.globalAlpha = opa * p.bgo; x.fillStyle = p.bg; barra(p.w);
+    x.globalAlpha = opa; x.fillStyle = p.col; barra(Math.max(p.h, p.w * valor(p.src)));
+  }
+  x.restore();
+}
+function dibFondo(x) {
+  x.fillStyle = doc.bg;
+  if (doc.bg2) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, doc.bg); g.addColorStop(1, doc.bg2); x.fillStyle = g; }
+  x.fillRect(0, 0, W, H);
+}
+/* dimmed there are no seconds: the watch wakes once a minute */
+const conSegundos = (p) => p.src === "seg" || (p.p === "texto" && p.tpl.includes("{seg}"));
+
+function pintar() {
+  pintar.id = 0;
+  if (!doc) return;
+  const x = $("lienzo").getContext("2d");
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
+  if (verAod) { x.fillStyle = "#000"; x.fillRect(0, 0, W, H); } else dibFondo(x);
+  for (const e of doc.els) {
+    if (!e.ver || (verAod && !e.aod)) continue;
+    const tenue = blanco && blanco.e !== e && blanco.prop !== "img" ? .2 : 1;
+    if (blanco && blanco.e === e && blanco.prop !== "img") continue;
+    for (const p of prims(e)) if (!verAod || !conSegundos(p)) dibPrim(x, p, e.opa * (verAod ? doc.brillo : 1) * tenue);
+  }
+  if (blanco) pintarBlanco(x);
+  ponerCaja();
+}
+function repintar() { if (!pintar.id) pintar.id = requestAnimationFrame(pintar); }
+
+/* the marks to draw digits and hands by */
+function pintarBlanco(x) {
+  const c = blanco.e[blanco.prop];
+  if (blanco.prop === "img") return;
+  x.save();
+  if (blanco.prop === "dig") {
+    x.font = "600 84px system-ui, sans-serif"; x.textAlign = "center"; x.lineWidth = 1;
+    [...CELDA.orden].forEach((d, i) => {
+      const a = (i % 3) * CELDA.w, b = Math.floor(i / 3) * CELDA.h;
+      x.strokeStyle = "rgba(255,255,255,.35)"; x.strokeRect(a + .5, b + .5, CELDA.w, CELDA.h);
+      x.strokeStyle = "rgba(10,132,255,.8)"; x.beginPath(); x.moveTo(a + 8, b + CELDA.h - 15.500); x.lineTo(a + CELDA.w - 8, b + CELDA.h - 15.500); x.stroke();
+      x.fillStyle = "rgba(255,255,255,.13)"; x.fillText(d, a + CELDA.w / 2, b + CELDA.h - 16);
+    });
+  } else {
+    x.strokeStyle = "rgba(255,255,255,.3)"; x.beginPath(); x.moveTo(W / 2 + .5, 0); x.lineTo(W / 2 + .5, H); x.moveTo(0, H / 2 + .5); x.lineTo(W, H / 2 + .5); x.stroke();
+    x.beginPath(); x.arc(W / 2, H / 2, 170, 0, 7); x.stroke();
+    x.fillStyle = "#ff375f"; x.beginPath(); x.arc(W / 2, H / 2, 4, 0, 7); x.fill();
+  }
+  if (c) x.drawImage(c, 0, 0, W, H);
+  x.restore();
+}
+
+/* ----------------------------------------------------------- the design -- */
+
+let doc = null, sel = null, blanco = null, verAod = false;
+let idx = {}, archivos = {}, enReloj = 0, tocar = false, libre = -1, sucio = false;
+let atras = [], adelante = [], serie = 0;
+const IMGS = ["img", "dig", "mh", "mm", "ms"];
+const MARGEN = 512 * 1024;
+
+const LETRA0 = { fam: "Sistema", peso: 600, color: "#ffffff", cont: "", cw: 3, sombra: false, esp: 0, mayus: false };
+function nuevo(t, mas) {
+  const b = { id: ++serie, t, ver: true, aod: t !== "dibujo" && t !== "foto", opa: 1, x: W / 2, y: H / 2 };
+  const p = {
+    dibujo: { img: null }, foto: { img: null, s: 1, rot: 0, forma: "rect", png: false },
+    hora: Object.assign({}, LETRA0, { tpl: "{hora}:{min}", px: 120, dig: null }),
+    agujas: { r: 160, estilo: "clasica", color: "#ffffff", colorSeg: "#ff453a", seg: true, sombra: true, mh: null, mm: null, ms: null },
+    marcas: { r: 176, estilo: "rayas60", forma: "circulo", color: "#ffffff", fam: "Sistema", peso: 600, px: 34 },
+    dato: Object.assign({}, LETRA0, { k: "bateria", estilo: "icono", tpl: "{bateria}%", px: 26, colorIc: "#30d158", nat: true, ancho: 1 }),
+    texto: Object.assign({}, LETRA0, { tpl: "{dia} {num} {mes}", px: 28, mayus: true })
+  }[t];
+  return Object.assign(b, p, mas);
+}
+const docNuevo = (els) => ({ n: 0, nombre: "", bg: "#000000", bg2: "", brillo: .55, els: els || [] });
+
+function foto() { return { doc: Object.assign({}, doc, { els: doc.els.map(e => Object.assign({}, e)) }), sel }; }
+/* Before a change: what there was goes to the undo. 'junta' joins the many
+   small changes of one drag or one slider into a single step. */
+function antes(junta) {
+  if (junta && antes.junta === junta && Date.now() - antes.t < 1200) { antes.t = Date.now(); return; }
+  antes.junta = junta || null; antes.t = Date.now();
+  atras.push(foto()); if (atras.length > 40) atras.shift();
+  adelante = []; sucio = true; barra(); borrador();
+}
+function volver(de, a) {
+  if (!de.length) return;
+  a.push(foto());
+  const f = de.pop();
+  const n = doc.n;
+  doc = f.doc; doc.n = n; sel = f.sel; sucio = true; antes.junta = null;
+  if (blanco) { const e = doc.els.find(q => q.id === blanco.e.id); if (e) blanco.e = e; else salirDibujo(); }
+  todo(); borrador();
+}
+const elegido = () => doc && doc.els.find(e => e.id === sel);
+
+function agregar(e) { antes(); doc.els.push(e); sel = e.id; todo(); }
+function usar(d) {
+  doc = d; sel = null; blanco = null; atras = []; adelante = []; sucio = false; vista(1, 0, 0);
+  serie = Math.max(serie, ...d.els.map(e => e.id || 0), 0);
+  todo();
+}
+function todo() { barra(); panel(); tira(); repintar(); }
+
+/* ----------------------------------------------------- moving on screen -- */
+
+let zoom = { k: 1, x: 0, y: 0 };
+function vista(k, x, y) {
+  const m = $("marco"), w = m.clientWidth, a = m.clientHeight;
+  k = acotar(k, 1, 6);
+  zoom = { k, x: acotar(x, w - w * k, 0), y: acotar(y, a - a * k, 0) };
+  $("hoja").style.transform = "translate(" + zoom.x + "px," + zoom.y + "px) scale(" + k + ")";
+}
+function punto(ev) {
+  const r = $("marco").getBoundingClientRect(), e = r.width / W;
+  return { x: (ev.clientX - r.left - zoom.x) / zoom.k / e, y: (ev.clientY - r.top - zoom.y) / zoom.k / e };
+}
+function ponerCaja() {
+  const c = $("caja"), e = elegido(), b = e && !blanco && e.t !== "dibujo" && e.ver && caja(e);
+  c.hidden = !b;
+  if (!b) return;
+  c.style.left = b[0] / W * 100 + "%"; c.style.top = b[1] / H * 100 + "%";
+  c.style.width = b[2] / W * 100 + "%"; c.style.height = b[3] / H * 100 + "%";
+}
+/* what a corner drag or a pinch changes in each thing */
+const LADO = { hora: ["px", 10, 330], texto: ["px", 8, 200], dato: ["px", 10, 110], foto: ["s", .02, 8], agujas: ["r", 30, 260], marcas: ["r", 30, 260] };
+
+const dedos = new Map();
+let gesto = null;
+$("marco").addEventListener("pointerdown", (ev) => {
+  if (!doc) return;
+  ev.preventDefault();
+  $("marco").setPointerCapture(ev.pointerId);
+  dedos.set(ev.pointerId, ev);
+  const p = punto(ev);
+  if (dedos.size === 2) { empezarPinza(); return; }
+  if (dedos.size > 2) return;
+  if (blanco) { trazoEmpieza(p, ev); return; }
+  const e = elegido(), b = e && e.ver && e.t !== "dibujo" && caja(e);
+  const r = $("marco").getBoundingClientRect().width / W;
+  if (b && LADO[e.t] && Math.hypot(p.x - b[0] - b[2], p.y - b[1] - b[3]) < 24 / r) {
+    antes(); gesto = { q: "lado", e, v: e[LADO[e.t][0]], d: Math.max(8, Math.hypot(p.x - e.x, p.y - e.y)) };
+    return;
+  }
+  /* the topmost thing under the finger; the chosen one keeps it if it is there */
+  const toca = (q) => { const c = q.ver && q.t !== "dibujo" && caja(q); return c && p.x > c[0] - 8 && p.x < c[0] + c[2] + 8 && p.y > c[1] - 8 && p.y < c[1] + c[3] + 8; };
+  const chico = (q) => { const c = caja(q); return c[2] * c[3]; };
+  const bajo = doc.els.filter(toca).reverse().sort((a, c) => (chico(a) > W * H * .5) - (chico(c) > W * H * .5));
+  const t = bajo[0];
+  gesto = t ? { q: "mover", e: t, x: t.x, y: t.y, p, ya: false } : null;
+  if ((t ? t.id : null) !== sel) { sel = t ? t.id : null; panel(); barra(); repintar(); }
+});
+$("marco").addEventListener("pointermove", (ev) => {
+  if (!dedos.has(ev.pointerId)) return;
+  dedos.set(ev.pointerId, ev);
+  if (gesto && gesto.q === "pinza") { moverPinza(); return; }
+  if (dedos.size > 1) return;
+  if (blanco) { const cs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; for (const c of cs.length ? cs : [ev]) trazoSigue(punto(c)); return; }
+  if (!gesto) return;
+  const p = punto(ev);
+  if (gesto.q === "lado") {
+    const [k, a, b] = LADO[gesto.e.t];
+    gesto.e[k] = acotar(gesto.v * Math.hypot(p.x - gesto.e.x, p.y - gesto.e.y) / gesto.d, a, b);
+    if (k === "px") gesto.e.px = Math.round(gesto.e.px);
+  } else {
+    const dx = p.x - gesto.p.x, dy = p.y - gesto.p.y;
+    if (!gesto.ya && Math.hypot(dx, dy) < 4) return;
+    if (!gesto.ya) { antes(); gesto.ya = true; }
+    let x = Math.round(gesto.x + dx), y = Math.round(gesto.y + dy);
+    const ix = Math.abs(x - W / 2) < 5, iy = Math.abs(y - H / 2) < 5;
+    if (ix) x = W / 2; if (iy) y = H / 2;
+    $("gx").hidden = !ix; $("gy").hidden = !iy;
+    gesto.e.x = acotar(x, -40, W + 40); gesto.e.y = acotar(y, -40, H + 40);
+  }
+  repintar();
+});
+function fin(ev) {
+  dedos.delete(ev.pointerId);
+  $("gx").hidden = $("gy").hidden = true;
+  if (blanco && trazo) trazoTermina();
+  if (gesto && gesto.q === "pinza" && dedos.size) return;
+  if (gesto && gesto.q !== "mover") panel();
+  if (!dedos.size) gesto = null;
+}
+$("marco").addEventListener("pointerup", fin);
+$("marco").addEventListener("pointercancel", fin);
+
+function pinza() {
+  const [a, b] = [...dedos.values()], r = $("marco").getBoundingClientRect();
+  return { d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), a: Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX),
+    x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+}
+/* two fingers: drawing, they move the sheet; if not, they size what is chosen */
+function empezarPinza() {
+  const e = elegido();
+  if (blanco) { trazoAnula(); gesto = { q: "pinza", i: pinza(), z: zoom }; }
+  else if (e && LADO[e.t]) { if (!(gesto && gesto.ya)) antes(); gesto = { q: "pinza", i: pinza(), e, v: e[LADO[e.t][0]], rot: e.rot }; }
+  else gesto = null;
+}
+function moverPinza() {
+  if (dedos.size < 2) return;
+  const i = gesto.i, p = pinza(), k = p.d / i.d;
+  if (gesto.z) {
+    const z = acotar(gesto.z.k * k, 1, 6);
+    vista(z, p.x - (i.x - gesto.z.x) * z / gesto.z.k, p.y - (i.y - gesto.z.y) * z / gesto.z.k);
+    return;
+  }
+  const [c, a, b] = LADO[gesto.e.t];
+  gesto.e[c] = acotar(gesto.v * k, a, b); if (c === "px") gesto.e.px = Math.round(gesto.e.px);
+  if (gesto.e.t === "foto") { let g = gesto.rot + (p.a - i.a) * 180 / Math.PI; g = ((g + 540) % 360) - 180; gesto.e.rot = Math.abs(g % 90) < 5 ? Math.round(g / 90) * 90 : Math.round(g); }
+  repintar();
+}
+document.addEventListener("keydown", (ev) => {
+  if (!doc || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const e = elegido(), F = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "z") { ev.shiftKey ? volver(adelante, atras) : volver(atras, adelante); ev.preventDefault(); }
+  else if (F && e && !blanco) { antes("flechas" + e.id); const n = ev.shiftKey ? 10 : 1; e.x += F[0] * n; e.y += F[1] * n; repintar(); ev.preventDefault(); }
+  else if ((ev.key === "Delete" || ev.key === "Backspace") && e && !blanco) { quitar(e); ev.preventDefault(); }
+});
+function quitar(e) { antes(); doc.els = doc.els.filter(q => q !== e); sel = null; todo(); }
+
+/* ------------------------------------------------------------- painting -- */
+
+const HERR = ["lapiz", "marcador", "aerosol", "goma", "linea", "rect", "elipse", "balde", "gotero"];
+const COLORES = ["#ffffff", "#000000", "#ff453a", "#ff9f0a", "#ffd60a", "#30d158", "#64d2ff", "#0a84ff", "#bf5af2", "#ff375f", "#a2845e", "#8e8e93"];
+const pincel = { h: "lapiz", color: "#ffd60a", g: 10, opa: 1, lleno: false, sim: 0 };
+let trazo = null;
+
+function dibujarEn(e, prop) {
+  blanco = { e, prop, k: prop === "dig" ? 2 : 1 };
+  sel = e.id; verAod = false; vista(1, 0, 0); todo();
+}
+function salirDibujo() { blanco = null; vista(1, 0, 0); }
+
+/* the same stroke in every arm of the symmetry */
+function brazos(x, f) {
+  const n = pincel.sim;
+  if (!n) { f(); return; }
+  if (n === 1) { f(); x.save(); x.translate(W, 0); x.scale(-1, 1); f(); x.restore(); return; }
+  for (let i = 0; i < n; i++) { x.save(); x.translate(W / 2, H / 2); x.rotate(i * 2 * Math.PI / n); x.translate(-W / 2, -H / 2); f(); x.restore(); }
+}
+function trazoEmpieza(p) {
+  const c = blanco.e[blanco.prop] || tela(W * blanco.k, H * blanco.k), k = blanco.k;
+  if (pincel.h === "gotero") {
+    const d = $("lienzo").getContext("2d").getImageData(acotar(Math.floor(p.x), 0, W - 1), acotar(Math.floor(p.y), 0, H - 1), 1, 1).data;
+    pincel.color = "#" + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, "0")).join("");
+    pincel.h = "lapiz"; panel(); return;
+  }
+  antes();
+  if (pincel.h === "balde") { const n = copia(c); llenar(n, Math.floor(p.x * k), Math.floor(p.y * k)); blanco.e[blanco.prop] = n; repintar(); return; }
+  trazo = { base: c, capa: tela(c.width, c.height), sale: tela(c.width, c.height), p0: p, ult: p, med: p, habia: blanco.e[blanco.prop] };
+  trazo.x = trazo.capa.getContext("2d"); trazo.x.scale(k, k);
+  blanco.e[blanco.prop] = trazo.sale;
+  trazoSigue(p, true);
+}
+function trazoSigue(p, primero) {
+  if (!trazo) return;
+  const x = trazo.x, h = pincel.h, g = h === "marcador" ? pincel.g * 1.8 : pincel.g;
+  x.strokeStyle = x.fillStyle = h === "goma" ? "#000" : pincel.color; x.lineWidth = g; x.lineCap = x.lineJoin = "round";
+  if (h === "marcador") x.lineCap = "butt";
+  if (h === "aerosol") {
+    const n = Math.round(6 + g);
+    for (let i = 0; i < n; i++) { const a = Math.random() * 7, r = Math.pow(Math.random(), .7) * g * 1.4, q = p.x + Math.cos(a) * r, w = p.y + Math.sin(a) * r;
+      brazos(x, () => { x.globalAlpha = .55; x.fillRect(q, w, 1.3, 1.3); x.globalAlpha = 1; }); }
+  } else if (h === "linea" || h === "rect" || h === "elipse") {
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, trazo.capa.width, trazo.capa.height); x.restore();
+    const a = trazo.p0;
+    brazos(x, () => {
+      x.beginPath();
+      if (h === "linea") { x.moveTo(a.x, a.y); x.lineTo(p.x, p.y); }
+      else if (h === "rect") x.rect(Math.min(a.x, p.x), Math.min(a.y, p.y), Math.abs(p.x - a.x), Math.abs(p.y - a.y));
+      else x.ellipse((a.x + p.x) / 2, (a.y + p.y) / 2, Math.abs(p.x - a.x) / 2, Math.abs(p.y - a.y) / 2, 0, 0, 7);
+      if (h !== "linea" && pincel.lleno) x.fill(); else x.stroke();
+    });
+  } else {
+    const m = { x: (trazo.ult.x + p.x) / 2, y: (trazo.ult.y + p.y) / 2 };
+    brazos(x, () => {
+      if (primero && h !== "marcador") { x.beginPath(); x.arc(p.x, p.y, g / 2, 0, 7); x.fill(); }
+      x.beginPath(); x.moveTo(trazo.med.x, trazo.med.y); x.quadraticCurveTo(trazo.ult.x, trazo.ult.y, m.x, m.y); x.stroke();
+    });
+    trazo.med = m;
+  }
+  trazo.ult = p;
+  juntarTrazo(); repintar();
+}
+function juntarTrazo() {
+  const y = trazo.sale.getContext("2d");
+  y.globalCompositeOperation = "copy"; y.globalAlpha = 1; y.drawImage(trazo.base, 0, 0);
+  y.globalCompositeOperation = pincel.h === "goma" ? "destination-out" : "source-over";
+  y.globalAlpha = pincel.opa * (pincel.h === "marcador" ? .5 : 1);
+  y.drawImage(trazo.capa, 0, 0);
+  delete trazo.sale._b; delete trazo.sale._max;
+}
+function trazoTermina() {
+  if (!/linea|rect|elipse/.test(pincel.h) && pincel.h !== "aerosol") {
+    const x = trazo.x, u = trazo.ult;
+    brazos(x, () => { x.beginPath(); x.moveTo(trazo.med.x, trazo.med.y); x.lineTo(u.x, u.y); x.stroke(); });
+    juntarTrazo();
+  }
+  /* a new picture, so that undo and the cached figures know it is another */
+  blanco.e[blanco.prop] = copia(trazo.sale);
+  trazo = null; repintar(); barra(); borrador();
+}
+function trazoAnula() {
+  if (!trazo) return;
+  blanco.e[blanco.prop] = trazo.habia; trazo = null; atras.pop(); barra(); repintar();
+}
+function llenar(c, px, py) {
+  const x = c.getContext("2d"), w = c.width, a = c.height, im = x.getImageData(0, 0, w, a), d = im.data;
+  if (px < 0 || py < 0 || px >= w || py >= a) return;
+  const i0 = (py * w + px) * 4, r = d[i0], g = d[i0 + 1], b = d[i0 + 2], al = d[i0 + 3];
+  const col = [1, 3, 5].map(i => parseInt(pincel.color.slice(i, i + 2), 16)), op = Math.round(pincel.opa * 255);
+  const visto = new Uint8Array(w * a), pila = [py * w + px];
+  const igual = (n) => { const i = n * 4; return Math.abs(d[i + 3] - al) < 90 && (al < 12 || Math.abs(d[i] - r) + Math.abs(d[i + 1] - g) + Math.abs(d[i + 2] - b) < 48); };
+  while (pila.length) {
+    let n = pila.pop(); if (visto[n]) continue;
+    const y = Math.floor(n / w) * w; let l = n, m = n;
+    while (l > y && !visto[l - 1] && igual(l - 1)) l--;
+    while (m < y + w - 1 && !visto[m + 1] && igual(m + 1)) m++;
+    for (let q = l; q <= m; q++) { visto[q] = 1;
+      if (q >= w && !visto[q - w] && igual(q - w)) pila.push(q - w);
+      if (q < w * (a - 1) && !visto[q + w] && igual(q + w)) pila.push(q + w); }
+  }
+  /* painted under what is there, a pixel past the edge: no pale line is left */
+  const t = tela(w, a), y = t.getContext("2d"), o = y.createImageData(w, a);
+  for (let n = 0; n < w * a; n++) if (visto[n] || (n % w && visto[n - 1]) || (n % w < w - 1 && visto[n + 1]) || (n >= w && visto[n - w]) || (n < w * (a - 1) && visto[n + w]))
+    { const i = n * 4; o.data[i] = col[0]; o.data[i + 1] = col[1]; o.data[i + 2] = col[2]; o.data[i + 3] = op; if (visto[n]) d[i + 3] = 0; }
+  y.putImageData(o, 0, 0); x.putImageData(im, 0, 0);
+  x.globalCompositeOperation = "destination-over"; x.drawImage(t, 0, 0); x.globalCompositeOperation = "source-over";
+}
+
+/* ------------------------------------------------------------ the panel -- */
+
+function campo(rot, ...c) { return h("label", { className: "lz-campo" }, h("span", {}, rot), c.length === 1 ? c[0] : h("div", { className: "f" }, ...c)); }
+function opciones(lista, v, f) {
+  const s = h("select", {}, ...lista.map(([a, b]) => h("option", { value: a }, b)));
+  s.value = v; s.onchange = () => f(s.value); return s;
+}
+/* a control tied to e[k]; 're' draws the panel again */
+function pone(e, k, v, re, junta) { antes(junta && k + (e.id || "")); e[k] = v; if (e === doc) sucio = true; repintar(); if (re) panel(); }
+function desliza(e, k, a, b, paso, f) {
+  const i = h("input", { type: "range", min: a, max: b, step: paso });
+  i.value = e[k]; i.oninput = () => { pone(e, k, +i.value, false, true); if (f) f(); }; return i;
+}
+function color(e, k) { const i = h("input", { type: "color", value: e[k] || "#ffffff" }); i.oninput = () => pone(e, k, i.value, false, true); return i; }
+function tilde(e, k, rot, re) {
+  const i = h("input", { type: "checkbox", checked: !!e[k] }); i.onchange = () => pone(e, k, i.checked, re);
+  return h("label", { className: "lz-tilde" }, i, rot);
+}
+const boton = (txt, f, cl) => h("button", { type: "button", className: cl || "sec chica", onclick: f }, txt);
+const caja3 = (tit, ...c) => h("div", { className: "lz-panel" }, tit && h("h3", {}, tit), ...c);
+
+let letrasHay = null;
+function campoLetra(e, mia) {
+  if (!letrasHay) letrasHay = LETRAS.map(x => [x[0], x[0]]).concat(LETRAS_SI.filter(hayLetra).map(n => [n, n]));
+  const l = letrasHay.slice(); let falta = null;
+  if (mia) l.unshift(["*", tx("l_mia")]);
+  if (!l.some(x => x[0] === e.fam)) { l.push([e.fam, e.fam]); falta = h("p", { className: "lz-nota" }, tx("falta_letra")); }
+  return [campo(tx("letra"), opciones(l, e.fam, v => { pone(e, "fam", v, true); if (v === "*" && !e.dig) dibujarEn(e, "dig"); })), falta,
+    e.fam === "*" ? boton(tx("dibujar_num"), () => dibujarEn(e, "dig"))
+      : campo(tx("grosor"), opciones([300, 400, 500, 600, 700, 900].map(n => [n, n]), e.peso, v => pone(e, "peso", +v)))];
+}
+function campoPlantilla(e, varias) {
+  const t = h(varias ? "textarea" : "input", varias ? { rows: 2 } : { type: "text" });
+  t.value = e.tpl; t.oninput = () => pone(e, "tpl", t.value, false, true);
+  const s = opciones([["", tx("insertar")]].concat(DATOS_MENU.map(k => ["{" + k + "}", tx("d_" + k)])), "", v => {
+    const a = t.selectionStart === undefined ? t.value.length : t.selectionStart, b = t.selectionEnd || a;
+    t.value = t.value.slice(0, a) + v + t.value.slice(b); s.value = ""; pone(e, "tpl", t.value);
+  });
+  return [campo(tx("texto"), t), campo("", s)];
+}
+function campoFormato(e, lista) {
+  const l = lista.map(f => [f, muestra(f.replace("\n", " / "), e.mayus).join("")]);
+  if (!lista.includes(e.tpl)) l.unshift([e.tpl, muestra(e.tpl.replace("\n", " / "), e.mayus).join("")]);
+  return campo(tx("formato"), opciones(l, e.tpl, v => pone(e, "tpl", v, true)));
+}
+function adornos(e) {
+  const con = h("input", { type: "checkbox", checked: !!e.cont }); con.onchange = () => pone(e, "cont", con.checked ? "#000000" : "", true);
+  return [campo(tx("contorno"), con, e.cont && color(e, "cont"), e.cont && h("div", { style: "flex:1;min-width:90px" }, desliza(e, "cw", 1, 12, 1))),
+    campo(tx("espacio"), desliza(e, "esp", -20, 40, 1)), tilde(e, "sombra", tx("sombra"))];
+}
+
+function propiedades(e) {
+  const r = [];
+  if (e.t === "dibujo") r.push(boton(tx("dibujar"), () => dibujarEn(e, "img"), "chica"));
+  else if (e.t === "foto") {
+    r.push(h("div", { className: "lz-mas" }, boton(tx("llenar"), () => { antes(); cubrir(e); repintar(); }), boton(tx("cambiar"), () => pedirFoto(e))),
+      campo(tx("tamano"), desliza(e, "s", .02, Math.max(2, e.s), .005)), campo(tx("girar"), desliza(e, "rot", -180, 180, 1)),
+      campo(tx("forma"), opciones([["rect", tx("f_rect")], ["redonda", tx("f_redonda")]], e.forma, v => pone(e, "forma", v))));
+  } else if (e.t === "hora") {
+    r.push(campoFormato(e, FORMATOS_HORA), campo(tx("tamano"), desliza(e, "px", 10, 330, 1)), ...campoLetra(e, true),
+      e.fam !== "*" && campo(tx("color"), color(e, "color")), ...(e.fam === "*" ? [campo(tx("espacio"), desliza(e, "esp", -20, 40, 1))] : adornos(e)));
+  } else if (e.t === "texto") {
+    r.push(...campoPlantilla(e, true), campo(tx("tamano"), desliza(e, "px", 8, 200, 1)), ...campoLetra(e), campo(tx("color"), color(e, "color")),
+      tilde(e, "mayus", tx("mayus")), ...adornos(e), h("p", { className: "lz-nota" }, tx("nota_idioma")));
+  } else if (e.t === "agujas") {
+    r.push(campo(tx("estilo"), opciones(["clasica", "baston", "fina", "espada", "dibujadas"].map(k => [k, tx("a_" + k)]), e.estilo, v => {
+      pone(e, "estilo", v, true); if (v === "dibujadas" && !e.mh && !e.mm) dibujarEn(e, "mh"); })));
+    if (e.estilo === "dibujadas") r.push(h("div", { className: "lz-mas" }, boton(tx("dib_h"), () => dibujarEn(e, "mh")), boton(tx("dib_m"), () => dibujarEn(e, "mm")), e.seg && boton(tx("dib_s"), () => dibujarEn(e, "ms"))));
+    else r.push(campo(tx("color"), color(e, "color")), e.seg && campo(tx("color_seg"), color(e, "colorSeg")), tilde(e, "sombra", tx("sombra")));
+    r.push(campo(tx("tamano"), desliza(e, "r", 30, 260, 1)), tilde(e, "seg", tx("segundero"), true));
+  } else if (e.t === "marcas") {
+    r.push(campo(tx("estilo"), opciones([["rayas60", tx("m_rayas60")], ["rayas", tx("m_rayas")], ["puntos", tx("m_puntos")], ["numeros", tx("m_numeros")], ["cuatro", tx("m_cuatro")], ["romanos", tx("m_romanos")]], e.estilo, v => pone(e, "estilo", v, true))),
+      campo(tx("forma"), opciones([["circulo", tx("f_circulo")], ["marco", tx("f_marco")]], e.forma, v => pone(e, "forma", v))),
+      campo(tx("color"), color(e, "color")), campo(tx("tamano"), desliza(e, "r", 30, 260, 1)));
+    if (/numeros|cuatro|romanos/.test(e.estilo)) r.push(...campoLetra(e), campo(tx("letra") + " +/-", desliza(e, "px", 12, 90, 1)));
+  } else if (e.t === "dato") {
+    const D = DATOS[e.k], est = ["texto", "icono", "arriba", "solo"].concat(D.v ? ["aro", "barra"] : []);
+    r.push(campo(tx("dato"), opciones(Object.keys(DATOS).map(k => [k, tx("k_" + k)]), e.k, v => { antes(); const N = DATOS[v];
+      Object.assign(e, { k: v, tpl: N.tpl, colorIc: N.col, mayus: v === "fecha" }); if (!N.v && /aro|barra/.test(e.estilo)) e.estilo = "icono"; repintar(); panel(); })),
+      campo(tx("estilo"), opciones(est.map(k => [k, tx("s_" + k)]), e.estilo, v => pone(e, "estilo", v, true))),
+      e.k === "fecha" && e.estilo !== "solo" && campoFormato(e, FORMATOS_FECHA), campo(tx("tamano"), desliza(e, "px", 10, 110, 1)));
+    if (e.estilo === "barra") r.push(campo(tx("ancho"), desliza(e, "ancho", .5, 3, .05)));
+    if (D.set) r.push(tilde(e, "nat", tx("natural"), true));
+    if (e.estilo !== "texto" && !(D.set && e.nat && !/aro|barra/.test(e.estilo))) r.push(campo(tx("color_ic"), color(e, "colorIc")));
+    if (e.estilo !== "solo") r.push(campo(tx("color"), color(e, "color")), ...campoLetra(e), tilde(e, "mayus", tx("mayus")), ...adornos(e));
+  }
+  r.push(campo(tx("opacidad"), desliza(e, "opa", .05, 1, .05)), tilde(e, "aod", tx("atenuada")),
+    h("div", { className: "lz-mas" }, e.t !== "dibujo" && boton(tx("centrar"), () => { antes(); e.x = W / 2; repintar(); }),
+      boton(tx("duplicar"), () => { const i = doc.els.indexOf(e), n = Object.assign({}, e, { id: ++serie }); if (e.t !== "dibujo") n.y = Math.min(H, n.y + 24); antes(); doc.els.splice(i + 1, 0, n); sel = n.id; todo(); }),
+      boton(tx("borrar"), () => quitar(e))));
+  return caja3(nombreDe(e), ...r);
+}
+function nombreDe(e) {
+  if (e.t === "dato") return tx("k_" + e.k);
+  if (e.t === "texto") return "“" + muestra(e.tpl.replace(/\n/g, " "), e.mayus).join("").slice(0, 24) + "”";
+  return tx("t_" + e.t);
+}
+
+function herramientas() {
+  const p = pincel, img = blanco.prop === "img";
+  const c = h("input", { type: "color", value: p.color }); c.oninput = () => { p.color = c.value; };
+  const linea = /linea|rect|elipse/.test(p.h);
+  return caja3(null,
+    !img && h("p", { className: "lz-nota", style: "margin-top:0" }, tx(blanco.prop === "dig" ? "g_dig" : "g_aguja")),
+    h("div", { className: "lz-mas", style: "margin:6px 0 10px" }, ...HERR.map(k => boton(tx("h_" + k), () => { p.h = k; panel(); }, "sec chica" + (p.h === k ? " on" : "")))),
+    p.h !== "goma" && h("div", { className: "lz-muestras" }, c, ...COLORES.map(k => h("button", { type: "button", style: "background:" + k, className: p.color === k ? "sel" : "", title: k, onclick: () => { p.color = k; panel(); } }))),
+    !/balde|gotero/.test(p.h) && campo(tx("tamano"), local("g", 1, 80, 1)), p.h !== "gotero" && campo(tx("opacidad"), local("opa", .05, 1, .05)),
+    linea && p.h !== "linea" && h("label", { className: "lz-tilde" }, h("input", { type: "checkbox", checked: p.lleno, onchange: (ev) => { p.lleno = ev.target.checked; } }), tx("relleno")),
+    img && !/balde|gotero/.test(p.h) && campo(tx("simetria"), opciones([[0, tx("sim_no")], [1, tx("sim_esp")]].concat([2, 3, 4, 5, 6, 8, 12].map(n => [n, n + tx("sim_n")])), p.sim, v => { p.sim = +v; })),
+    h("div", { className: "lz-mas", style: "margin-top:10px" }, boton(tx("listo"), () => { salirDibujo(); todo(); }, "chica"),
+      boton(tx("acercar") + " " + Math.round(zoom.k) + "×", (ev) => { const m = $("marco"), k = zoom.k >= 4 ? 1 : zoom.k * 2; vista(k, m.clientWidth / 2 * (1 - k), m.clientHeight / 2 * (1 - k)); panel(); }),
+      boton(tx("vaciar"), () => { antes(); blanco.e[blanco.prop] = null; repintar(); })));
+}
+function local(k, a, b, s) { const i = h("input", { type: "range", min: a, max: b, step: s }); i.value = pincel[k]; i.oninput = () => { pincel[k] = +i.value; }; return i; }
+
+const MAS = ["hora", "agujas", "dato", "texto", "marcas", "dibujo", "foto"];
+function mas(t) {
+  if (t === "foto") { pedirFoto(null); return; }
+  const n = nuevo(t);
+  if (t === "dato") { const ya = doc.els.filter(e => e.t === "dato"), k = Object.keys(DATOS).find(q => !ya.some(e => e.k === q)) || "fecha", D = DATOS[k];
+    Object.assign(n, { k, tpl: D.tpl, colorIc: D.col, mayus: k === "fecha", y: 60 + (ya.length % 6) * 60 }); }
+  if (t === "texto") n.y = 330;
+  if (t === "marcas" || t === "dibujo") { antes(); const i = doc.els.findIndex(e => !/foto|dibujo|marcas/.test(e.t)); doc.els.splice(i < 0 ? doc.els.length : i, 0, n); sel = n.id; todo(); }
+  else agregar(n);
+  if (t === "dibujo") dibujarEn(n, "img");
+}
+function capas() {
+  const f = [];
+  for (let i = doc.els.length - 1; i >= 0; i--) {
+    const e = doc.els[i], b = (s, fn, no) => { const q = boton(s, (ev) => { ev.stopPropagation(); fn(); }, no ? "no" : ""); return q; };
+    const mueve = (d) => () => { const j = i + d; if (j < 0 || j >= doc.els.length) return; antes(); doc.els.splice(i, 1); doc.els.splice(j, 0, e); todo(); };
+    f.push(h("div", { className: "lz-capa" + (sel === e.id ? " sel" : ""), onclick: () => { sel = e.id; todo(); } }, h("span", { className: "n" }, nombreDe(e)),
+      b("▲", mueve(1), i === doc.els.length - 1), b("▼", mueve(-1), !i), b("👁", () => pone(e, "ver", !e.ver, true), !e.ver)));
+  }
+  return f;
+}
+function panel() {
+  const p = $("panel"), a = document.activeElement;
+  if (!doc) { p.replaceChildren(); return; }
+  $("lz").classList.toggle("dibujando", !!blanco);
+  if (blanco) { p.replaceChildren(herramientas()); return; }
+  const e = elegido(), g2 = h("input", { type: "checkbox", checked: !!doc.bg2 }); g2.onchange = () => pone(doc, "bg2", g2.checked ? "#0a3d62" : "", true);
+  const nom = h("input", { type: "text", maxLength: 24, placeholder: tx("sin_nombre") }); nom.value = doc.nombre; nom.oninput = () => { doc.nombre = nom.value; sucio = true; borrador(); };
+  p.replaceChildren(
+    e ? propiedades(e) : "",
+    caja3(tx("agregar"), h("div", { className: "lz-mas" }, ...MAS.map(t => boton("+ " + tx("t_" + t), () => mas(t))))),
+    e ? "" : h("p", { className: "lz-nota", style: "margin:0 0 12px" }, tx("g_nada")),
+    doc.els.length ? caja3(tx("capas"), ...capas()) : "",
+    caja3(tx("fondo"), campo(tx("color"), color(doc, "bg")), campo(tx("degrade"), g2, doc.bg2 && color(doc, "bg2"))),
+    caja3(tx("diseno"), campo(tx("nombre"), nom), campo(tx("brillo_aod"), desliza(doc, "brillo", .15, 1, .05, () => { if (!verAod) { verAod = true; barra(); } })),
+      h("div", { className: "lz-mas" }, boton(tx("bajar"), bajar), boton(tx("subir"), () => $("f_abrir").click()), doc.n > 0 && boton(tx("borrar_dis"), borrarDiseno, "mala chica")),
+      h("p", { className: "lz-nota" }, libre >= 0 ? tx("lugar") + aos.humano(libre) : "")),
+    h("div", { className: "lz-panel" }, h("label", { className: "lz-tilde", style: "margin:0" },
+      h("input", { type: "checkbox", checked: tocar, onchange: async (ev) => { tocar = ev.target.checked; if (enReloj) await escribirCfg().catch(q => aos.brindis(tx("fallo") + q.message)); } }), tx("tocar"))));
+}
+function barra() {
+  if (!doc) { $("lz_barra").replaceChildren(); return; }
+  const b1 = boton("↶", () => volver(atras, adelante)), b2 = boton("↷", () => volver(adelante, atras));
+  b1.disabled = !atras.length; b2.disabled = !adelante.length; b1.title = tx("deshacer"); b2.title = tx("rehacer");
+  const g = boton(tx("guardar"), guardar, "chica"); g.id = "guardar";
+  $("lz_barra").replaceChildren(b1, b2, blanco ? "" : boton(tx("ver_aod"), () => { verAod = !verAod; barra(); repintar(); }, "sec chica" + (verAod ? " on" : "")), blanco ? boton(tx("listo"), () => { salirDibujo(); todo(); }, "chica") : g);
+}
+
+/* ------------------------------------------------------ the saved ones -- */
+
+function tira() {
+  const nums = Object.keys(archivos).map(Number).sort((a, b) => a - b), t = $("tira"), va = t.scrollLeft;
+  t.replaceChildren(...nums.map(n => {
+    const i = idx[n] || {}, s = h("span", {}, i.m ? "" : "?"); if (i.m) s.style.backgroundImage = "url(" + i.m + ")";
+    return h("button", { className: "lz-dis" + (doc && doc.n === n ? " sel" : ""), type: "button", onclick: () => abrir(n) }, s, h("b", {}, i.n || tx("sin_nombre")), n === enReloj ? h("i", {}, tx("en_reloj")) : "");
+  }), ...["e_digital", "e_agujas", "e_foto", "e_blanco"].map(k => h("button", { className: "lz-dis", type: "button", onclick: () => empezar(k) }, h("span", {}, "+"), h("b", {}, tx(k)))));
+  t.scrollLeft = va;
+}
+const dejar = () => !sucio || confirm(tx("seguro_salir"));
+function empezar(k) {
+  if (!dejar()) return;
+  const d = docNuevo();
+  if (k === "e_digital") d.els = [nuevo("hora", { y: 200 }), nuevo("dato", { k: "fecha", estilo: "texto", tpl: "{diasemana} {num}", mayus: true, px: 26, y: 100, color: "#ff9f0a" }),
+    nuevo("dato", { y: 340, x: 92, estilo: "aro", px: 26 }), nuevo("dato", { k: "clima", tpl: "{temp}°", colorIc: "#64d2ff", y: 340, x: 184, estilo: "arriba", px: 26 }),
+    nuevo("dato", { k: "pasos", tpl: "{pasos}", colorIc: "#ff9f0a", y: 340, x: 276, estilo: "aro", px: 22 })];
+  else if (k === "e_agujas") { d.bg = "#0b1d33"; d.bg2 = "#000000"; d.els = [nuevo("marcas", { forma: "marco" }), nuevo("dato", { k: "fecha", estilo: "texto", tpl: "{dia} {num}", mayus: true, px: 24, y: 318, color: "#ff9f0a" }), nuevo("agujas")]; }
+  else if (k === "e_foto") d.els = [nuevo("hora", { y: 90, px: 110, sombra: true })];
+  usar(d);
+  if (k === "e_foto") pedirFoto(null, true);
+  if (k === "e_blanco") { const n = nuevo("dibujo"); doc.els.push(n); dibujarEn(n, "img"); }
+}
+
+/* a photo: straightened by the browser, no bigger than it can be seen */
+let fotoPara = null, fotoAbajo = false;
+function pedirFoto(e, abajo) { fotoPara = e; fotoAbajo = !!abajo; $("f_foto").value = ""; $("f_foto").click(); }
+$("f_foto").onchange = async () => {
+  const f = $("f_foto").files[0]; if (!f || !doc) return;
+  try {
+    const u = URL.createObjectURL(f), i = new Image(); i.src = u; await i.decode();
+    const w = i.naturalWidth || 400, a = i.naturalHeight || 400, k = Math.min(1, 640 / Math.min(w, a), 1100 / Math.max(w, a));
+    const c = tela(Math.round(w * k), Math.round(a * k)), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    let png = false;
+    if (!/jpe?g/i.test(f.type)) { const d = x.getImageData(0, 0, c.width, c.height).data; for (let q = 3; q < d.length; q += 4) if (d[q] < 250) { png = true; break; } }
+    const e = fotoPara && doc.els.find(q => q.id === fotoPara.id);
+    if (e) { antes(); e.img = c; e.png = png; cubrir(e); todo(); return; }
+    const n = nuevo("foto", { img: c, png });
+    if (png) n.s = Math.min(1, 200 / Math.max(c.width, c.height)); else cubrir(n);
+    antes(); if (png && !fotoAbajo) doc.els.push(n); else doc.els.unshift(n);
+    sel = n.id; todo();
+  } catch (e) { aos.brindis(tx("fallo") + (e.message || e)); }
+};
+function cubrir(e) { const g = Math.abs(e.rot % 180) === 90; e.x = W / 2; e.y = H / 2;
+  e.s = g ? Math.max(W / e.img.height, H / e.img.width) : Math.max(W / e.img.width, H / e.img.height); if (!g) e.rot = Math.round(e.rot / 180) * 180; }
+
+/* ------------------------------------------------------------- the file -- */
+
+/* faces/face_lienzo/main/lz_format.h is what this writes */
+class Bytes {
+  constructor() { this.p = []; this.n = 0; }
+  mete(b) { this.p.push(b); this.n += b.length; return this; }
+  num(v, t) { const b = new Uint8Array(t), d = new DataView(b.buffer); t === 1 ? d.setUint8(0, v & 255) : t === 2 ? d.setUint16(0, v & 65535, true) : d.setUint32(0, v >>> 0, true); return this.mete(b); }
+  b1(...v) { v.forEach(q => this.num(q, 1)); return this; }
+  b2(...v) { v.forEach(q => this.num(Math.round(q), 2)); return this; }
+  b4(...v) { v.forEach(q => this.num(q, 4)); return this; }
+  par() { while (this.n & 3) this.b1(0); return this; }
+  todo() { const r = new Uint8Array(this.n); let i = 0; for (const b of this.p) { r.set(b, i); i += b.length; } return r; }
+}
+const rgb = (c) => parseInt(c.slice(1), 16);
+async function aprieta(b) {      /* zlib; as it is if the browser cannot or it does not pay */
+  if (!window.CompressionStream) return b;
+  const r = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  return r.length < b.length ? r : b;
+}
+const aBlob = (c, t, q) => new Promise(r => c.toBlob(r, t, q));
+const aBytes = async (b) => new Uint8Array(await b.arrayBuffer());
+/* the pixels as LVGL wants them; fmt 0 RGB565, 1 with alpha after, 2 alpha only */
+function pixeles(c, fmt) {
+  const w = c.width, a = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, a).data, n = w * a;
+  const r = new Uint8Array(n * [2, 3, 1][fmt]);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    if (fmt === 2) { r[i] = d[j + 3]; continue; }
+    const v = fmt && !d[j + 3] ? 0 : (Math.round(d[j] * 31 / 255) << 11) | (Math.round(d[j + 1] * 63 / 255) << 5) | Math.round(d[j + 2] * 31 / 255);
+    r[i * 2] = v & 255; r[i * 2 + 1] = v >> 8;
+    if (fmt) r[n * 2 + i] = d[j + 3];
+  }
+  return r;
+}
+async function imagen(c, fmt, x, y, jpeg) {
+  let cod = 1; const raw = pixeles(c, fmt); let z = await aprieta(raw);
+  if (z === raw) cod = 0;
+  if (jpeg && z.length > 40000) { const j = await aBytes(await aBlob(c, "image/jpeg", .9)); if (j.length < z.length) { z = j; cod = 2; } }
+  return new Bytes().b1(cod, fmt).b2(c.width, c.height, x, y, 0).b4(z.length).mete(z).par().todo();
+}
+function recorte(c) { const b = bordes(c); if (!b) return null; const t = tela(b.w, b.h); t.getContext("2d").drawImage(c, -b.x, -b.y); return [t, b.x, b.y]; }
+
+async function armar(conFuente) {
+  const trozos = [], pieza = (id, b) => trozos.push([id, b]);
+  pieza("NAME", new TextEncoder().encode(doc.nombre || tx("sin_nombre")));
+
+  /* everything still goes into the background, unless it lies over something
+     that changes: that travels apart, on top of it */
+  const base = tela(W, H), bx = base.getContext("2d"), dim = tela(W, H), dx = dim.getContext("2d");
+  dibFondo(bx);
+  let hayFoto = false, hayFondo = rgb(doc.bg) !== 0 || !!doc.bg2, hayDim = false;
+  const vivos = [], tapado = [];
+  for (const e of doc.els) {
+    if (!e.ver) continue;
+    const op = Math.round(e.opa * 255), oa = Math.round(e.opa * doc.brillo * 255);
+    for (const p of prims(e)) {
+      const c = p.p === "texto" ? cajaTexto(p) : cajaDe(p); if (!c) continue;
+      const fl = (sg) => 1 | (e.aod && !sg ? 2 : 0);
+      if (p.p === "fijo") {
+        if (e.aod) { dibPrim(dx, p, e.opa * doc.brillo); hayDim = true; }
+        if (tapado.some(q => c[0] < q[0] + q[2] && q[0] < c[0] + c[2] && c[1] < q[1] + q[3] && q[1] < c[1] + c[3])) {
+          const u = vivos[vivos.length - 1]; let t = u && u.capa;
+          if (!t) { t = tela(W, H); vivos.push({ capa: t }); }
+          dibPrim(t.getContext("2d"), p, e.opa); tapado.push(c);
+        } else { dibPrim(bx, p, e.opa); hayFondo = true; hayFoto = hayFoto || p.foto; }
+      } else { vivos.push({ p, cab: [fl(conSegundos(p)), op, oa, 0] }); tapado.push(c); }
+    }
+  }
+  if (hayFondo) pieza("BACK", await imagen(base, 0, 0, 0, hayFoto || !!doc.bg2));
+  if (hayDim && bordes(dim)) { const n = tela(W, H), y = n.getContext("2d"); y.fillStyle = "#000"; y.fillRect(0, 0, W, H); y.drawImage(dim, 0, 0); pieza("BAOD", await imagen(n, 0, 0, 0, hayFoto)); }
+
+  /* the fonts: each with only the characters its texts can come to show */
+  const letrasDe = new Map(), listas = new Map(), raros = new Map();
+  const codigo = (c) => { const q = c.codePointAt(0); if (String.fromCodePoint(q) === c && q < 0xE000) return q;
+    if (!raros.has(c)) raros.set(c, 0xE000 + raros.size); return raros.get(c); };
+  for (const v of vivos) {
+    if (!v.p || v.p.p !== "texto") continue;
+    const p = v.p, col = aColor(p.l), l = col ? p.l : Object.assign({}, p.l, { color: "#ffffff" }), k = claveLetra(l);
+    if (!letrasDe.has(k)) letrasDe.set(k, { id: letrasDe.size + 1, l, col, cs: new Set() });
+    const F = letrasDe.get(k), cod = [];
+    v.f = F.id;
+    for (const q of partes(p.tpl)) {
+      if (q.c) for (const c of letras(mayus(q.c, p.m))) { F.cs.add(c); cod.push(codigo(c)); }
+      else if (NUMEROS[q.n]) { [..."0123456789"].forEach(c => F.cs.add(c)); if (!/^(hora|h|min|seg|num2?|h24|h12|anio)$/.test(q.n)) F.cs.add("-"); if (q.n === "alarma") F.cs.add(":"); cod.push(0xF000 + NUMEROS[q.n][0]); }
+      else { const g = q.n + (p.m ? "^" : ""), P = PALABRAS[q.n], ws = P[1]().map(w => letras(mayus(w, p.m))); ws.forEach(w => w.forEach(c => F.cs.add(c)));
+        if (!listas.has(g)) listas.set(g, { id: listas.size + 1, ws }); cod.push(0xF400 + P[0] * 256 + listas.get(g).id); }
+    }
+    v.cod = cod.slice(0, 64);
+  }
+  for (const F of letrasDe.values()) {
+    const tabla = new Bytes(), pix = new Bytes(); let n = 0;
+    for (const c of F.cs) {
+      const g = glifo(F.l, c), t = g.tela;
+      tabla.b4(codigo(c), pix.n).b2(g.adv, g.ox, g.oy, t ? t.width : 0, t ? t.height : 0, 0); n++;
+      if (t) pix.mete(pixeles(t, F.col ? 1 : 2)).par();
+    }
+    if (!pix.n) pix.b4(0);
+    const raw = pix.todo(), z = await aprieta(raw);
+    pieza("FONT", new Bytes().b2(F.id).b1(F.col ? 1 : 2, 0).b2(n, 0).b4(raw.length, z.length).mete(tabla.todo()).mete(z).todo());
+  }
+  for (const L of listas.values()) { const b = new Bytes().b2(L.id, L.ws.length); for (const w of L.ws) b.b2(w.length, ...w.map(codigo)); pieza("LIST", b.todo()); }
+
+  for (const v of vivos) {
+    if (v.capa) { const r = recorte(v.capa); if (r) pieza("SPRT", new Bytes().b1(1, 255, 255, 0).mete(await imagen(r[0], 1, r[1], r[2])).todo()); continue; }
+    const p = v.p, b = new Bytes().b1(...v.cab);
+    if (p.p === "texto") pieza("TEXT", b.b2(v.f, p.x, p.y).b1(p.al, p.esp).b4(rgb(p.l.color)).b2(v.cod.length, 0, ...v.cod).todo());
+    else if (p.p === "arco") pieza("ARC_", b.b1(FUENTES_V[p.src], 1, p.bgo * 255, 0).b2(p.g, p.r, p.cx, p.cy, p.de * 10, p.barre * 10).b4(rgb(p.col), rgb(p.bg)).todo());
+    else if (p.p === "barra") pieza("BAR_", b.b1(FUENTES_V[p.src], 0, p.bgo * 255, Math.min(255, p.h / 2)).b2(p.x, p.y, p.w, p.h).b4(rgb(p.col), rgb(p.bg)).todo());
+    else if (p.p === "aguja") {
+      const t = tela(p.w, p.h), x = t.getContext("2d"); x.translate(p.ax, p.ay); p.dib(x);
+      const q = recorte(t); if (!q) continue;
+      pieza("HAND", b.b1(FUENTES_V[p.src], 0, 0, 0).b2(p.x, p.y, p.ax - q[1], p.ay - q[2], 0, 3600).mete(await imagen(q[0], 1, 0, 0)).todo());
+    } else {
+      b.b1(p.src === "luna" ? 1 : 0, p.n).b2(0);
+      for (let k = 0; k < p.n; k++) { const t = tela(p.caja[2], p.caja[3]), x = t.getContext("2d"); x.translate(-p.caja[0], -p.caja[1]); p.dib(x, k); b.mete(await imagen(t, 1, p.caja[0], p.caja[1])); }
+      pieza("ISET", b.todo());
+    }
+  }
+
+  /* to open it again: the things as they are, their pictures apart */
+  if (conFuente !== false) {
+    const imgs = [], vistos = new Map();
+    const els = doc.els.map(e => { const o = Object.assign({}, e); for (const k of IMGS) if (o[k]) { if (!vistos.has(o[k])) { vistos.set(o[k], imgs.length); imgs.push([o[k], e.t === "foto" && !e.png]); } o[k] = vistos.get(o[k]); } return o; });
+    pieza("JSON", new TextEncoder().encode(JSON.stringify(Object.assign({}, doc, { n: 0, els }))));
+    for (const [c, jpg] of imgs) pieza("SRC_", await aBytes(await aBlob(c, jpg ? "image/jpeg" : "image/png", .86)));
+  }
+  const cu = new Bytes(); for (const [id, b] of trozos) cu.mete(new TextEncoder().encode(id)).b4(b.length).mete(b).par();
+  const cuerpo = cu.todo();
+  return new Bytes().mete(new TextEncoder().encode("LNZ1")).b4(cuerpo.length + 16).b2(1, trozos.length).b4(0).mete(cuerpo).todo();
+}
+/* the most a text may cover: its own box and half as much again */
+function cajaTexto(p) { const c = cajaDe(p); return c && [c[0] - c[2] * .25, c[1] - 2, c[2] * 1.5, c[3] + 4]; }
+
+async function leer(b) {
+  const d = new DataView(b.buffer, b.byteOffset, b.length), id = (i) => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+  if (b.length < 24 || id(0) !== "LNZ1" || d.getUint32(4, true) !== b.length) throw new Error(tx("copia_mala"));
+  let js = null; const src = [];
+  for (let i = 16, k = d.getUint16(10, true); k > 0 && i + 8 <= b.length; k--) {
+    const n = d.getUint32(i + 4, true), t = id(i), q = b.subarray(i + 8, i + 8 + n);
+    if (t === "JSON") js = JSON.parse(new TextDecoder().decode(q)); else if (t === "SRC_") src.push(q);
+    i += 8 + n + (-n & 3);
+  }
+  if (!js || !Array.isArray(js.els)) throw new Error(tx("copia_mala"));
+  const cs = [];
+  for (const s of src) { const u = URL.createObjectURL(new Blob([s])), i = new Image(); i.src = u; await i.decode(); const c = tela(i.naturalWidth, i.naturalHeight); c.getContext("2d").drawImage(i, 0, 0); URL.revokeObjectURL(u); cs.push(c); }
+  for (const e of js.els) for (const k of IMGS) if (e[k] !== undefined && e[k] !== null) e[k] = cs[e[k]] || null;
+  return Object.assign(docNuevo(), js, { n: 0 });
+}
+
+/* ------------------------------------------------------------ the watch -- */
+
+const URLF = (n) => "?dir=faces&name=" + n;
+async function subir(nombre, cuerpo) { const r = await fetch("/api/upload" + URLF(nombre), { method: "POST", body: cuerpo }); if (!r.ok) throw new Error(await r.text() || r.status); }
+async function bajarDe(nombre) { const r = await fetch("/api/download" + URLF(nombre) + "&_=" + Date.now()); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
+const escribirCfg = () => subir("face_lienzo.cfg", "diseno=" + enReloj + "\nsello=" + Date.now().toString(36) + "\ntocar=" + (tocar ? 1 : 0) + "\n");
+const escribirIdx = () => { for (const k in idx) if (!archivos[k]) delete idx[k]; return subir("lienzo_idx.json", JSON.stringify(idx)); };
+
+async function mirarReloj() {
+  archivos = {};
+  try { for (const f of (await (await fetch("/api/list?dir=faces")).json()).files) { const m = /^lienzo_(\d+)\.lnz$/.exec(f.name); if (m) archivos[+m[1]] = f.size; } } catch (e) {}
+  try { const s = await (await fetch("/api/status")).json(); if (s.flash_total) libre = Math.max(0, s.flash_total - s.flash_used - MARGEN); } catch (e) {}
+}
+function mini() {
+  const v = verAod, b = blanco; verAod = false; blanco = null; pintar(); verAod = v; blanco = b;
+  const t = tela(92, 112), x = t.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage($("lienzo"), 0, 0, 92, 112); repintar();
+  return t.toDataURL("image/jpeg", .7);
+}
+async function guardar() {
+  const g = $("guardar"); g.disabled = true; g.textContent = tx("guardando");
+  try {
+    const b = await armar();
+    await mirarReloj();
+    let n = doc.n; if (!n) { n = 1; while (archivos[n]) n++; }
+    if (libre >= 0 && b.length * 1.05 > libre + (archivos[n] || 0)) throw new Error(tx("no_entra"));
+    await subir("lienzo_" + n + ".lnz", b);
+    archivos[n] = b.length; idx[n] = { n: doc.nombre, m: mini() }; doc.n = n; enReloj = n;
+    await escribirIdx(); await escribirCfg();
+    sucio = false; guardarBorrador(null); await mirarReloj(); aos.brindis(tx("guardado"));
+  } catch (e) { aos.brindis(tx("fallo") + (e.message || e)); }
+  todo();
+}
+async function abrir(n) {
+  if (doc && doc.n === n && !sucio) return;
+  if (!dejar()) return;
+  try {
+    const b = await bajarDe("lienzo_" + n + ".lnz"); if (!b) throw new Error("404");
+    const d = await leer(b); d.n = n; usar(d);
+    if (n !== enReloj) { enReloj = n; await escribirCfg(); tira(); }     /* picked: on the watch too */
+  } catch (e) { aos.brindis(tx("fallo") + (e.message || e)); }
+}
+async function borrarDiseno() {
+  if (!confirm(tx("seguro_borrar"))) return;
+  const n = doc.n;
+  try {
+    const r = await fetch("/api/delete" + URLF("lienzo_" + n + ".lnz"), { method: "POST" }); if (!r.ok) throw new Error(r.status);
+    delete archivos[n]; delete idx[n]; await escribirIdx();
+    const q = Object.keys(archivos).map(Number);
+    if (enReloj === n) { enReloj = q[0] || 0; await escribirCfg(); }
+    sucio = false; aos.brindis(tx("ya_borrado")); await mirarReloj();
+    if (q.length) await abrir(q[0]); else empezar("e_digital");
+  } catch (e) { aos.brindis(tx("fallo") + (e.message || e)); }
+}
+async function bajar() {
+  const b = await armar(), a = h("a", { href: URL.createObjectURL(new Blob([b])), download: (doc.nombre || tx("sin_nombre")).replace(/[^\p{L}\p{N} _-]/gu, "") + ".lnz" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("f_abrir").onchange = async () => {
+  const f = $("f_abrir").files[0]; $("f_abrir").value = ""; if (!f || !dejar()) return;
+  try { usar(await leer(await aBytes(f))); sucio = true; borrador(); } catch (e) { aos.brindis(tx("fallo") + (e.message || e)); }
+};
+
+/* -------------------------------------------- what was left without saving -- */
+
+function almacen(modo, f) {
+  return new Promise((si) => {
+    try {
+      const r = indexedDB.open("aos_lienzo", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("b");
+      r.onerror = () => si(null);
+      r.onsuccess = () => { const q = f(r.result.transaction("b", modo).objectStore("b")); q.onsuccess = () => si(q.result); q.onerror = () => si(null); };
+    } catch (e) { si(null); }
+  });
+}
+const guardarBorrador = (v) => { clearTimeout(borrador.t); return almacen("readwrite", s => v ? s.put(v, "ultimo") : s.delete("ultimo")); };
+function borrador() {
+  clearTimeout(borrador.t);
+  borrador.t = setTimeout(async () => { if (!sucio || trazo || !doc) return; const n = doc.n; const b = await armar().catch(() => null); if (b && sucio) guardarBorrador({ n, b }); }, 2500);
+}
+window.addEventListener("beforeunload", (ev) => { if (sucio) ev.preventDefault(); });
+window.addEventListener("resize", () => vista(1, 0, 0));
+
+aos.init(TR).then(async () => {
+  await mirarReloj();
+  try { const i = await bajarDe("lienzo_idx.json"); if (i) idx = JSON.parse(new TextDecoder().decode(i)); } catch (e) {}
+  try { const c = await bajarDe("face_lienzo.cfg"); if (c) { const t = new TextDecoder().decode(c); enReloj = +(/^diseno=(\d+)/m.exec(t) || [0, 0])[1]; tocar = /^tocar=1/m.test(t); } } catch (e) {}
+  if (!archivos[enReloj]) enReloj = 0;
+  const guardado = await almacen("readonly", s => s.get("ultimo"));
+  if (enReloj) await abrir(enReloj); else empezar("e_digital");
+  if (guardado && guardado.b) {
+    $("recuperar").hidden = false;
+    $("rec_no").onclick = () => { $("recuperar").hidden = true; guardarBorrador(null); };
+    $("rec_si").onclick = async () => { $("recuperar").hidden = true; try { const d = await leer(guardado.b); d.n = archivos[guardado.n] ? guardado.n : 0; usar(d); sucio = true; } catch (e) { aos.brindis(tx("fallo") + e.message); } };
+  }
+  setInterval(() => { if (doc && !trazo && !document.hidden) repintar(); }, 1000);
+});
+</script>
+</body>
+</html>

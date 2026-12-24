@@ -1,7 +1,7 @@
 # AmoledOS
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
-368x448 AMOLED you can hold in your hand. Fifty-one watchfaces — forty-four of
+368x448 AMOLED you can hold in your hand. Fifty-two watchfaces — forty-five of
 them modules installed from the card or the Store, most of them moved by the
 accelerometer — twenty built-in apps, seventy-six more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
@@ -48,7 +48,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are forty-four, most of them moved by the accelerometer.
+without a card. There are forty-five, most of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your
@@ -291,6 +291,17 @@ once it stops.
 |---|---|---|---|---|
 | <img src="docs/img/face-hablada.png" width="110"> | <img src="docs/img/face-futbol.png" width="110"> | <img src="docs/img/face-partidas.png" width="110"> | <img src="docs/img/face-tocadiscos.png" width="110"> | <img src="docs/img/face-basquet.png" width="110"> |
 | [hablada](faces/face_hablada/README.md) | [fútbol](faces/face_futbol/README.md) | [partidas](faces/face_partidas/README.md) | [tocadiscos](faces/face_tocadiscos/README.md) | [básquet](faces/face_basquet/README.md) |
+
+**Lienzo, a watchface drawn by you** (v0.26.0). An editor in the portal, for a
+phone or a computer: paint the background or use a photo, put the time in
+digits or with hands, and drag the battery, the steps, the weather or the
+date where you want them. The digits and the hands can be drawn by you too.
+Several designs, kept in the watch: no card needed
+([faces/face_lienzo](faces/face_lienzo/README.md)).
+
+| | |
+|---|---|
+| <img src="docs/img/face-lienzo.png" width="160"> | <img src="docs/img/lienzo-editor.png" width="430"> |
 
 **Accessibility, and a voice** (v0.25.0). Settings → Accessibility: high
 contrast, reduced motion, large text and colour filters (v0.26.0: greyscale,

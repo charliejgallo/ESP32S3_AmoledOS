@@ -2232,6 +2232,7 @@ Formato de 12 horas	12-Stunden-Format
 a. m.	AM
 p. m.	PM
 Básquet	Basketball
+Lienzo	Leinwand
 Adiviná	Wer bin ich
 
 #: components/aos_apps/aos_app_level.c

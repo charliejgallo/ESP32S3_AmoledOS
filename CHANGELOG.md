@@ -5,6 +5,15 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Unreleased
 
+- **Lienzo ("Canvas"), a watchface drawn by you**, with its editor in the
+  portal (`/face_lienzo`): a background painted by hand (brushes, shapes,
+  bucket, up to 12-fold symmetry, layers) or a photo; the time in digits or
+  with hands, both of which can also be drawn by hand; dial marks; the
+  watch's figures dragged, sized and coloured, as text, with an icon, in a
+  ring or as a bar; free text. Undo, a dimmed preview, several designs, a
+  copy to a file. Everything is kept in the flash, so it needs no card. The
+  browser draws the letters and the pictures and the watch only puts them
+  together (`faces/face_lienzo`). It is a module: it also loads on v0.25.0.
 - **A setup assistant on the first switch-on**: language, touch calibration,
   Wi-Fi, time zone and 12 hours, phone, the gestures and buttons, and the
   portal's address (`aos_setup.c`). Each page can be skipped. The Wi-Fi takes
