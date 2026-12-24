@@ -424,6 +424,8 @@ that changed.
 
 <img src="img/face-lienzo-variantes.png" width="760" alt="Canvas: hands over a gradient, a drawing with symmetry, digits drawn by hand, a digital one with rings, and dimmed">
 
+<img src="img/face-lienzo-gatito.png" width="180" alt="Canvas on the watch: a kitten and the time, both drawn by hand">
+
 Canvas's designs are files beside the face, `lienzo_<n>.lnz`, written by its
 page and described in `faces/face_lienzo/main/lz_format.h`; `lienzo_idx.json`
 has their names and thumbnails, for the page only; and `face_lienzo.cfg` says

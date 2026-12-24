@@ -299,9 +299,9 @@ date where you want them. The digits and the hands can be drawn by you too.
 Several designs, kept in the watch: no card needed
 ([faces/face_lienzo](faces/face_lienzo/README.md)).
 
-| | |
-|---|---|
-| <img src="docs/img/face-lienzo.png" width="160"> | <img src="docs/img/lienzo-editor.png" width="430"> |
+| | | |
+|---|---|---|
+| <img src="docs/img/face-lienzo.png" width="160"> | <img src="docs/img/face-lienzo-gatito.png" width="160" alt="A kitten and the time in digits, all drawn by hand"> | <img src="docs/img/lienzo-editor.png" width="430"> |
 
 **Accessibility, and a voice** (v0.25.0). Settings → Accessibility: high
 contrast, reduced motion, large text and colour filters (v0.26.0: greyscale,

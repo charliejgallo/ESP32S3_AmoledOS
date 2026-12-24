@@ -24,6 +24,11 @@ same pieces.*
 symmetry; a doodle with its digits drawn by hand; digital with rings; the
 sunset dimmed.*
 
+<img src="../../docs/img/face-lienzo-gatito.png" width="200" alt="A kitten with yellow eyes and the time under it, everything drawn by hand">
+
+*The first one made on a real watch, and a capture of it: a quick kitten, and
+the time in digits drawn by the same hand.*
+
 ## What a design can have
 
 | | |

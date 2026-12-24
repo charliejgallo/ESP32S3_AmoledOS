@@ -174,7 +174,8 @@ FACE_EXTRAS = {
     "face.basquet": [("face-basquet-tiro.png", "A throw: rising in front of the backboard, over the scoreboard, onto the rim, in, and through the net under BASKET!"),
                      ("face-basquet-variantes.png", "The street court on hard with a streak, BASKET! and KORB! with other colours, and dimmed")],
     "face.lienzo": [("lienzo-editor.png", "The editor in the portal: the saved designs, the one being drawn and what can be changed in it"),
-                    ("face-lienzo-variantes.png", "Hands over a gradient, a drawing with twelve-fold symmetry, digits drawn by hand, a digital one with rings, and dimmed")],
+                    ("face-lienzo-variantes.png", "Hands over a gradient, a drawing with twelve-fold symmetry, digits drawn by hand, a digital one with rings, and dimmed"),
+                    ("face-lienzo-gatito.png", "Captured on the watch: a kitten and the time in digits, all drawn by hand")],
 }
 
 # JPEG pictures: no wider than this on the page
