@@ -2094,6 +2094,9 @@ Mate en dos	Mate em dois
 #: apps/asteroides/main/asteroides.c  (nombre de app)
 Asteroides	Asteroides
 
+#: apps/bastion/main/bastion.c  (nombre de app)
+Bastión	Bastião
+
 #: apps/flipper/main/flipper.c  (nombre de app)
 Flipper	Fliperama
 

@@ -2092,6 +2092,9 @@ Mate en dos	Matt in zwei
 #: apps/asteroides/main/asteroides.c  (nombre de app)
 Asteroides	Asteroiden
 
+#: apps/bastion/main/bastion.c  (nombre de app)
+Bastión	Bastion
+
 #: apps/canos/main/canos.c  (nombre de app)
 Caños	Rohre
 
