@@ -8,6 +8,8 @@
 #include "aos_i18n.h"   /* AOS_LANG_CODE_MAX */
 #include "aos_ui.h"     /* aos_ui_request_language and the rest of the notes */
 #include "aos_alarm_ui.h"
+#include "aos_night.h"
+#include "aos_lock.h"
 #include "aos_icon_ops.h" /* /api/icons: where each icon comes from, and its blob */
 #include "aos_menu.h"     /* /api/menu: the launcher's order and folders */
 #include "aos_watchface.h"
@@ -3482,6 +3484,14 @@ static esp_err_t ajustes_get_handler(httpd_req_t *req)
              aos_hal_display_flipped() ? 1 : 0, dnd_on ? 1 : 0, dnd_from, dnd_to, aos_hal_notif_dnd_active() ? 1 : 0);
     httpd_resp_sendstr_chunk(req, item);
 
+    aos_night_cfg_t nm;
+    aos_night_get(&nm);
+    snprintf(item, sizeof(item), "\"mnoche\":%d,\"mnoche_desde\":%d,\"mnoche_hasta\":%d,\"mnoche_nivel\":%d,"
+             "\"mnoche_brillo\":%d,\"recientes\":%d,\"avisar_ver\":%d,\"pin\":%d,",
+             (int)nm.mode, nm.from, nm.to, nm.level, nm.dim ? 1 : 0, aos_ui_recents_on() ? 1 : 0,
+             aos_update_auto() ? 1 : 0, aos_lock_enabled() ? 1 : 0);
+    httpd_resp_sendstr_chunk(req, item);
+
     const char *actual = aos_watchface_current();
     snprintf(item, sizeof(item), "\"esfera\":\"%s\",\"esferas\":[", actual ? actual : "");
     httpd_resp_sendstr_chunk(req, item);
@@ -3586,6 +3596,49 @@ static esp_err_t ajustes_post_handler(httpd_req_t *req)
     }
     if (httpd_query_key_value(body, "volumen", v, sizeof(v)) == ESP_OK) {
         aos_hal_volume_set(atoi(v));
+        aplicados++;
+    }
+    {
+        aos_night_cfg_t nm;
+        aos_night_get(&nm);
+        int was = aplicados;
+        if (httpd_query_key_value(body, "mnoche", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 &&
+            atoi(v) <= AOS_NIGHT_ALWAYS) {
+            nm.mode = (aos_night_mode_t)atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_desde", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 && atoi(v) < 1440) {
+            nm.from = atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_hasta", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 && atoi(v) < 1440) {
+            nm.to = atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_nivel", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 && atoi(v) <= 2) {
+            nm.level = atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_brillo", v, sizeof(v)) == ESP_OK) {
+            nm.dim = atoi(v) != 0;
+            aplicados++;
+        }
+        if (aplicados != was) {
+            aos_night_set(&nm);
+        }
+    }
+    if (httpd_query_key_value(body, "recientes", v, sizeof(v)) == ESP_OK) {
+        aos_ui_recents_set(atoi(v) != 0);
+        aplicados++;
+    }
+    if (httpd_query_key_value(body, "avisar_ver", v, sizeof(v)) == ESP_OK) {
+        aos_update_set_auto(atoi(v) != 0);
+        aplicados++;
+    }
+    /* Only off, and only here: the way back in for who forgot it. */
+    if (httpd_query_key_value(body, "pin", v, sizeof(v)) == ESP_OK && atoi(v) == 0) {
+        ESP_LOGW(TAG, "PIN removed from the portal");
+        aos_lock_remove();
         aplicados++;
     }
     if (httpd_query_key_value(body, "aod", v, sizeof(v)) == ESP_OK) {

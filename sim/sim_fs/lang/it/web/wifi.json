@@ -11,5 +11,11 @@
  "sin_redes": "Nessuna rete trovata. Riprova.",
  "fallo": "Impossibile cercare: ",
  "ok": "Rete salvata. L'orologio si sta connettendo a <b>%s</b>.<br><br>Se stavi usando la rete di configurazione, si spegne da sola: torna al tuo Wi-Fi abituale e guarda sullo schermo dell'orologio l'indirizzo che ha ottenuto.",
- "ok_corte": "Rete inviata. L'orologio si sta riconnettendo e questa rete si è spenta."
+ "ok_corte": "Rete inviata. L'orologio si sta riconnettendo e questa rete si è spenta.",
+ "guardadas": "Reti salvate",
+ "guardadas_sub": "L'orologio ne ricorda fino a sei e usa quella con il segnale migliore.",
+ "usar": "usa",
+ "olvidar": "dimentica",
+ "en_uso": "in uso",
+ "confirmar": "Dimenticare %s? L'orologio chiederà di nuovo la password."
 }

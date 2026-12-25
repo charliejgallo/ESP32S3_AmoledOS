@@ -11,5 +11,11 @@
  "sin_redes": "Aucun réseau n'est apparu. Réessaie.",
  "fallo": "Impossible de rechercher : ",
  "ok": "Réseau enregistré. La montre se connecte à <b>%s</b>.<br><br>Si tu utilisais le réseau de configuration, il s'éteint tout seul : reviens à ton Wi-Fi habituel et regarde sur l'écran de la montre l'adresse qu'elle a obtenue.",
- "ok_corte": "Réseau envoyé. La montre se reconnecte et ce réseau s'est coupé."
+ "ok_corte": "Réseau envoyé. La montre se reconnecte et ce réseau s'est coupé.",
+ "guardadas": "Réseaux enregistrés",
+ "guardadas_sub": "La montre en retient jusqu'à six et prend celui qui a le meilleur signal.",
+ "usar": "utiliser",
+ "olvidar": "oublier",
+ "en_uso": "utilisé",
+ "confirmar": "Oublier %s ? La montre redemandera son mot de passe."
 }

@@ -30,6 +30,13 @@ is not this one's), an orange line says so before installing: the `.so` files
 on the card have to follow it. Since v0.20.0 (ABI 3) the firmware still loads
 the apps of ABI 2, so they keep working until the Store updates them.
 
+**The notice** (v0.27.0, `aos_update_note.c`). Once a day, with Wi-Fi, the
+watch reads the same manifest, and a version it had not told about yet is
+announced on the watchface: *See what's new* opens this page, *Later* closes
+it, and that version is not announced again. It downloads nothing but the
+manifest. *Tell me when there is one*, on this page, turns it off. In the
+simulator `AOS_SIM_UPDATE_NOTE=1` looks at once.
+
 ## What keeps it safe
 
 - **Only the latest published release.** The watch asks for

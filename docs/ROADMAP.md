@@ -252,6 +252,8 @@ release index as the catalogue above.
 
 ### Recent apps
 
+**Done in v0.27.0**, as a strip above the menu ([MENU.md](MENU.md)).
+
 The last three or four apps opened, first in the launcher or as an automatic
 folder, so the apps used every day stay at hand without arranging anything.
 A small ring in the preferences, and one more kind of cell for

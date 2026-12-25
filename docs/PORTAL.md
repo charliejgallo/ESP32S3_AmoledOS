@@ -87,7 +87,14 @@ POST /api/ajustes                any subset: nombre brillo volumen aod aod_brill
                                  dnd_desde dnd_hasta (do not disturb's schedule, minutes
                                  after midnight) esfera
                                  menu ahorro cuidar panel_slp chip_slp tz wifi bt
-                                 notif notif_sonido llamadas
+                                 notif notif_sonido llamadas mnoche (night mode: 0 no,
+                                 1 by schedule, 2 always) mnoche_desde mnoche_hasta
+                                 (minutes) mnoche_nivel (0-2) mnoche_brillo recientes
+                                 avisar_ver; pin=0 removes the PIN (it cannot be set
+                                 or read from here; GET says only whether there is one)
+GET  /api/wifi   POST /api/wifi  "actual" and "redes", the remembered networks (never
+                                 their passwords); usar=SSID joins one now, olvidar=SSID
+                                 forgets it
 POST /api/accion                 que=despertar|apagar|volver|inicio|menu|beep|
                                  sync_hora | hora&epoch=N | abrir&id=X | toast&texto=T |
                                  decir_hora (out loud, as two clicks of the power button do)
@@ -111,7 +118,10 @@ POST /api/menu                   the whole new menu.txt as the body (validated w
                                  launcher's parser; 400 says which line), empty = delete it
                                  (docs/MENU.md)
 GET  /api/alarmas   POST /api/alarmas   i=N&minuto=M&on=0|1&dias=MASK  (minuto=-1 clears;
-                                 dias is seven tm_wday bits, bit 0 Sunday, 0x7F every day)
+                                 dias is seven tm_wday bits, bit 0 Sunday, 0x7F every day);
+                                 how they sound: tono=0-4 (4 = archivo) archivo volumen
+                                 gradual posponer (minutes); GET also lists "archivos",
+                                 the card's candidates
 GET  /api/log?desde=N            the ring from offset N; X-Desde / X-Hasta headers
 GET  /api/log?prev=1             the previous boot's last 64 KB, kept across the restart
                                  (not a power cut); X-Motivo says how it ended; 404 if none
