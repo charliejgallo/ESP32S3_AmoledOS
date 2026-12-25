@@ -7,8 +7,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 - **Mila Kart**, kart races in 3D with Mila and her friends: four circuits, a
   cup, a time trial against your best run and a race between two watches,
-  tilting or with a finger (`apps/milakart`). Tried in the simulator; not yet
-  measured on the watch.
+  tilting or with a finger (`apps/milakart`). On the watch, 19 to 20
+  frames a second in the four circuits, with 71 KB of internal RAM free (143
+  with it closed). The race between two watches is not tried on them yet.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.

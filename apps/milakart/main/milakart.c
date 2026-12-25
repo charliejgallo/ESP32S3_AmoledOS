@@ -83,7 +83,14 @@ static void stats_reset(app_t *a)
     memset(a->pc, 0, sizeof a->pc);
     a->n_built = a->n_pushed = a->s_tris = a->s_verts = a->s_drop = 0;
     a->min_int = a->min_ps = 0xFFFFFFFFu;
+    a->stat_ms = 0;
     a->stat_t0 = now_ms();
+}
+
+/* how long the race has been running: a pause does not count */
+static uint32_t stats_ms(const app_t *a)
+{
+    return a->stat_ms + (a->live ? now_ms() - a->stat_t0 : 0);
 }
 
 static void stats_heap(app_t *a)
@@ -98,7 +105,7 @@ static void stats_heap(app_t *a)
 static void stats_line(app_t *a)
 {
     static const char *const N[PF_N] = { "step", "scene", "geometry", "bands", "widen", "hud", "push", "wait" };
-    uint32_t ms = now_ms() - a->stat_t0, n = a->n_pushed, nb = a->n_built;
+    uint32_t ms = stats_ms(a), n = a->n_pushed, nb = a->n_built;
     if (!ms || n < 10 || !nb) return;
     char b[480];
     unsigned f10 = (unsigned)(n * 10000u / ms);
@@ -489,6 +496,8 @@ static void worker_fn(void *arg)
 static void live(app_t *a, bool on)
 {
     a->parked = false;
+    a->stat_ms = stats_ms(a);
+    a->stat_t0 = now_ms();
     a->live = on;
 }
 
@@ -713,6 +722,7 @@ static void arrived(app_t *a)
         /* the other is still out there: its rivals pass to its own hands */
         if (a->mode == KM_LINK && a->link_on && !a->res[1].done) ktl_end(a);
     }
+    if (then == KN_PAUSE) stats_line(a);        /* so far: the race may never be finished */
     a->pause_ms = now_ms();
     lv_obj_invalidate(a->canvas);
     ktn_show(a, then);
@@ -966,7 +976,7 @@ static void frame(lv_timer_t *t)
     }
     if (a->screen == KN_LOAD && a->load_bar) lv_bar_set_value(a->load_bar, a->progress, LV_ANIM_OFF);
     if (!a->live || a->plan) return;
-    if (a->bench >= 0 && now_ms() - a->stat_t0 > 30000) {
+    if (a->bench >= 0 && stats_ms(a) > 30000) {
         stats_line(a);
         if (++a->bench < KW_WORLDS) {
             bench_go(a);
@@ -1134,6 +1144,7 @@ static void mk_destroy(aos_app_t *self, void *inst)
     if (!a) return;
     a->closing = true;
     if (a->timer) lv_timer_delete(a->timer);
+    if (a->live) stats_line(a);
     a->live = false;
     aos_hal_worker_stop();
     if (a->link_on || a->link_ours) ktl_end(a);

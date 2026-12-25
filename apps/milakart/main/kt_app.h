@@ -131,7 +131,7 @@ typedef struct {
 
     /* ---- the numbers ---- */
     uint64_t pc[2][PF_N];
-    uint32_t n_built, n_pushed, stat_t0, s_tris, s_verts, s_drop, min_int, min_ps;
+    uint32_t n_built, n_pushed, stat_t0, stat_ms, s_tris, s_verts, s_drop, min_int, min_ps;
     int8_t   bench;                 /* the circuit being measured, or -1 */
 
     /* ---- the other watch ---- */

@@ -92,14 +92,29 @@ A finger is read by the app itself from `aos_touch_points()`, two of them.
 
 ### What it takes
 
-**Not measured on the watch yet.** On the Mac a frame has up to 1200
-triangles of land and 3300 of models, and none is dropped. From the code:
-about 4.5 MB of PSRAM and 67 KB of internal RAM while it is open.
+Measured on the watch (v2, 2026-12-24), driving by itself for 30 s in each
+circuit, with the sound at zero:
+
+| Circuit | Frames a second | Triangles a frame | Least internal RAM free | Least PSRAM free |
+| --- | --- | --- | --- | --- |
+| 1 | 19.3 | 2449 | 71 KB | 2.55 MB |
+| 2 | 20.4 | 2052 | 71 KB | 2.26 MB |
+| 3 | 19.0 | 2375 | 71 KB | 1.91 MB |
+| 4 | 18.7 | 2358 | 71 KB | 2.25 MB |
+
+No triangle was dropped. With the app closed there are 143 KB of internal RAM
+free, and they are all back when it closes. The first circuit takes 4.0 s to
+make. The longest part of a frame is its geometry, 17 to 21 ms on core 0;
+sending it to the panel takes 16.
+
+Played on the watch too, tilting it, with no errors and never under 70 KB of
+internal RAM. **Not tried yet:** the race between two watches.
 
 `apps/milakart_dev.txt` on the card with the word `bench` makes the app drive by itself, 30 s of each circuit, and write to
 `apps/milakart_stats.txt`: frames a second, what each part of a frame
 took on each core, and the least internal RAM and PSRAM there was. Every race
-writes that line in the log.
+writes that line in the log when it ends, is paused or is left; the time
+paused does not count.
 
 ### What stayed in P4OS
 

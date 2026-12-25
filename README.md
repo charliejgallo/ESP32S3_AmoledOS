@@ -605,8 +605,9 @@ yarn balls and hairballs. A cup with three difficulties, single races, a time
 trial against your own best run, and two watches in one race. It is steered
 by tilting the watch or with a finger. Everything on the screen is made by
 code: the app is one file. How it is built is in
-[apps/milakart/README.md](apps/milakart/README.md). It comes from P4OS; it
-has been played in the simulator and not yet on the watch.
+[apps/milakart/README.md](apps/milakart/README.md). It comes from P4OS.
+On the watch it runs at 19 to 20 frames a second; the race between two
+watches has only been tried in the simulator.
 
 #### Monster Hop, a hop-by-hop monster maze
 
