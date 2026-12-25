@@ -10,6 +10,13 @@ Newest first. Versions are git tags; what is above the latest tag is on
   tilting or with a finger (`apps/milakart`). On the watch, 19 to 20
   frames a second in the four circuits, with 71 KB of internal RAM free (143
   with it closed). The race between two watches is not tried on them yet.
+- **Arduboy**, the little 8-bit console's games from the card (`apps/arduboy`):
+  `.hex` files and `.arduboy` packages, FX data included, each with its own
+  save, a quick save and its place kept on leaving. The picture at 2.5x or
+  2x, seven palettes, sound. The machine is P4OS's with its interpreter
+  rewritten for this chip, and checked against it instruction by instruction
+  and over whole games. It brings no games. Its speed on the watch is not
+  measured yet.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.

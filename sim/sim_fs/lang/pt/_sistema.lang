@@ -2121,6 +2121,9 @@ Vuelos	Voos
 #: apps/marcador/main/marcador.c  (nombre de app)
 Marcador	Placar
 Crono	Crono
+#: apps/arduboy/main/arduboy.c  (nombre de app)
+Arduboy	Arduboy
+
 #: apps/gameboy/main/gameboy.c  (nombre de app)
 Game Boy	Game Boy
 
