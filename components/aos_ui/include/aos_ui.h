@@ -182,6 +182,13 @@ typedef enum {
 void                 aos_ui_launcher_set_style(aos_launcher_style_t style);
 aos_launcher_style_t aos_ui_launcher_get_style(void);
 
+/* The last apps opened, the newest first, in a row at the top of the menu.
+ * Settings > Menu has the switch. */
+#define AOS_RECENTS 4
+const char          *aos_ui_recent(int i);          /* an app's id, NULL past the last */
+bool                 aos_ui_recents_on(void);
+void                 aos_ui_recents_set(bool on);
+
 /* Called by the main loop every ~200 ms: hands ticks out to the apps. */
 void aos_ui_tick(void);
 
@@ -205,6 +212,7 @@ void aos_ui_block_gestures(bool block);
  * "back" -the swipe and the button-, the other gestures do nothing, and it
  * hides by itself while the screen is dimmed. NULL when it closes. */
 void aos_ui_set_modal(lv_obj_t *box, void (*back)(void));
+bool aos_ui_modal_active(void);
 /* The fit applied to a raw point, dead bands included (see aos_ui.c). */
 void aos_ui_touch_map(int32_t rx, int32_t ry, int32_t *sx, int32_t *sy);
 void aos_ui_touch_raw(bool raw);    /* true = uncorrected, for calibrating */

@@ -40,3 +40,6 @@ LV_FONT_DECLARE(aos_settings_font);
 #define AOS_SG_MUSIC_NOTE             "\xF3\xB0\x8E\x87"
 #define AOS_SG_UPDATE                 "\xF3\xB0\x9A\xB0"
 #define AOS_SG_HUMAN                  "\xF3\xB0\x8B\xA6"
+#define AOS_SG_LOCK                   "\xF3\xB0\x8C\xBE"
+#define AOS_SG_BACKSPACE_OUTLINE      "\xF3\xB0\xAD\x9C"
+#define AOS_SG_CLOSE                  "\xF3\xB0\x85\x96"

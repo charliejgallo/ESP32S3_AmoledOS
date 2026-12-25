@@ -7,6 +7,7 @@
  */
 #include "aos_hal.h"
 #include "aos_audio.h"
+#include "aos_alarm_snd.h"
 #include "aos_radio.h"
 #include "aos_http_stream.h"
 #include <pthread.h>
@@ -470,12 +471,13 @@ int aos_hal_aod_brightness_get(void)
 
 /* Effective brightness according to the state. The simulator uses it to darken
  * the window so the always-on look can be seen. */
+static int s_night_warm, s_night_dim = 100;
 int aos_hal_effective_brightness(void)
 {
     switch (s_display_state) {
-    case AOS_DISPLAY_AOD: return s_aod_brightness;
-    case AOS_DISPLAY_OFF: return 0;
-    default:              return s_brightness;
+    case AOS_DISPLAY_AOD: return (s_aod_brightness) * s_night_dim / 100;
+    case AOS_DISPLAY_OFF: return (0) * s_night_dim / 100;
+    default:              return (s_brightness) * s_night_dim / 100;
     }
 }
 
@@ -828,6 +830,20 @@ static void tone_next(void)
     s_tone_phase = 0.0f;
 }
 
+static volatile int s_alarm_vol;
+void aos_hal_alarm_volume(int volume) { s_alarm_vol = volume; }
+void aos_hal_alarm_start(int tone, const char *file, int volume)
+{
+    printf("[hal] alarm sound: tone %d, file %s, volume %d\n", tone, file ? file : "", volume);
+    s_alarm_vol = volume;
+    aos_alarm_snd_start(tone, file);
+}
+void aos_hal_alarm_stop(void)
+{
+    printf("[hal] alarm sound off (volume was %d)\n", s_alarm_vol);
+    aos_alarm_snd_stop();
+}
+
 static void tone_callback(void *user_data, Uint8 *stream, int len)
 {
     (void)user_data;
@@ -835,6 +851,12 @@ static void tone_callback(void *user_data, Uint8 *stream, int len)
     int count = len / (int)sizeof(int16_t);
     float vol = (float)s_volume / 100.0f;
 
+    if (aos_alarm_snd_on()) {
+        aos_alarm_snd_render(out, count, TONE_RATE);
+        for (int i = 0; i < count; i++) out[i] = (int16_t)(out[i] * s_alarm_vol / 100);
+        if (s_tone_tap) fwrite(out, sizeof(int16_t), (size_t)count, s_tone_tap);
+        return;
+    }
     for (int i = 0; i < count; i++) {
         if (s_tone_left <= 0) {
             tone_next();
@@ -2599,7 +2621,8 @@ aos_net_state_t aos_hal_net_state(void)
          : !strcmp(n, "failed") ? AOS_NET_FAILED : AOS_NET_CONNECTED;
 }
 void aos_hal_net_low_latency(bool on) { (void)on; }   /* the desktop has no power save */
-const char *aos_hal_net_ssid(void)      { return "simulator"; }
+static char s_known[6][33];
+const char *aos_hal_net_ssid(void)      { return s_known[0]; }
 int         aos_hal_net_rssi(void)      { return -54; }
 const char *aos_hal_net_ip(void)        { return "127.0.0.1"; }
 bool        aos_hal_net_sync_time(void) { return true; }
@@ -2608,7 +2631,6 @@ bool        aos_hal_net_sync_time(void) { return true; }
  * setup AP. Here faking it is enough — the simulator is always "at home" and
  * connected — but it has to exist, or aos_app_settings does not link. */
 static bool s_net_on = true;
-static bool s_net_creds = true;
 static bool s_net_ap;
 
 void        aos_hal_net_enable(bool on) { s_net_on = on; }
@@ -2656,8 +2678,43 @@ int aos_hal_net_scan_result(aos_wifi_ap_t *out, int max)
     s_scan_bg_at = 0;
     return aos_hal_net_scan(out, max);
 }
-bool        aos_hal_net_has_credentials(void) { return s_net_creds && strcmp(sim_net(), "none") != 0; }
-void        aos_hal_net_forget(void)    { s_net_creds = false; }
+/* Three known networks, the first one in use; AOS_SIM_NET=none knows none. */
+static char s_known[6][33] = { "simulator", "Taller", "iPhone de Ana" };
+static int  s_known_n = 3;
+int         aos_hal_net_saved_count(void)     { return strcmp(sim_net(), "none") ? s_known_n : 0; }
+bool        aos_hal_net_has_credentials(void) { return aos_hal_net_saved_count() > 0; }
+bool aos_hal_net_saved(int index, char *ssid, size_t len)
+{
+    if (index < 0 || index >= aos_hal_net_saved_count()) return false;
+    snprintf(ssid, len, "%s", s_known[index]);
+    return true;
+}
+static int known_find(const char *ssid)
+{
+    for (int i = 0; i < s_known_n; i++) if (!strcmp(s_known[i], ssid)) return i;
+    return -1;
+}
+bool aos_hal_net_use(const char *ssid)
+{
+    int at = known_find(ssid);
+    if (at < 0) return false;
+    char name[33];
+    memcpy(name, s_known[at], sizeof name);
+    memmove(s_known[1], s_known[0], sizeof name * (size_t)at);
+    memcpy(s_known[0], name, sizeof name);
+    printf("[hal] using network %s\n", name);
+    return true;
+}
+bool aos_hal_net_forget_saved(const char *ssid)
+{
+    int at = known_find(ssid);
+    if (at < 0) return false;
+    s_known_n--;
+    memmove(s_known[at], s_known[at + 1], sizeof s_known[0] * (size_t)(s_known_n - at));
+    printf("[hal] network forgotten, %d left\n", s_known_n);
+    return true;
+}
+void        aos_hal_net_forget(void)    { if (s_known_n) aos_hal_net_forget_saved(s_known[0]); }
 
 /* The AP's name and password ARE really simulated, with the real preferences:
  * it is the only way to test the two password modes and the QR that shows them
@@ -3008,6 +3065,14 @@ bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be)
     (void)x; (void)y; (void)w; (void)h; (void)rgb565_be;
     return false;               /* no panel here: the app draws through LVGL */
 }
+void aos_hal_display_blit_hold(bool held) { (void)held; }
+void aos_hal_display_night(int warm, int dim)
+{
+    if (s_night_warm != warm || s_night_dim != dim) printf("[hal] night: warm %d, brightness at %d %%\n", warm, dim);
+    s_night_warm = warm;
+    s_night_dim = dim;
+}
+int aos_hal_sim_warm(void) { return s_night_warm; }
 
 /* The window is not turned: only the setting is kept. */
 bool aos_hal_display_flipped(void)

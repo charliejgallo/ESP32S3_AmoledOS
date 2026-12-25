@@ -200,6 +200,7 @@ add_executable(amoledos_sim
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_radio.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_fetch.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_update.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_alarm_snd.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_kvfile.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_app_prefs.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_notif.c

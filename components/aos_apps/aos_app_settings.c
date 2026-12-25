@@ -23,6 +23,9 @@
 #include "aos_a11y.h"
 #include "aos_wifi_share.h"
 #include "aos_pair_ui.h"
+#include "aos_alarm_ui.h"
+#include "aos_night.h"
+#include "aos_lock.h"
 #include "aos_settings_screens.h"
 #include "aos_access.h"      /* the portal's trusted networks and sessions */
 #include "aos_settings_glyphs.h"
@@ -130,10 +133,11 @@ typedef struct {
     lv_obj_t *style_card[3];
     lv_obj_t *time_label, *date_label;
     stats_ui_t st;              /* Battery and Diagnostics                     */
+    lv_obj_t *night_from_val, *night_to_val;
     lv_obj_t *dnd_from_val, *dnd_to_val;   /* Notifications: the schedule */
     lv_obj_t *dnd_box;                     /* second screen: picking a time */
     lv_obj_t *r_dh, *r_dm;
-    int       dnd_which;                   /* 0 from, 1 to */
+    int       dnd_which;                   /* 0 from, 1 to; 2 and 3, night mode's */
     /* Update (aos_update.h) */
     lv_obj_t *upd_status, *upd_bar, *upd_notes, *upd_btn, *upd_abi;
     lv_obj_t *upd_prev_cap, *upd_prev_card, *upd_prev_ver;
@@ -433,13 +437,6 @@ static void ap_cb(lv_event_t *event)
     }
     aos_ui_toast(_("Levantando red..."), 1200);
     lv_timer_set_repeat_count(lv_timer_create(ap_start_deferred, 60, NULL), 1);
-}
-
-static void forget_cb(lv_event_t *event)
-{
-    (void)event;
-    aos_hal_net_forget();
-    aos_ui_toast(_("Red olvidada"), 1600);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1779,6 +1776,7 @@ typedef enum {
     SUB_ENERGY, SUB_TOUCH, SUB_UPDATE, SUB_ABOUT,
     SUB_DIAG,                   /* reached from About, not from the first page */
     SUB_A11Y,                   /* v0.25.0; last, so AOS_SIM_SUB's numbers stay */
+    SUB_LOCK,                   /* v0.27.0 */
     SUB_COUNT
 } sub_t;
 
@@ -1811,6 +1809,7 @@ static const char *sub_title(int kind)
     case SUB_ABOUT:   return _("Acerca del reloj");
     case SUB_DIAG:    return _("Diagnóstico");
     case SUB_A11Y:    return _("Accesibilidad");
+    case SUB_LOCK:    return _("Bloqueo");
     default:          return "";
     }
 }
@@ -2229,6 +2228,7 @@ static void values_refresh(void)
     }
 
     set_value(SUB_USB, usb_name((int)aos_hal_usb_mode()));
+    set_value(SUB_LOCK, aos_lock_enabled() ? _("con PIN") : _("sin PIN"));
     set_value(SUB_DISPLAY, face_name());
     snprintf(buf, sizeof(buf), "%d %%", aos_hal_volume_get());
     set_value(SUB_SOUND, buf);
@@ -2328,6 +2328,7 @@ static void build_main(lv_obj_t *root)
         { SUB_LANG,    AOS_SG_TRANSLATE,             0x5E5CE6 },
         { SUB_ENERGY,  AOS_SG_BATTERY_HEART_VARIANT, 0x30D158 },
         { SUB_TOUCH,   AOS_SG_GESTURE_TAP,           0x40C8E0 },
+        { SUB_LOCK,    AOS_SG_LOCK,                  0xFF453A },
         { SUB_A11Y,    AOS_SG_HUMAN,                 0x0A84FF },
         { SUB_UPDATE,  AOS_SG_UPDATE,                0x30B0C7 },
         { SUB_ABOUT,   AOS_SG_INFORMATION_OUTLINE,   0x636366 },
@@ -2367,6 +2368,82 @@ static void share_cb(lv_event_t *event)
     if (!aos_ui_wifi_share_open()) {
         aos_ui_toast(_("No hay una red guardada"), 1600);
     }
+}
+
+/* The networks the watch knows: a tap joins one, holding its bin forgets it.
+ * The names are copied: the list under them changes order as it is used. */
+static lv_obj_t *s_nets_cap, *s_nets_card, *s_nets_note;
+static char      s_nets_name[8][33];
+
+static void nets_fill(void *unused);
+
+static void nets_gone_cb(lv_event_t *event)
+{
+    (void)event;
+    s_nets_cap = s_nets_card = s_nets_note = NULL;
+}
+
+static void net_use_cb(lv_event_t *event)
+{
+    const char *name = s_nets_name[(int)(intptr_t)lv_event_get_user_data(event)];
+    aos_hal_activity();
+    if (aos_hal_net_state() == AOS_NET_CONNECTED && strcmp(name, aos_hal_net_ssid()) == 0) {
+        return;
+    }
+    if (aos_hal_net_use(name)) {
+        char buf[80];
+        snprintf(buf, sizeof(buf), _("Conectando a %s"), name);
+        aos_ui_toast(buf, 1600);
+        lv_async_call(nets_fill, NULL);
+    }
+}
+
+static void net_drop_cb(lv_event_t *event)
+{
+    aos_hal_activity();
+    if (lv_event_get_code(event) != LV_EVENT_LONG_PRESSED) {
+        aos_ui_toast(_("Mantene apretado para olvidarla"), 1600);
+        return;
+    }
+    aos_hal_net_forget_saved(s_nets_name[(int)(intptr_t)lv_event_get_user_data(event)]);
+    aos_ui_toast(_("Red olvidada"), 1600);
+    lv_async_call(nets_fill, NULL);     /* this very row goes */
+}
+
+static void nets_fill(void *unused)
+{
+    (void)unused;
+    if (!s_nets_card) {
+        return;
+    }
+    lv_obj_clean(s_nets_card);
+    int n = aos_hal_net_saved_count();
+    if (n > 8) {
+        n = 8;
+    }
+    bool on = aos_hal_net_state() == AOS_NET_CONNECTED;
+    for (int i = 0; i < n; i++) {
+        if (!aos_hal_net_saved(i, s_nets_name[i], sizeof s_nets_name[i])) {
+            break;
+        }
+        bool cur = on && strcmp(s_nets_name[i], aos_hal_net_ssid()) == 0;
+        lv_obj_t *r = row_base(s_nets_card);
+        lv_obj_t *name = aos_label(r, s_nets_name[i], aos_font_read, AOS_C_TEXT);
+        lv_label_set_long_mode(name, LV_LABEL_LONG_MODE_DOTS);
+        lv_obj_set_flex_grow(name, 1);
+        if (cur) {
+            aos_label(r, LV_SYMBOL_OK, aos_font_read, AOS_C_ACCENT);
+        }
+        lv_obj_t *bin = aos_label(r, LV_SYMBOL_TRASH, aos_font_read, AOS_C_DIM);
+        make_touchable(r, net_use_cb, (void *)(intptr_t)i, LV_EVENT_SHORT_CLICKED);
+        lv_obj_add_flag(bin, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_ext_click_area(bin, 14);
+        lv_obj_add_event_cb(bin, net_drop_cb, LV_EVENT_SHORT_CLICKED, (void *)(intptr_t)i);
+        lv_obj_add_event_cb(bin, net_drop_cb, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)i);
+    }
+    lv_obj_set_flag(s_nets_cap, LV_OBJ_FLAG_HIDDEN, n == 0);
+    lv_obj_set_flag(s_nets_card, LV_OBJ_FLAG_HIDDEN, n == 0);
+    lv_obj_set_flag(s_nets_note, LV_OBJ_FLAG_HIDDEN, n == 0);
 }
 
 static void build_wifi(lv_obj_t *p)
@@ -2421,7 +2498,11 @@ static void build_wifi(lv_obj_t *p)
         /* The network's QR, for a phone to join it (aos_wifi_share.c): the
          * same screen the QR app opens. */
         aos_button(p, _("Compartir esta red"), AOS_C_CARD2, share_cb, NULL);
-        aos_button(p, _("Olvidar red"), AOS_C_CARD2, forget_cb, NULL);
+        s_nets_cap = caption(p, _("REDES GUARDADAS"));
+        s_nets_card = card(p);
+        lv_obj_add_event_cb(s_nets_card, nets_gone_cb, LV_EVENT_DELETE, NULL);
+        s_nets_note = note(p, _("Con varias, el reloj entra a la que encuentra con mejor señal. Tocá una para usarla ahora."));
+        nets_fill(NULL);
     }
 
     build_portal_access(p);
@@ -2538,6 +2619,68 @@ static void flip_cb(lv_event_t *event)
     aos_hal_display_flip(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
 }
 
+/* ---- night mode (aos_night.h) ------------------------------------------ */
+
+static lv_obj_t *s_night_hours, *s_night_look;
+
+static void night_paint(const aos_night_cfg_t *n)
+{
+    lv_obj_set_flag(s_night_hours, LV_OBJ_FLAG_HIDDEN, n->mode != AOS_NIGHT_SCHEDULE);
+    lv_obj_set_flag(s_night_look, LV_OBJ_FLAG_HIDDEN, n->mode == AOS_NIGHT_OFF);
+}
+
+static void night_mode_cb(int i)
+{
+    aos_night_cfg_t n;
+    aos_night_get(&n);
+    n.mode = (aos_night_mode_t)i;
+    aos_night_set(&n);
+    night_paint(&n);
+}
+
+static void night_level_cb(int i)
+{
+    aos_night_cfg_t n;
+    aos_night_get(&n);
+    n.level = i;
+    aos_night_set(&n);
+}
+
+static void night_dim_cb(lv_event_t *event)
+{
+    aos_night_cfg_t n;
+    aos_night_get(&n);
+    n.dim = lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED);
+    aos_night_set(&n);
+}
+
+static void build_night(lv_obj_t *p)
+{
+    aos_night_cfg_t n;
+    aos_night_get(&n);
+    static const char *modes[3], *levels[3];
+    modes[0] = C_("modo noche", "no"); modes[1] = _("por horario"); modes[2] = _("siempre");
+    levels[0] = _("suave"); levels[1] = _("medio"); levels[2] = _("fuerte");
+
+    caption(p, _("MODO NOCHE"));
+    segmented(p, modes, 3, (int)n.mode, night_mode_cb);
+    s_night_hours = card(p);
+    nav_row(s_night_hours, NULL, AOS_C_CARD, _("Desde"), &s_set.night_from_val, dnd_time_cb, (void *)2);
+    nav_row(s_night_hours, NULL, AOS_C_CARD, _("Hasta"), &s_set.night_to_val, dnd_time_cb, (void *)3);
+    dnd_values();
+
+    s_night_look = lv_obj_create(p);
+    lv_obj_remove_style_all(s_night_look);
+    lv_obj_set_size(s_night_look, CONTENT_W, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(s_night_look, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(s_night_look, 10, 0);
+    lv_obj_remove_flag(s_night_look, LV_OBJ_FLAG_SCROLLABLE);
+    segmented(s_night_look, levels, 3, n.level, night_level_cb);
+    switch_row2(card(s_night_look), _("Bajar el brillo"), _("al 60 % del que elegiste"), n.dim, night_dim_cb);
+    note(p, _("Colores más cálidos en toda la pantalla. Mientras está puesto, los juegos van un poco más lentos."));
+    night_paint(&n);
+}
+
 static void build_display(lv_obj_t *p)
 {
     aos_quick_slider(p, AOS_SG_WHITE_BALANCE_SUNNY, aos_hal_brightness_get(), 5, 100, CONTENT_W, 48, brightness_value_cb);
@@ -2558,6 +2701,8 @@ static void build_display(lv_obj_t *p)
 
     caption(p, _("BRILLO ATENUADA"));
     aos_quick_slider(p, AOS_SG_BRIGHTNESS_6, aos_hal_aod_brightness_get(), 1, 40, CONTENT_W, 48, aod_brightness_cb);
+
+    build_night(p);
 
     uint32_t act_s, aod_s;
     aos_hal_screen_timeouts_get(&act_s, &aod_s);
@@ -2724,6 +2869,164 @@ static void build_a11y(lv_obj_t *p)
     note(p, _("Vale para toda la pantalla, también en las apps y las esferas."));
 }
 
+/* ---- the alarms' sound (aos_alarm_ui.h) -------------------------------- */
+
+static lv_obj_t *s_alm_check[AOS_ALARM_TONES + 1];
+static lv_obj_t *s_alm_file;
+static const int ALM_SNOOZE[] = { 5, 10, 15, 30 };
+
+static void alarm_paint(const aos_alarm_cfg_t *c)
+{
+    for (int i = 0; i <= AOS_ALARM_TONES; i++) {
+        lv_obj_set_flag(s_alm_check[i], LV_OBJ_FLAG_HIDDEN, i != c->tone);
+    }
+    const char *slash = strrchr(c->file, '/');
+    lv_label_set_text(s_alm_file, slash ? slash + 1 : c->file);
+    lv_obj_set_flag(s_alm_file, LV_OBJ_FLAG_HIDDEN, c->tone != AOS_ALARM_TONES || !c->file[0]);
+}
+
+static void alarm_file_pick_cb(lv_event_t *event)
+{
+    lv_obj_t *l = lv_obj_get_child(lv_event_get_target(event), 0);
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    c.tone = AOS_ALARM_TONES;
+    snprintf(c.file, sizeof(c.file), "%s", (const char *)lv_obj_get_user_data(l));
+    aos_alarm_cfg_set(&c);
+    alarm_paint(&c);
+    aos_alarm_preview(&c);
+    lv_obj_delete_async(s_set.cat_box);         /* this row is in it */
+    s_set.cat_box = NULL;
+}
+
+static void alarm_file_free_cb(lv_event_t *event)
+{
+    lv_free(lv_obj_get_user_data(lv_event_get_target(event)));
+}
+
+static void alarm_file_row(const char *path, void *user)
+{
+    lv_obj_t *c = (lv_obj_t *)user;
+    char *copy = lv_strdup(path);
+    if (!copy) {
+        return;
+    }
+    const char *slash = strrchr(path, '/');
+    lv_obj_t *r = row_base(c);
+    lv_obj_t *l = aos_label(r, slash ? slash + 1 : path, aos_font_note, AOS_C_TEXT);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_flex_grow(l, 1);
+    lv_obj_set_user_data(l, copy);
+    lv_obj_add_event_cb(l, alarm_file_free_cb, LV_EVENT_DELETE, NULL);
+    make_touchable(r, alarm_file_pick_cb, NULL, LV_EVENT_CLICKED);
+}
+
+static void alarm_files_open(void)
+{
+    if (s_set.cat_box) {
+        return;
+    }
+    lv_obj_t *box = lv_obj_create(lv_layer_top());
+    s_set.cat_box = box;            /* "back" and leaving Settings close it */
+    lv_obj_set_size(box, AOS_SCREEN_W, AOS_SCREEN_H);
+    lv_obj_set_style_radius(box, 0, 0);
+    lv_obj_set_style_bg_color(box, AOS_C_BG, 0);
+    lv_obj_set_style_bg_opa(box, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(box, 0, 0);
+    lv_obj_set_style_pad_hor(box, 0, 0);
+    lv_obj_set_style_pad_ver(box, 24, 0);
+    lv_obj_set_style_pad_row(box, 10, 0);
+    lv_obj_set_flex_flow(box, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(box, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_scroll_dir(box, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(box, LV_SCROLLBAR_MODE_OFF);
+
+    aos_label(box, _("Con qué suena la alarma"), aos_font_note, AOS_C_DIM);
+    lv_obj_t *c = card(box);
+    aos_alarm_files(alarm_file_row, c);
+    if (lv_obj_get_child_count(c) == 0) {
+        lv_obj_add_flag(c, LV_OBJ_FLAG_HIDDEN);
+        note(box, _("No hay archivos. Copiá un MP3 o un WAV a la carpeta alarms o a music de la tarjeta."));
+    }
+    aos_button(box, _("Cancelar"), AOS_C_CARD2, cat_box_close_cb, NULL);
+}
+
+static void alarm_tone_cb(lv_event_t *event)
+{
+    int tone = (int)(intptr_t)lv_event_get_user_data(event);
+    aos_hal_activity();
+    if (tone == AOS_ALARM_TONES) {
+        aos_alarm_preview(NULL);
+        alarm_files_open();
+        return;
+    }
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    c.tone = tone;
+    aos_alarm_cfg_set(&c);
+    alarm_paint(&c);
+    aos_alarm_preview(&c);
+}
+
+static void alarm_volume_cb(lv_event_t *event)
+{
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    c.volume = (int)lv_slider_get_value(lv_event_get_target(event));
+    aos_alarm_cfg_set(&c);
+    aos_alarm_preview(&c);
+}
+
+static void alarm_gradual_cb(lv_event_t *event)
+{
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    c.gradual = lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED);
+    aos_alarm_cfg_set(&c);
+}
+
+static void alarm_snooze_cb(int i)
+{
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    c.snooze_min = ALM_SNOOZE[i];
+    aos_alarm_cfg_set(&c);
+}
+
+static void alarm_gone_cb(lv_event_t *event)
+{
+    (void)event;
+    aos_alarm_preview(NULL);
+}
+
+static void build_alarm_sound(lv_obj_t *p)
+{
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    caption(p, _("VOLUMEN DE LAS ALARMAS"));
+    aos_quick_slider(p, AOS_SG_BELL_OUTLINE, c.volume, 5, 100, CONTENT_W, 48, alarm_volume_cb);
+    lv_obj_t *c0 = card(p);
+    switch_row2(c0, _("Volumen gradual"), _("empieza bajito y sube en 45 segundos"),
+                c.gradual, alarm_gradual_cb);
+
+    caption(p, _("TONO DE LAS ALARMAS"));
+    lv_obj_t *c1 = card(p);
+    lv_obj_add_event_cb(c1, alarm_gone_cb, LV_EVENT_DELETE, NULL);
+    for (int i = 0; i <= AOS_ALARM_TONES; i++) {
+        s_alm_check[i] = radio_row(c1, aos_alarm_tone_name(i), i == c.tone, alarm_tone_cb, i);
+    }
+    s_alm_file = note(p, "");
+    alarm_paint(&c);
+
+    static const char *lbl[4] = { "5 min", "10 min", "15 min", "30 min" };
+    int sel = 1;
+    for (int i = 0; i < 4; i++) {
+        if (ALM_SNOOZE[i] == c.snooze_min) sel = i;
+    }
+    caption(p, _("POSPONER"));
+    segmented(p, lbl, 4, sel, alarm_snooze_cb);
+}
+
 static void build_sound(lv_obj_t *p)
 {
     aos_quick_slider(p, AOS_SG_VOLUME_HIGH, aos_hal_volume_get(), 5, 100, CONTENT_W, 48, volume_cb);
@@ -2732,6 +3035,85 @@ static void build_sound(lv_obj_t *p)
     switch_row2(c, _("Mezclar música y apps"),
                 _("un juego con sonido suena sobre tu música, más baja, en vez de pausarla"),
                 aos_hal_player_mix(), music_mix_cb);
+    build_alarm_sound(p);
+}
+
+/* ---- the PIN (aos_lock.h) ---------------------------------------------- */
+
+static const int LOCK_AFTER[] = { 0, 1, 5, 15 };
+
+/* The page is built again: what it offers depends on there being a PIN. */
+static void lock_done(bool ok)
+{
+    (void)ok;
+    if (s_set.sub && s_set.sub_kind == SUB_LOCK) {
+        close_sub(false);
+        open_sub(SUB_LOCK, false);
+    }
+}
+
+static void lock_set_done(bool ok)
+{
+    if (ok) {
+        aos_ui_toast(_("PIN puesto"), 1600);
+    }
+    lock_done(ok);
+}
+
+static void lock_off_done(bool ok)
+{
+    if (ok) {
+        aos_lock_remove();
+        aos_ui_toast(_("PIN quitado"), 1600);
+    }
+    lock_done(ok);
+}
+
+static void lock_change_done(bool ok)
+{
+    if (ok) {
+        aos_lock_set_new(lock_set_done);
+    }
+}
+
+static void lock_switch_cb(lv_event_t *event)
+{
+    if (lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED)) {
+        aos_lock_set_new(lock_set_done);
+    } else {
+        aos_lock_ask(lock_off_done);
+    }
+}
+
+static void lock_change_cb(lv_event_t *event)
+{
+    (void)event;
+    aos_lock_ask(lock_change_done);
+}
+
+static void lock_after_cb(int i)
+{
+    aos_lock_set_after(LOCK_AFTER[i]);
+}
+
+static void build_lock(lv_obj_t *p)
+{
+    bool on = aos_lock_enabled();
+    lv_obj_t *c = card(p);
+    switch_row2(c, _("Bloqueo con PIN"), _("cuatro números para pasar de la esfera"), on, lock_switch_cb);
+    if (on) {
+        nav_row(c, NULL, AOS_C_CARD, _("Cambiar el PIN"), NULL, lock_change_cb, NULL);
+        static const char *lbl[4];
+        lbl[0] = _("ya"); lbl[1] = "1 min"; lbl[2] = "5 min"; lbl[3] = "15 min";
+        int sel = 0;
+        for (int i = 0; i < 4; i++) {
+            if (LOCK_AFTER[i] == aos_lock_after_min()) sel = i;
+        }
+        caption(p, _("AL ATENUARSE, SE BLOQUEA"));
+        segmented(p, lbl, 4, sel, lock_after_cb);
+    }
+    note(p, _("Las alarmas y las llamadas se atienden sin PIN. De las notificaciones se ve solo la app."));
+    note(p, _("No protege la tarjeta: quien la saque puede leerla. Si te olvidás el PIN, se quita desde el portal."));
 }
 
 static void build_notif(lv_obj_t *p)
@@ -2769,6 +3151,14 @@ static void dnd_values(void)
     int from, to;
     aos_hal_notif_dnd_schedule_get(&on, &from, &to);
     char buf[16];
+    if (s_set.night_from_val && s_set.night_to_val) {
+        aos_night_cfg_t n;
+        aos_night_get(&n);
+        snprintf(buf, sizeof(buf), "%02d:%02d", n.from / 60, n.from % 60);
+        lv_label_set_text(s_set.night_from_val, buf);
+        snprintf(buf, sizeof(buf), "%02d:%02d", n.to / 60, n.to % 60);
+        lv_label_set_text(s_set.night_to_val, buf);
+    }
     if (s_set.dnd_from_val) {
         snprintf(buf, sizeof(buf), "%02d:%02d", from / 60, from % 60);
         lv_label_set_text(s_set.dnd_from_val, buf);
@@ -2807,6 +3197,15 @@ static void dnd_box_save_cb(lv_event_t *event)
     (void)event;
     int m = (int)lv_roller_get_selected(s_set.r_dh) * 60 +
             (int)lv_roller_get_selected(s_set.r_dm) * 15;
+    if (s_set.dnd_which >= 2) {
+        aos_night_cfg_t n;
+        aos_night_get(&n);
+        *(s_set.dnd_which == 2 ? &n.from : &n.to) = m;
+        aos_night_set(&n);
+        dnd_values();
+        dnd_box_close();
+        return;
+    }
     bool on;
     int from, to;
     aos_hal_notif_dnd_schedule_get(&on, &from, &to);
@@ -2830,6 +3229,12 @@ static void dnd_time_cb(lv_event_t *event)
     int from, to;
     aos_hal_notif_dnd_schedule_get(&on, &from, &to);
     int cur = s_set.dnd_which == 0 ? from : to;
+    bool night = s_set.dnd_which >= 2;
+    if (night) {
+        aos_night_cfg_t n;
+        aos_night_get(&n);
+        cur = s_set.dnd_which == 2 ? n.from : n.to;
+    }
 
     static char horas[24 * 3 + 1];
     char *w = horas;
@@ -2846,7 +3251,8 @@ static void dnd_time_cb(lv_event_t *event)
                           LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(box, 14, 0);
 
-    aos_label(box, s_set.dnd_which == 0 ? _("No molestar desde") : _("No molestar hasta"),
+    aos_label(box, night ? (s_set.dnd_which == 2 ? _("Modo noche desde") : _("Modo noche hasta"))
+                   : s_set.dnd_which == 0 ? _("No molestar desde") : _("No molestar hasta"),
               aos_font_read, AOS_C_TEXT);
     lv_obj_t *fila = lv_obj_create(box);
     lv_obj_remove_style_all(fila);
@@ -2898,6 +3304,11 @@ static lv_obj_t *dot(lv_obj_t *parent, int32_t d, uint32_t color)
     lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
     lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
     return o;
+}
+
+static void recents_cb(lv_event_t *event)
+{
+    aos_ui_recents_set(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
 }
 
 static void build_menu(lv_obj_t *p)
@@ -2961,6 +3372,9 @@ static void build_menu(lv_obj_t *p)
         s_set.style_card[ORDER[i]] = cd;
     }
     style_paint();
+
+    switch_row2(card(p), _("Apps recientes"), _("las últimas cuatro, arriba de todo en el menú"),
+                aos_ui_recents_on(), recents_cb);
 
     caption(p, _("ORDEN Y CARPETAS"));
     portal_qr(p, "/menu", _("Se arman desde el portal: escanea el QR con el telefono"));
@@ -3636,6 +4050,11 @@ static void update_refresh(lv_timer_t *timer)
     }
 }
 
+static void update_auto_cb(lv_event_t *event)
+{
+    aos_update_set_auto(lv_obj_has_state(lv_event_get_target(event), LV_STATE_CHECKED));
+}
+
 static void build_update(lv_obj_t *p)
 {
     char buf[128];
@@ -3661,6 +4080,10 @@ static void build_update(lv_obj_t *p)
 
     s_set.upd_abi = note(p, _("Esta versión necesita apps nuevas: después de reiniciar, las de la tarjeta se ponen al día desde el portal."));
     lv_obj_set_style_text_color(s_set.upd_abi, AOS_C_ORANGE, 0);
+
+    switch_row2(card(p), _("Avisar cuando hay una"),
+                _("mira una vez por día y avisa; nunca la instala sola"),
+                aos_update_auto(), update_auto_cb);
 
     if (aos_hal_ota_pending_verify()) {
         note(p, _("Esta versión está a prueba: se confirma sola a los 30 segundos de andar."));
@@ -3918,6 +4341,7 @@ static void forget_sub_pointers(void)
     s_set.time_label = s_set.date_label = NULL;
     memset(&s_set.st, 0, sizeof(s_set.st));
     s_set.dnd_from_val = s_set.dnd_to_val = NULL;
+    s_set.night_from_val = s_set.night_to_val = NULL;
     memset(s_set.usb_check, 0, sizeof(s_set.usb_check));
     memset(s_set.lang_check, 0, sizeof(s_set.lang_check));
     memset(s_set.style_card, 0, sizeof(s_set.style_card));
@@ -4001,6 +4425,7 @@ static void open_sub(int kind, bool animate)
     case SUB_ENERGY:  build_energy(p);  break;
     case SUB_TOUCH:   build_touch(p);   break;
     case SUB_A11Y:    build_a11y(p);    break;
+    case SUB_LOCK:    build_lock(p);    break;
     case SUB_UPDATE:  build_update(p);  break;
     case SUB_ABOUT:   build_about(p);   break;
     case SUB_DIAG:    build_diag(p);    break;
@@ -4191,6 +4616,28 @@ static void refresh(lv_timer_t *timer)
     ap_box_refresh();
 }
 
+static int s_want_sub = -1;
+
+void aos_settings_open(const char *page)
+{
+    static const struct { const char *name; int kind; } PAGES[] = {
+        { "wifi", SUB_WIFI }, { "sound", SUB_SOUND }, { "display", SUB_DISPLAY },
+        { "update", SUB_UPDATE }, { "menu", SUB_MENU },
+    };
+    s_want_sub = -1;
+    for (size_t i = 0; page && i < sizeof(PAGES) / sizeof(PAGES[0]); i++) {
+        if (strcmp(PAGES[i].name, page) == 0) {
+            s_want_sub = PAGES[i].kind;
+        }
+    }
+    if (s_set.root && s_want_sub >= 0) {        /* open already */
+        close_sub(false);
+        open_sub(s_want_sub, false);
+        s_want_sub = -1;
+    }
+    aos_ui_request_open("aos.settings");
+}
+
 static void *create(aos_app_t *self, lv_obj_t *root)
 {
     (void)self;
@@ -4211,6 +4658,11 @@ static void *create(aos_app_t *self, lv_obj_t *root)
 
     s_set.timer = lv_timer_create(refresh, 2000, NULL);
     refresh(NULL);
+
+    if (s_want_sub >= 0) {
+        open_sub(s_want_sub, false);
+        s_want_sub = -1;
+    }
 
 #ifdef AOS_SIM
     /* AOS_SIM_SUB=<n> opens that category page straight away (sub_t order:

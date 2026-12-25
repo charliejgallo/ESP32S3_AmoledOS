@@ -36,6 +36,16 @@ void aos_setup_check(void);
 void aos_setup_open(void);
 void aos_setup_close(void);
 
+/* Opens Settings on one of its pages: "wifi", "sound", "display", "update",
+ * "menu". Anything else, on the first one. */
+void aos_settings_open(const char *page);
+
+/* Looks for a new version once a day and tells, once per version
+ * (aos_update_note.c). From the main loop, with the LVGL lock. */
+void aos_update_note_tick(void);
+bool aos_update_auto(void);
+void aos_update_set_auto(bool on);
+
 /* Alarm service: it has to be called periodically from the main loop so the
  * alarms sound even with the app closed. */
 void aos_alarm_service_tick(void);

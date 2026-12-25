@@ -26,6 +26,9 @@
 #include "aos_i18n.h"
 #include "aos_notif_ui.h"
 #include "aos_pair_ui.h"
+#include "aos_alarm_ui.h"
+#include "aos_night.h"
+#include "aos_lock.h"
 #include "aos_access.h"   /* the portal asks the watch to let a browser in */
 
 #include <string.h>
@@ -461,6 +464,11 @@ static bool modal_covers(void)
     return s_modal && !lv_obj_has_flag(s_modal, LV_OBJ_FLAG_HIDDEN);
 }
 
+bool aos_ui_modal_active(void)
+{
+    return s_modal != NULL;
+}
+
 static void watchface_show(void)
 {
     aos_watchface_resume();
@@ -569,8 +577,80 @@ static void launcher_invalidate(void)
     s_launcher_stale = false;
 }
 
+/* ---- the last apps opened ("recents": their ids, comma after comma) ----- */
+
+static char s_recent[AOS_RECENTS][40];
+static bool s_recents_loaded, s_recents_on, s_recents_dirty;
+
+static void recents_load(void)
+{
+    if (s_recents_loaded) {
+        return;
+    }
+    s_recents_loaded = true;
+    int32_t on = 1;
+    aos_hal_pref_get_i32("recents_on", &on);
+    s_recents_on = on != 0;
+    char all[AOS_RECENTS * 40] = "";
+    aos_hal_pref_get_str("recents", all, sizeof(all));
+    int n = 0;
+    char *save = NULL;
+    for (char *t = strtok_r(all, ",", &save); t && n < AOS_RECENTS; t = strtok_r(NULL, ",", &save)) {
+        snprintf(s_recent[n++], sizeof(s_recent[0]), "%s", t);
+    }
+}
+
+static void recents_add(const char *id)
+{
+    recents_load();
+    if (strcmp(s_recent[0], id) == 0 || strlen(id) >= sizeof(s_recent[0])) {
+        return;                     /* the usual case writes nothing */
+    }
+    int at = 0;
+    while (at < AOS_RECENTS - 1 && s_recent[at][0] && strcmp(s_recent[at], id) != 0) {
+        at++;
+    }
+    memmove(s_recent[1], s_recent[0], sizeof(s_recent[0]) * (size_t)at);
+    snprintf(s_recent[0], sizeof(s_recent[0]), "%s", id);
+    char all[AOS_RECENTS * 40] = "";
+    size_t len = 0;
+    for (int i = 0; i < AOS_RECENTS && s_recent[i][0]; i++) {
+        len += (size_t)snprintf(all + len, sizeof(all) - len, "%s%s", i ? "," : "", s_recent[i]);
+    }
+    aos_hal_pref_set_str("recents", all);
+    s_recents_dirty = true;
+}
+
+const char *aos_ui_recent(int i)
+{
+    recents_load();
+    return i >= 0 && i < AOS_RECENTS && s_recent[i][0] ? s_recent[i] : NULL;
+}
+
+bool aos_ui_recents_on(void)
+{
+    recents_load();
+    return s_recents_on;
+}
+
+void aos_ui_recents_set(bool on)
+{
+    recents_load();
+    if (on != s_recents_on) {
+        s_recents_on = on;
+        aos_hal_pref_set_i32("recents_on", on ? 1 : 0);
+        launcher_invalidate();
+    }
+}
+
 static void launcher_ensure(void)
 {
+    if (s_recents_dirty && !s_launcher_visible) {
+        s_recents_dirty = false;
+        if (s_launcher && !aos_launcher_recents_refresh()) {
+            launcher_invalidate();
+        }
+    }
     /* If it went stale and is no longer on screen, it is rebuilt now. This
      * check is here as well as in the animation-finished callback because a
      * completed_cb does NOT run if the animation is cancelled, and relying on
@@ -612,8 +692,17 @@ static void launcher_hidden_cb(lv_anim_t *anim)
     }
 }
 
+static void launcher_unlocked(void *unused)
+{
+    (void)unused;
+    aos_ui_show_launcher();
+}
+
 void aos_ui_show_launcher(void)
 {
+    if (!s_launcher_visible && !aos_lock_gate(launcher_unlocked, NULL)) {
+        return;
+    }
     aos_control_close(false);
     launcher_ensure();
     if (s_launcher_visible) {
@@ -645,6 +734,11 @@ static void launcher_hide(void)
     slide(s_launcher, true, 0, AOS_SCREEN_H, launcher_hidden_cb);
 }
 
+static void open_unlocked(void *id)
+{
+    aos_ui_open(id);
+}
+
 bool aos_ui_open(const char *id)
 {
     aos_app_t *app = aos_ui_app_find(id);
@@ -654,6 +748,11 @@ bool aos_ui_open(const char *id)
     }
     if (s_current == app) {
         return true;
+    }
+    static char s_wanted[64];               /* the PIN first, if it is locked */
+    snprintf(s_wanted, sizeof(s_wanted), "%s", id);
+    if (!aos_lock_gate(open_unlocked, s_wanted)) {
+        return false;
     }
     /* From the control centre's own tiles (the flashlight, Settings): the app
      * takes the screen, the panel just goes. */
@@ -713,6 +812,7 @@ bool aos_ui_open(const char *id)
     }
 
     s_current = app;
+    recents_add(app->desc.id);
     launcher_hide();
     aos_ui_statusbar_set_visible(!fullscreen);
     if (!fullscreen) {
@@ -727,7 +827,8 @@ bool aos_ui_open(const char *id)
  * (main.c on the board). In the launcher it is never offered. */
 bool aos_ui_button(int action)
 {
-    if (s_launcher_visible || !s_current || !s_current->button || s_modal) {
+    if (s_launcher_visible || !s_current || !s_current->button || s_modal ||
+        aos_alarm_ui_ringing() || aos_lock_pad_visible()) {
         return false;
     }
     return s_current->button(s_current, s_current->inst, action);
@@ -774,6 +875,14 @@ static void close_current(bool to_home)
 
 void aos_ui_back(void)
 {
+    if (aos_alarm_ui_ringing()) {
+        aos_alarm_ui_snooze();
+        return;
+    }
+    if (aos_lock_pad_visible()) {
+        aos_lock_pad_cancel();
+        return;
+    }
     if (aos_pair_ui_visible()) {
         aos_pair_ui_cancel();
         return;
@@ -1250,6 +1359,15 @@ static void handle_gesture(lv_dir_t dir)
                 s_current ? s_current->desc.id : "(none)", (int)s_launcher_visible);
     aos_hal_activity();
 
+    if (aos_alarm_ui_ringing()) {
+        return;                 /* its two buttons and nothing else */
+    }
+    if (aos_lock_pad_visible()) {
+        if (dir == LV_DIR_RIGHT) {
+            aos_lock_pad_cancel();
+        }
+        return;
+    }
     /* The pairing request takes the gesture before anybody else: it is the
      * only thing on screen waiting for an answer from the other side. Swiping
      * cancels, just like the button. */
@@ -1736,10 +1854,20 @@ static void notif_tick(void)
          * ACTIVE, and the state change arrives through the HAL's callback only
          * on the next tick; by then the overlay is already built, so the face
          * is not seen poking through in between. */
+        /* Locked, it says which app and no more; a call says who, because
+         * it is answered without the PIN. */
+        bool hide = aos_lock_locked() && n.category != AOS_NOTIF_CALL_INCOMING;
+        if (hide) {
+            snprintf(n.title, sizeof(n.title), "%s", _("Notificación"));
+            snprintf(n.message, sizeof(n.message), "%s", _("Desbloqueá el reloj para leerla"));
+        }
         aos_hal_activity();
         aos_notif_ui_show(&n, false);
         if (n.sound) {
             aos_hal_beep(1760, 70);
+        }
+        if (hide) {
+            continue;                   /* nor out loud */
         }
         aos_a11y_notif_arrived(n.app, n.title, n.message);  /* Settings > Accessibility */
     }
@@ -1780,6 +1908,7 @@ void aos_ui_tick(void)
     if (s_display_state_dirty) {
         s_display_state_dirty = false;
         aos_display_state_t state = s_pending_display_state;
+        aos_lock_display(state == AOS_DISPLAY_ACTIVE);
 
         /* the inverted colours are left out of the dimmed face (aos_hal.h) */
         if (aos_hal_display_filter() == AOS_FILTER_INVERT) {
@@ -1853,6 +1982,8 @@ void aos_ui_tick(void)
     }
 
     aos_control_tick();
+    aos_night_tick();
+    aos_lock_tick();
 
     if (s_picker_requested) {
         s_picker_requested = false;

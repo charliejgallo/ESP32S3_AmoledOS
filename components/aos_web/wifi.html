@@ -9,6 +9,10 @@
   ul.lista li { cursor: pointer; }
   ul.lista li:hover { background: var(--card2); }
   ul.lista li.sel { outline: 2px solid var(--accent); }
+  #conocidas li { cursor: default; }
+  #conocidas button { width: auto; padding: 6px 12px; margin-left: 8px; font-size: 13px;
+                      background: var(--card2); }
+  #conocidas button.mal { color: var(--red); }
 </style>
 </head>
 <body>
@@ -32,6 +36,13 @@
   </div>
 
   <div class="aviso" id="aviso" hidden></div>
+
+  <div id="guardadas" hidden>
+    <h2 data-t="guardadas">Redes guardadas</h2>
+    <p class="sub" data-t="guardadas_sub">El reloj recuerda hasta seis y entra a
+       la que encuentra con mejor señal.</p>
+    <ul class="lista" id="conocidas"></ul>
+  </div>
 </div>
 
 <script src="/aos.js"></script>
@@ -52,7 +63,11 @@ const TR = {
     ok: "Network saved. The watch is connecting to <b>%s</b>.<br><br>" +
         "If you were using the setup network, it shuts itself down: go back to " +
         "your usual WiFi and check the watch screen for the address it got.",
-    ok_corte: "Network sent. The watch is reconnecting and this network went down."
+    ok_corte: "Network sent. The watch is reconnecting and this network went down.",
+    guardadas: "Saved networks",
+    guardadas_sub: "The watch remembers up to six and joins the one it finds with the best signal.",
+    usar: "use", olvidar: "forget", en_uso: "in use",
+    confirmar: "Forget %s? The watch will need its password to join it again."
   },
   de: {
     titulo: "Mit einem Netz verbinden",
@@ -70,7 +85,11 @@ const TR = {
         "Wenn du das Einrichtungsnetz benutzt hast: es schaltet sich von selbst " +
         "ab. Geh zurueck in dein uebliches WLAN und schau am Bildschirm der Uhr " +
         "nach, welche Adresse sie bekommen hat.",
-    ok_corte: "Netz gesendet. Die Uhr verbindet sich neu und dieses Netz ist abgeschaltet."
+    ok_corte: "Netz gesendet. Die Uhr verbindet sich neu und dieses Netz ist abgeschaltet.",
+    guardadas: "Gespeicherte Netze",
+    guardadas_sub: "Die Uhr merkt sich bis zu sechs und nimmt das mit dem besten Signal.",
+    usar: "nutzen", olvidar: "vergessen", en_uso: "aktiv",
+    confirmar: "%s vergessen? Die Uhr braucht dann wieder das Passwort."
   }
 };
 
@@ -84,7 +103,9 @@ const ES = {
   ok: "Red guardada. El reloj se está conectando a <b>%s</b>.<br><br>" +
       "Si estabas usando la red de configuración, se apaga sola: volvé a tu " +
       "WiFi de siempre y mirá en la pantalla del reloj qué dirección quedó.",
-  ok_corte: "Red enviada. El reloj se está reconectando y esta red se apagó."
+  ok_corte: "Red enviada. El reloj se está reconectando y esta red se apagó.",
+  usar: "usar", olvidar: "olvidar", en_uso: "en uso",
+  confirmar: "¿Olvidar %s? Para volver a entrar, el reloj va a necesitar la clave."
 };
 
 const $ = aos.$;
@@ -137,6 +158,43 @@ async function buscar() {
   }
 }
 
+async function conocidas() {
+  try {
+    const d = await (await fetch("/api/wifi")).json();
+    $("guardadas").hidden = !d.redes.length;
+    $("conocidas").innerHTML = "";
+    for (const red of d.redes) {
+      const li = document.createElement("li");
+      li.innerHTML = '<span class="nombre"></span><span class="detalle"></span>';
+      li.querySelector(".nombre").textContent = red;
+      const lado = li.querySelector(".detalle");
+      if (red === d.actual) lado.textContent = t("en_uso");
+      const boton = (texto, clase, hacer) => {
+        const b = document.createElement("button");
+        b.textContent = texto;
+        b.className = clase;
+        b.onclick = hacer;
+        lado.appendChild(b);
+      };
+      const mandar = async campo => {
+        try {
+          await fetch("/api/wifi", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: campo + "=" + encodeURIComponent(red)
+          });
+        } catch (e) { aviso(t("ok_corte"), "bien"); }
+        setTimeout(conocidas, 1500);
+      };
+      if (red !== d.actual) boton(t("usar"), "", () => mandar("usar"));
+      boton(t("olvidar"), "mal", () => {
+        if (confirm(t("confirmar").replace("%s", red))) mandar("olvidar");
+      });
+      $("conocidas").appendChild(li);
+    }
+  } catch (e) { /* an older firmware, or the link is moving */ }
+}
+
 async function guardar() {
   if (!elegida) return;
   $("btn-guardar").disabled = true;
@@ -158,7 +216,7 @@ async function guardar() {
 
 $("btn-buscar").onclick = buscar;
 $("btn-guardar").onclick = guardar;
-aos.init(TR).then(buscar);
+aos.init(TR).then(() => { conocidas(); buscar(); });
 </script>
 </body>
 </html>

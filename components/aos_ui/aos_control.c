@@ -16,6 +16,7 @@
  */
 #include "aos_a11y.h"
 #include "aos_control.h"
+#include "aos_lock.h"
 #include "aos_quick.h"
 #include "aos_ui.h"
 #include "aos_internal.h"
@@ -269,9 +270,15 @@ bool aos_control_visible(void)
     return s_cc.root != NULL && !s_cc.closing;
 }
 
+static void open_unlocked(void *unused)
+{
+    (void)unused;
+    aos_control_open();
+}
+
 void aos_control_open(void)
 {
-    if (s_cc.root) {
+    if (s_cc.root || !aos_lock_gate(open_unlocked, NULL)) {
         return;
     }
     uint64_t t0 = aos_hal_uptime_ms();

@@ -87,7 +87,9 @@ SETTINGS = ["wifi", "bluetooth", "flashlight", "watch-variant", "leaf",
             # Settings -> Update (aos_update.c), v0.18.0
             "update",
             # Settings -> Accessibility, v0.25.0
-            "human"]
+            "human",
+            # the PIN (aos_lock.c), v0.27.0
+            "lock", "backspace-outline", "close"]
 
 FILES = {
     "mdi.ttf":   "https://cdn.jsdelivr.net/npm/@mdi/font@%s/fonts/materialdesignicons-webfont.ttf",

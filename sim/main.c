@@ -12,6 +12,7 @@
 #include "../components/aos_hal/aos_filter.h"
 #include "aos_i18n.h"
 #include "aos_apps.h"
+#include "aos_alarm_ui.h"
 #include "aos_hal.h"
 void aos_hal_sim_link_tick(void);   /* hal_sim.c: the UDP link */
 #include "aos_watchface.h"
@@ -35,6 +36,7 @@ void aos_hal_sim_notificaciones_previas(void);  /* key 'N' */
 void aos_hal_sim_rafaga(void);                  /* key 'r' */
 int  aos_hal_sim_get_pose(void);
 int  aos_hal_effective_brightness(void);
+int  aos_hal_sim_warm(void);
 void aos_hal_sim_button(int action);
 void aos_hal_sim_set_tilt(float x, float y);
 void aos_hal_sim_set_touch(int count, int x1, int y1, int x2, int y2);
@@ -527,8 +529,8 @@ static void shot_dump(const char *path)
 
     /* The colour filter, as the panel gets it: RGB565 with its bytes swapped. */
     static aos_filter_t filter;
-    aos_filter_build(&filter, (int)aos_hal_display_filter());
-    for (size_t i = 0; filter.mode && i < (size_t)w * h; i++) {
+    aos_filter_build(&filter, (int)aos_hal_display_filter(), aos_hal_sim_warm());
+    for (size_t i = 0; (filter.mode || filter.warm) && i < (size_t)w * h; i++) {
         uint8_t *px = rgb + i * 3;
         uint16_t v = (uint16_t)((px[0] >> 3) << 11 | (px[1] >> 2) << 5 | px[2] >> 3);
         v = (uint16_t)(v << 8 | v >> 8);
@@ -1813,6 +1815,13 @@ int main(void)
             aos_hal_sim_idle_tick();
             aos_ui_tick();
             aos_alarm_service_tick();
+            aos_update_note_tick();
+            /* AOS_SIM_RING=1: an alarm rings two seconds in */
+            static bool rung;
+            if (!rung && getenv("AOS_SIM_RING") && aos_hal_uptime_ms() > 2000) {
+                rung = true;
+                aos_alarm_ui_ring(7 * 60 + 30);
+            }
             dim_veil_update();
         }
     }

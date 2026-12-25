@@ -15,7 +15,7 @@ int main(void)
     for (uint32_t i = 0; i < 65536; i++) in[i] = sw(i);
     for (int mode = 0; mode < AOS_FILTER_COUNT_; mode++) {
         aos_filter_t f;
-        aos_filter_build(&f, mode);
+        aos_filter_build(&f, mode, 0);
         aos_filter_pixels(&f, out, in, 65536);
         memcpy(again, in, sizeof in);
         aos_filter_pixels(&f, again, again, 65536);
@@ -42,6 +42,25 @@ int main(void)
             printf("  %s %d,%d,%d", C[i].n, (o >> 11) * 255 / 31, (o >> 5 & 63) * 255 / 63, (o & 31) * 255 / 31);
         }
         puts("");
+    }
+    /* night mode: on top of each filter, warm never adds blue or green, never
+     * touches red, and black stays black (white, inverted) */
+    for (int mode = 0; mode < AOS_FILTER_COUNT_; mode++) {
+        aos_filter_t cold, warm;
+        aos_filter_build(&cold, mode, 0);
+        aos_filter_build(&warm, mode, 100);
+        aos_filter_pixels(&cold, out, in, 65536);
+        aos_filter_pixels(&warm, again, in, 65536);
+        int more = 0;
+        for (uint32_t i = 0; i < 65536; i++) {
+            int a = sw(out[i]), b = sw(again[i]);
+            more += abs((a >> 11) - (b >> 11)) > 1 || (b >> 5 & 63) > (a >> 5 & 63) + 1 ||
+                    (b & 31) > (a & 31) + 1;
+        }
+        CHECK("warm only takes away", !more);
+        int w = sw(again[mode == AOS_FILTER_INVERT_ ? 0 : 65535]), k = sw(again[mode == AOS_FILTER_INVERT_ ? 65535 : 0]);
+        CHECK("warm black", k == 0);
+        printf("warm %d: white %d,%d,%d\n", mode, (w >> 11) * 255 / 31, (w >> 5 & 63) * 255 / 63, (w & 31) * 255 / 31);
     }
     puts(bad ? "BAD" : "all ok");
     return bad != 0;

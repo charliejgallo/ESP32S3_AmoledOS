@@ -66,6 +66,8 @@
 #include <sys/stat.h>
 
 #include "aos_wifi_internal.h"
+#include "aos_nets.h"
+#include "aos_alarm_snd.h"
 
 #define FIRMWARE_VERSION        "0.1.0-dev"
 #define BOOT_BUTTON_GPIO        GPIO_NUM_0
@@ -215,6 +217,7 @@ esp_err_t __wrap_i2s_new_channel(const i2s_chan_config_t *chan_cfg,
 static lv_display_t *s_display;
 static int           s_brightness = 80;
 static int           s_volume     = 60;
+static volatile int  s_alarm_vol  = -1;   /* the codec's while an alarm rings */
 static int64_t       s_last_activity_us;
 
 static aos_display_state_t s_display_state = AOS_DISPLAY_ACTIVE;
@@ -572,6 +575,15 @@ static void panel_brightness(int percent)
 #endif
 }
 
+/* Night mode's share of what the person chose; never down to nothing. */
+static int s_dim_percent = 100;
+
+static int dimmed(int percent)
+{
+    int v = percent * s_dim_percent / 100;
+    return percent > 0 && v < 1 ? 1 : v;
+}
+
 int aos_hal_brightness_get(void)
 {
     return s_brightness;
@@ -582,7 +594,7 @@ void aos_hal_brightness_set(int percent)
     if (percent < 0)   percent = 0;
     if (percent > 100) percent = 100;
     s_brightness = percent;
-    panel_brightness(percent);
+    panel_brightness(dimmed(percent));
     aos_hal_pref_set_i32("bright", percent);
 }
 
@@ -604,12 +616,12 @@ void aos_hal_display_set_state(aos_display_state_t state)
     switch (state) {
     case AOS_DISPLAY_ACTIVE:
         panel_sleep(false);
-        panel_brightness(s_brightness);
+        panel_brightness(dimmed(s_brightness));
         net_retry_kick("screen lit");
         break;
     case AOS_DISPLAY_AOD:
         panel_sleep(false);
-        panel_brightness(s_aod_brightness);
+        panel_brightness(dimmed(s_aod_brightness));
         break;
     case AOS_DISPLAY_OFF:
         panel_brightness(0);
@@ -1429,11 +1441,43 @@ static volatile bool s_spk_wants;       /* spk_open() waits for tone_task to let
  * with plain xTaskCreate, then died in FreeRTOS's assert at the end of a
  * recording. Measured on the board 2026-09-12.) */
 
+/* What the codec is set to: the user's volume, or a ringing alarm's. */
+static int volume_now(void)
+{
+    int v = s_alarm_vol;
+    return v >= 0 ? v : s_volume;
+}
+
+static bool tone_codec_open(int16_t *buffer, size_t bytes)
+{
+    esp_codec_dev_sample_info_t fs = {
+        .bits_per_sample = 16,
+        .channel         = 1,
+        .sample_rate     = TONE_RATE,
+    };
+    s_speaker_open = true;      /* before the open: see s_i2s_idle */
+    if (esp_codec_dev_open(s_speaker, &fs) != ESP_OK) {
+        return false;
+    }
+    esp_codec_dev_set_out_vol(s_speaker, volume_now());
+    s_tone_open = true;
+    s_speaker_open = true;
+
+    /* A breath of silence so the amplifier settles before the note;
+     * without it, the first one after a while is lost. */
+    memset(buffer, 0, bytes);
+    for (int i = 0; i < 3; i++) {      /* ~48 ms at 16 kHz */
+        esp_codec_dev_write(s_speaker, buffer, (int)bytes);
+    }
+    return true;
+}
+
 static void tone_task(void *arg)
 {
     (void)arg;
     static int16_t buffer[256];
     bool open = false;
+    int  open_vol = -1;
     int  idle_rounds = 0;
     int  phase = 0;             /* samples played of the note in flight */
 
@@ -1451,6 +1495,32 @@ static void tone_task(void *arg)
         }
 
         tone_note_t note;
+
+        /* An alarm, with nobody else at the speaker: it has it to itself.
+         * With the music or an app's sound playing, their writers play it. */
+        if (aos_alarm_snd_on() && s_speaker && !s_mic_holds_codec && !s_spk_task &&
+            !s_spk_wants && !aos_hal_audio_is_playing()) {
+            while (xQueueReceive(s_tone_queue, &note, 0) == pdTRUE) {
+            }
+            if (!open) {
+                open = tone_codec_open(buffer, sizeof(buffer));
+                open_vol = volume_now();
+                if (!open) {
+                    s_speaker_open = false;
+                    vTaskDelay(pdMS_TO_TICKS(200));
+                    continue;
+                }
+            }
+            if (open_vol != volume_now()) {
+                open_vol = volume_now();
+                esp_codec_dev_set_out_vol(s_speaker, open_vol);
+            }
+            idle_rounds = 0;
+            aos_alarm_snd_render(buffer, (int)(sizeof(buffer) / sizeof(buffer[0])), TONE_RATE);
+            esp_codec_dev_write(s_speaker, buffer, sizeof(buffer));
+            continue;
+        }
+
         if (xQueueReceive(s_tone_queue, &note, pdMS_TO_TICKS(500)) != pdTRUE) {
             /* Closing the codec after half a second turned out to be very
              * expensive: every isolated note switched the amplifier back on,
@@ -1481,26 +1551,15 @@ static void tone_task(void *arg)
         }
 
         if (!open) {
-            esp_codec_dev_sample_info_t fs = {
-                .bits_per_sample = 16,
-                .channel         = 1,
-                .sample_rate     = TONE_RATE,
-            };
-            s_speaker_open = true;      /* before the open: see s_i2s_idle */
-            if (esp_codec_dev_open(s_speaker, &fs) != ESP_OK) {
+            if (!tone_codec_open(buffer, sizeof(buffer))) {
                 continue;
             }
-            esp_codec_dev_set_out_vol(s_speaker, s_volume);
             open = true;
-            s_tone_open = true;
-            s_speaker_open = true;
-
-            /* A breath of silence so the amplifier settles before the note;
-             * without it, the first one after a while is lost. */
-            memset(buffer, 0, sizeof(buffer));
-            for (int i = 0; i < 3; i++) {      /* ~48 ms at 16 kHz */
-                esp_codec_dev_write(s_speaker, buffer, sizeof(buffer));
-            }
+            open_vol = volume_now();
+        }
+        if (open_vol != volume_now()) {
+            open_vol = volume_now();
+            esp_codec_dev_set_out_vol(s_speaker, open_vol);
         }
 
         int samples = TONE_RATE * note.ms / 1000;
@@ -1888,8 +1947,8 @@ static void player_out_task(void *arg)
             open_rate = rate;
             open_vol = -1;
         }
-        if (open_vol != s_volume) {         /* the slider is heard at once */
-            open_vol = s_volume;
+        if (open_vol != volume_now()) {     /* the slider is heard at once */
+            open_vol = volume_now();
             esp_codec_dev_set_out_vol(s_speaker, open_vol);
         }
 
@@ -1924,6 +1983,10 @@ static void player_out_task(void *arg)
         const int16_t *src = s_pring + at;
         if (mixed) {
             src = player_mix(mixbuf, music ? s_pring + at : NULL, n, rate);
+        }
+        if (aos_alarm_snd_on() && mixbuf) { /* an alarm rings over it all */
+            aos_alarm_snd_render(mixbuf, (int)n, rate);
+            src = mixbuf;
         }
         if (esp_codec_dev_write(s_speaker, (void *)src, (int)(n * sizeof(int16_t))) != ESP_OK) {
             break;
@@ -3795,6 +3858,27 @@ void aos_hal_volume_set(int percent)
     aos_hal_pref_set_i32("volume", s_volume);
 }
 
+void aos_hal_alarm_start(int tone, const char *file, int volume)
+{
+    aos_hal_alarm_volume(volume);
+    aos_alarm_snd_start(tone, file);
+    if (s_tone_queue) {
+        tone_note_t wake = { 0, 0 };
+        xQueueSend(s_tone_queue, &wake, 0);
+    }
+}
+
+void aos_hal_alarm_volume(int volume)
+{
+    s_alarm_vol = volume < 0 ? 0 : volume > 100 ? 100 : volume;
+}
+
+void aos_hal_alarm_stop(void)
+{
+    aos_alarm_snd_stop();
+    s_alarm_vol = -1;
+}
+
 int aos_hal_mic_level(void)
 {
     /* Valid whenever there is a capture, whether from the recorder or from
@@ -3897,6 +3981,13 @@ void aos_hal_mdns_remove_netif(void *esp_netif)
  * lit or USB comes in, which is when somebody could want the network. It
  * resumes from where it left off, so a watch that is away does not start
  * the whole ladder again on every glance.
+ *
+ * With more than one network known (aos_nets.h), every other try is a scan
+ * instead: the strongest of the known ones that answers becomes the
+ * station's. A scan and a connection to a network that is not there cost the
+ * same, every channel once, so the ladder costs what it did. The tries in
+ * between go straight to the last network, which is also what reaches one
+ * that hides its name.
  * -------------------------------------------------------------------------- */
 static const uint16_t s_retry_delay_s[] = { 0, 2, 5, 15, 30, 60, 120, 300, 600 };
 #define RETRY_STEPS         (sizeof(s_retry_delay_s) / sizeof(s_retry_delay_s[0]))
@@ -3913,11 +4004,113 @@ static uint8_t            s_retry_reason;    /* the driver's last reason        
 static bool               s_retry_test_idle; /* bench: act as if on battery, off */
 static esp_timer_handle_t s_net_test_timer;
 
+static volatile bool      s_pick_scanning;   /* the scan in flight is ours      */
+static bool               s_pick_last;       /* the last try was a scan         */
+static uint8_t            s_pick_refused;    /* known networks that turned us away, by place */
+static bool               s_net_testing;     /* bench: no picking               */
+static volatile bool      s_net_to_front;    /* connected to one that is not the first */
+
+static bool reason_absent(uint8_t reason)
+{
+    return reason == WIFI_REASON_NO_AP_FOUND ||
+           reason == WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY ||
+           reason == WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD ||
+           reason == WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD;
+}
+
+static void sta_config_of(wifi_config_t *config, const char *ssid, const char *pass)
+{
+    memset(config, 0, sizeof(*config));
+    /* both fields may be full, with no terminator */
+    memcpy(config->sta.ssid, ssid, strnlen(ssid, sizeof(config->sta.ssid)));
+    memcpy(config->sta.password, pass, strnlen(pass, sizeof(config->sta.password)));
+    /* Used only in WIFI_PS_MAX_MODEM, which the power policy picks with the
+     * screen off: the station wakes every 10 beacons (about a second)
+     * instead of the default 3. The portal answers a little later with the
+     * screen off; broadcasts still arrive on every DTIM. */
+    config->sta.listen_interval = 10;
+}
+
+static void net_retry_schedule(void);
+
+/* Our scan is over: join the strongest known network, or count a failure. */
+static void net_pick_done(void)
+{
+    uint16_t found = 0;
+    esp_wifi_scan_get_ap_num(&found);
+    if (found > 32) {
+        found = 32;
+    }
+    wifi_ap_record_t *recs = found ? calloc(found, sizeof(*recs)) : NULL;
+    if (recs) {
+        esp_wifi_scan_get_ap_records(&found, recs);
+    } else {
+        found = 0;
+        esp_wifi_clear_ap_list();
+    }
+    int best = -1, rssi = -128;
+    for (int pass = 0; pass < 2 && best < 0; pass++) {
+        for (uint16_t i = 0; i < found; i++) {
+            int at = recs[i].ssid[0] ? aos_nets_find((const char *)recs[i].ssid) : -1;
+            if (at >= 0 && recs[i].rssi > rssi && !(s_pick_refused & (1u << at))) {
+                best = at;
+                rssi = recs[i].rssi;
+            }
+        }
+        if (best < 0) {
+            s_pick_refused = 0;     /* only refusals in sight: another chance */
+        }
+    }
+    free(recs);
+
+    if (s_link_parked || s_scan_hold || !s_wifi_started || !aos_hal_net_enabled()) {
+        return;
+    }
+    aos_net_cred_t c;
+    if (best < 0 || !aos_nets_get(best, &c)) {
+        s_net_state = AOS_NET_FAILED;
+        s_retry_reason = WIFI_REASON_NO_AP_FOUND;
+        net_retry_schedule();
+        return;
+    }
+    wifi_config_t config;
+    sta_config_of(&config, c.ssid, c.pass);
+    memset(&c.pass, 0, sizeof(c.pass));
+    snprintf(s_net_ssid, sizeof(s_net_ssid), "%s", c.ssid);
+    ESP_LOGI(TAG, "wifi: %s is here (%d dBm)", s_net_ssid, rssi);
+    esp_wifi_set_config(WIFI_IF_STA, &config);
+    if (esp_wifi_connect() == ESP_OK) {
+        s_net_state = AOS_NET_CONNECTING;
+    }
+}
+
+static bool net_pick_start(void)
+{
+    if (s_net_testing || aos_nets_count() < 2) {
+        return false;
+    }
+    wifi_scan_config_t cfg = { .show_hidden = false };
+    s_pick_scanning = true;
+    if (esp_wifi_scan_start(&cfg, false) != ESP_OK) {
+        s_pick_scanning = false;
+        return false;
+    }
+    s_net_state = AOS_NET_CONNECTING;
+    return true;
+}
+
 static void net_retry_connect(void)
 {
     if (s_link_parked || s_scan_hold || !s_wifi_started || !aos_hal_net_enabled()) {
         return;
     }
+    /* A cut goes back to its network at once; a network that is not there,
+     * or a second failure, looks for the others. */
+    if (!s_pick_last && (s_retry_n > 1 || reason_absent(s_retry_reason)) && net_pick_start()) {
+        s_pick_last = true;
+        return;
+    }
+    s_pick_last = false;
     if (esp_wifi_connect() == ESP_OK) {
         s_net_state = AOS_NET_CONNECTING;
     }
@@ -3988,6 +4181,8 @@ static void net_retry_reset(void)
     s_retry_n = 0;
     s_retry_parked = false;
     s_retry_next_s = 0;
+    s_pick_last = false;
+    s_pick_refused = 0;
     net_retry_cancel();
 }
 
@@ -4026,6 +4221,7 @@ static void net_test_end(void *arg)
 {
     (void)arg;
     s_retry_test_idle = false;
+    s_net_testing = false;
     ESP_LOGI(TAG, "wifi test: over, back to the stored network");
     aos_hal_net_enable(true);
 }
@@ -4044,6 +4240,7 @@ void aos_hal_net_test_absent(uint32_t seconds, bool idle)
     ESP_LOGW(TAG, "wifi test: the network is gone for %lu s%s", (unsigned long)seconds,
              idle ? ", acting as if on battery with the screen off" : "");
     s_retry_test_idle = idle;
+    s_net_testing = true;
     net_retry_reset();
     wifi_config_t config = {0};
     snprintf((char *)config.sta.ssid, sizeof(config.sta.ssid), "aos-test-no-such-network");
@@ -4074,20 +4271,35 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
             s_net_state = AOS_NET_CONNECTING;
         }
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        bool joining = s_net_state == AOS_NET_CONNECTING;
         s_net_state = AOS_NET_FAILED;
         strcpy(s_net_ip, "0.0.0.0");
         if (data) {
             s_retry_reason = ((const wifi_event_sta_disconnected_t *)data)->reason;
         }
+        /* It was there and said no (a changed password, most likely): the
+         * next scan tries the others first. */
+        if (joining && s_pick_last && !reason_absent(s_retry_reason)) {
+            int at = aos_nets_find(s_net_ssid);
+            if (at >= 0) {
+                s_pick_refused |= (uint8_t)(1u << at);
+            }
+        }
         /* parked on a channel for the link, or lent to a scan: stay put */
         if (!s_link_parked && !s_scan_hold) {
             net_retry_schedule();
+        }
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_SCAN_DONE) {
+        if (s_pick_scanning) {              /* everybody else's scans block */
+            s_pick_scanning = false;
+            net_pick_done();
         }
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)data;
         snprintf(s_net_ip, sizeof(s_net_ip), IPSTR, IP2STR(&event->ip_info.ip));
         s_net_state = AOS_NET_CONNECTED;
         net_retry_reset();
+        s_net_to_front = aos_nets_find(s_net_ssid) > 0;     /* stored by aos_hk */
         ESP_LOGI(TAG, "wifi connected, ip %s", s_net_ip);
         if (s_unpark_at_us) {
             s_rejoin_ms = (uint32_t)((esp_timer_get_time() - s_unpark_at_us) / 1000);
@@ -4131,6 +4343,10 @@ bool aos_hal_link_park(uint8_t channel)
         return false;
     }
     s_link_parked = true;
+    if (s_pick_scanning) {
+        s_pick_scanning = false;
+        esp_wifi_scan_stop();
+    }
     esp_wifi_disconnect();
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_err_t e = esp_wifi_set_channel(channel, WIFI_SECOND_CHAN_NONE);
@@ -4209,6 +4425,7 @@ static void wifi_stack_stop(void)
     if (!s_wifi_started) {
         return;
     }
+    s_pick_scanning = false;
     esp_wifi_stop();
     esp_wifi_deinit();
     s_wifi_started = false;
@@ -4262,6 +4479,10 @@ bool aos_wifi_scan_prepare(aos_wifi_scan_ctx_t *ctx)
      * reach: stop the retry loop for the length of the scan. */
     s_scan_hold = true;
     ctx->held = true;
+    if (s_pick_scanning) {
+        s_pick_scanning = false;    /* ours gives way */
+        esp_wifi_scan_stop();
+    }
     esp_wifi_disconnect();
     vTaskDelay(pdMS_TO_TICKS(100));
     return true;
@@ -4315,15 +4536,13 @@ void aos_hal_net_enable(bool on)
         return;
     }
 
-    char ssid[33] = {0};
-    char pass[65] = {0};
-    if (!aos_hal_pref_get_str("wifi_ssid", ssid, sizeof(ssid))) {
+    aos_net_cred_t cred;
+    if (!aos_nets_get(0, &cred)) {
         ESP_LOGW(TAG, "no wifi credentials stored");
         s_net_state = AOS_NET_OFF;
         return;
     }
-    aos_hal_pref_get_str("wifi_pass", pass, sizeof(pass));
-    snprintf(s_net_ssid, sizeof(s_net_ssid), "%s", ssid);
+    snprintf(s_net_ssid, sizeof(s_net_ssid), "%s", cred.ssid);
 
     /* only here is the stack brought up: there are credentials to use */
     bool was_started = s_wifi_started;
@@ -4332,15 +4551,13 @@ void aos_hal_net_enable(bool on)
         return;
     }
 
-    wifi_config_t config = {0};
-    snprintf((char *)config.sta.ssid, sizeof(config.sta.ssid), "%s", ssid);
-    snprintf((char *)config.sta.password, sizeof(config.sta.password), "%s", pass);
-    /* Used only in WIFI_PS_MAX_MODEM, which the power policy picks with the
-     * screen off: the station wakes every 10 beacons (about a second)
-     * instead of the default 3. The portal answers a little later with the
-     * screen off; broadcasts still arrive on every DTIM. */
-    config.sta.listen_interval = 10;
+    wifi_config_t config;
+    sta_config_of(&config, cred.ssid, cred.pass);
 
+    if (s_pick_scanning) {
+        s_pick_scanning = false;
+        esp_wifi_scan_stop();
+    }
     esp_wifi_set_mode(WIFI_MODE_STA);
     esp_wifi_set_config(WIFI_IF_STA, &config);
     esp_wifi_start();
@@ -4362,32 +4579,89 @@ void aos_hal_net_enable(bool on)
 
 bool aos_hal_net_has_credentials(void)
 {
-    char ssid[33] = {0};
-    return aos_hal_pref_get_str("wifi_ssid", ssid, sizeof(ssid)) && ssid[0];
+    return aos_nets_count() > 0;
+}
+
+/* Off the network in hand, if any, and on to the first of the list. The
+ * hold is what keeps the disconnect event from going back to the old one. */
+static void net_rejoin(void)
+{
+    if (s_wifi_started && !s_scan_hold && !s_link_parked) {
+        s_scan_hold = true;
+        esp_wifi_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(100));
+        s_scan_hold = false;
+    }
+    aos_hal_net_enable(true);
+}
+
+int aos_hal_net_saved_count(void)
+{
+    return aos_nets_count();
+}
+
+bool aos_hal_net_saved(int index, char *ssid, size_t len)
+{
+    aos_net_cred_t c;
+    if (!aos_nets_get(index, &c)) {
+        return false;
+    }
+    snprintf(ssid, len, "%s", c.ssid);
+    return true;
 }
 
 bool aos_hal_net_set_credentials(const char *ssid, const char *pass)
 {
-    if (!ssid || !ssid[0]) {
+    if (!aos_nets_add(ssid, pass)) {
         return false;
     }
-    aos_hal_pref_set_str("wifi_ssid", ssid);
-    aos_hal_pref_set_str("wifi_pass", pass ? pass : "");
-    ESP_LOGI(TAG, "network saved: %s", ssid);
+    ESP_LOGI(TAG, "network saved: %s (%d known)", ssid, aos_nets_count());
 
     /* Reconnect with the new network. The AP, if it was up, is switched off by
      * the caller: the page had better manage to answer before it is cut. Saving
      * a network implies wanting to use it, so this switches it on as well. */
-    aos_hal_net_enable(true);
+    net_rejoin();
+    return true;
+}
+
+bool aos_hal_net_use(const char *ssid)
+{
+    if (!ssid || !aos_nets_front(ssid)) {
+        return false;
+    }
+    net_rejoin();
+    return true;
+}
+
+bool aos_hal_net_forget_saved(const char *ssid)
+{
+    if (!ssid) {
+        return false;
+    }
+    bool current = strcmp(ssid, s_net_ssid) == 0;
+    if (!aos_nets_remove(ssid)) {
+        return false;
+    }
+    ESP_LOGI(TAG, "network forgotten: %s (%d known)", ssid, aos_nets_count());
+    if (current) {
+        s_net_ssid[0] = 0;
+        if (aos_nets_count() == 0) {
+            aos_hal_net_enable(false);
+        } else if (aos_hal_net_enabled()) {
+            net_rejoin();           /* on to the next one */
+        }
+    }
     return true;
 }
 
 void aos_hal_net_forget(void)
 {
-    aos_hal_pref_set_str("wifi_ssid", "");
-    aos_hal_pref_set_str("wifi_pass", "");
-    s_net_ssid[0] = 0;
-    aos_hal_net_enable(false);
+    aos_net_cred_t c;
+    if (s_net_ssid[0]) {
+        aos_hal_net_forget_saved(s_net_ssid);
+    } else if (aos_nets_get(0, &c)) {
+        aos_hal_net_forget_saved(c.ssid);
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -4644,7 +4918,8 @@ static void spk_task(void *arg)
         vTaskDelete(NULL);
         return;
     }
-    esp_codec_dev_set_out_vol(s_speaker, s_volume);
+    int open_vol = volume_now();
+    esp_codec_dev_set_out_vol(s_speaker, open_vol);
     const int block = (int)(s_spk_rate * SPK_BLOCK_MS / 1000);
     int16_t *buf = heap_caps_malloc((size_t)block * sizeof(int16_t), MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);
     s_spk_running = buf != NULL;
@@ -4658,6 +4933,13 @@ static void spk_task(void *arg)
         }
         if (n < block) {
             memset(buf + n, 0, (size_t)(block - n) * sizeof(int16_t));   /* silence keeps the amp awake */
+        }
+        if (aos_alarm_snd_on()) {       /* the app's sound goes on, unheard */
+            aos_alarm_snd_render(buf, block, s_spk_rate);
+        }
+        if (open_vol != volume_now()) {
+            open_vol = volume_now();
+            esp_codec_dev_set_out_vol(s_speaker, open_vol);
         }
         if (esp_codec_dev_write(s_speaker, buf, block * (int)sizeof(int16_t)) != ESP_OK) {
             break;
@@ -6649,6 +6931,10 @@ static void housekeeping_task(void *arg)
         button_poll();
 
         if (++hk_ticks % 125 == 0 && !ota) {    /* 125 * 40 ms = 5 s */
+            if (s_net_to_front) {           /* the network in use goes first */
+                s_net_to_front = false;
+                aos_nets_front(s_net_ssid);
+            }
             touch_keep_awake();
             power_watch();
             aos_steps_tick();
@@ -7139,14 +7425,28 @@ static void panel_clear_gram(esp_lcd_panel_handle_t panel)
  * one door everything LVGL flushes goes through. The buffer is LVGL's own and
  * it is done with it, so the pixels are changed where they are. */
 static aos_filter_t s_filter;
+static aos_filter_t s_filter_dim;       /* the dimmed face's: never inverted */
+static int          s_warm;             /* night mode, 0..100 */
 
 /* Inverted, the dimmed face would be a white screen lit all day: the
  * always-on display keeps its black. The UI repaints it all when the state
  * changes (aos_ui.c). */
+static const aos_filter_t *filter_now(void)
+{
+    return s_filter.mode == AOS_FILTER_INVERT && s_display_state != AOS_DISPLAY_ACTIVE
+               ? &s_filter_dim : &s_filter;
+}
+
 static bool filter_on(void)
 {
-    return s_filter.mode && (s_filter.mode != AOS_FILTER_INVERT ||
-                             s_display_state == AOS_DISPLAY_ACTIVE);
+    const aos_filter_t *f = filter_now();
+    return f->mode || f->warm;
+}
+
+static void filters_build(int mode)
+{
+    aos_filter_build(&s_filter, mode, s_warm);
+    aos_filter_build(&s_filter_dim, AOS_FILTER_NONE, s_warm);
 }
 static esp_err_t (*s_panel_draw)(esp_lcd_panel_t *panel, int x0, int y0, int x1, int y1,
                                  const void *px);
@@ -7155,7 +7455,7 @@ static esp_err_t panel_draw_flip(esp_lcd_panel_t *panel, int x0, int y0, int x1,
                                  const void *px)
 {
     if (filter_on()) {
-        aos_filter_pixels(&s_filter, (uint16_t *)px, px, (size_t)(x1 - x0) * (size_t)(y1 - y0));
+        aos_filter_pixels(filter_now(), (uint16_t *)px, px, (size_t)(x1 - x0) * (size_t)(y1 - y0));
     }
     if (s_flipped) {
         aos_flip_pixels((void *)px, (size_t)(x1 - x0) * (size_t)(y1 - y0));
@@ -7191,10 +7491,28 @@ void aos_hal_display_set_filter(aos_filter_mode_t mode)
     if ((int)mode == s_filter.mode) {
         return;
     }
-    aos_filter_build(&s_filter, (int)mode);
+    filters_build((int)mode);
     aos_hal_pref_set_i32("disp_filter", s_filter.mode);
     lv_obj_invalidate(lv_screen_active());
     lv_obj_invalidate(lv_layer_top());
+}
+
+/* aos_night.c. With the LVGL lock, like the filter: LVGL's flush and the
+ * apps' blits run under it, so no frame sees half a table. */
+void aos_hal_display_night(int warm, int dim)
+{
+    if (warm != s_warm) {
+        s_warm = warm;
+        filters_build(s_filter.mode);
+        lv_obj_invalidate(lv_screen_active());
+        lv_obj_invalidate(lv_layer_top());
+    }
+    if (dim != s_dim_percent) {
+        s_dim_percent = dim;
+        if (s_display_state != AOS_DISPLAY_OFF) {
+            panel_brightness(dimmed(s_display_state == AOS_DISPLAY_AOD ? s_aod_brightness : s_brightness));
+        }
+    }
 }
 
 static lv_display_t *display_start(void)
@@ -7514,7 +7832,7 @@ bool aos_hal_init(void)
         aos_board_imu_flip(s_flipped);
     }
     if (aos_hal_pref_get_i32("disp_filter", &saved)) {
-        aos_filter_build(&s_filter, (int)saved);
+        filters_build((int)saved);
     }
 
     /* The LVGL task's default stack (ESP_LVGL_PORT_INIT_CONFIG) is 7168 bytes,
@@ -7797,7 +8115,7 @@ static bool blit_changed(int x, int y, int w, int h, const uint8_t *px)
         }
         const void *from = s_flipped ? (const void *)strip[turn] : (const void *)px;
         if (filter_on()) {
-            aos_filter_pixels(&s_filter, (uint16_t *)strip[turn], from, n);
+            aos_filter_pixels(filter_now(), (uint16_t *)strip[turn], from, n);
         } else if (!s_flipped) {
             memcpy(strip[turn], px, n * 2u);
         }
@@ -7812,8 +8130,18 @@ static bool blit_changed(int x, int y, int w, int h, const uint8_t *px)
     return true;
 }
 
+static volatile bool s_blit_held;
+
+void aos_hal_display_blit_hold(bool held)
+{
+    s_blit_held = held;
+}
+
 bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be)
 {
+    if (s_blit_held) {
+        return true;            /* the frame is dropped, as if it were drawn */
+    }
     if (!s_panel || s_panel_asleep || !rgb565_be || w <= 0 || h <= 0) {
         return false;
     }
