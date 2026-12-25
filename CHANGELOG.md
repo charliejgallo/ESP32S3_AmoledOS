@@ -5,6 +5,10 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Unreleased
 
+- **Mila Kart**, kart races in 3D with Mila and her friends: four circuits, a
+  cup, a time trial against your best run and a race between two watches,
+  tilting or with a finger (`apps/milakart`). Tried in the simulator; not yet
+  measured on the watch.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.

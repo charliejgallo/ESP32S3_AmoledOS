@@ -589,6 +589,25 @@ free ride, tilting the watch or with a finger. How it is built is in
 watches is written and was tried on the Mac with messages lost and late, not
 yet on two watches.
 
+#### Mila Kart, kart races in 3D
+
+<p align="center">
+  <img src="docs/img/app-milakart.png" width="160" alt="Mila Kart: Mila the black cat drives a pink kart over a wooden bridge by the sea">
+  <img src="docs/img/app-milakart-rust.png" width="160" alt="Mila Kart: two karts side by side in the red desert">
+  <img src="docs/img/app-milakart-scrapyard.png" width="160" alt="Mila Kart: a drift at sunset among containers, with the tyres glowing">
+  <img src="docs/img/app-milakart-garden.png" width="160" alt="Mila Kart: the garden at night, Tommy and Mila wheel to wheel">
+  <img src="docs/img/app-milakart-podium.png" width="160" alt="Mila Kart: the podium of the cup">
+</p>
+
+Five drivers and four circuits from the worlds of our other games, with a
+bridge, tunnels, jumps, long drifts that end in a push, and capsules with
+yarn balls and hairballs. A cup with three difficulties, single races, a time
+trial against your own best run, and two watches in one race. It is steered
+by tilting the watch or with a finger. Everything on the screen is made by
+code: the app is one file. How it is built is in
+[apps/milakart/README.md](apps/milakart/README.md). It comes from P4OS; it
+has been played in the simulator and not yet on the watch.
+
 #### Monster Hop, a hop-by-hop monster maze
 
 <p align="center">

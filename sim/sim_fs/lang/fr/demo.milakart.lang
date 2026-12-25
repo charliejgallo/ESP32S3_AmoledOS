@@ -1,0 +1,288 @@
+# amoledos-lang 1   es -> fr
+# demo.milakart.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/milakart/main/kt_link.c
+El enlace no arrancó	La liaison n'a pas démarré
+
+#: apps/milakart/main/kt_link.c
+El otro reloj tiene otra versión de Mila Kart. Actualizá los dos.	L'autre montre a une autre version de Mila Kart. Mets les deux à jour.
+
+#: apps/milakart/main/kt_link.c
+se fue de la carrera	a quitté la course
+
+#: apps/milakart/main/kt_menu.c
+Fácil	Facile
+
+#: apps/milakart/main/kt_menu.c
+Difícil	Difficile
+
+#: apps/milakart/main/kt_menu.c
+Normal	Normal
+
+#: apps/milakart/main/kt_menu.c
+Copa de oro	Coupe d'or
+
+#: apps/milakart/main/kt_menu.c
+Copa de plata	Coupe d'argent
+
+#: apps/milakart/main/kt_menu.c
+Copa de bronce	Coupe de bronze
+
+#: apps/milakart/main/kt_menu.c
+Sin copa todavía	Pas encore de coupe
+
+#: apps/milakart/main/kt_menu.c
+Primero emparejá los relojes en Ajustes, Enlace	Jumelle d'abord les montres dans Réglages, Liaison
+
+#: apps/milakart/main/kt_menu.c
+No alcanza la memoria para armar la pista. Reiniciá el reloj y probá de nuevo.	Pas assez de mémoire pour construire la piste. Redémarre la montre et réessaie.
+
+#: apps/milakart/main/kt_menu.c
+Armando la pista	Construction de la piste
+
+#: apps/milakart/main/kt_menu.c
+Copa	Coupe
+
+#: apps/milakart/main/kt_menu.c
+Carrera	Course
+
+#: apps/milakart/main/kt_menu.c
+Contrarreloj	Contre la montre
+
+#: apps/milakart/main/kt_menu.c
+Dos relojes	Deux montres
+
+#: apps/milakart/main/kt_menu.c
+Mirar	Regarder
+
+#: apps/milakart/main/kt_menu.c
+Ajustes	Réglages
+
+#: apps/milakart/main/kt_menu.c
+¿Quién maneja?	Qui conduit ?
+
+#: apps/milakart/main/kt_menu.c
+Velocidad	Vitesse
+
+#: apps/milakart/main/kt_menu.c
+Arranque	Accélération
+
+#: apps/milakart/main/kt_menu.c
+Doblar	Maniabilité
+
+#: apps/milakart/main/kt_menu.c
+Fuera de pista	Hors piste
+
+#: apps/milakart/main/kt_menu.c
+Peso	Poids
+
+#: apps/milakart/main/kt_menu.c
+Elegir	Choisir
+
+#: apps/milakart/main/kt_menu.c
+¿En qué pista?	Sur quelle piste ?
+
+#: apps/milakart/main/kt_menu.c
+Récord	Record
+
+#: apps/milakart/main/kt_menu.c
+Vuelta	Tour
+
+#: apps/milakart/main/kt_menu.c
+%d vueltas, sin rivales ni cápsulas. Tu mejor carrera corre al lado.	%d tours, sans rivaux ni capsules. Ta meilleure course roule à côté.
+
+#: apps/milakart/main/kt_menu.c
+Buscar al otro reloj	Chercher l'autre montre
+
+#: apps/milakart/main/kt_menu.c
+Correr	Courir
+
+#: apps/milakart/main/kt_menu.c
+La copa	La coupe
+
+#: apps/milakart/main/kt_menu.c
+Cuatro carreras, una en cada mundo	Quatre courses, une dans chaque monde
+
+#: apps/milakart/main/kt_menu.c
+Largar	Départ
+
+#: apps/milakart/main/kt_menu.c
+Suave	Douce
+
+#: apps/milakart/main/kt_menu.c
+Media	Moyenne
+
+#: apps/milakart/main/kt_menu.c
+Rápida	Rapide
+
+#: apps/milakart/main/kt_menu.c
+Manejo	Pilotage
+
+#: apps/milakart/main/kt_menu.c
+Respuesta	Réponse
+
+#: apps/milakart/main/kt_menu.c
+Sonido	Son
+
+#: apps/milakart/main/kt_menu.c
+Cuadros por segundo	Images par seconde
+
+#: apps/milakart/main/kt_menu.c
+Inclinar	Incliner
+
+#: apps/milakart/main/kt_menu.c
+Tocar	Toucher
+
+#: apps/milakart/main/kt_menu.c
+sí	oui
+
+#: apps/milakart/main/kt_menu.c
+no	non
+
+#: apps/milakart/main/kt_menu.c
+El kart acelera solo. Un derrape largo calienta las gomas: al soltar, empuja. Frenando, el ovillo sale para atrás.	Le kart accélère tout seul. Un long dérapage chauffe les pneus : relâche et ça pousse. En freinant, la pelote part vers l'arrière.
+
+#: apps/milakart/main/kt_menu.c
+Pausa	Pause
+
+#: apps/milakart/main/kt_menu.c
+Seguir	Reprendre
+
+#: apps/milakart/main/kt_menu.c
+Centrar y seguir	Centrer et reprendre
+
+#: apps/milakart/main/kt_menu.c
+Empezar de nuevo	Recommencer
+
+#: apps/milakart/main/kt_menu.c
+Salir al menú	Retour au menu
+
+#: apps/milakart/main/kt_menu.c
+Otra vez	Encore
+
+#: apps/milakart/main/kt_menu.c
+Otra pista	Autre piste
+
+#: apps/milakart/main/kt_menu.c
+Menú	Menu
+
+#: apps/milakart/main/kt_menu.c
+¡Récord! La próxima corrés contra esta carrera.	Record ! La prochaine fois, tu cours contre cette course.
+
+#: apps/milakart/main/kt_menu.c
+El récord sigue en %s	Le record reste à %s
+
+#: apps/milakart/main/kt_menu.c
+Tu mejor vuelta: %s, también récord	Ton meilleur tour : %s, et un record
+
+#: apps/milakart/main/kt_menu.c
+Tu mejor vuelta: %s	Ton meilleur tour : %s
+
+#: apps/milakart/main/kt_menu.c
+en carrera	en course
+
+#: apps/milakart/main/kt_menu.c
+%d pts	%d pts
+
+#: apps/milakart/main/kt_menu.c
+%s: carrera %d de %d	%s : course %d sur %d
+
+#: apps/milakart/main/kt_menu.c
+¡Mejor vuelta de esta pista!	Meilleur tour de cette piste !
+
+#: apps/milakart/main/kt_menu.c
+Siguiente: %s	Suivante : %s
+
+#: apps/milakart/main/kt_menu.c
+Al podio	Au podium
+
+#: apps/milakart/main/kt_menu.c
+Dejar	Abandonner
+
+#: apps/milakart/main/kt_menu.c
+¡Ganaste la copa!	Tu as gagné la coupe !
+
+#: apps/milakart/main/kt_menu.c
+¡Al podio!	Sur le podium !
+
+#: apps/milakart/main/kt_menu.c
+Casi…	Presque…
+
+#: apps/milakart/main/kt_menu.c
+Cuarto puesto	Quatrième place
+
+#: apps/milakart/main/kt_menu.c
+Esperando a	En attente de
+
+#: apps/milakart/main/kt_menu.c
+Entrá en Mila Kart y en Dos relojes también en el otro. La pista y los rivales son los del reloj que larga la carrera.	Ouvre aussi Mila Kart puis Deux montres sur l'autre. La piste et les rivaux sont ceux de la montre qui lance la course.
+
+#: apps/milakart/main/kt_models.c
+Geco	Gecko
+
+#: apps/milakart/main/kt_text.c
+VUELTA	TOUR
+
+#: apps/milakart/main/kt_text.c
+¡YA!	PARTEZ !
+
+#: apps/milakart/main/kt_text.c
+¡ÚLTIMA VUELTA!	DERNIER TOUR !
+
+#: apps/milakart/main/kt_text.c
+¡LLEGASTE!	ARRIVÉE !
+
+#: apps/milakart/main/kt_text.c
+¡ENREDADO!	EMMÊLÉ !
+
+#: apps/milakart/main/kt_text.c
+¡AL AGUA!	PLOUF !
+
+#: apps/milakart/main/kt_text.c
+¡AL POZO!	AU FOND DU TROU !
+
+#: apps/milakart/main/kt_text.c
+¡PUAJ!	BEURK !
+
+#: apps/milakart/main/kt_text.c
+¡ZAFASTE!	SAUVÉ !
+
+#: apps/milakart/main/kt_text.c
+¡RÉCORD!	RECORD !
+
+#: apps/milakart/main/kt_text.c
+MANEJA EL RELOJ	LA MONTRE CONDUIT
+
+#: apps/milakart/main/kt_text.c
+MEJOR	MEILLEUR
+
+#: apps/milakart/main/kt_text.c
+DERRAPAR	DÉRAPER
+
+#: apps/milakart/main/kt_text.c
+USAR	UTILISER
+
+#: apps/milakart/main/kt_text.c
+FRENAR	FREINER
+
+#: apps/milakart/main/kt_text.c
+DOBLAR	TOURNER
+
+#: apps/milakart/main/kt_theme.c
+Bahía	Baie
+
+#: apps/milakart/main/kt_theme.c
+Óxido	Rouille
+
+#: apps/milakart/main/kt_theme.c
+Desguace	Casse
+
+#: apps/milakart/main/kt_theme.c
+Jardín	Jardin
+
+#: apps/milakart/main/milakart.c
+No hay memoria suficiente	Pas assez de mémoire
