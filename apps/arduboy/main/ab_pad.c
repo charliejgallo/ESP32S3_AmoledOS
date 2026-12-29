@@ -18,7 +18,9 @@
  * do.
  *
  * The fingers, as in the Game Boy (gb_pad.c there): each owns what it landed
- * on until it lifts; the cross gives eight directions from the thumb's angle;
+ * on until it lifts; the cross gives eight directions from the thumb's angle,
+ * the plain ones wider, its height taken with care of the other finger's
+ * (ab_cross.h);
  * A and B are told apart by COLUMN only, since the chip can hand a second
  * finger the first one's height (docs/GESTURES.md), a thumb on the seam
  * presses both, and one that rolls from A to B changes button without
@@ -28,6 +30,7 @@
  * through LVGL's events, owning things the same way.
  */
 #include "ab_app.h"
+#include "ab_cross.h"
 
 #include "aos_app.h"
 #include "aos_hal.h"
@@ -129,6 +132,7 @@ struct ab_pad {
     uint32_t    fdown_ms[2];
     uint32_t    since_ms;               /* the pad came to the front */
     uint32_t    bits, lit, bit_ms[6];
+    ab_cross_t  cross;
 
     /* the one-finger fallback, fed by LVGL's events */
     bool        one_down;
@@ -369,26 +373,31 @@ static int claim(int x, int y)
     return OWN_NONE;
 }
 
-/* Eight ways by angle: a direction counts when the thumb's offset along it
- * is more than tan(22.5) of the offset across it (5/12 here). */
-static uint32_t owned(int own, float x, float y)
+/* What the fingers hold down: the buttons by column, the cross by angle. */
+static uint32_t held(ab_pad_t *p)
 {
-    if (own == OWN_BUTTONS) return (x <= SEAM_R ? AB_BTN_A : 0u) | (x >= SEAM_L ? AB_BTN_B : 0u);
-    if (own != OWN_CROSS) return 0;
-    int dx = (int)x - DX, dy = (int)y - DY;
-    if (dx * dx + dy * dy < DEAD_R * DEAD_R) return 0;
-    int ax = abs(dx), ay = abs(dy);
     uint32_t b = 0;
-    if (ax * 12 > ay * 5) b |= dx < 0 ? AB_BTN_LEFT : AB_BTN_RIGHT;
-    if (ay * 12 > ax * 5) b |= dy < 0 ? AB_BTN_UP : AB_BTN_DOWN;
+    int c = -1, k = -1;                 /* the finger on the cross, on the buttons */
+    for (int i = 0; i < 2; i++) {
+        if (!p->fid[i]) continue;
+        if (p->fown[i] == OWN_CROSS) c = i;
+        if (p->fown[i] != OWN_BUTTONS) continue;
+        k = i;
+        b |= (p->fx[i] <= SEAM_R ? AB_BTN_A : 0u) | (p->fx[i] >= SEAM_L ? AB_BTN_B : 0u);
+    }
+    float y = ab_cross_height(&p->cross, c >= 0, c >= 0 ? p->fy[c] : 0,
+                              k >= 0, k >= 0 ? p->fx[k] : 0, k >= 0 ? p->fy[k] : 0);
+    if (c < 0) return b;
+    int h, v;
+    ab_cross_dirs(&p->cross, p->fx[c] - DX, y - DY, DEAD_R, &h, &v);
+    if (h) b |= h < 0 ? AB_BTN_LEFT : AB_BTN_RIGHT;
+    if (v) b |= v < 0 ? AB_BTN_UP : AB_BTN_DOWN;
     return b;
 }
 
 static void apply(ab_pad_t *p)
 {
-    uint32_t want = p->script_bits, now = (uint32_t)aos_hal_uptime_ms();
-    for (int i = 0; i < 2; i++)
-        if (p->fid[i]) want |= owned(p->fown[i], p->fx[i], p->fy[i]);
+    uint32_t want = p->script_bits | held(p), now = (uint32_t)aos_hal_uptime_ms();
     /* a quick tap is held for MIN_PRESS_MS, so the game sees it */
     for (int b = 0; b < 6; b++) {
         uint32_t bit = 1u << b;
@@ -512,6 +521,7 @@ void ab_pad_release_all(ab_pad_t *p)
         p->fown[i] = OWN_NONE;
     }
     p->one_down = false;
+    memset(&p->cross, 0, sizeof p->cross);
     p->bits = 0;
     memset(p->bit_ms, 0, sizeof p->bit_ms);
     ab_run_buttons(0);

@@ -3,6 +3,7 @@
 #
 #   tools/test.sh [game.hex ...]
 #
+#  0. the cross against a panel that mixes up two fingers' heights;
 #  1. random programs, the app's machine against P4OS's (ref/), instruction by
 #     instruction and in slices: eight runs at a time, about ten seconds;
 #  2. the test card (testcard.c), when there is an avr-gcc (Arduino's will do):
@@ -14,6 +15,7 @@ cd "$(dirname "$0")"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cc -O2 -w -o "$T/abtest" abtest.c ref/ref.c ../main/ab_avr.c || exit 1
 bad=0; pids=()
+cc -O2 -I../main -o "$T/cross" cross_test.c -lm && "$T/cross" || bad=1
 for s in 1 2 3 4 5 6 7 8; do "$T/abtest" fuzz $s 500 & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p" || bad=1; done
 

@@ -45,7 +45,9 @@ On a real Arduboy every game shares one EEPROM; here each has its own.
 
 ## Playing
 
-- **The pad.** The cross gives eight directions from the thumb's angle, and
+- **The pad.** The cross gives eight directions from the thumb's angle (the
+  plain ones are wider than the diagonals; `main/ab_cross.h` undoes the
+  panel's mix of two thumbs' heights), and
   the thumb keeps it wherever it slides. A low and B high, as on the Arduboy;
   they are told apart by column only, so a thumb on the seam presses both and
   one that rolls from A to B changes button without lifting. Each finger owns

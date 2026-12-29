@@ -107,6 +107,14 @@ separately, so with two fingers it knows two X and two Y but not which goes
 with which. Distance and midpoint are the same for both pairings, which is
 why a pinch survives it and a two-finger rotation would not.
 
+**Heights also come out mixed, not only crossed** (2026-12-29, Arduboy's pad:
+one thumb on the cross, another holding A some 150 px to the right). A thumb
+held still at 337 was reported at 299 and 289 while the other went up, both
+fingers within a few pixels of each other. The columns stayed right. Crossed
+or mixed, the sum of the two heights holds, so with one finger known to rest
+the other's is the sum less the resting one: `apps/arduboy/main/ab_cross.h`,
+with those samples in its test.
+
 ### Rate — first wrong, then measured
 
 - **First reading, wrong: "the chip gives ~14 Hz".** The raw view logged a
