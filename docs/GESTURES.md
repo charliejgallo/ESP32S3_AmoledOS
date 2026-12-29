@@ -112,8 +112,9 @@ one thumb on the cross, another holding A some 150 px to the right). A thumb
 held still at 337 was reported at 299 and 289 while the other went up, both
 fingers within a few pixels of each other. The columns stayed right. Crossed
 or mixed, the sum of the two heights holds, so with one finger known to rest
-the other's is the sum less the resting one: `apps/arduboy/main/ab_cross.h`,
-with those samples in its test.
+the other's is the sum less the resting one: `aos_cross.h`, which Arduboy's,
+Game Boy's and NES's pads share, with those samples in its test
+(`apps/arduboy/tools/cross_test.c`).
 
 ### Rate — first wrong, then measured
 

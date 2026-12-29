@@ -15,7 +15,8 @@
  * finger owns what it landed on until it lifts, as in Doom:
  *
  *  - the cross: the direction is the thumb's angle from the cross's centre,
- *    eight ways, and the thumb keeps the cross wherever it slides;
+ *    eight ways, and the thumb keeps the cross wherever it slides. With a
+ *    button held too, its height is worked out from both (aos_cross.h);
  *  - B and A are told apart by COLUMN only, not by the drawn circles: the
  *    chip can swap two fingers' X on the ↗↙ diagonal and hand the second
  *    finger the first one's height (docs/GESTURES.md), so the height is not
@@ -39,6 +40,7 @@
 #include "aos_theme.h"
 #include "aos_i18n.h"
 #include "aos_gesture.h"
+#include "aos_cross.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,6 +57,8 @@
 #define DY              350
 #define CELL            38
 #define DEAD_R          9           /* a thumb this close to the centre: nothing */
+#define THUMB_LOW       0           /* with a button held: aos_cross_dirs() */
+#define THUMB_BAND      18
 #define CROSS_COL_R     150         /* the cross's column ends here */
 
 /* the middle column */
@@ -120,6 +124,7 @@ struct gp {
     uint8_t     fid[2];             /* the finger's id, 0 = none */
     int         fown[2];
     float       fx[2], fy[2];       /* where it is now */
+    aos_cross_t cross;
     uint32_t    fdown_ms[2];
 
     int         bits;               /* what the console was last told */
@@ -241,16 +246,30 @@ static int claim(int x, int y)
     return OWN_BUTTONS;
 }
 
-/* Eight ways by angle: a direction counts when the thumb's offset along it
- * is more than tan(22.5) of the offset across it (5/12 here). */
-static int cross_bits(float x, float y)
+/* How high the button under a finger's column is drawn. */
+static float button_y(float x)
 {
-    int dx = (int)x - DX, dy = (int)y - DY;
-    if (dx * dx + dy * dy < DEAD_R * DEAD_R) return 0;
-    int ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
-    int b = 0;
-    if (ax * 12 > ay * 5) b |= dx < 0 ? GBX_LEFT : GBX_RIGHT;
-    if (ay * 12 > ax * 5) b |= dy < 0 ? GBX_UP : GBX_DOWN;
+    float t = (x - SEAM_L) / (SEAM_R - SEAM_L);
+    return B_Y + (A_Y - B_Y) * LV_CLAMP(0.0f, t, 1.0f);
+}
+
+/* Eight ways by angle. The other finger, if any, is needed for the height:
+ * called on every pass, with the cross held or not. */
+static int cross_bits(gp_t *p)
+{
+    int c = -1, k = -1;                 /* the finger on the cross, on a button */
+    for (int i = 0; i < 2; i++) {
+        if (!p->fid[i]) continue;
+        if (p->fown[i] == OWN_CROSS) c = i;
+        else if (p->fown[i] != OWN_PICTURE) k = i;
+    }
+    float y = aos_cross_height(&p->cross, c >= 0, c >= 0 ? p->fy[c] : 0,
+                               k >= 0, k >= 0 ? p->fy[k] : 0, k >= 0 ? button_y(p->fx[k]) : 0);
+    if (c < 0) return 0;
+    int h, v, b = 0;
+    aos_cross_dirs(&p->cross, p->fx[c] - DX, y - DY, DEAD_R, THUMB_LOW, THUMB_BAND, &h, &v);
+    if (h) b |= h < 0 ? GBX_LEFT : GBX_RIGHT;
+    if (v) b |= v < 0 ? GBX_UP : GBX_DOWN;
     return b;
 }
 
@@ -261,10 +280,9 @@ static int button_bits(float x)
     return GBX_A | GBX_B;
 }
 
-static int owned_bits(int own, float x, float y)
+static int owned_bits(int own, float x)
 {
     switch (own) {
-    case OWN_CROSS:   return cross_bits(x, y);
     case OWN_BUTTONS: return button_bits(x);
     case OWN_SELECT:  return GBX_SELECT;
     case OWN_START:   return GBX_START;
@@ -274,9 +292,9 @@ static int owned_bits(int own, float x, float y)
 
 static void apply(gp_t *p)
 {
-    int want = p->script_bits;
+    int want = p->script_bits | cross_bits(p);
     for (int i = 0; i < 2; i++) {
-        if (p->fid[i]) want |= owned_bits(p->fown[i], p->fx[i], p->fy[i]);
+        if (p->fid[i]) want |= owned_bits(p->fown[i], p->fx[i]);
     }
     uint32_t now = (uint32_t)aos_hal_uptime_ms();
     /* a quick tap is held for MIN_PRESS_MS, so the game sees it */
@@ -491,6 +509,7 @@ void gp_release_all(gp_t *p)
         p->fid[i] = 0;
         p->fown[i] = OWN_NONE;
     }
+    memset(&p->cross, 0, sizeof p->cross);
     p->one_down = false;
     p->script_bits = 0;
     memset(p->bit_ms, 0, sizeof p->bit_ms);

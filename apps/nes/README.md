@@ -44,7 +44,7 @@ forty more).
 ```
 
 - **The cross**, on the left, follows the thumb's angle from its centre:
-  eight ways, 45° each, with a small dead centre. The thumb that lands on
+  eight ways, the plain ones wider, with a small dead centre. The thumb that lands on
   it keeps it until it lifts, wherever it slides.
 - **B and A**, on the right, side by side as on the console. A thumb on
   the seam between them presses both; sliding from B to A rolls across.

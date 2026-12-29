@@ -8,7 +8,9 @@
  *
  *      x  10..122   the cross, centre (66, 340). The finger that lands on
  *                   it keeps it until it lifts and steers by its angle from
- *                   the centre: eight ways, 45° each, a small dead centre.
+ *                   the centre: eight ways, a small dead centre. With a
+ *                   button held too, its height is worked out from both
+ *                   fingers' (aos_cross.h).
  *      x 128..198   SELECT, START and MENU, one above the other.
  *      x 209..347   B (240) and A (316). The finger follows between them
  *                   (rolling from B to A works), and a thumb on the seam,
@@ -24,6 +26,7 @@
 #include "aos_theme.h"
 #include "aos_i18n.h"
 #include "aos_gesture.h"
+#include "aos_cross.h"
 #include "lvgl.h"
 
 #include "na_app.h"
@@ -39,6 +42,8 @@
 #define DPAD_ARM        56          /* centre to the end of an arm */
 #define DPAD_W          40          /* an arm's width */
 #define DPAD_DEAD       12
+#define THUMB_LOW       0           /* with a button held: aos_cross_dirs() */
+#define THUMB_BAND      18
 #define DPAD_RIGHT_EDGE 124         /* fingers left of this hold the cross */
 #define MID_RIGHT_EDGE  204         /* ... then SELECT/START/MENU */
 #define MID_X           128
@@ -156,19 +161,9 @@ static int claim(int x, int y)
     return NA_OWN_AB;
 }
 
-static uint8_t bits_for(int own, int x, int y)
+static uint8_t bits_for(int own, int x)
 {
     switch (own) {
-    case NA_OWN_DPAD: {
-        int dx = x - DPAD_X, dy = y - DPAD_Y;
-        if (dx * dx + dy * dy < DPAD_DEAD * DPAD_DEAD) return 0;
-        int ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
-        uint8_t b = 0;
-        /* a component counts within 67.5° of its axis: eight sectors of 45° */
-        if (ax * 1000 > ay * 414) b |= dx < 0 ? NA_LEFT : NA_RIGHT;
-        if (ay * 1000 > ax * 414) b |= dy < 0 ? NA_UP : NA_DOWN;
-        return b;
-    }
     case NA_OWN_AB:
         if (x < BOTH_X0) return NA_B;
         if (x < BOTH_X1) return NA_A | NA_B;
@@ -179,12 +174,32 @@ static uint8_t bits_for(int own, int x, int y)
     }
 }
 
+/* The cross, eight ways by angle. The other finger, if any, is needed for the
+ * height: called on every pass, with the cross held or not. */
+static uint8_t cross_bits(app_t *a)
+{
+    int c = -1, k = -1;                 /* the finger on the cross, on a button */
+    for (int i = 0; i < 2; i++) {
+        if (a->fown[i] == NA_OWN_DPAD) c = i;
+        else if (a->fown[i] != NA_OWN_NONE) k = i;
+    }
+    float y = aos_cross_height(&a->cross, c >= 0, c >= 0 ? a->fy[c] : 0,
+                               k >= 0, k >= 0 ? a->fy[k] : 0, AB_Y);
+    if (c < 0) return 0;
+    int h, v;
+    uint8_t b = 0;
+    aos_cross_dirs(&a->cross, a->fx[c] - DPAD_X, y - DPAD_Y, DPAD_DEAD, THUMB_LOW, THUMB_BAND, &h, &v);
+    if (h) b |= h < 0 ? NA_LEFT : NA_RIGHT;
+    if (v) b |= v < 0 ? NA_UP : NA_DOWN;
+    return b;
+}
+
 /* Gives the console the union of what the fingers press, each bit held
  * at least MIN_PRESS_MS so a quick tap lasts a few frames, and lights the
  * pad to match. */
 static void pad_apply(app_t *a)
 {
-    uint8_t want = a->fbits[0] | a->fbits[1];
+    uint8_t want = a->fbits[0] | a->fbits[1] | cross_bits(a);
     uint32_t now = (uint32_t)aos_hal_uptime_ms();
     for (int b = 0; b < 8; b++) {
         uint8_t m = (uint8_t)(1u << b);
@@ -205,6 +220,7 @@ static void pad_release_all(app_t *a)
         a->fown[i] = NA_OWN_NONE;
         a->fbits[i] = 0;
     }
+    memset(&a->cross, 0, sizeof a->cross);
     a->single_owner = NA_OWN_NONE;
     a->sent = 0;
     na_pad(0);
@@ -228,7 +244,9 @@ static void finger(app_t *a, int i, bool down, bool landed, int x, int y)
             return;
         }
     }
-    a->fbits[i] = bits_for(a->fown[i], x, y);
+    a->fx[i] = (float)x;
+    a->fy[i] = (float)y;
+    a->fbits[i] = bits_for(a->fown[i], x);
 }
 
 static void pad_poll(app_t *a)

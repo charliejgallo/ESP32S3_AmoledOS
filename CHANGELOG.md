@@ -20,6 +20,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.
+- **Game Boy and NES: no stray diagonals while a button is held.** The panel
+  mixes two fingers' heights, and the cross could read "right" as "right and
+  down". Their pads now work out the thumb's own height, as Arduboy's does.
 
 ## v0.26.0 — 2026-12-24
 

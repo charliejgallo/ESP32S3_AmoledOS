@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cc -O2 -w -o "$T/abtest" abtest.c ref/ref.c ../main/ab_avr.c || exit 1
 bad=0; pids=()
-cc -O2 -I../main -o "$T/cross" cross_test.c -lm && "$T/cross" || bad=1
+cc -O2 -I../../../components/aos_ui/include -o "$T/cross" cross_test.c -lm && "$T/cross" || bad=1
 for s in 1 2 3 4 5 6 7 8; do "$T/abtest" fuzz $s 500 & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p" || bad=1; done
 

@@ -7,6 +7,7 @@
 
 #include "aos_app.h"
 #include "lvgl.h"
+#include "aos_cross.h"
 #include "na_port.h"
 
 #include <stdbool.h>
@@ -75,7 +76,9 @@ typedef struct {
     /* fingers: what each slot of aos_touch_points() holds */
     uint8_t     fid[2];
     int         fown[2];
-    uint8_t     fbits[2];           /* what each finger presses now */
+    uint8_t     fbits[2];           /* what each finger presses now, the cross aside */
+    float       fx[2], fy[2];       /* where it is */
+    aos_cross_t cross;
     uint8_t     sent;               /* the bits the console was last given */
     uint32_t    bit_ms[8];          /* when each bit went down */
     int         single_owner;       /* one finger through LVGL (fallback) */

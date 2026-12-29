@@ -1,13 +1,15 @@
 /*
- * AmoledOS - Arduboy: what the thumb on the cross means. Plain C, so that
- * tools/cross_test.c can run it against made-up panels and a real game.
+ * AmoledOS - what the thumb on a game pad's cross means (Arduboy, Game Boy,
+ * NES). Plain C, all in the header, so that a module needs nothing new from
+ * the firmware and apps/arduboy/tools/cross_test.c can run it against made-up
+ * panels and two real games.
  *
  * The chip measures rows and columns apart (docs/GESTURES.md). With a thumb
  * on the cross and another holding A the columns are right, which is how the
  * pad tells the fingers apart, but the heights are not: it crosses them, or
  * gives both fingers nearly the same one, somewhere between the two. Seen on
  * the watch on 2026-12-29: A held still at 337 was reported at 299 and 289
- * while the other thumb went up. A sits lower than the cross, so a plain
+ * while the other thumb went up. Arduboy's A sits below its cross, so a plain
  * "right" came out as "right and down".
  *
  * Crossed or mixed, their SUM is still the sum of the true ones. The thumb on
@@ -24,33 +26,29 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define AB_CROSS_ROLL   24              /* the buttons' thumb moved to the other one */
-#define AB_CROSS_LOW    10              /* a left thumb plays below the cross's centre */
-#define AB_CROSS_BAND   26              /* and wanders this much with no up or down meant */
-
 typedef struct {
     bool  had_c, had_b, two;            /* the fingers of the sample before */
     float yc;                           /* the cross's height then */
-    float xb, yb;                       /* where the buttons' thumb rests */
+    float yb, drawn;                    /* where the buttons' thumb rests, on which */
     bool  h_on, v_on;                   /* the directions given last */
-} ab_cross_t;
+} aos_cross_t;
 
 /* The cross thumb's own height, of a sample with it ('c'), with a finger on
- * the buttons ('b') or with both. */
-static inline float ab_cross_height(ab_cross_t *k, bool c, float yc, bool b, float xb, float yb)
+ * the buttons ('b') or with both. 'drawn' is the
+ * height at which the button under that finger's column is drawn: a thumb that
+ * rolls to the other one rests as much higher or lower there, and only its
+ * column can be believed. Within a button it wanders sideways at one height. */
+static inline float aos_cross_height(aos_cross_t *k, bool c, float yc, bool b, float yb, float drawn)
 {
     k->two = c && b;
     if (k->two) {
         if (!k->had_b) {                /* the cross was first: the rest is the button's */
             k->yb = k->had_c ? yc + yb - k->yc : yb;
-            k->xb = xb;
-        } else if (fabsf(xb - k->xb) > AB_CROSS_ROLL) {
-            k->yb = yb;
-            k->xb = xb;
+            k->drawn = drawn;
         }
-        yc = yc + yb - k->yb;
+        yc = yc + yb - k->yb - (drawn - k->drawn);
     } else if (b) {
-        k->xb = xb;
+        k->drawn = drawn;
         k->yb = yb;
     }
     k->had_c = c;
@@ -61,19 +59,22 @@ static inline float ab_cross_height(ab_cross_t *k, bool c, float yc, bool b, flo
 }
 
 /* The thumb's offset from the centre to directions, *h and *v being -1, 0 or
- * 1. Alone, the lesser of the two joins in past 32 degrees off the plain
+ * 1. 'dead' is the centre's radius. With a button held a left thumb plays
+ * 'low' px below the centre and wanders 'band' px with no up or down meant.
+ * Alone, the lesser of the two joins in past 32 degrees off the plain
  * direction and leaves under 24; with a button held, past 39 and under 31. */
-static inline void ab_cross_dirs(ab_cross_t *k, float dx, float dy, float dead, int *h, int *v)
+static inline void aos_cross_dirs(aos_cross_t *k, float dx, float dy, float dead,
+                                 float low, float band, int *h, int *v)
 {
     float in = 0.625f, out = 0.445f;
     if (k->two) {
-        dy -= AB_CROSS_LOW;
+        dy -= low;
         in = 0.8f;
         out = 0.6f;
     }
     float ax = fabsf(dx), ay = fabsf(dy);
     float t = k->h_on && k->v_on ? out : in;
-    bool level = k->two && ay < AB_CROSS_BAND;
+    bool level = k->two && ay < band;
     bool on = level ? ax >= dead : dx * dx + dy * dy >= dead * dead;
     k->h_on = on && (level || ax >= ay || ax > ay * t);
     k->v_on = on && !level && (ay > ax || ay > ax * t);

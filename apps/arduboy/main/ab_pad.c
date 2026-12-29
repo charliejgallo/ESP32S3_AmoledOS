@@ -20,7 +20,7 @@
  * The fingers, as in the Game Boy (gb_pad.c there): each owns what it landed
  * on until it lifts; the cross gives eight directions from the thumb's angle,
  * the plain ones wider, its height taken with care of the other finger's
- * (ab_cross.h);
+ * (aos_cross.h);
  * A and B are told apart by COLUMN only, since the chip can hand a second
  * finger the first one's height (docs/GESTURES.md), a thumb on the seam
  * presses both, and one that rolls from A to B changes button without
@@ -30,7 +30,6 @@
  * through LVGL's events, owning things the same way.
  */
 #include "ab_app.h"
-#include "ab_cross.h"
 
 #include "aos_app.h"
 #include "aos_hal.h"
@@ -38,6 +37,7 @@
 #include "aos_theme.h"
 #include "aos_i18n.h"
 #include "aos_gesture.h"
+#include "aos_cross.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -60,6 +60,8 @@
 #define DY              306
 #define CELL            50
 #define DEAD_R          11              /* a thumb this close to the centre: nothing */
+#define THUMB_LOW       10              /* with a button held: aos_cross_dirs()      */
+#define THUMB_BAND      26
 #define CROSS_R         168             /* the cross's column ends here              */
 #define BTN_L           200             /* the buttons' starts here                  */
 #define PAD_TOP         200
@@ -132,7 +134,7 @@ struct ab_pad {
     uint32_t    fdown_ms[2];
     uint32_t    since_ms;               /* the pad came to the front */
     uint32_t    bits, lit, bit_ms[6];
-    ab_cross_t  cross;
+    aos_cross_t cross;
 
     /* the one-finger fallback, fed by LVGL's events */
     bool        one_down;
@@ -373,6 +375,13 @@ static int claim(int x, int y)
     return OWN_NONE;
 }
 
+/* How high the button under a finger's column is drawn. */
+static float button_y(float x)
+{
+    float t = (x - SEAM_L) / (SEAM_R - SEAM_L);
+    return A_Y + (B_Y - A_Y) * LV_CLAMP(0.0f, t, 1.0f);
+}
+
 /* What the fingers hold down: the buttons by column, the cross by angle. */
 static uint32_t held(ab_pad_t *p)
 {
@@ -385,11 +394,11 @@ static uint32_t held(ab_pad_t *p)
         k = i;
         b |= (p->fx[i] <= SEAM_R ? AB_BTN_A : 0u) | (p->fx[i] >= SEAM_L ? AB_BTN_B : 0u);
     }
-    float y = ab_cross_height(&p->cross, c >= 0, c >= 0 ? p->fy[c] : 0,
-                              k >= 0, k >= 0 ? p->fx[k] : 0, k >= 0 ? p->fy[k] : 0);
+    float y = aos_cross_height(&p->cross, c >= 0, c >= 0 ? p->fy[c] : 0,
+                               k >= 0, k >= 0 ? p->fy[k] : 0, k >= 0 ? button_y(p->fx[k]) : 0);
     if (c < 0) return b;
     int h, v;
-    ab_cross_dirs(&p->cross, p->fx[c] - DX, y - DY, DEAD_R, &h, &v);
+    aos_cross_dirs(&p->cross, p->fx[c] - DX, y - DY, DEAD_R, THUMB_LOW, THUMB_BAND, &h, &v);
     if (h) b |= h < 0 ? AB_BTN_LEFT : AB_BTN_RIGHT;
     if (v) b |= v < 0 ? AB_BTN_UP : AB_BTN_DOWN;
     return b;
