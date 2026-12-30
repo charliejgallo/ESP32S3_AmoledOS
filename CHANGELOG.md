@@ -15,8 +15,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
   save, a quick save and its place kept on leaving. The picture at 2.5x or
   2x, seven palettes, sound. The machine is P4OS's with its interpreter
   rewritten for this chip, and checked against it instruction by instruction
-  and over whole games. It brings no games. Its speed on the watch is not
-  measured yet.
+  and over whole games. It brings no games. On the watch,
+  Ardu-Racer runs at 96 to 101 % of its speed.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.
@@ -25,7 +25,7 @@ Newest first. Versions are git tags; what is above the latest tag is on
   down". Their pads now work out the thumb's own height, as Arduboy's does.
 - **Game Boy: a rest for the core in a heavy game**, 3 ms in every 100.
   µCity's heavy parts left core 0's idle task without a turn for 5 s, and the
-  watchdog restarted the watch.
+  watchdog restarted the watch. NES and Arduboy rest as much.
 
 ## v0.26.0 — 2026-12-24
 

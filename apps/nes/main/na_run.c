@@ -37,6 +37,8 @@
 
 #define WORKER_STACK    (12 * 1024)
 #define MAX_SKIP        3           /* frames in a row left undrawn */
+#define BREATH_MS       100         /* without a sleep, at most */
+#define BREATH_REST     3           /* and then this long */
 #define SRAM_EVERY_MS   30000       /* battery save, if the game changed it */
 #define SPK_LOW         (NA_RATE * 50 / 1000)    /* 50 ms queued: hurry */
 #define SPK_HIGH        (NA_RATE * 120 / 1000)   /* 120 ms: slow down */
@@ -308,10 +310,11 @@ static void worker(void *arg)
         }
 
         /* core 0 also runs its idle task, which the task watchdog watches:
-         * a loop that never blocks starves it (Doom's port/dg_video.c) */
-        if (t1 - last_yield > 1000) {
-            aos_hal_worker_sleep(1);
-            last_yield = t1;
+         * a loop that never blocks starves it, and so does a rest too short,
+         * which goes to the tasks ahead of it (Game Boy's gb_run.c) */
+        if (t1 - last_yield >= BREATH_MS) {
+            aos_hal_worker_sleep(BREATH_REST);
+            last_yield = now_ms();
         }
         if (t1 - last_sram > SRAM_EVERY_MS) {
             ncore_sram_flush();

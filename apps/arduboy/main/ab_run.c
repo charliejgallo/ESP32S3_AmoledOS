@@ -38,6 +38,8 @@
 #endif
 
 #define WORKER_STACK    (10 * 1024)
+#define BREATH_MS       100         /* without a sleep, at most              */
+#define BREATH_REST     3           /* and then this long                    */
 #define FLUSH_MS        10000       /* the saves, if the game wrote them     */
 #define SLOTS           3
 /* internal RAM the watch keeps, whatever this app would like of it */
@@ -417,10 +419,11 @@ static void worker(void *arg)
             if (now > next + 8 * 16667ull) next = now;      /* too far behind to catch up */
             next += 16667;
         }
-        /* a game that takes the whole core: its idle task is watched */
-        if (ms - rested > 500) {
-            aos_hal_worker_sleep(1);
-            rested = ms;
+        /* a game that takes the whole core: its idle task is watched, and it
+         * is the last in line (Game Boy's gb_run.c) */
+        if (ms - rested >= BREATH_MS) {
+            aos_hal_worker_sleep(BREATH_REST);
+            rested = ms = (uint32_t)aos_hal_uptime_ms();
         }
 
         uint32_t t0 = (uint32_t)aos_hal_uptime_ms();
