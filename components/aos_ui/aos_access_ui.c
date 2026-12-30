@@ -8,6 +8,7 @@
  * allows the browser in front of them, not whichever asked last.
  */
 #include "aos_access.h"
+#include "aos_lock.h"
 #include "aos_theme.h"
 #include "aos_hal.h"
 #include "aos_i18n.h"
@@ -34,11 +35,19 @@ bool aos_access_ui_visible(void)
     return s_root != NULL;
 }
 
+static void si(void *unused)
+{
+    (void)unused;
+    cerrar();
+    aos_access_answer(true);
+}
+
 static void si_cb(lv_event_t *e)
 {
     (void)e;
-    cerrar();
-    aos_access_answer(true);
+    if (aos_lock_gate(si, NULL)) {      /* a browser gets in with the PIN only */
+        si(NULL);
+    }
 }
 
 static void no_cb(lv_event_t *e)

@@ -374,6 +374,12 @@ DOCS = False
 class Handler(BaseHTTPRequestHandler):
     base = ""
     app_abierta = ""
+    wifi_actual, wifi_redes = "casa", ["casa", "quincho", "Taller 2.4"]
+    # v0.27.0; in memory, the simulator keeps its own
+    uso_diario = {"mnoche": 0, "mnoche_desde": 1260, "mnoche_hasta": 420, "mnoche_nivel": 1,
+                  "mnoche_brillo": 1, "recientes": 1, "avisar_ver": 1, "pin": 1}
+    alarma_son = {"tono": 0, "volumen": 80, "posponer": 10, "gradual": True, "archivo": "",
+                  "archivos": ["/sdcard/alarms/gallo.mp3", "/sdcard/music/Tema 1.mp3"]}
     # The watchfaces from the card (v0.15.0) the page lists with "Quitar";
     # removing one here takes it off this list, nothing more.
     esferas_mod = [("face.agua", "Agua"), ("face.kaleido", "Caleidoscopio"),
@@ -684,6 +690,9 @@ class Handler(BaseHTTPRequestHandler):
             with open(ALARMAS_PAGE, "rb") as page:
                 self._send(200, page.read(), "text/html; charset=utf-8")
 
+        elif url.path == "/api/wifi":
+            self._send(200, json.dumps({"actual": Handler.wifi_actual, "redes": Handler.wifi_redes}))
+
         elif url.path == "/api/alarmas":
             # The board's packing: minute | enabled << 16, 0xFFFF = empty.
             d = prefs_leer(self.base)
@@ -695,7 +704,7 @@ class Handler(BaseHTTPRequestHandler):
                 lista.append({"i": i, "minuto": -1 if vacia else v & 0xFFFF,
                               "on": (not vacia) and ((v >> 16) & 1) != 0,
                               "dias": dias or 0x7F})
-            self._send(200, json.dumps({"alarmas": lista}))
+            self._send(200, json.dumps({"alarmas": lista, **Handler.alarma_son}))
 
         elif url.path == "/api/status":
             # The same fields the board sends, with invented values. The heap
@@ -753,7 +762,7 @@ class Handler(BaseHTTPRequestHandler):
                 "tz": d.get("tz", "ART3"), "hora_ok": True,
                 "wifi": i("wifi_on", 1), "bt": i("bt_on", 1),
                 "notif": i("notif_on", 1), "notif_sonido": i("notif_snd", 1),
-                "llamadas": i("notif_calls", 1),
+                "llamadas": i("notif_calls", 1), **Handler.uso_diario,
             }))
 
         elif url.path == "/api/apps":
@@ -917,6 +926,21 @@ class Handler(BaseHTTPRequestHandler):
             prefs_escribir(self.base, {clave: (campos.get("lista") or [""])[0]})
             return self._send(200, '{"ok":true}')
 
+        if url.path == "/api/wifi":
+            largo = int(self.headers.get("Content-Length") or 0)
+            campos = {k: v[0] for k, v in parse_qs(self.rfile.read(largo).decode()).items()}
+            redes = Handler.wifi_redes
+            if "olvidar" in campos:
+                Handler.wifi_redes = [n for n in redes if n != campos["olvidar"]]
+                if Handler.wifi_actual == campos["olvidar"]:
+                    Handler.wifi_actual = ""
+            else:
+                n = campos.get("usar") or campos.get("ssid") or ""
+                Handler.wifi_actual = n
+                Handler.wifi_redes = ([n] + [x for x in redes if x != n])[:6]
+            print(f"  wifi: {Handler.wifi_actual} {Handler.wifi_redes}")
+            return self._send(200, '{"ok":true}')
+
         if url.path == "/api/ajustes":
             largo = int(self.headers.get("Content-Length") or 0)
             campos = parse_qs(self.rfile.read(largo).decode())
@@ -928,6 +952,8 @@ class Handler(BaseHTTPRequestHandler):
                       "notif_sonido": "notif_snd", "llamadas": "notif_calls"}
             cambios = {}
             for k, v in campos.items():
+                if k in Handler.uso_diario:
+                    Handler.uso_diario[k] = int(v[0])
                 if k in claves:
                     cambios[claves[k]] = v[0]
             prefs_escribir(self.base, cambios)
@@ -937,6 +963,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/alarmas":
             largo = int(self.headers.get("Content-Length") or 0)
             campos = parse_qs(self.rfile.read(largo).decode())
+            if "tono" in campos:        # how they sound, v0.27.0
+                son = Handler.alarma_son
+                for k in ("tono", "volumen", "posponer"):
+                    son[k] = int((campos.get(k) or [son[k]])[0])
+                son["gradual"] = (campos.get("gradual") or ["0"])[0] == "1"
+                son["archivo"] = (campos.get("archivo") or [""])[0]
+                print(f"  alarmas: {son}")
+                return self._send(200, '{"ok":true}')
             i = int((campos.get("i") or ["-1"])[0])
             minuto = int((campos.get("minuto") or ["-1"])[0])
             on = (campos.get("on") or ["0"])[0] == "1"

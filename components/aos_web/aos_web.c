@@ -7,6 +7,9 @@
 #include "aos_a11y.h"
 #include "aos_i18n.h"   /* AOS_LANG_CODE_MAX */
 #include "aos_ui.h"     /* aos_ui_request_language and the rest of the notes */
+#include "aos_alarm_ui.h"
+#include "aos_night.h"
+#include "aos_lock.h"
 #include "aos_icon_ops.h" /* /api/icons: where each icon comes from, and its blob */
 #include "aos_menu.h"     /* /api/menu: the launcher's order and folders */
 #include "aos_watchface.h"
@@ -1190,6 +1193,29 @@ static void url_decode(char *s)
     *w = 0;
 }
 
+static void json_escape(char *dst, size_t dst_len, const char *src);
+
+/* GET /api/wifi: the names of the networks the watch knows, the last used
+ * first, and the one it is on. Never a password. */
+static esp_err_t wifi_get_handler(httpd_req_t *req)
+{
+    char ssid[33], esc[70], item[96];
+    bool on = aos_hal_net_state() == AOS_NET_CONNECTED;
+    json_escape(esc, sizeof(esc), on ? aos_hal_net_ssid() : "");
+    httpd_resp_set_type(req, "application/json");
+    snprintf(item, sizeof(item), "{\"actual\":\"%s\",\"redes\":[", esc);
+    httpd_resp_sendstr_chunk(req, item);
+    for (int i = 0; aos_hal_net_saved(i, ssid, sizeof(ssid)); i++) {
+        json_escape(esc, sizeof(esc), ssid);
+        snprintf(item, sizeof(item), "%s\"%s\"", i ? "," : "", esc);
+        httpd_resp_sendstr_chunk(req, item);
+    }
+    httpd_resp_sendstr_chunk(req, "]}");
+    return httpd_resp_sendstr_chunk(req, NULL);
+}
+
+/* POST /api/wifi: ssid=...&pass=... adds a network and joins it;
+ * usar=<name> joins a known one, olvidar=<name> forgets it. */
 static esp_err_t wifi_set_handler(httpd_req_t *req)
 {
     char body[256];
@@ -1204,6 +1230,31 @@ static esp_err_t wifi_set_handler(httpd_req_t *req)
         return ESP_FAIL;
     }
     body[got] = 0;
+
+    /* encoded, a name takes up to three times its 32 bytes */
+    char known[100] = {0};
+    bool forget = httpd_query_key_value(body, "olvidar", known, sizeof(known)) == ESP_OK;
+    if (forget || httpd_query_key_value(body, "usar", known, sizeof(known)) == ESP_OK) {
+        url_decode(known);
+        char have[33];
+        bool found = false;
+        for (int i = 0; !found && aos_hal_net_saved(i, have, sizeof(have)); i++) {
+            found = strcmp(have, known) == 0;
+        }
+        if (!found) {
+            httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "esa red no esta guardada");
+            return ESP_FAIL;
+        }
+        httpd_resp_set_type(req, "application/json");
+        httpd_resp_sendstr(req, "{\"ok\":true}");     /* before the link drops */
+        ESP_LOGI(TAG, "network '%s' %s from the portal", known, forget ? "forgotten" : "chosen");
+        if (forget) {
+            aos_hal_net_forget_saved(known);
+        } else {
+            aos_hal_net_use(known);
+        }
+        return ESP_OK;
+    }
 
     char ssid[33] = {0};
     char pass[65] = {0};
@@ -3433,6 +3484,14 @@ static esp_err_t ajustes_get_handler(httpd_req_t *req)
              aos_hal_display_flipped() ? 1 : 0, dnd_on ? 1 : 0, dnd_from, dnd_to, aos_hal_notif_dnd_active() ? 1 : 0);
     httpd_resp_sendstr_chunk(req, item);
 
+    aos_night_cfg_t nm;
+    aos_night_get(&nm);
+    snprintf(item, sizeof(item), "\"mnoche\":%d,\"mnoche_desde\":%d,\"mnoche_hasta\":%d,\"mnoche_nivel\":%d,"
+             "\"mnoche_brillo\":%d,\"recientes\":%d,\"avisar_ver\":%d,\"pin\":%d,",
+             (int)nm.mode, nm.from, nm.to, nm.level, nm.dim ? 1 : 0, aos_ui_recents_on() ? 1 : 0,
+             aos_update_auto() ? 1 : 0, aos_lock_enabled() ? 1 : 0);
+    httpd_resp_sendstr_chunk(req, item);
+
     const char *actual = aos_watchface_current();
     snprintf(item, sizeof(item), "\"esfera\":\"%s\",\"esferas\":[", actual ? actual : "");
     httpd_resp_sendstr_chunk(req, item);
@@ -3537,6 +3596,49 @@ static esp_err_t ajustes_post_handler(httpd_req_t *req)
     }
     if (httpd_query_key_value(body, "volumen", v, sizeof(v)) == ESP_OK) {
         aos_hal_volume_set(atoi(v));
+        aplicados++;
+    }
+    {
+        aos_night_cfg_t nm;
+        aos_night_get(&nm);
+        int was = aplicados;
+        if (httpd_query_key_value(body, "mnoche", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 &&
+            atoi(v) <= AOS_NIGHT_ALWAYS) {
+            nm.mode = (aos_night_mode_t)atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_desde", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 && atoi(v) < 1440) {
+            nm.from = atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_hasta", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 && atoi(v) < 1440) {
+            nm.to = atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_nivel", v, sizeof(v)) == ESP_OK && atoi(v) >= 0 && atoi(v) <= 2) {
+            nm.level = atoi(v);
+            aplicados++;
+        }
+        if (httpd_query_key_value(body, "mnoche_brillo", v, sizeof(v)) == ESP_OK) {
+            nm.dim = atoi(v) != 0;
+            aplicados++;
+        }
+        if (aplicados != was) {
+            aos_night_set(&nm);
+        }
+    }
+    if (httpd_query_key_value(body, "recientes", v, sizeof(v)) == ESP_OK) {
+        aos_ui_recents_set(atoi(v) != 0);
+        aplicados++;
+    }
+    if (httpd_query_key_value(body, "avisar_ver", v, sizeof(v)) == ESP_OK) {
+        aos_update_set_auto(atoi(v) != 0);
+        aplicados++;
+    }
+    /* Only off, and only here: the way back in for who forgot it. */
+    if (httpd_query_key_value(body, "pin", v, sizeof(v)) == ESP_OK && atoi(v) == 0) {
+        ESP_LOGW(TAG, "PIN removed from the portal");
+        aos_lock_remove();
         aplicados++;
     }
     if (httpd_query_key_value(body, "aod", v, sizeof(v)) == ESP_OK) {
@@ -3982,7 +4084,8 @@ static bool pref_de_este_reloj(const char *key)
  * which only the watch itself may do. */
 static bool pref_del_acceso(const char *key)
 {
-    return strncmp(key, "web_", 4) == 0;
+    /* nor the PIN: a restored copy would take it off, or put an old one on */
+    return strncmp(key, "web_", 4) == 0 || strncmp(key, "pin_", 4) == 0;
 }
 
 typedef struct {
@@ -4236,7 +4339,50 @@ static esp_err_t alarmas_page_handler(httpd_req_t *req)
     return pagina(req, "text/html; charset=utf-8", PAGE(alarmas_html));
 }
 
-/* GET /api/alarmas: the six slots. Empty ones come with minuto -1. */
+typedef struct { httpd_req_t *req; int n; } alarm_files_ctx_t;
+
+static void alarm_file_chunk(const char *path, void *user)
+{
+    alarm_files_ctx_t *c = user;
+    char esc[330];
+    json_escape(esc, sizeof(esc), path);
+    httpd_resp_sendstr_chunk(c->req, c->n++ ? ",\"" : "\"");
+    httpd_resp_sendstr_chunk(c->req, esc);
+    httpd_resp_sendstr_chunk(c->req, "\"");
+}
+
+/* POST /api/alarmas with "tono": how every alarm sounds. The fields that do
+ * not come stay as they were. */
+static esp_err_t alarm_sound_post(httpd_req_t *req, char *body)
+{
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    char v[8];
+    if (httpd_query_key_value(body, "tono", v, sizeof(v)) == ESP_OK)     c.tone = atoi(v);
+    if (httpd_query_key_value(body, "volumen", v, sizeof(v)) == ESP_OK)  c.volume = atoi(v);
+    if (httpd_query_key_value(body, "posponer", v, sizeof(v)) == ESP_OK) c.snooze_min = atoi(v);
+    if (httpd_query_key_value(body, "gradual", v, sizeof(v)) == ESP_OK)  c.gradual = atoi(v) != 0;
+    char file[480];
+    if (httpd_query_key_value(body, "archivo", file, sizeof(file)) == ESP_OK) {
+        url_decode(file);
+        if (strlen(file) >= sizeof(c.file) || strstr(file, "..")) {
+            httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "archivo invalido");
+            return ESP_FAIL;
+        }
+        snprintf(c.file, sizeof(c.file), "%.*s", (int)sizeof(c.file) - 1, file);
+    }
+    if (c.tone < 0 || c.tone > AOS_ALARM_TONES || c.volume < 5 || c.volume > 100 ||
+        c.snooze_min < 1 || c.snooze_min > 60 || (c.tone == AOS_ALARM_TONES && !c.file[0])) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "valor invalido");
+        return ESP_FAIL;
+    }
+    aos_alarm_cfg_set(&c);
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, "{\"ok\":true}");
+}
+
+/* GET /api/alarmas: the six slots (empty ones come with minuto -1), how they
+ * sound and the card's files they can sound with. */
 static esp_err_t alarmas_get_handler(httpd_req_t *req)
 {
     char json[AOS_ALARM_MAX * 52 + 24];
@@ -4248,20 +4394,37 @@ static esp_err_t alarmas_get_handler(httpd_req_t *req)
                       "%s{\"i\":%d,\"minuto\":%d,\"on\":%s,\"dias\":%d}",
                       i ? "," : "", i, minuto, on ? "true" : "false", dias);
     }
-    snprintf(json + n, sizeof(json) - n, "]}");
+    snprintf(json + n, sizeof(json) - n, "],");
     httpd_resp_set_type(req, "application/json");
-    return httpd_resp_sendstr(req, json);
+    httpd_resp_sendstr_chunk(req, json);
+
+    aos_alarm_cfg_t c;
+    aos_alarm_cfg_get(&c);
+    char esc[330];
+    json_escape(esc, sizeof(esc), c.file);
+    n = snprintf(json, sizeof(json), "\"tono\":%d,\"volumen\":%d,\"posponer\":%d,\"gradual\":%s,"
+                 "\"archivo\":\"", c.tone, c.volume, c.snooze_min, c.gradual ? "true" : "false");
+    httpd_resp_sendstr_chunk(req, json);
+    httpd_resp_sendstr_chunk(req, esc);
+    httpd_resp_sendstr_chunk(req, "\",\"archivos\":[");
+    alarm_files_ctx_t ctx = { req, 0 };
+    aos_alarm_files(alarm_file_chunk, &ctx);
+    httpd_resp_sendstr_chunk(req, "]}");
+    return httpd_resp_sendstr_chunk(req, NULL);
 }
 
 /* POST /api/alarmas: i=N&minuto=M&on=0|1&dias=MASK (tm_wday bits), or
  * i=N&minuto=-1 to clear. */
 static esp_err_t alarmas_post_handler(httpd_req_t *req)
 {
-    char body[96];
+    char body[640];
     if (!leer_cuerpo(req, body, sizeof(body))) {
         return ESP_FAIL;
     }
     char v[16];
+    if (httpd_query_key_value(body, "tono", v, sizeof(v)) == ESP_OK) {
+        return alarm_sound_post(req, body);
+    }
     int i = -1, minuto = -1, on = 0, dias = 0x7F;
     if (httpd_query_key_value(body, "i", v, sizeof(v)) == ESP_OK)      i = atoi(v);
     if (httpd_query_key_value(body, "minuto", v, sizeof(v)) == ESP_OK) minuto = atoi(v);
@@ -4389,6 +4552,7 @@ static const httpd_uri_t ROUTES[] = {
         { .uri = "/api/mkdir",   .method = HTTP_POST, .handler = mkdir_handler },
         { .uri = "/wifi",        .method = HTTP_GET,  .handler = wifi_page_handler },
         { .uri = "/api/scan",    .method = HTTP_GET,  .handler = scan_handler },
+        { .uri = "/api/wifi",    .method = HTTP_GET,  .handler = wifi_get_handler },
         { .uri = "/api/wifi",    .method = HTTP_POST, .handler = wifi_set_handler },
         { .uri = "/api/say",     .method = HTTP_GET,  .handler = say_handler },
         { .uri = "/api/say",     .method = HTTP_POST, .handler = say_handler },

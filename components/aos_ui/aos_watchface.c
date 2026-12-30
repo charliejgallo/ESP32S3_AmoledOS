@@ -16,6 +16,7 @@
  * to call into.
  */
 #include "aos_watchface.h"
+#include "aos_lock.h"
 #include "aos_internal.h"
 #include "aos_control.h"
 #include "aos_theme.h"
@@ -497,9 +498,15 @@ static void picker_confirm(lv_event_t *event)
     aos_ui_toast(_("Esfera cambiada"), 1200);
 }
 
+static void picker_unlocked(void *unused)
+{
+    (void)unused;
+    aos_watchface_open_picker();
+}
+
 void aos_watchface_open_picker(void)
 {
-    if (s_picker || s_face_count < 2) {
+    if (s_picker || s_face_count < 2 || !aos_lock_gate(picker_unlocked, NULL)) {
         return;
     }
     tap_cancel();

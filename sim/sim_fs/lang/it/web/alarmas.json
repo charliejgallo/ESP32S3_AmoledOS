@@ -4,7 +4,7 @@
  "ninguna": "Nessuna sveglia. Aggiungine una.",
  "b_agregar": "Aggiungi sveglia",
  "lleno": "Sono in uso tutte e sei. Eliminane una per aggiungerne un'altra.",
- "nota": "Una sveglia suona 20 bip dall'altoparlante e accende lo schermo, qualunque app sia aperta. Senza nessun giorno segnato non si può salvare: una sveglia che non suona mai è un errore.",
+ "nota": "La sveglia accende lo schermo, qualunque app sia aperta, e si sente sopra la musica. Si posticipa o si spegne dall'orologio; se nessuno risponde per due minuti, si posticipa da sola, fino a tre volte.",
  "alarma": "Sveglia %n",
  "borrar": "elimina",
  "guardado": "salvato",
@@ -14,5 +14,16 @@
  "laborables": "giorni feriali",
  "finde": "weekend",
  "confirmar": "Eliminare la sveglia delle %s?",
- "sin_conexion": "nessuna connessione con l'orologio"
+ "sin_conexion": "nessuna connessione con l'orologio",
+ "h_suena": "Come suonano",
+ "tono": "Suono",
+ "tonos": "Classica,Campane,Alba,Urgente,Un file della scheda",
+ "archivo": "File",
+ "archivo_pie": "Un MP3 o un WAV della cartella alarms o music della scheda: i primi 20 secondi, a ripetizione.",
+ "sin_archivos": "nessuno sulla scheda",
+ "volumen": "Volume",
+ "gradual": "Volume graduale",
+ "gradual_pie": "Parte piano e sale in 45 secondi.",
+ "posponer": "Posticipa",
+ "un_dia": "Segna almeno un giorno"
 }

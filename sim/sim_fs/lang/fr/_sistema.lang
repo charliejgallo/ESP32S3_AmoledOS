@@ -18,6 +18,36 @@ Rechazar	Refuser
 #: components/aos_ui/aos_access_ui.c
 Permitir	Autoriser
 
+#: components/aos_ui/aos_alarm_ui.c
+Clásica	Classique
+
+#: components/aos_ui/aos_alarm_ui.c
+Campanas	Cloches
+
+#: components/aos_ui/aos_alarm_ui.c
+Amanecer	Aube
+
+#: components/aos_ui/aos_alarm_ui.c
+Urgente	Urgent
+
+#: components/aos_ui/aos_alarm_ui.c
+Un archivo de la tarjeta	Un fichier de la carte
+
+#: components/aos_ui/aos_alarm_ui.c
+Suena de nuevo a las %s	Sonne à nouveau à %s
+
+#: components/aos_ui/aos_alarm_ui.c
+Alarma	Alarme
+
+#: components/aos_ui/aos_alarm_ui.c
+%d minutos	%d minutes
+
+#: components/aos_ui/aos_alarm_ui.c
+Posponer	Reporter
+
+#: components/aos_ui/aos_alarm_ui.c
+Apagar	Arrêter
+
 #: components/aos_ui/aos_control.c
 Música	Musique
 
@@ -58,7 +88,28 @@ Anillos	Anneaux
 Español	Espagnol
 
 #: components/aos_ui/aos_launcher.c
+Recientes	Récentes
+
+#: components/aos_ui/aos_launcher.c
 app	app
+
+#: components/aos_ui/aos_lock.c
+Elegí un PIN	Choisis un PIN
+
+#: components/aos_ui/aos_lock.c
+Repetilo	Répète-le
+
+#: components/aos_ui/aos_lock.c
+Poné el PIN	Entre le PIN
+
+#: components/aos_ui/aos_lock.c
+No coinciden	Pas identiques
+
+#: components/aos_ui/aos_lock.c
+No es ese	Mauvais PIN
+
+#: components/aos_ui/aos_lock.c
+Esperá %d s	Attends %d s
 
 #: components/aos_ui/aos_notif_ui.c
 y %u mas	et %u de plus
@@ -122,6 +173,7 @@ Ahorro apagado	Économie désactivée
 
 #: components/aos_ui/aos_quick.c
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Wifi	Wi-Fi
 
 #: components/aos_ui/aos_quick.c
@@ -197,13 +249,38 @@ mes\x04NOV	NOV
 mes\x04DIC	DÉC
 
 #: components/aos_ui/aos_ui.c
+a. m.	AM
+
+#: components/aos_ui/aos_ui.c
+p. m.	PM
+
+#: components/aos_ui/aos_ui.c
 No pude cargar ese idioma	Impossible de charger cette langue
+
+#: components/aos_ui/aos_ui.c
+Notificación	Notification
+
+#: components/aos_ui/aos_ui.c
+Desbloqueá el reloj para leerla	Déverrouille la montre pour la lire
 
 #: components/aos_ui/aos_ui.c
 El telefono no pudo	Le téléphone n'a pas pu
 
 #: components/aos_ui/aos_watchface.c
 Esfera cambiada	Cadran changé
+
+#: components/aos_ui/aos_wifi_share.c
+#: components/aos_apps/aos_app_settings.c
+Compartir esta red	Partager ce réseau
+
+#: components/aos_ui/aos_wifi_share.c
+Escaneá el QR con la cámara para conectarte	Scanne le QR code avec l'appareil photo pour te connecter
+
+#: components/aos_ui/aos_wifi_share.c
+#: components/aos_apps/aos_app_pato.c
+#: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_app_worldclock.c
+Listo	OK
 
 #: components/aos_apps/aos_app_activity.c
 boca arriba	face vers le haut
@@ -261,13 +338,16 @@ sab\x04S	S
 dom\x04D	D
 
 #: components/aos_apps/aos_app_alarm.c
-Alarma	Alarme
-
-#: components/aos_apps/aos_app_alarm.c
 No hay lugar para mas alarmas	Plus de place pour d'autres alarmes
 
 #: components/aos_apps/aos_app_alarm.c
 Elegi al menos un dia	Choisis au moins un jour
+
+#: components/aos_apps/aos_app_alarm.c
+Ya no vuelve a sonar	Elle ne sonnera plus
+
+#: components/aos_apps/aos_app_alarm.c
+Pospuesta hasta las %s	Reportée à %s
 
 #: components/aos_apps/aos_app_alarm.c
 todos los dias	tous les jours
@@ -673,6 +753,12 @@ Lateral puesto a cero	Tranche remise à zéro
 Referencia de fabrica	Référence d'usine
 
 #: components/aos_apps/aos_app_level.c
+plano	à plat
+
+#: components/aos_apps/aos_app_level.c
+lateral	sur le côté
+
+#: components/aos_apps/aos_app_level.c
 ancho %+.1f\xC2\xB0   alto %+.1f\xC2\xB0	largeur %+.1f\xC2\xB0   hauteur %+.1f\xC2\xB0
 
 #: components/aos_apps/aos_app_level.c
@@ -764,10 +850,6 @@ Rueda	Molette
 
 #: components/aos_apps/aos_app_pato.c
 Clic	Clic
-
-#: components/aos_apps/aos_app_pato.c
-#: components/aos_apps/aos_app_settings.c
-Listo	OK
 
 #: components/aos_apps/aos_app_pato.c
 Volver	Retour
@@ -923,12 +1005,14 @@ Pomodoro	Pomodoro
 enfoque / descanso	focus / pause
 
 #: components/aos_apps/aos_app_pomodoro.c
+#: components/aos_apps/aos_setup.c
 Empezar	Démarrer
 
 #: components/aos_apps/aos_app_pomodoro.c
 hoy: 0	auj. : 0
 
 #: components/aos_apps/aos_app_pomodoro.c
+#: components/aos_apps/aos_setup.c
 Saltar	Passer
 
 #: components/aos_apps/aos_app_remote.c
@@ -967,6 +1051,9 @@ emparejar desde el telefono	jumelle depuis ton téléphone
 buscando el telefono...	recherche du téléphone...
 
 #: components/aos_apps/aos_app_settings.c
+modo noche\x04no	non
+
+#: components/aos_apps/aos_app_settings.c
 origen del idioma\x04firmware	firmware
 
 #: components/aos_apps/aos_app_settings.c
@@ -991,6 +1078,7 @@ Sincronizando hora...	Synchro de l'heure...
 Sin conexion	Pas de connexion
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 No se pudo levantar la red	Impossible de lancer le réseau
 
 #: components/aos_apps/aos_app_settings.c
@@ -1003,6 +1091,7 @@ Clave fija	Clé fixe
 Red de configuracion	Réseau de config
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 clave	clé
 
 #: components/aos_apps/aos_app_settings.c
@@ -1012,10 +1101,8 @@ Escanea el QR con la camara del celular	Scanne le QR avec la caméra du téléph
 Red de configuracion apagada	Réseau de config coupé
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Levantando red...	Lancement du réseau...
-
-#: components/aos_apps/aos_app_settings.c
-Red olvidada	Réseau oublié
 
 #: components/aos_apps/aos_app_settings.c
 Hora ajustada	Heure réglée
@@ -1033,6 +1120,7 @@ Ene\nFeb\nMar\nAbr\nMay\nJun\nJul\nAgo\nSep\nOct\nNov\nDic	Jan\nFév\nMar\nAvr\n
 Calibración descartada, repetila	Calibrage rejeté, recommence
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Tactil calibrado	Tactile calibré
 
 #: components/aos_apps/aos_app_settings.c
@@ -1081,12 +1169,14 @@ esperando un pendrive	en attente d'une clé USB
 consola y grabacion del firmware	console et flashage du firmware
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Telefono emparejado	Téléphone jumelé
 
 #: components/aos_apps/aos_app_settings.c
 Abri Ajustes -> Bluetooth en el telefono y elegi AmoledOS	Ouvre Réglages -> Bluetooth sur le téléphone et choisis AmoledOS
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Emparejar telefono	Jumeler le téléphone
 
 #: components/aos_apps/aos_app_settings.c
@@ -1151,6 +1241,7 @@ Notificaciones	Notifications
 Menu	Menu
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Hora	Heure
 
 #: components/aos_apps/aos_app_settings.c
@@ -1170,6 +1261,12 @@ Acerca del reloj	Infos montre
 
 #: components/aos_apps/aos_app_settings.c
 Diagnóstico	Diagnostic
+
+#: components/aos_apps/aos_app_settings.c
+Accesibilidad	Accessibilité
+
+#: components/aos_apps/aos_app_settings.c
+Bloqueo	Verrouillage
 
 #: components/aos_apps/aos_app_settings.c
 Conecta el wifi para usar el portal	Connecte le Wi-Fi pour le portail
@@ -1217,6 +1314,12 @@ sin telefono	sans téléphone
 emparejando	jumelage
 
 #: components/aos_apps/aos_app_settings.c
+con PIN	avec PIN
+
+#: components/aos_apps/aos_app_settings.c
+sin PIN	sans PIN
+
+#: components/aos_apps/aos_app_settings.c
 programado	programmé
 
 #: components/aos_apps/aos_app_settings.c
@@ -1238,6 +1341,18 @@ RELOJ	HEURE
 SISTEMA	SYSTÈME
 
 #: components/aos_apps/aos_app_settings.c
+No hay una red guardada	Aucun réseau enregistré
+
+#: components/aos_apps/aos_app_settings.c
+Conectando a %s	Connexion à %s
+
+#: components/aos_apps/aos_app_settings.c
+Mantene apretado para olvidarla	Maintiens pour l'oublier
+
+#: components/aos_apps/aos_app_settings.c
+Red olvidada	Réseau oublié
+
+#: components/aos_apps/aos_app_settings.c
 Configurar red	Configurer le réseau
 
 #: components/aos_apps/aos_app_settings.c
@@ -1247,7 +1362,10 @@ ver clave y QR	mot de passe et QR
 Ya conectado, abri\nhttp://%s/wifi	Une fois connecté, ouvre\nhttp://%s/wifi
 
 #: components/aos_apps/aos_app_settings.c
-Olvidar red	Oublier le réseau
+REDES GUARDADAS	RÉSEAUX ENREGISTRÉS
+
+#: components/aos_apps/aos_app_settings.c
+Con varias, el reloj entra a la que encuentra con mejor señal. Tocá una para usarla ahora.	S'il y en a plusieurs, la montre prend celui qui a le meilleur signal. Touches-en un pour l'utiliser maintenant.
 
 #: components/aos_apps/aos_app_settings.c
 Sesiones del portal cerradas	Sessions du portail fermées
@@ -1274,6 +1392,39 @@ Olvidar telefono	Oublier téléphone
 QUE ES EL PUERTO USB	CE QU'EST LE PORT USB
 
 #: components/aos_apps/aos_app_settings.c
+por horario	par horaire
+
+#: components/aos_apps/aos_app_settings.c
+siempre	toujours
+
+#: components/aos_apps/aos_app_settings.c
+suave	doux
+
+#: components/aos_apps/aos_app_settings.c
+medio	moyen
+
+#: components/aos_apps/aos_app_settings.c
+fuerte	fort
+
+#: components/aos_apps/aos_app_settings.c
+MODO NOCHE	MODE NUIT
+
+#: components/aos_apps/aos_app_settings.c
+Desde	De
+
+#: components/aos_apps/aos_app_settings.c
+Hasta	À
+
+#: components/aos_apps/aos_app_settings.c
+Bajar el brillo	Baisser la luminosité
+
+#: components/aos_apps/aos_app_settings.c
+al 60 % del que elegiste	à 60 % de celle choisie
+
+#: components/aos_apps/aos_app_settings.c
+Colores más cálidos en toda la pantalla. Mientras está puesto, los juegos van un poco más lentos.	Des couleurs plus chaudes sur tout l'écran. Tant qu'il est actif, les jeux tournent un peu moins vite.
+
+#: components/aos_apps/aos_app_settings.c
 Esfera	Cadran
 
 #: components/aos_apps/aos_app_settings.c
@@ -1284,6 +1435,12 @@ Levantar la muñeca	Lever le poignet
 
 #: components/aos_apps/aos_app_settings.c
 girar la muñeca hacia vos enciende la pantalla	tourner le poignet vers toi allume l'écran
+
+#: components/aos_apps/aos_app_settings.c
+Pantalla girada	Écran retourné
+
+#: components/aos_apps/aos_app_settings.c
+la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	l'image à l'envers, pour l'autre poignet ou pour la porter suspendue
 
 #: components/aos_apps/aos_app_settings.c
 BRILLO ATENUADA	LUMINOSITÉ ATTÉNUÉE
@@ -1301,6 +1458,105 @@ ATENUADA, SE APAGA DESPUES DE	ATTÉNUÉ, S'ÉTEINT APRÈS
 Sin \"Siempre encendido\" la pantalla se apaga en vez de atenuarse. Con la bateria por debajo del 15 % se apaga igual.	Sans \"Toujours allumé\", l'écran s'éteint au lieu de s'atténuer. Avec la batterie sous 15 %, il s'éteint quand même.
 
 #: components/aos_apps/aos_app_settings.c
+Texto grande	Texte agrandi
+
+#: components/aos_apps/aos_app_settings.c
+en Ajustes, el menú, los avisos y el centro de control	dans les Réglages, le menu, les notifications et le centre de contrôle
+
+#: components/aos_apps/aos_app_settings.c
+Alto contraste	Contraste élevé
+
+#: components/aos_apps/aos_app_settings.c
+los textos grises del sistema, mucho más claros	les textes gris du système, bien plus clairs
+
+#: components/aos_apps/aos_app_settings.c
+Reducir movimiento	Réduire les animations
+
+#: components/aos_apps/aos_app_settings.c
+el menú, las carpetas y el centro de control aparecen sin animación	le menu, les dossiers et le centre de contrôle s'affichent sans animation
+
+#: components/aos_apps/aos_app_settings.c
+El contraste se ve al volver a abrir cada pantalla.	Le contraste s'applique en rouvrant chaque écran.
+
+#: components/aos_apps/aos_app_settings.c
+CAMPANADA	CARILLON
+
+#: components/aos_apps/aos_app_settings.c
+Cada hora	Toutes les heures
+
+#: components/aos_apps/aos_app_settings.c
+un ding-dong en punto, salvo en No molestar	un ding-dong à l'heure pile, sauf en Ne pas déranger
+
+#: components/aos_apps/aos_app_settings.c
+También cada cuarto	Aussi chaque quart
+
+#: components/aos_apps/aos_app_settings.c
+un tono corto a y cuarto, y media y menos cuarto	un bip court au quart, à la demie et à moins le quart
+
+#: components/aos_apps/aos_app_settings.c
+VOZ	VOIX
+
+#: components/aos_apps/aos_app_settings.c
+Decir la hora	Dire l'heure
+
+#: components/aos_apps/aos_app_settings.c
+dos clics en el botón de encendido la dicen en voz alta	deux clics sur le bouton d'alimentation la disent à voix haute
+
+#: components/aos_apps/aos_app_settings.c
+Leer las notificaciones	Lire les notifications
+
+#: components/aos_apps/aos_app_settings.c
+cada aviso que llega, en voz alta, salvo en No molestar	chaque notification reçue, à voix haute, sauf en mode Ne pas déranger
+
+#: components/aos_apps/aos_app_settings.c
+No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen.	Pas de voix pour cette langue sur la carte : l'heure est donnée par des sons et les notifications ne sont pas lues.
+
+#: components/aos_apps/aos_app_settings.c
+FILTRO DE COLOR	FILTRE DE COULEUR
+
+#: components/aos_apps/aos_app_settings.c
+Ninguno	Aucun
+
+#: components/aos_apps/aos_app_settings.c
+Escala de grises	Niveaux de gris
+
+#: components/aos_apps/aos_app_settings.c
+Colores invertidos	Couleurs inversées
+
+#: components/aos_apps/aos_app_settings.c
+Rojo y verde (protanopia)	Rouge et vert (protanopie)
+
+#: components/aos_apps/aos_app_settings.c
+Verde y rojo (deuteranopia)	Vert et rouge (deutéranopie)
+
+#: components/aos_apps/aos_app_settings.c
+Azul y amarillo (tritanopia)	Bleu et jaune (tritanopie)
+
+#: components/aos_apps/aos_app_settings.c
+Vale para toda la pantalla, también en las apps y las esferas.	S'applique à tout l'écran, y compris les apps et les cadrans.
+
+#: components/aos_apps/aos_app_settings.c
+Con qué suena la alarma	Avec quoi l'alarme sonne
+
+#: components/aos_apps/aos_app_settings.c
+No hay archivos. Copiá un MP3 o un WAV a la carpeta alarms o a music de la tarjeta.	Aucun fichier. Copie un MP3 ou un WAV dans le dossier alarms ou music de la carte.
+
+#: components/aos_apps/aos_app_settings.c
+VOLUMEN DE LAS ALARMAS	VOLUME DES ALARMES
+
+#: components/aos_apps/aos_app_settings.c
+Volumen gradual	Volume progressif
+
+#: components/aos_apps/aos_app_settings.c
+empieza bajito y sube en 45 segundos	commence tout bas et monte en 45 secondes
+
+#: components/aos_apps/aos_app_settings.c
+TONO DE LAS ALARMAS	SONNERIE DES ALARMES
+
+#: components/aos_apps/aos_app_settings.c
+POSPONER	REPORTER
+
+#: components/aos_apps/aos_app_settings.c
 Sonido de los avisos	Son des notifications
 
 #: components/aos_apps/aos_app_settings.c
@@ -1308,6 +1564,33 @@ Mezclar música y apps	Mixer musique et apps
 
 #: components/aos_apps/aos_app_settings.c
 un juego con sonido suena sobre tu música, más baja, en vez de pausarla	le son d'un jeu passe sur ta musique, baissée, sans la mettre en pause
+
+#: components/aos_apps/aos_app_settings.c
+PIN puesto	PIN activé
+
+#: components/aos_apps/aos_app_settings.c
+PIN quitado	PIN retiré
+
+#: components/aos_apps/aos_app_settings.c
+Bloqueo con PIN	Verrouillage par PIN
+
+#: components/aos_apps/aos_app_settings.c
+cuatro números para pasar de la esfera	quatre chiffres pour passer le cadran
+
+#: components/aos_apps/aos_app_settings.c
+Cambiar el PIN	Changer le PIN
+
+#: components/aos_apps/aos_app_settings.c
+ya	direct
+
+#: components/aos_apps/aos_app_settings.c
+AL ATENUARSE, SE BLOQUEA	UNE FOIS ATTÉNUÉE, BLOQUE
+
+#: components/aos_apps/aos_app_settings.c
+Las alarmas y las llamadas se atienden sin PIN. De las notificaciones se ve solo la app.	Alarmes et appels se prennent sans PIN. Des notifications, on ne voit que l'app.
+
+#: components/aos_apps/aos_app_settings.c
+No protege la tarjeta: quien la saque puede leerla. Si te olvidás el PIN, se quita desde el portal.	Il ne protège pas la carte : qui la retire peut la lire. PIN oublié ? Il se retire depuis le portail.
 
 #: components/aos_apps/aos_app_settings.c
 los avisos quedan en la lista, pero no encienden la pantalla ni suenan	les notifications restent dans la liste, sans allumer l'écran ni sonner
@@ -1325,13 +1608,13 @@ NO MOLESTAR PROGRAMADO	NE PAS DÉRANGER PROGRAMMÉ
 Todos los días	Tous les jours
 
 #: components/aos_apps/aos_app_settings.c
-Desde	De
-
-#: components/aos_apps/aos_app_settings.c
-Hasta	À
-
-#: components/aos_apps/aos_app_settings.c
 Categorias	Catégories
+
+#: components/aos_apps/aos_app_settings.c
+Modo noche desde	Mode nuit de
+
+#: components/aos_apps/aos_app_settings.c
+Modo noche hasta	Mode nuit jusqu'à
 
 #: components/aos_apps/aos_app_settings.c
 No molestar desde	Ne pas déranger de
@@ -1343,6 +1626,12 @@ No molestar hasta	Ne pas déranger à
 ESTILO	STYLE
 
 #: components/aos_apps/aos_app_settings.c
+Apps recientes	Apps récentes
+
+#: components/aos_apps/aos_app_settings.c
+las últimas cuatro, arriba de todo en el menú	les quatre dernières, tout en haut du menu
+
+#: components/aos_apps/aos_app_settings.c
 ORDEN Y CARPETAS	ORDRE ET DOSSIERS
 
 #: components/aos_apps/aos_app_settings.c
@@ -1352,7 +1641,15 @@ Se arman desde el portal: escanea el QR con el telefono	Depuis le portail : sca
 Sincronizar ahora	Synchroniser
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Ajustar a mano	Régler à la main
+
+#: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
+Formato de 12 horas	Format 12 heures
+
+#: components/aos_apps/aos_app_settings.c
+9:05 p. m. en vez de 21:05	9:05 PM au lieu de 21:05
 
 #: components/aos_apps/aos_app_settings.c
 La hora llega sola por wifi y por el telefono.	L'heure arrive seule par Wi-Fi et par le téléphone.
@@ -1472,6 +1769,7 @@ Reposo profundo de noche	Veille profonde la nuit
 en el horario de no molestar se apaga casi del todo; se despierta al tocarla	pendant Ne pas déranger elle s'éteint presque ; un toucher la réveille
 
 #: components/aos_apps/aos_app_settings.c
+#: components/aos_apps/aos_setup.c
 Calibrar	Calibrer
 
 #: components/aos_apps/aos_app_settings.c
@@ -1488,6 +1786,15 @@ Tarjeta	Carte SD
 
 #: components/aos_apps/aos_app_settings.c
 %.1f de %.1f GB  ·  %d apps	%.1f sur %.1f GB  ·  %d apps
+
+#: components/aos_apps/aos_app_settings.c
+Esferas (memoria interna)	Cadrans (mémoire interne)
+
+#: components/aos_apps/aos_app_settings.c
+%.1f de %.1f MB  ·  %d esferas instaladas	%.1f sur %.1f Mo  ·  %d cadrans installés
+
+#: components/aos_apps/aos_app_settings.c
+Asistente de inicio	Assistant de démarrage
 
 #: components/aos_apps/aos_app_settings.c
 PORTAL	PORTAIL
@@ -1569,6 +1876,12 @@ Buscar actualizaciones	Rechercher les mises à jour
 
 #: components/aos_apps/aos_app_settings.c
 Esta versión necesita apps nuevas: después de reiniciar, las de la tarjeta se ponen al día desde el portal.	Cette version demande de nouvelles apps : après le redémarrage, celles de la carte SD se mettent à jour depuis le portail.
+
+#: components/aos_apps/aos_app_settings.c
+Avisar cuando hay una	Prévenir quand il y en a une
+
+#: components/aos_apps/aos_app_settings.c
+mira una vez por día y avisa; nunca la instala sola	regarde une fois par jour et prévient ; ne l'installe jamais seule
 
 #: components/aos_apps/aos_app_settings.c
 Esta versión está a prueba: se confirma sola a los 30 segundos de andar.	Cette version est à l'essai : elle se confirme seule après 30 secondes de marche.
@@ -1831,436 +2144,6 @@ sin ciudades	aucune ville
 #: components/aos_apps/aos_app_worldclock.c
 Ciudades	Villes
 
-#: main/main.c
-USB conectado	USB connecté
-
-#: main/main.c
-Carga completa	Charge terminée
-
-#: main/main.c
-Bateria baja: %d%%	Batterie faible : %d%%
-
-#: main/main.c
-Bateria agotada, apagando	Batterie vide, extinction
-
-#: main/main.c
-Temperatura alta	Température élevée
-
-#: main/main.c
-Mantene apretado para apagar	Maintiens appuyé pour éteindre
-
-#: components/aos_apps/aos_app_activity.c  (nombre de app)
-Actividad	Activité
-
-#: components/aos_apps/aos_app_alarm.c  (nombre de app)
-Alarmas	Alarmes
-
-#: components/aos_apps/aos_app_calc.c  (nombre de app)
-Calculadora	Calculette
-
-#: components/aos_apps/aos_app_calendar.c  (nombre de app)
-Calendario	Calendrier
-
-#: components/aos_apps/aos_app_convert.c  (nombre de app)
-Conversor	Convertisseur
-
-#: components/aos_apps/aos_app_level.c  (nombre de app)
-Nivel	Niveau
-
-#: components/aos_apps/aos_app_life.c  (nombre de app)
-Vida	Vie
-
-#: components/aos_apps/aos_app_link.c  (nombre de app)
-Enlace	Liaison
-
-#: components/aos_apps/aos_app_music.c  (nombre de app)
-Musica	Musique
-
-#: components/aos_apps/aos_app_pato.c  (nombre de app)
-Pato goma	Pato goma
-
-#: components/aos_apps/aos_app_pcremote.c  (nombre de app)
-Control PC	Contrôle PC
-
-#: components/aos_apps/aos_app_photos.c  (nombre de app)
-Fotos	Photos
-
-#: components/aos_apps/aos_app_remote.c  (nombre de app)
-Control BT	Contrôle BT
-
-#: components/aos_apps/aos_app_stopwatch.c  (nombre de app)
-Cronometro	Chronomètre
-
-#: components/aos_apps/aos_app_timer.c  (nombre de app)
-Temporizador	Minuteur
-
-#: components/aos_apps/aos_app_worldclock.c  (nombre de app)
-Reloj mundial	Horloge mondiale
-
-#: apps/afinador  (nombre de app)
-Afinador	Accordeur
-
-#: apps/arkanos  (nombre de app)
-ARKANOS	ARKANOS
-
-#: apps/atasco  (nombre de app)
-Atasco	Bouchon
-
-#: apps/blackjack  (nombre de app)
-Blackjack	Blackjack
-
-#: apps/ble  (nombre de app)
-BLE	BLE
-
-#: apps/burbujas  (nombre de app)
-Burbujas	Bulles
-
-#: apps/buscaminas  (nombre de app)
-Buscaminas	Démineur
-
-#: apps/camaras  (nombre de app)
-Cámaras	Caméras
-
-#: apps/chatarra  (nombre de app)
-Chatarra	Chatarra
-
-#: apps/cjump  (nombre de app)
-Claude Jump	Claude Jump
-
-#: apps/claudito  (nombre de app)
-Claudito	Claudito
-
-#: apps/clima  (nombre de app)
-Clima	Météo
-
-#: apps/cotiz  (nombre de app)
-Cotizaciones	Devises
-
-#: apps/dados  (nombre de app)
-Dados	Dés
-
-#: apps/doom  (nombre de app)
-Doom	Doom
-
-#: apps/escaner  (nombre de app)
-Escaner	Scanner
-
-#: apps/flappy  (nombre de app)
-Flappy	Flappy
-
-#: apps/g2043  (nombre de app)
-2043	2043
-
-#: apps/gemas  (nombre de app)
-Gemas	Gemmes
-
-#: apps/golf  (nombre de app)
-Golf	Golf
-
-#: apps/hello_app  (nombre de app)
-#: apps/faces/face_hello  (nombre de app)
-Hola	Bonjour
-
-#: apps/laberinto  (nombre de app)
-Laberinto	Labyrinthe
-
-#: apps/lua  (nombre de app)
-Lua	Lua
-
-#: apps/mapas  (nombre de app)
-Mapas	Plans
-
-#: apps/mila  (nombre de app)
-Mila	Mila
-
-#: apps/monsterhop  (nombre de app)
-Monster Hop	Monster Hop
-
-#: apps/neon  (nombre de app)
-Neon Snakes	Neon Snakes
-
-#: apps/pixel  (nombre de app)
-Pixel Art	Pixel Art
-
-#: apps/pong  (nombre de app)
-Pong	Pong
-
-#: apps/radar  (nombre de app)
-Radar	Radar
-
-#: apps/radio  (nombre de app)
-Radio	Radio
-
-#: apps/recorder  (nombre de app)
-Grabadora	Enregistreur
-
-#: apps/remoto  (nombre de app)
-Remoto	Télécommande
-
-#: apps/sensores  (nombre de app)
-Sensores	Capteurs
-
-#: apps/simon  (nombre de app)
-Simon	Simon
-
-#: apps/topos  (nombre de app)
-Topos	Taupes
-
-#: apps/truco  (nombre de app)
-Truco	Truco
-
-#: apps/marejada  (nombre de app)
-Marejada	Marejada
-
-#: apps/milakart  (nombre de app)
-Mila Kart	Mila Kart
-
-#: apps/turbo  (nombre de app)
-Turbo	Turbo
-
-#: apps/video  (nombre de app)
-Video	Vidéo
-
-#: apps/visor3d  (nombre de app)
-Visor 3D	Visionneuse 3D
-
-#: apps/walkie  (nombre de app)
-Walkie	Walkie
-
-#: apps/faces/face_acuario  (nombre de app)
-Acuario	Aquarium
-
-#: apps/faces/face_agua  (nombre de app)
-Agua	Eau
-
-#: apps/faces/face_arena  (nombre de app)
-Arena	Sable
-
-#: apps/faces/face_casa  (nombre de app)
-Casa	Maison
-
-#: apps/faces/face_kaleido  (nombre de app)
-Caleidoscopio	Kaléidoscope
-
-#: apps/faces/face_mascota  (nombre de app)
-Mascota	Compagnon
-
-#: apps/faces/face_orbitas  (nombre de app)
-Órbitas	Orbites
-
-#: apps/faces/face_paisaje  (nombre de app)
-Paisaje	Paysage
-
-#: apps/faces/face_palabras  (nombre de app)
-Palabras	Mots
-
-#: apps/vitral  (nombre de app)
-Vitral	Vitral
-Ruedas	Roues
-Parejas	Paires
-
-Fusión	Fusion
-
-#: apps/faces/face_luna  (nombre de app)
-Luna	Lune
-
-#: apps/faces/face_lluvia  (nombre de app)
-Lluvia	Pluie
-
-#: apps/cauce/main/cauce.c
-Cauce	Rigole
-
-#: apps/faces/face_fuego  (nombre de app)
-Fuego	Feu
-
-#: apps/faces/face_plasma  (nombre de app)
-Plasma	Plasma
-
-#: apps/solitario/main/solitario.c  (nombre de app)
-Solitario	Solitaire
-
-#: apps/tablero/main/tablero.c  (nombre de app)
-Tablero	Jeux de société
-
-#: apps/metronomo/main/metronomo.c  (nombre de app)
-Metrónomo	Métronome
-
-#: apps/respirar/main/respirar.c  (nombre de app)
-Respirar	Respirer
-#: faces/face_foto  (nombre de esfera)
-Foto	Photo
-#: apps/mate/main/mate.c  (nombre de app)
-Mate en dos	Mat en deux
-#: apps/asteroides/main/asteroides.c  (nombre de app)
-Asteroides	Astéroïdes
-
-#: apps/flipper/main/flipper.c  (nombre de app)
-Flipper	Flipper
-
-#: apps/canos/main/canos.c  (nombre de app)
-Caños	Tuyaux
-
-#: apps/palabra/main/palabra.c  (nombre de app)
-Palabra	Mot
-Crucigrama	Mots croisés
-Lumbre	Lumbre
-
-#: apps/bolos/main/bolos.c  (nombre de app)
-Bolos	Bowling
-
-#: faces/face_eco/main/face_eco.c  (nombre de esfera)
-Eco	Écho
-
-#: apps/sorteos/main/sorteos.c  (nombre de app)
-Sorteos	Tirages
-Agujas	Aiguilles
-
-#: apps/vuelos/main/vuelos.c  (nombre de app)
-Vuelos	Vols
-
-#: apps/marcador/main/marcador.c  (nombre de app)
-Marcador	Marqueur
-Crono	Chrono
-#: apps/gameboy/main/gameboy.c  (nombre de app)
-Game Boy	Game Boy
-
-#: apps/nes  (nombre de app)
-NES	NES
-
-#: apps/faces/face_ferro  (nombre de app)
-Ferrofluido	Ferrofluide
-
-#: faces/face_horizonte/main/face_horizonte.c
-Horizonte	Horizon
-
-#: faces/face_sismografo  (nombre de esfera)
-Sismógrafo	Sismographe
-
-#: faces/face_ojos  (nombre de esfera)
-Ojos	Yeux
-
-#: faces/face_criatura  (nombre de esfera)
-Criatura	Créature
-
-#: faces/face_pendulo  (nombre de esfera)
-Péndulo	Pendule
-
-#: faces/face_lava  (nombre de esfera)
-Lámpara de lava	Lampe à lave
-
-#: faces/face_zen  (nombre de esfera)
-Jardín zen	Jardin zen
-
-#: faces/face_esqueleto  (nombre de esfera)
-Esqueleto	Squelette
-
-#: faces/face_radar  (nombre de esfera)
-Radar de redes	Radar réseau
-
-#: faces/face_avisos  (nombre de esfera)
-Órbita de notificaciones	Orbite des notifs
-
-#: faces/face_jardin  (nombre de esfera)
-Jardín de pasos	Jardin des pas
-
-#: faces/face_glow  (nombre de esfera)
-Touch glow	Touch glow
-
-#: faces/face_mundo  (nombre de esfera)
-Mundo	Monde
-
-#: faces/face_cielo  (nombre de esfera)
-Cielo de hoy	Ciel ce soir
-Compartir esta red	Partager ce réseau
-Escaneá el QR con la cámara para conectarte	Scanne le QR code avec l'appareil photo pour te connecter
-No hay una red guardada	Aucun réseau enregistré
-
-#: apps/qr/main/qr.c
-QR	QR
-
-#: apps/habitos  (nombre de app)
-Hábitos	Habitudes
-Reloj de ajedrez	Pendule d'échecs
-
-#: apps/espectros  (nombre de app)
-Espectros	Spectres
-
-#: faces/face_lcd  (nombre de esfera)
-LCD retro	LCD rétro
-Navidad	Noël
-
-#: apps/notas  (nombre de app)
-Notas	Notes
-
-#: apps/generala  (nombre de app)
-Generala	Generala
-
-#: faces/face_bloques  (nombre de esfera)
-Bloques	Blocs
-Infográfica	Infographie
-
-#: apps/criaturas  (nombre de app)
-Criaturas	Créatures
-Esferas (memoria interna)	Cadrans (mémoire interne)
-%.1f de %.1f MB  ·  %d esferas instaladas	%.1f sur %.1f Mo  ·  %d cadrans installés
-
-#: faces/face_generativo  (nombre de esfera)
-Arte generativo	Art génératif
-Terminal	Terminal
-Fútbol	Football
-
-#: apps/preguntas/main/preguntas.c
-Preguntas	Quiz
-Partidas	Départs
-
-#: apps/ritmo/main/ritmo.c
-Ritmo	Rythme
-#: faces/face_tocadiscos  (nombre de esfera)
-Tocadiscos	Platine vinyle
-Hablada	Parlant
-Accesibilidad	Accessibilité
-Alto contraste	Contraste élevé
-los textos grises del sistema, mucho más claros	les textes gris du système, bien plus clairs
-Reducir movimiento	Réduire les animations
-el menú, las carpetas y el centro de control aparecen sin animación	le menu, les dossiers et le centre de contrôle s'affichent sans animation
-El contraste se ve al volver a abrir cada pantalla.	Le contraste s'applique en rouvrant chaque écran.
-CAMPANADA	CARILLON
-Cada hora	Toutes les heures
-un ding-dong en punto, salvo en No molestar	un ding-dong à l'heure pile, sauf en Ne pas déranger
-También cada cuarto	Aussi chaque quart
-un tono corto a y cuarto, y media y menos cuarto	un bip court au quart, à la demie et à moins le quart
-Básquet	Basket
-Lienzo	Toile
-Adiviná	Qui suis-je
-VOZ	VOIX
-Decir la hora	Dire l'heure
-dos clics en el botón de encendido la dicen en voz alta	deux clics sur le bouton d'alimentation la disent à voix haute
-Leer las notificaciones	Lire les notifications
-cada aviso que llega, en voz alta, salvo en No molestar	chaque notification reçue, à voix haute, sauf en mode Ne pas déranger
-No hay voz para este idioma en la tarjeta: la hora va con tonos y los avisos no se leen.	Pas de voix pour cette langue sur la carte : l'heure est donnée par des sons et les notifications ne sont pas lues.
-Formato de 12 horas	Format 12 heures
-9:05 p. m. en vez de 21:05	9:05 PM au lieu de 21:05
-a. m.	AM
-p. m.	PM
-
-#: components/aos_apps/aos_app_level.c
-plano	à plat
-
-#: components/aos_apps/aos_app_level.c
-lateral	sur le côté
-
-#: components/aos_apps/aos_app_settings.c
-Pantalla girada	Écran retourné
-
-#: components/aos_apps/aos_app_settings.c
-la imagen dada vuelta, para la otra muñeca o para llevarlo colgado	l'image à l'envers, pour l'autre poignet ou pour la porter suspendue
-
-#: components/aos_apps/aos_app_settings.c
-Texto grande	Texte agrandi
-
-#: components/aos_apps/aos_app_settings.c
-en Ajustes, el menú, los avisos y el centro de control	dans les Réglages, le menu, les notifications et le centre de contrôle
-
 #: components/aos_apps/aos_setup.c
 Argentina, Uruguay, Paraguay, Brasil	Argentine, Uruguay, Paraguay, Brésil
 
@@ -2393,29 +2276,451 @@ Este asistente queda en Ajustes, Acerca del reloj.	Cet assistant reste dans Rég
 #: components/aos_apps/aos_setup.c
 Siguiente	Suivant
 
-#: components/aos_apps/aos_app_settings.c
-FILTRO DE COLOR	FILTRE DE COULEUR
+#: components/aos_apps/aos_update_note.c
+Hay una versión nueva	Il y a une nouvelle version
 
-#: components/aos_apps/aos_app_settings.c
-Ninguno	Aucun
+#: components/aos_apps/aos_update_note.c
+No se instala sola: la bajás vos desde Ajustes, cuando quieras.	Elle ne s'installe pas seule : télécharge-la depuis Réglages quand tu veux.
 
-#: components/aos_apps/aos_app_settings.c
-Escala de grises	Niveaux de gris
+#: components/aos_apps/aos_update_note.c
+Ver qué trae	Voir les nouveautés
 
-#: components/aos_apps/aos_app_settings.c
-Colores invertidos	Couleurs inversées
+#: components/aos_apps/aos_update_note.c
+Después	Plus tard
 
-#: components/aos_apps/aos_app_settings.c
-Rojo y verde (protanopia)	Rouge et vert (protanopie)
+#: main/main.c
+USB conectado	USB connecté
 
-#: components/aos_apps/aos_app_settings.c
-Verde y rojo (deuteranopia)	Vert et rouge (deutéranopie)
+#: main/main.c
+Carga completa	Charge terminée
 
-#: components/aos_apps/aos_app_settings.c
-Azul y amarillo (tritanopia)	Bleu et jaune (tritanopie)
+#: main/main.c
+Bateria baja: %d%%	Batterie faible : %d%%
 
-#: components/aos_apps/aos_app_settings.c
-Vale para toda la pantalla, también en las apps y las esferas.	S'applique à tout l'écran, y compris les apps et les cadrans.
+#: main/main.c
+Bateria agotada, apagando	Batterie vide, extinction
 
-#: components/aos_apps/aos_app_settings.c
-Asistente de inicio	Assistant de démarrage
+#: main/main.c
+Temperatura alta	Température élevée
+
+#: main/main.c
+Mantene apretado para apagar	Maintiens appuyé pour éteindre
+
+#: components/aos_apps/aos_app_activity.c  (nombre de app)
+Actividad	Activité
+
+#: components/aos_apps/aos_app_alarm.c  (nombre de app)
+Alarmas	Alarmes
+
+#: components/aos_apps/aos_app_calc.c  (nombre de app)
+Calculadora	Calculette
+
+#: components/aos_apps/aos_app_calendar.c  (nombre de app)
+Calendario	Calendrier
+
+#: components/aos_apps/aos_app_convert.c  (nombre de app)
+Conversor	Convertisseur
+
+#: components/aos_apps/aos_app_level.c  (nombre de app)
+Nivel	Niveau
+
+#: components/aos_apps/aos_app_life.c  (nombre de app)
+Vida	Vie
+
+#: components/aos_apps/aos_app_link.c  (nombre de app)
+Enlace	Liaison
+
+#: components/aos_apps/aos_app_music.c  (nombre de app)
+Musica	Musique
+
+#: components/aos_apps/aos_app_pato.c  (nombre de app)
+Pato goma	Pato goma
+
+#: components/aos_apps/aos_app_pcremote.c  (nombre de app)
+Control PC	Contrôle PC
+
+#: components/aos_apps/aos_app_photos.c  (nombre de app)
+Fotos	Photos
+
+#: components/aos_apps/aos_app_remote.c  (nombre de app)
+Control BT	Contrôle BT
+
+#: components/aos_apps/aos_app_stopwatch.c  (nombre de app)
+Cronometro	Chronomètre
+
+#: components/aos_apps/aos_app_timer.c  (nombre de app)
+Temporizador	Minuteur
+
+#: components/aos_apps/aos_app_worldclock.c  (nombre de app)
+Reloj mundial	Horloge mondiale
+
+#: apps/adivina  (nombre de app)
+Adiviná	Qui suis-je
+
+#: apps/afinador  (nombre de app)
+Afinador	Accordeur
+
+#: apps/arkanos  (nombre de app)
+ARKANOS	ARKANOS
+
+#: apps/asteroides  (nombre de app)
+Asteroides	Astéroïdes
+
+#: apps/atasco  (nombre de app)
+Atasco	Bouchon
+
+#: apps/blackjack  (nombre de app)
+Blackjack	Blackjack
+
+#: apps/ble  (nombre de app)
+BLE	BLE
+
+#: apps/bolos  (nombre de app)
+Bolos	Bowling
+
+#: apps/burbujas  (nombre de app)
+Burbujas	Bulles
+
+#: apps/buscaminas  (nombre de app)
+Buscaminas	Démineur
+
+#: apps/camaras  (nombre de app)
+Cámaras	Caméras
+
+#: apps/canos  (nombre de app)
+Caños	Tuyaux
+
+#: apps/cauce  (nombre de app)
+Cauce	Rigole
+
+#: apps/chatarra  (nombre de app)
+Chatarra	Chatarra
+
+#: apps/cjump  (nombre de app)
+Claude Jump	Claude Jump
+
+#: apps/claudito  (nombre de app)
+Claudito	Claudito
+
+#: apps/clima  (nombre de app)
+Clima	Météo
+
+#: apps/cotiz  (nombre de app)
+Cotizaciones	Devises
+
+#: apps/criaturas  (nombre de app)
+Criaturas	Créatures
+
+#: apps/crucigrama  (nombre de app)
+Crucigrama	Mots croisés
+
+#: apps/dados  (nombre de app)
+Dados	Dés
+
+#: apps/doom  (nombre de app)
+Doom	Doom
+
+#: apps/escaner  (nombre de app)
+Escaner	Scanner
+
+#: apps/espectros  (nombre de app)
+Espectros	Spectres
+
+#: apps/flappy  (nombre de app)
+Flappy	Flappy
+
+#: apps/flipper  (nombre de app)
+Flipper	Flipper
+
+#: apps/fusion  (nombre de app)
+Fusión	Fusion
+
+#: apps/g2043  (nombre de app)
+2043	2043
+
+#: apps/gameboy  (nombre de app)
+Game Boy	Game Boy
+
+#: apps/gecko  (nombre de app)
+#: apps/faces/face_gecko  (nombre de app)
+Gecko	Gecko
+
+#: apps/gemas  (nombre de app)
+Gemas	Gemmes
+
+#: apps/generala  (nombre de app)
+Generala	Generala
+
+#: apps/golf  (nombre de app)
+Golf	Golf
+
+#: apps/habitos  (nombre de app)
+Hábitos	Habitudes
+
+#: apps/hello_app  (nombre de app)
+#: apps/faces/face_hello  (nombre de app)
+Hola	Bonjour
+
+#: apps/hockey  (nombre de app)
+Hockey	Hockey
+
+#: apps/laberinto  (nombre de app)
+Laberinto	Labyrinthe
+
+#: apps/lua  (nombre de app)
+Lua	Lua
+
+#: apps/lumbre  (nombre de app)
+Lumbre	Lumbre
+
+#: apps/mapas  (nombre de app)
+Mapas	Plans
+
+#: apps/marcador  (nombre de app)
+Marcador	Marqueur
+
+#: apps/marejada  (nombre de app)
+Marejada	Marejada
+
+#: apps/mate  (nombre de app)
+Mate en dos	Mat en deux
+
+#: apps/metronomo  (nombre de app)
+Metrónomo	Métronome
+
+#: apps/mila  (nombre de app)
+Mila	Mila
+
+#: apps/milakart  (nombre de app)
+Mila Kart	Mila Kart
+
+#: apps/monsterhop  (nombre de app)
+Monster Hop	Monster Hop
+
+#: apps/neon  (nombre de app)
+Neon Snakes	Neon Snakes
+
+#: apps/nes  (nombre de app)
+NES	NES
+
+#: apps/notas  (nombre de app)
+Notas	Notes
+
+#: apps/palabra  (nombre de app)
+Palabra	Mot
+
+#: apps/parejas  (nombre de app)
+Parejas	Paires
+
+#: apps/pixel  (nombre de app)
+Pixel Art	Pixel Art
+
+#: apps/pong  (nombre de app)
+Pong	Pong
+
+#: apps/preguntas  (nombre de app)
+Preguntas	Quiz
+
+#: apps/python  (nombre de app)
+Python	Python
+
+#: apps/qr  (nombre de app)
+QR	QR
+
+#: apps/radar  (nombre de app)
+Radar	Radar
+
+#: apps/radio  (nombre de app)
+Radio	Radio
+
+#: apps/recorder  (nombre de app)
+Grabadora	Enregistreur
+
+#: apps/reloj_ajedrez  (nombre de app)
+Reloj de ajedrez	Pendule d'échecs
+
+#: apps/remoto  (nombre de app)
+Remoto	Télécommande
+
+#: apps/respirar  (nombre de app)
+Respirar	Respirer
+
+#: apps/ritmo  (nombre de app)
+Ritmo	Rythme
+
+#: apps/ruedas  (nombre de app)
+Ruedas	Roues
+
+#: apps/sensores  (nombre de app)
+Sensores	Capteurs
+
+#: apps/simon  (nombre de app)
+Simon	Simon
+
+#: apps/solitario  (nombre de app)
+Solitario	Solitaire
+
+#: apps/sorteos  (nombre de app)
+Sorteos	Tirages
+
+#: apps/sudoku  (nombre de app)
+Sudoku	Sudoku
+
+#: apps/tablero  (nombre de app)
+Tablero	Jeux de société
+
+#: apps/topos  (nombre de app)
+Topos	Taupes
+
+#: apps/truco  (nombre de app)
+Truco	Truco
+
+#: apps/turbo  (nombre de app)
+Turbo	Turbo
+
+#: apps/video  (nombre de app)
+Video	Vidéo
+
+#: apps/visor3d  (nombre de app)
+Visor 3D	Visionneuse 3D
+
+#: apps/vitral  (nombre de app)
+Vitral	Vitral
+
+#: apps/vuelos  (nombre de app)
+Vuelos	Vols
+
+#: apps/walkie  (nombre de app)
+Walkie	Walkie
+
+#: apps/faces/face_acuario  (nombre de app)
+Acuario	Aquarium
+
+#: apps/faces/face_agua  (nombre de app)
+Agua	Eau
+
+#: apps/faces/face_agujas  (nombre de app)
+Agujas	Aiguilles
+
+#: apps/faces/face_arena  (nombre de app)
+Arena	Sable
+
+#: apps/faces/face_avisos  (nombre de app)
+Órbita de notificaciones	Orbite des notifs
+
+#: apps/faces/face_basquet  (nombre de app)
+Básquet	Basket
+
+#: apps/faces/face_bloques  (nombre de app)
+Bloques	Blocs
+
+#: apps/faces/face_casa  (nombre de app)
+Casa	Maison
+
+#: apps/faces/face_cielo  (nombre de app)
+Cielo de hoy	Ciel ce soir
+
+#: apps/faces/face_criatura  (nombre de app)
+Criatura	Créature
+
+#: apps/faces/face_crono  (nombre de app)
+Crono	Chrono
+
+#: apps/faces/face_eco  (nombre de app)
+Eco	Écho
+
+#: apps/faces/face_esqueleto  (nombre de app)
+Esqueleto	Squelette
+
+#: apps/faces/face_ferro  (nombre de app)
+Ferrofluido	Ferrofluide
+
+#: apps/faces/face_foto  (nombre de app)
+Foto	Photo
+
+#: apps/faces/face_fuego  (nombre de app)
+Fuego	Feu
+
+#: apps/faces/face_futbol  (nombre de app)
+Fútbol	Football
+
+#: apps/faces/face_generativo  (nombre de app)
+Arte generativo	Art génératif
+
+#: apps/faces/face_glow  (nombre de app)
+Touch glow	Touch glow
+
+#: apps/faces/face_hablada  (nombre de app)
+Hablada	Parlant
+
+#: apps/faces/face_horizonte  (nombre de app)
+Horizonte	Horizon
+
+#: apps/faces/face_info  (nombre de app)
+Infográfica	Infographie
+
+#: apps/faces/face_jardin  (nombre de app)
+Jardín de pasos	Jardin des pas
+
+#: apps/faces/face_kaleido  (nombre de app)
+Caleidoscopio	Kaléidoscope
+
+#: apps/faces/face_lava  (nombre de app)
+Lámpara de lava	Lampe à lave
+
+#: apps/faces/face_lcd  (nombre de app)
+LCD retro	LCD rétro
+
+#: apps/faces/face_lienzo  (nombre de app)
+Lienzo	Toile
+
+#: apps/faces/face_lluvia  (nombre de app)
+Lluvia	Pluie
+
+#: apps/faces/face_luna  (nombre de app)
+Luna	Lune
+
+#: apps/faces/face_mascota  (nombre de app)
+Mascota	Compagnon
+
+#: apps/faces/face_mundo  (nombre de app)
+Mundo	Monde
+
+#: apps/faces/face_navidad  (nombre de app)
+Navidad	Noël
+
+#: apps/faces/face_ojos  (nombre de app)
+Ojos	Yeux
+
+#: apps/faces/face_orbitas  (nombre de app)
+Órbitas	Orbites
+
+#: apps/faces/face_paisaje  (nombre de app)
+Paisaje	Paysage
+
+#: apps/faces/face_palabras  (nombre de app)
+Palabras	Mots
+
+#: apps/faces/face_partidas  (nombre de app)
+Partidas	Départs
+
+#: apps/faces/face_pendulo  (nombre de app)
+Péndulo	Pendule
+
+#: apps/faces/face_plasma  (nombre de app)
+Plasma	Plasma
+
+#: apps/faces/face_radar  (nombre de app)
+Radar de redes	Radar réseau
+
+#: apps/faces/face_sismografo  (nombre de app)
+Sismógrafo	Sismographe
+
+#: apps/faces/face_terminal  (nombre de app)
+Terminal	Terminal
+
+#: apps/faces/face_tocadiscos  (nombre de app)
+Tocadiscos	Platine vinyle
+
+#: apps/faces/face_zen  (nombre de app)
+Jardín zen	Jardin zen

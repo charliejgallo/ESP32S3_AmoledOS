@@ -14,6 +14,7 @@
 #include "aos_theme.h"
 #include "aos_hal.h"
 #include "aos_ui.h"
+#include "aos_alarm_ui.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -34,9 +35,9 @@ static bool         s_loaded;
 static volatile bool s_reload;      /* the portal changed something */
 static void rebuild_list(void);
 static int          s_last_fired_minute = -1;
-static int          s_ringing_left;
 
 static lv_obj_t *s_list;
+static lv_obj_t *s_snz_row;         /* "it rings again at...", when snoozed */
 static lv_obj_t *s_editor;
 static lv_obj_t *s_roller_h;
 static lv_obj_t *s_roller_m;
@@ -138,10 +139,9 @@ void aos_alarm_service_tick(void)
     }
     alarms_load();
 
-    if (s_ringing_left > 0) {
-        aos_hal_beep(2200, 150);
-        s_ringing_left--;
-        return;
+    aos_alarm_ui_tick();            /* the one ringing, or snoozed */
+    if (s_snz_row && !aos_alarm_snoozed_until()) {
+        rebuild_list();
     }
 
     struct tm now;
@@ -155,15 +155,7 @@ void aos_alarm_service_tick(void)
         if (s_alarms[i].enabled && s_alarms[i].minute_of_day == minute_of_day &&
             (s_alarms[i].days & (1u << now.tm_wday))) {
             s_last_fired_minute = minute_of_day;
-            s_ringing_left = 20;
-            char buf[48];
-            char hm[8];
-            aos_ui_time_hm(hm, sizeof(hm), minute_of_day / 60, minute_of_day % 60);
-            snprintf(buf, sizeof(buf), LV_SYMBOL_BELL "  %s  %s %s",
-                     _("Alarma"), hm, aos_ui_ampm(minute_of_day / 60));
-            aos_ui_toast(buf, 8000);
-            aos_hal_display_on(true);
-            aos_hal_activity();
+            aos_alarm_ui_ring(minute_of_day);
             return;
         }
     }
@@ -285,14 +277,41 @@ static void cancel_cb(lv_event_t *event)
     editor_show(false);
 }
 
+static void snooze_cancelled(void *unused)
+{
+    (void)unused;
+    aos_alarm_snooze_cancel();
+    aos_ui_toast(_("Ya no vuelve a sonar"), 1600);
+    rebuild_list();
+}
+
+static void snooze_cancel_cb(lv_event_t *event)
+{
+    (void)event;
+    lv_async_call(snooze_cancelled, NULL);
+}
+
 static void rebuild_list(void)
 {
     if (!s_list) {
         return;
     }
     lv_obj_clean(s_list);
+    s_snz_row = NULL;
 
     int shown = 0;
+    time_t snz = aos_alarm_snoozed_until();
+    if (snz) {
+        struct tm t;
+        localtime_r(&snz, &t);
+        char at[24], hm[8], line[64];
+        aos_ui_time_hm(hm, sizeof(hm), t.tm_hour, t.tm_min);
+        snprintf(at, sizeof(at), "%s %s", hm, aos_ui_ampm(t.tm_hour));
+        snprintf(line, sizeof(line), _("Pospuesta hasta las %s"), at);
+        s_snz_row = aos_button(s_list, line, AOS_C_ORANGE, snooze_cancel_cb, NULL);
+        lv_obj_set_width(s_snz_row, AOS_SCREEN_W - 60);
+        shown++;
+    }
     for (int i = 0; i < MAX_ALARMS; i++) {
         if (s_alarms[i].minute_of_day < 0) {
             continue;
@@ -468,6 +487,7 @@ static void destroy(aos_app_t *self, void *inst)
 {
     (void)self; (void)inst;
     s_list = NULL;
+    s_snz_row = NULL;
     s_editor = NULL;
     s_editing = -1;
     for (int d = 0; d < 7; d++) s_day_btn[d] = NULL;

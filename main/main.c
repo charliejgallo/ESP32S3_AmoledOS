@@ -16,6 +16,7 @@
 
 #include "aos_hal.h"
 #include "aos_ui.h"
+#include "aos_alarm_ui.h"
 #include "aos_apps.h"
 #include "aos_dynapp.h"
 #include "aos_web.h"
@@ -32,6 +33,7 @@ static const char *TAG = "amoledos";
  * a game it is the trigger). It runs in the HAL's background task, so it takes
  * the LVGL lock. */
 static bool s_pwr_was_active;
+static bool s_pwr_snoozed;      /* this press snoozed an alarm, and only that */
 
 /* What the PMU reports, turned into a toast. The HAL powers off by itself
  * three seconds after CRITICAL; here the screen is lit so the message is
@@ -93,6 +95,10 @@ static bool night_guard(int64_t *wake_by)
             }
         }
     }
+    time_t snoozed = aos_alarm_snoozed_until();
+    if (snoozed > now && (!next || snoozed < next)) {
+        next = snoozed;
+    }
     if (next && next < *wake_by) {
         *wake_by = next;
     }
@@ -107,6 +113,21 @@ static void button_cb(aos_button_t button, aos_button_action_t action)
      * have lit it. Holding it is the PMU's own power-off; the "long" event
      * at 1.5 s only warns about it. */
     if (button == AOS_BUTTON_PWR) {
+        if (aos_alarm_ui_ringing()) {       /* any press snoozes it */
+            if (action == AOS_BUTTON_PRESS && aos_hal_lock(500)) {
+                aos_alarm_ui_snooze();
+                aos_hal_unlock();
+                s_pwr_snoozed = true;
+            }
+            return;
+        }
+        if (s_pwr_snoozed) {                /* the rest of that same press */
+            if (action != AOS_BUTTON_PRESS) {
+                s_pwr_snoozed = action == AOS_BUTTON_LONG;
+                return;
+            }
+            s_pwr_snoozed = false;
+        }
         if (action == AOS_BUTTON_PRESS) {
             s_pwr_was_active = (aos_hal_display_state() == AOS_DISPLAY_ACTIVE);
         } else if (action == AOS_BUTTON_CLICK) {
@@ -331,6 +352,7 @@ void app_main(void)
         if (aos_hal_lock(100)) {
             aos_ui_tick();
             aos_alarm_service_tick();
+            aos_update_note_tick();
             aos_a11y_tick();        /* the hourly chime, when it is asked for */
             aos_hal_unlock();
 

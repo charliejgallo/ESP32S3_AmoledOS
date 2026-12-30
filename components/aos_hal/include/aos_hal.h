@@ -594,6 +594,14 @@ bool aos_hal_audio_is_playing(void);
 int  aos_hal_volume_get(void);                      /* 0..100 */
 void aos_hal_volume_set(int percent);
 
+/* An alarm's sound: over the music and over an app's own, at a volume of its
+ * own that leaves the user's alone. tone 0..3, or the first 20 seconds of a
+ * WAV or MP3, round and round until stop(). The app in front of the alarm
+ * keeps its speaker; the microphone is the one thing that silences it. */
+void aos_hal_alarm_start(int tone, const char *file, int volume);
+void aos_hal_alarm_volume(int volume);              /* 0..100, while it rings */
+void aos_hal_alarm_stop(void);
+
 /* Instantaneous microphone level, 0..100. Valid while the capture is open,
  * whether from the recorder or from aos_hal_mic_open(). Outside that, 0. */
 int  aos_hal_mic_level(void);
@@ -1311,7 +1319,14 @@ bool aos_hal_net_has_credentials(void);
 
 /* Stores the network and reconnects with it. Pass pass NULL or "" for an open network. */
 bool aos_hal_net_set_credentials(const char *ssid, const char *pass);
-void aos_hal_net_forget(void);
+void aos_hal_net_forget(void);              /* the one in use, or the first */
+
+/* The watch knows several networks (six) and joins the strongest one it
+ * finds. Index 0 is the last one used. */
+int  aos_hal_net_saved_count(void);
+bool aos_hal_net_saved(int index, char *ssid, size_t len);
+bool aos_hal_net_use(const char *ssid);         /* join this one now */
+bool aos_hal_net_forget_saved(const char *ssid);
 
 /* -------------------------------------------------------------------------- */
 /* Onboarding: the board brings up its own access point                        */
@@ -1766,6 +1781,9 @@ void aos_hal_worker_sleep(uint32_t ms);
  * app draws through LVGL instead.
  * -------------------------------------------------------------------------- */
 bool aos_hal_display_blit(int x, int y, int w, int h, const void *rgb565_be);
+/* Something of the system's covers the screen (a ringing alarm): frames are
+ * taken and not drawn until it goes. */
+void aos_hal_display_blit_hold(bool held);
 
 /* The picture turned 180 degrees, for the other wrist or a watch that hangs
  * the other way up. Kept in the settings ("disp_flip"). The touch and the
@@ -1790,6 +1808,9 @@ typedef enum {
 } aos_filter_mode_t;
 aos_filter_mode_t aos_hal_display_filter(void);
 void              aos_hal_display_set_filter(aos_filter_mode_t mode);
+/* Night mode (aos_night.h): 'warm' 0..100 on top of the filter, 'dim' the
+ * share of the brightness that is left, 100 for all. Neither is stored. */
+void aos_hal_display_night(int warm, int dim);
 
 /* --------------------------------------------------------------------------
  * TCP stream (aos_tcp.c, both HALs; branch rtsp)

@@ -95,6 +95,29 @@
       <span data-t="girada_pie">La imagen dada vuelta, para la otra muñeca o para llevarlo colgado.</span></div>
     <label class="interruptor"><input type="checkbox" id="girada"><i></i></label>
   </div>
+  <div class="ajuste">
+    <div class="texto"><b data-t="recientes">Apps recientes</b>
+      <span data-t="recientes_pie">Las últimas cuatro, arriba de todo en el menú.</span></div>
+    <label class="interruptor"><input type="checkbox" id="recientes"><i></i></label>
+  </div>
+  <div class="ajuste">
+    <div class="texto"><b data-t="mnoche">Modo noche</b>
+      <span data-t="mnoche_pie">Colores más cálidos en toda la pantalla. Mientras está puesto, los juegos van un poco más lentos.</span></div>
+    <select id="mnoche"><option value="0" data-t="mn_no">No</option><option value="1" data-t="mn_horario">Por horario</option><option value="2" data-t="mn_siempre">Siempre</option></select>
+  </div>
+  <div class="ajuste" id="fila-mn-horas">
+    <div class="texto"><b data-t="mn_horas">Modo noche, desde / hasta</b></div>
+    <div><input type="time" id="mnoche_desde" step="900"> <input type="time" id="mnoche_hasta" step="900"></div>
+  </div>
+  <div class="ajuste" id="fila-mn-nivel">
+    <div class="texto"><b data-t="mn_nivel">Cuánto</b></div>
+    <select id="mnoche_nivel"><option value="0" data-t="mn_suave">Suave</option><option value="1" data-t="mn_medio">Medio</option><option value="2" data-t="mn_fuerte">Fuerte</option></select>
+  </div>
+  <div class="ajuste" id="fila-mn-brillo">
+    <div class="texto"><b data-t="mn_brillo">Bajar el brillo de noche</b>
+      <span data-t="mn_brillo_pie">Al 60 % del que elegiste.</span></div>
+    <label class="interruptor"><input type="checkbox" id="mnoche_brillo"><i></i></label>
+  </div>
 
   <h2 data-t="h_sonido">Sonido</h2>
   <div class="ajuste columna">
@@ -202,6 +225,12 @@
     <div><input type="time" id="dnd_desde" step="900"> <input type="time" id="dnd_hasta" step="900"></div>
   </div>
 
+  <div class="ajuste">
+    <div class="texto"><b data-t="avisar_ver">Avisar cuando hay una versión nueva</b>
+      <span data-t="avisar_ver_pie">El reloj mira una vez por día y avisa; nunca la instala solo.</span></div>
+    <label class="interruptor"><input type="checkbox" id="avisar_ver"><i></i></label>
+  </div>
+
   <h2 data-t="h_respaldo">Respaldo</h2>
   <div class="ajuste">
     <div class="texto"><b data-t="bajar_resp">Descargar un respaldo</b>
@@ -220,6 +249,11 @@
   </div>
 
   <h2 data-t="h_seguridad">Seguridad</h2>
+  <div class="ajuste" id="fila-pin" hidden>
+    <div class="texto"><b data-t="pin">Bloqueo con PIN</b>
+      <span data-t="pin_pie">Está puesto. Si te lo olvidaste, se quita acá; para poner otro, en el reloj: Ajustes, Bloqueo.</span></div>
+    <button class="sec" id="b-pin" data-t="btn_pin">Quitar</button>
+  </div>
   <div class="ajuste">
     <div class="texto"><b data-t="redes_conf">Redes de confianza</b>
       <span id="redes-conf"></span>
@@ -240,6 +274,14 @@
 <script>
 const TR = {
   en: {
+    recientes: "Recent apps", recientes_pie: "The last four, at the top of the menu.",
+    mnoche: "Night mode", mnoche_pie: "Warmer colours on the whole screen. While it is on, games run a little slower.",
+    mn_no: "Off", mn_horario: "By schedule", mn_siempre: "Always", mn_horas: "Night mode, from / to",
+    mn_nivel: "How much", mn_suave: "Soft", mn_medio: "Medium", mn_fuerte: "Strong",
+    mn_brillo: "Dim the screen at night", mn_brillo_pie: "To 60 % of the brightness you chose.",
+    avisar_ver: "Tell me about new versions", avisar_ver_pie: "The watch looks once a day and tells you; it never installs one by itself.",
+    pin: "PIN lock", pin_pie: "It is on. If you forgot it, take it off here; to set another, on the watch: Settings, Lock.",
+    btn_pin: "Remove", pin_seguro: "Remove the PIN? The watch will open without asking.", pin_quitado: "PIN removed",
     titulo: "Settings",
     bajada: "The same as the watch's Settings app, without having to hit a 30-pixel switch. Each change applies when you release the control and is saved.",
     h_reloj: "Watch", nombre: "Name",
@@ -298,6 +340,14 @@ const TR = {
     btn_token: "New", ninguna_red: "none", token_nuevo: "new token: the old one no longer works"
   },
   de: {
+    recientes: "Zuletzt benutzte Apps", recientes_pie: "Die letzten vier, ganz oben im Menü.",
+    mnoche: "Nachtmodus", mnoche_pie: "Wärmere Farben auf dem ganzen Bildschirm. Solange er an ist, laufen Spiele etwas langsamer.",
+    mn_no: "Aus", mn_horario: "Nach Zeitplan", mn_siempre: "Immer", mn_horas: "Nachtmodus, von / bis",
+    mn_nivel: "Wie stark", mn_suave: "Sanft", mn_medio: "Mittel", mn_fuerte: "Stark",
+    mn_brillo: "Nachts dunkler", mn_brillo_pie: "Auf 60 % der gewählten Helligkeit.",
+    avisar_ver: "Neue Versionen melden", avisar_ver_pie: "Die Uhr sieht einmal am Tag nach und meldet es; sie installiert nie von selbst.",
+    pin: "PIN-Sperre", pin_pie: "Sie ist an. Vergessen? Hier entfernen; eine neue setzt du auf der Uhr: Einstellungen, Sperre.",
+    btn_pin: "Entfernen", pin_seguro: "PIN entfernen? Die Uhr öffnet dann ohne Nachfrage.", pin_quitado: "PIN entfernt",
     titulo: "Einstellungen",
     bajada: "Dasselbe wie die Einstellungen-App der Uhr, ohne einen 30-Pixel-Schalter treffen zu muessen. Jede Aenderung gilt beim Loslassen und wird gespeichert.",
     h_reloj: "Uhr", nombre: "Name",
@@ -357,6 +407,7 @@ const TR = {
   }
 };
 const ES = {
+  pin_seguro: "¿Quitar el PIN? El reloj se va a abrir sin preguntar.", pin_quitado: "PIN quitado",
   ninguna_red: "ninguna", token_nuevo: "token nuevo: el anterior ya no sirve",
   nombre_malo: "nombre inválido: minúsculas, números y guiones nada más",
   tz_otra: "Otra (POSIX)...", guardado: "guardado", fallo: "falló: ",
@@ -432,6 +483,15 @@ function pintar(s) {
   const hhmm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   $("dnd_desde").value = hhmm(s.dnd_desde || 0);
   $("dnd_hasta").value = hhmm(s.dnd_hasta || 0);
+  $("mnoche").value = String(s.mnoche || 0);
+  $("mnoche_nivel").value = String(s.mnoche_nivel === undefined ? 1 : s.mnoche_nivel);
+  $("mnoche_desde").value = hhmm(s.mnoche_desde || 0);
+  $("mnoche_hasta").value = hhmm(s.mnoche_hasta || 0);
+  $("mnoche_brillo").checked = !!s.mnoche_brillo;
+  $("recientes").checked = !!s.recientes;
+  $("avisar_ver").checked = !!s.avisar_ver;
+  $("fila-pin").hidden = !s.pin;
+  pintarNoche();
   $("dnd-ahora").textContent = s.dnd_ahora ? t("dnd_activo") : "";
   $("fila-aod-brillo").style.opacity = s.aod ? 1 : .5;
 
@@ -492,6 +552,12 @@ function pintar(s) {
   $("nombre-local").textContent = "http://" + (s.nombre || "amoledos") + ".local/";
 }
 
+function pintarNoche() {
+  const m = $("mnoche").value;
+  $("fila-mn-horas").hidden = m !== "1";
+  $("fila-mn-nivel").hidden = $("fila-mn-brillo").hidden = m === "0";
+}
+
 async function cargar() {
   try {
     pintar(await (await fetch("/api/ajustes")).json());
@@ -541,6 +607,21 @@ $("dnd_prog").onchange = e => guardar({ dnd_prog: e.target.checked ? 1 : 0 });
 const minutos = v => { const [h, m] = v.split(":").map(Number); return h * 60 + m; };
 $("dnd_desde").onchange = e => { if (e.target.value) guardar({ dnd_desde: minutos(e.target.value) }); };
 $("dnd_hasta").onchange = e => { if (e.target.value) guardar({ dnd_hasta: minutos(e.target.value) }); };
+$("mnoche").onchange = e => { pintarNoche(); guardar({ mnoche: e.target.value }); };
+$("mnoche_nivel").onchange = e => guardar({ mnoche_nivel: e.target.value });
+$("mnoche_desde").onchange = e => { if (e.target.value) guardar({ mnoche_desde: minutos(e.target.value) }); };
+$("mnoche_hasta").onchange = e => { if (e.target.value) guardar({ mnoche_hasta: minutos(e.target.value) }); };
+for (const k of ["mnoche_brillo", "recientes", "avisar_ver"]) {
+  $(k).onchange = e => guardar({ [k]: e.target.checked ? 1 : 0 });
+}
+$("b-pin").onclick = async () => {
+  if (!confirm(t("pin_seguro"))) return;
+  try {
+    await aos.post("/api/ajustes", { pin: 0 });
+    $("fila-pin").hidden = true;
+    aos.brindis(t("pin_quitado"));
+  } catch (e) { aos.brindis(t("fallo") + e.message); }
+};
 
 /* El respaldo: las preferencias del reloj (/api/respaldo) y el menu
    (/api/menu) en un solo archivo, que arma el navegador. Restaurar hace el

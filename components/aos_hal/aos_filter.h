@@ -26,13 +26,16 @@ enum {
 
 typedef struct {
     int      mode;
+    int      warm;              /* 0..100, night mode's: less blue and green */
     uint32_t r[32], g[64], b[32];
 } aos_filter_t;
 
-static inline void aos_filter_build(aos_filter_t *f, int mode)
+static inline void aos_filter_build(aos_filter_t *f, int mode, int warm)
 {
     /* rows: red, green and blue of the output */
     static const float M[AOS_FILTER_COUNT_][9] = {
+        [AOS_FILTER_OFF_]    = { 1, 0, 0, 0, 1, 0, 0, 0, 1 },
+        [AOS_FILTER_INVERT_] = { -1, 0, 0, 0, -1, 0, 0, 0, -1 },    /* from white */
         [AOS_FILTER_GREY_]   = { 0.299f, 0.587f, 0.114f, 0.299f, 0.587f, 0.114f, 0.299f, 0.587f, 0.114f },
         /* I + S (I - sim), S sending 0.7 of the red's loss to green and blue */
         [AOS_FILTER_PROTAN_] = { 1, 0, 0,
@@ -47,9 +50,13 @@ static inline void aos_filter_build(aos_filter_t *f, int mode)
                                  0, 0, 1 },
     };
     if (mode < 0 || mode >= AOS_FILTER_COUNT_) mode = AOS_FILTER_OFF_;
+    if (warm < 0 || warm > 100) warm = warm < 0 ? 0 : 100;
     f->mode = AOS_FILTER_OFF_;
-    if (mode != AOS_FILTER_OFF_ && mode != AOS_FILTER_INVERT_) {
+    f->warm = 0;
+    if (warm || (mode != AOS_FILTER_OFF_ && mode != AOS_FILTER_INVERT_)) {
         const float *m = M[mode];
+        /* white at 100 is about 2000 K */
+        const float  gain[3] = { 1, 1 - 0.0042f * (float)warm, 1 - 0.0085f * (float)warm };
         uint32_t    *t[3] = { f->r, f->g, f->b };
         for (int in = 0; in < 3; in++) {
             int top = in == 1 ? 63 : 31;
@@ -57,7 +64,9 @@ static inline void aos_filter_build(aos_filter_t *f, int mode)
                 uint32_t e = 0;
                 for (int out = 0; out < 3; out++) {
                     /* full scale 127; 256 added in all so no field goes negative */
-                    float   x = m[out * 3 + in] * (float)v * 127.0f / (float)top + (in == 1 ? 86.0f : 85.0f);
+                    float   x = m[out * 3 + in] * gain[out] * (float)v * 127.0f / (float)top +
+                                (in == 1 ? 86.0f : 85.0f);
+                    if (mode == AOS_FILTER_INVERT_ && in == out) x += 127.0f * gain[out];
                     e = e << 10 | (uint32_t)(x + 0.5f);
                 }
                 t[in][v] = e;
@@ -65,6 +74,7 @@ static inline void aos_filter_build(aos_filter_t *f, int mode)
         }
     }
     f->mode = mode;
+    f->warm = warm;
 }
 
 static inline uint32_t aos_filter_clamp(uint32_t field)
@@ -77,15 +87,16 @@ static inline uint32_t aos_filter_clamp(uint32_t field)
  * dst and src may be the same. */
 static inline void aos_filter_pixels(const aos_filter_t *f, uint16_t *dst, const uint16_t *src, size_t n)
 {
-    if (f->mode == AOS_FILTER_INVERT_) {
+    if (!n) return;
+    if (f->mode == AOS_FILTER_INVERT_ && !f->warm) {
         while (n--) *dst++ = (uint16_t)~*src++;
         return;
     }
-    if (f->mode == AOS_FILTER_OFF_) {
+    if (f->mode == AOS_FILTER_OFF_ && !f->warm) {
         if (dst != src) while (n--) *dst++ = *src++;
         return;
     }
-    uint16_t in = 0, out = 0;       /* black is black in all of them */
+    uint16_t in = (uint16_t)~*src, out = 0;     /* so the first one is looked up */
     while (n--) {
         uint16_t p = *src++;
         if (p != in) {              /* most neighbours are equal */

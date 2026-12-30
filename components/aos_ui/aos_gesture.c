@@ -476,6 +476,7 @@ void aos_gesture_detach(aos_gesture_t *g)
 
 #define TRACK_HOLD_MS   120     /* a finger missing this long is up          */
 #define TRACK_JUMP      110.0f  /* px in one sample: garbage, held once      */
+#define TRACK_SETTLE_MS 24      /* a second finger that rests: it is true    */
 
 typedef struct {
     aos_touch_point_t p;
@@ -488,6 +489,8 @@ static track_t  s_tracks[2];
 static uint32_t s_track_seq;
 static uint8_t  s_next_id;
 static int      s_new_streak;   /* samples in a row with an unmatched point */
+static float    s_new_x, s_new_y;   /* where that point is                  */
+static uint32_t s_new_ms;           /* when its last sample came            */
 
 static float dist2(float ax, float ay, float bx, float by)
 {
@@ -555,6 +558,13 @@ static void tracks_update(const aos_touch_frame_t *f)
         track_feed(&s_tracks[0], x[a], y[a], now);
         track_feed(&s_tracks[1], x[1 - a], y[1 - a], now);
         used[0] = used[1] = true;
+    } else if (down == 2) {
+        /* one of the two lifted: the point is the nearest finger's, not the
+         * first one's, or the button left down would go to the cross */
+        int t = dist2(x[0], y[0], s_tracks[1].p.x, s_tracks[1].p.y) <
+                dist2(x[0], y[0], s_tracks[0].p.x, s_tracks[0].p.y) ? 1 : 0;
+        track_feed(&s_tracks[t], x[0], y[0], now);
+        used[0] = true;
     } else {
         for (int t = 0; t < 2; t++) {
             if (!s_tracks[t].p.down) continue;
@@ -580,7 +590,9 @@ static void tracks_update(const aos_touch_frame_t *f)
     }
 
     /* A point nobody claimed is a new finger: the first one at once, a
-     * second one after two samples (the chip's first point 2 can be bogus). */
+     * second one after two samples (the chip's first point 2 can be bogus)
+     * or, both fingers at rest and so no second sample, once that one has
+     * stood for TRACK_SETTLE_MS (aos_touch_points). */
     int unmatched = -1;
     for (int i = 0; i < n; i++) {
         if (!used[i]) { unmatched = i; break; }
@@ -595,6 +607,9 @@ static void tracks_update(const aos_touch_frame_t *f)
     }
     bool other_down = s_tracks[1 - free_slot].p.down;
     if (other_down && ++s_new_streak < 2) {
+        s_new_x = x[unmatched];
+        s_new_y = y[unmatched];
+        s_new_ms = now;
         return;
     }
     s_new_streak = 0;
@@ -613,6 +628,18 @@ int aos_touch_points(aos_touch_point_t out[2])
             tracks_update(&fr[i]);
         }
         s_track_seq = f.seq;
+    }
+    /* A second finger that landed and rests: the chip says nothing more, and
+     * waiting for its second sample would lose the press ("right" held and a
+     * still thumb on A). The touch task reads every 20 ms, so a sample this
+     * old has been read again and stands. */
+    if (s_new_streak == 1 && f.count == 2 &&
+        (uint32_t)aos_hal_uptime_ms() - s_new_ms >= TRACK_SETTLE_MS) {
+        int slot = !s_tracks[0].p.down ? 0 : (!s_tracks[1].p.down ? 1 : -1);
+        if (slot >= 0) {
+            track_start(&s_tracks[slot], s_new_x, s_new_y, s_new_ms);
+        }
+        s_new_streak = 0;
     }
     /* A held finger expires on the clock too, not only on a new sample:
      * while the finger that stayed rests still the chip sends nothing new,

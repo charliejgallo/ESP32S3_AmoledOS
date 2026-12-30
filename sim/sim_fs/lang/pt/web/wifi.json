@@ -11,5 +11,11 @@
  "sin_redes": "Nenhuma rede apareceu. Tente de novo.",
  "fallo": "Não foi possível buscar: ",
  "ok": "Rede salva. O relógio está se conectando a <b>%s</b>.<br><br>Se você estava usando a rede de configuração, ela se desliga sozinha: volte ao seu Wi-Fi de sempre e veja na tela do relógio o endereço que ele recebeu.",
- "ok_corte": "Rede enviada. O relógio está se reconectando e esta rede caiu."
+ "ok_corte": "Rede enviada. O relógio está se reconectando e esta rede caiu.",
+ "guardadas": "Redes salvas",
+ "guardadas_sub": "O relógio lembra de até seis e entra na de melhor sinal.",
+ "usar": "usar",
+ "olvidar": "esquecer",
+ "en_uso": "em uso",
+ "confirmar": "Esquecer %s? O relógio vai pedir a senha de novo."
 }

@@ -32,6 +32,7 @@
 #define ICON_HONEY      74
 #define HONEY_STEP_X    88
 #define HONEY_STEP_Y    76
+#define RECENTS_FLAG    LV_OBJ_FLAG_USER_1  /* no ends' effect: see recents_make() */
 
 /* --------------------------------------------------------------------------
  * Scaling effect: the further from the useful centre, the smaller and more
@@ -106,6 +107,9 @@ static void list_scroll_cb(lv_event_t *event)
     uint32_t count = lv_obj_get_child_count(cont);
     for (uint32_t i = 0; i < count; i++) {
         lv_obj_t *child = lv_obj_get_child(cont, i);
+        if (lv_obj_has_flag(child, RECENTS_FLAG)) {
+            continue;
+        }
         lv_area_t area;
         lv_obj_get_coords(child, &area);
         int32_t center = (area.y1 + area.y2) / 2;
@@ -132,6 +136,9 @@ static void honey_scroll_cb(lv_event_t *event)
     uint32_t count = lv_obj_get_child_count(cont);
     for (uint32_t i = 0; i < count; i++) {
         lv_obj_t *child = lv_obj_get_child(cont, i);
+        if (lv_obj_has_flag(child, RECENTS_FLAG)) {
+            continue;
+        }
         lv_area_t area;
         lv_obj_get_coords(child, &area);
         int32_t dx = (area.x1 + area.x2) / 2 - cx;
@@ -261,7 +268,85 @@ typedef struct {
     int32_t     hx0, hy0;       /* honeycomb: where the lattice starts */
     lv_timer_t *timer;
     uint64_t    t0;
+    bool        strip;      /* the recent apps' row is the first thing */
 } page_t;
+
+/* --------------------------------------------------------------------------
+ * The last apps opened: a row of four icons at the top of the first page,
+ * under a small caption, in the three styles. It scrolls away with the rest
+ * and the ends' effect leaves it alone (RECENTS_FLAG).
+ * -------------------------------------------------------------------------- */
+#define ICON_RECENT     62
+#define RECENTS_H       (ICON_RECENT + 34)
+
+static lv_obj_t *s_recents;
+
+static void recents_deleted_cb(lv_event_t *event)
+{
+    if (lv_event_get_target(event) == s_recents) {
+        s_recents = NULL;
+    }
+}
+
+static int recents_cells(cell_t *out)
+{
+    int n = 0;
+    const char *id;
+    for (int i = 0; aos_ui_recents_on() && (id = aos_ui_recent(i)) != NULL; i++) {
+        const aos_app_t *app = aos_ui_app_find(id);
+        if (app) {                      /* one of the card may be gone */
+            memset(&out[n], 0, sizeof(out[n]));
+            out[n].app = app;
+            out[n].folder = -1;
+            n++;
+        }
+    }
+    return n;
+}
+
+static bool recents_fill(void)
+{
+    cell_t cells[AOS_RECENTS];
+    int n = recents_cells(cells);
+    lv_obj_clean(s_recents);
+    if (n == 0) {
+        return false;
+    }
+    lv_obj_t *cap = aos_label(s_recents, _("Recientes"), aos_font_small, AOS_C_DIM);
+    lv_obj_set_pos(cap, 4, 0);
+    const int32_t step = (AOS_SCREEN_W - 40 - ICON_RECENT) / (AOS_RECENTS - 1);
+    for (int i = 0; i < n; i++) {
+        lv_obj_t *cell = make_cell(s_recents, &cells[i]);
+        lv_obj_set_size(cell, ICON_RECENT, ICON_RECENT);
+        lv_obj_set_pos(cell, i * step, 24);
+        make_icon(cell, &cells[i], ICON_RECENT);
+    }
+    return true;
+}
+
+static bool recents_make(lv_obj_t *cont, const page_t *pg)
+{
+    cell_t cells[AOS_RECENTS];
+    if (pg->folder >= 0 || recents_cells(cells) == 0) {
+        return false;
+    }
+    s_recents = lv_obj_create(cont);
+    lv_obj_remove_style_all(s_recents);
+    lv_obj_set_size(s_recents, AOS_SCREEN_W - 40, RECENTS_H);
+    lv_obj_remove_flag(s_recents, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_remove_flag(s_recents, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(s_recents, RECENTS_FLAG);
+    lv_obj_add_event_cb(s_recents, recents_deleted_cb, LV_EVENT_DELETE, NULL);
+    return recents_fill();
+}
+
+bool aos_launcher_recents_refresh(void)
+{
+    if (!aos_ui_recents_on()) {
+        return true;
+    }
+    return s_recents && recents_fill();
+}
 
 static void setup_list(lv_obj_t *cont, page_t *pg)
 {
@@ -275,6 +360,9 @@ static void setup_list(lv_obj_t *cont, page_t *pg)
     lv_obj_set_scroll_dir(cont, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(cont, LV_SCROLLBAR_MODE_OFF);
     lv_obj_add_event_cb(cont, list_scroll_cb, LV_EVENT_SCROLL, NULL);
+    if (recents_make(cont, pg)) {
+        lv_obj_set_style_translate_x(s_recents, -20, 0);    /* the rows are 40 in */
+    }
 
     if (pg->folder >= 0) {
         /* A row of its own, so the fading treats it like any other. */
@@ -339,6 +427,7 @@ static void setup_grid(lv_obj_t *cont, page_t *pg)
     lv_obj_set_style_pad_bottom(cont, 40, 0);
     lv_obj_set_scroll_dir(cont, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(cont, LV_SCROLLBAR_MODE_OFF);
+    pg->strip = recents_make(cont, pg);
 
     if (pg->folder >= 0) {
         lv_obj_t *hdr = make_header(cont, pg->folder);
@@ -351,7 +440,7 @@ static void add_grid(lv_obj_t *cont, page_t *pg, int i)
 {
     const cell_t *c = &pg->cells[i];
     lv_obj_t *cell = make_cell(cont, c);
-    if (i == 0 && pg->folder >= 0) {
+    if (i == 0 && (pg->folder >= 0 || pg->strip)) {
         lv_obj_add_flag(cell, LV_OBJ_FLAG_FLEX_IN_NEW_TRACK);
     }
     bool large = aos_a11y_large_text();         /* two to a row, not three */
@@ -395,6 +484,12 @@ static void setup_honeycomb(lv_obj_t *cont, page_t *pg)
      * came out half faded. At 80 it is within a few percent of full. */
     if (pg->hy0 < 80) {
         pg->hy0 = 80;
+    }
+    if (recents_make(cont, pg)) {
+        if (pg->hy0 < 48 + RECENTS_H + 20) {
+            pg->hy0 = 48 + RECENTS_H + 20;
+        }
+        lv_obj_set_pos(s_recents, 20, pg->hy0 - RECENTS_H - 20);
     }
 
     if (pg->folder >= 0) {

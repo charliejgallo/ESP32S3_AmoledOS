@@ -5,6 +5,29 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Unreleased
 
+- **Several Wi-Fi networks**: the watch remembers up to six and joins the
+  strongest of those it finds; when one goes away it looks for another.
+  Settings > Wifi and the portal's Wifi page list them, to use one now or to
+  forget it.
+- **Alarms with Snooze and Stop**: a screen of its own with the time and two
+  buttons, and back or the power button snoozes. Four tones, or the first
+  20 s of an MP3 or WAV of the card (`/alarms`, `/music`); their own volume,
+  which can rise over 45 s; heard over music and games. With nobody answering
+  for two minutes an alarm snoozes by itself, up to three times. Settings >
+  Sound, and the portal's Alarms page.
+- **A notice when there is a new version**: the watch looks once a day and
+  says so once, on the watchface. It never downloads or installs by itself
+  (Settings > Update, *Tell me when there is one*).
+- **Recent apps**: the last four at the top of the menu, in its three styles
+  (Settings > Menu turns them off).
+- **Night mode**: warmer colours on the whole screen and less light, always or
+  between two hours (Settings > Display, and the portal).
+- **PIN lock**: four digits to get past the watchface, asked when the screen
+  dims (at once, or 1, 5 or 15 minutes later) and at every start. Alarms and
+  calls need no PIN; a notification says only which app it is from. Five wrong
+  ones and it waits, longer each time, a restart included. Forgotten, the
+  portal's Settings remove it. What it does not protect is in
+  [SECURITY.md](docs/SECURITY.md).
 - **Mila Kart**, kart races in 3D with Mila and her friends: four circuits, a
   cup, a time trial against your best run and a race between two watches,
   tilting or with a finger (`apps/milakart`). On the watch, 19 to 20

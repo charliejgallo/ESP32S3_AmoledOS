@@ -4,7 +4,7 @@
  "ninguna": "Nenhum alarme. Adicione um.",
  "b_agregar": "Adicionar alarme",
  "lleno": "Os seis estão em uso. Apague um para adicionar outro.",
- "nota": "Um alarme toca 20 bipes no alto-falante e acende a tela, seja qual for o app aberto. Sem nenhum dia marcado não dá para salvar: um alarme que nunca toca é um erro.",
+ "nota": "O alarme acende a tela, com qualquer app aberto, e é ouvido por cima da música. Ele é adiado ou desligado no relógio; se ninguém atender em dois minutos, adia sozinho até três vezes.",
  "alarma": "Alarme %n",
  "borrar": "apagar",
  "guardado": "salvo",
@@ -14,5 +14,16 @@
  "laborables": "dias úteis",
  "finde": "fim de semana",
  "confirmar": "Apagar o alarme das %s?",
- "sin_conexion": "sem conexão com o relógio"
+ "sin_conexion": "sem conexão com o relógio",
+ "h_suena": "Como tocam",
+ "tono": "Toque",
+ "tonos": "Clássico,Sinos,Amanhecer,Urgente,Um arquivo do cartão",
+ "archivo": "Arquivo",
+ "archivo_pie": "Um MP3 ou um WAV da pasta alarms ou music do cartão: os primeiros 20 segundos, repetidos.",
+ "sin_archivos": "nenhum no cartão",
+ "volumen": "Volume",
+ "gradual": "Volume gradual",
+ "gradual_pie": "Começa baixinho e sobe em 45 segundos.",
+ "posponer": "Adiar",
+ "un_dia": "Marque pelo menos um dia"
 }

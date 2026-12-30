@@ -1,5 +1,6 @@
 /* AmoledOS - pairing request overlay. See aos_pair_ui.h. */
 #include "aos_pair_ui.h"
+#include "aos_lock.h"
 #include "aos_theme.h"
 #include "aos_hal.h"
 #include "aos_i18n.h"
@@ -36,11 +37,19 @@ void aos_pair_ui_suppress(bool suprimir)
     }
 }
 
+static void si(void *unused)
+{
+    (void)unused;
+    cerrar();
+    aos_hal_bt_pair_confirm(true);
+}
+
 static void si_cb(lv_event_t *e)
 {
     (void)e;
-    cerrar();
-    aos_hal_bt_pair_confirm(true);
+    if (aos_lock_gate(si, NULL)) {
+        si(NULL);
+    }
 }
 
 static void no_cb(lv_event_t *e)

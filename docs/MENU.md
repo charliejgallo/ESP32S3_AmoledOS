@@ -17,6 +17,10 @@ An app opened from a folder returns to the folder when it closes. Going back
 to the clock forgets the folder: the next time the menu opens it starts at the
 top.
 
+Above it all go the last four apps opened, the latest first (v0.27.0), in the
+three styles; Settings > Menu, *Recent apps*, turns them off. They are kept in
+the `recents` preference, apart from `menu.txt`: the order does not change.
+
 In the portal, `/menu` lists the top level with the folders unfolding under
 it. Things move by dragging the handle (finger or mouse), by the arrows, or by
 the "move to" menu; dropping an app on the middle of a folder puts it inside.

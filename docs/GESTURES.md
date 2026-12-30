@@ -107,6 +107,15 @@ separately, so with two fingers it knows two X and two Y but not which goes
 with which. Distance and midpoint are the same for both pairings, which is
 why a pinch survives it and a two-finger rotation would not.
 
+**Two fingers at rest send one sample, not two** (2026-12-30, NES: "right"
+held and A pressed did not jump). `aos_touch_points()` waited for a second
+sample before it believed a second finger, since the first can be garbage;
+with both thumbs still there is none, and the press never arrived. A sample
+that stands for 24 ms (the touch task reads every 20) now counts as well. And
+when one of two fingers lifts, the point left goes to the nearest finger, not
+to the first: a lifted cross used to take the button's thumb and stay down.
+`components/aos_ui/test/fingers_test.sh` has both cases.
+
 ### Rate — first wrong, then measured
 
 - **First reading, wrong: "the chip gives ~14 Hz".** The raw view logged a

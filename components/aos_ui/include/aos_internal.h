@@ -14,6 +14,9 @@ lv_obj_t *aos_launcher_create(lv_obj_t *parent, aos_launcher_style_t style);
  * there was one: "back" in the launcher closes the folder before the
  * launcher. */
 bool      aos_launcher_close_folder(bool animate);
+/* The recent apps changed: their row is filled again. False when the menu was
+ * built without room for it and has to be built anew. */
+bool      aos_launcher_recents_refresh(void);
 
 /* The watchface under an overlay that is not an app or the launcher (the
  * control centre): hidden once covered, shown before it uncovers. */

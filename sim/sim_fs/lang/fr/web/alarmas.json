@@ -4,7 +4,7 @@
  "ninguna": "Aucune alarme. Ajoutes-en une.",
  "b_agregar": "Ajouter une alarme",
  "lleno": "Les six sont utilisées. Supprimes-en une pour en ajouter une autre.",
- "nota": "Une alarme sonne 20 bips dans le haut-parleur et allume l'écran, quelle que soit l'app ouverte. Sans aucun jour coché, elle ne peut pas être enregistrée : une alarme qui ne sonne jamais est une erreur.",
+ "nota": "Une alarme allume l'écran, quelle que soit l'app ouverte, et s'entend par-dessus la musique. On la reporte ou on l'arrête sur la montre ; si personne ne réagit en deux minutes, elle se reporte seule, jusqu'à trois fois.",
  "alarma": "Alarme %n",
  "borrar": "supprimer",
  "guardado": "enregistré",
@@ -14,5 +14,16 @@
  "laborables": "en semaine",
  "finde": "week-end",
  "confirmar": "Supprimer l'alarme de %s ?",
- "sin_conexion": "pas de connexion à la montre"
+ "sin_conexion": "pas de connexion à la montre",
+ "h_suena": "Comment elles sonnent",
+ "tono": "Sonnerie",
+ "tonos": "Classique,Cloches,Aube,Urgent,Un fichier de la carte",
+ "archivo": "Fichier",
+ "archivo_pie": "Un MP3 ou un WAV du dossier alarms ou music de la carte : ses 20 premières secondes, en boucle.",
+ "sin_archivos": "aucun sur la carte",
+ "volumen": "Volume",
+ "gradual": "Volume progressif",
+ "gradual_pie": "Commence tout bas et monte en 45 secondes.",
+ "posponer": "Reporter",
+ "un_dia": "Coche au moins un jour"
 }

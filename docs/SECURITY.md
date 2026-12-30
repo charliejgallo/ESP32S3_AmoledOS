@@ -95,6 +95,30 @@ The API for it:
 network (P4OS goes quiet on untrusted ones); there the portal is reachable
 by name, closed.
 
+## The PIN
+
+Since v0.27.0 (`components/aos_ui/aos_lock.c`; Settings > Lock). Off until
+someone sets one. Locked, the watchface is still there, and the menu, the
+apps, the control centre, the face picker, *Allow* for a browser and pairing
+a phone ask for the four digits first.
+
+- It locks when the screen dims or goes off (at once, or after 1, 5 or 15
+  minutes) and at every start.
+- Kept as a salted hash (`pin_hash`, `pin_salt`), and `pin_*` is skipped by
+  the backup both ways. The hash is no real barrier to someone reading the
+  flash: there are only ten thousand PINs.
+- Five wrong ones in a row and it waits 30 s, doubling up to half an hour. The
+  count is saved, so a restart does not skip the wait.
+- An alarm and an incoming call are answered without it. Any other
+  notification shows its app and not its text, and is not read aloud.
+- Forgotten, the portal's Settings, *Security*, remove it: the portal is
+  another door, with its own lock (above). On a trusted network, anyone on it
+  can.
+
+**What it does not do**: protect the card, which can be read in any computer;
+the USB port, whose cable opens the portal; or the flash. It keeps out
+whoever picks the watch up, not someone with tools.
+
 ## What is not covered
 
 - **Plain HTTP.** Whatever crosses the network is readable on it. HTTPS is

@@ -37,9 +37,33 @@
   <button id="agregar" class="sec" data-t="b_agregar">Agregar alarma</button>
   <p class="sub" id="lleno" hidden style="margin-top:10px" data-t="lleno">Ya están las seis. Borrá una para agregar otra.</p>
 
-  <div class="aviso" data-t="nota">La alarma suena 20 pitidos por el parlante y
-    enciende la pantalla, con la app que esté abierta. Sin ningún día marcado
-    no se puede guardar: una alarma que nunca suena es un error.</div>
+  <h2 data-t="h_suena">Cómo suenan</h2>
+  <div class="ajuste">
+    <div class="texto"><b data-t="tono">Tono</b></div>
+    <select id="tono"></select>
+  </div>
+  <div class="ajuste" id="fila-archivo">
+    <div class="texto"><b data-t="archivo">Archivo</b>
+      <span data-t="archivo_pie">Un MP3 o un WAV de las carpetas alarms o music de la tarjeta: suenan sus primeros 20 segundos, una y otra vez.</span></div>
+    <select id="archivo" style="max-width:55%"></select>
+  </div>
+  <div class="ajuste">
+    <div class="texto"><b data-t="volumen">Volumen</b> <span id="v-volumen" style="display:inline"></span></div>
+    <input type="range" id="volumen" min="5" max="100">
+  </div>
+  <div class="ajuste">
+    <div class="texto"><b data-t="gradual">Volumen gradual</b>
+      <span data-t="gradual_pie">Empieza bajito y sube en 45 segundos.</span></div>
+    <label class="interruptor"><input type="checkbox" id="gradual"><i></i></label>
+  </div>
+  <div class="ajuste">
+    <div class="texto"><b data-t="posponer">Posponer</b></div>
+    <select id="posponer"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select>
+  </div>
+
+  <div class="aviso" data-t="nota">La alarma enciende la pantalla, con la app
+    que esté abierta, y se oye por encima de la música. Se pospone o se apaga en
+    el reloj; si nadie la atiende en dos minutos, se pospone sola hasta tres veces.</div>
 </div>
 <div id="brindis"></div>
 
@@ -51,7 +75,12 @@ const TR = {
     bajada: "The same six as the watch's Alarms app. They ring at that time on the marked days while enabled; a change is saved when you release the control, and the app redraws itself if it is open.",
     ninguna: "No alarms. Add one.", b_agregar: "Add alarm",
     lleno: "All six are in use. Delete one to add another.",
-    nota: "An alarm rings 20 beeps through the speaker and turns the screen on, whatever app is open. With no day marked it cannot be saved: an alarm that never rings is a mistake.",
+    h_suena: "How they sound", tono: "Tone", tonos: "Classic,Bells,Dawn,Urgent,A file of the card",
+    archivo: "File", archivo_pie: "An MP3 or a WAV in the card's alarms or music folder: its first 20 seconds, over and over.",
+    sin_archivos: "none on the card", volumen: "Volume", gradual: "Rising volume",
+    gradual_pie: "Starts very low and rises over 45 seconds.", posponer: "Snooze",
+    un_dia: "Mark at least one day",
+    nota: "An alarm turns the screen on, whatever app is open, and is heard over the music. It is snoozed or stopped on the watch; with nobody answering for two minutes it snoozes by itself, up to three times.",
     alarma: "Alarm %n", borrar: "delete", guardado: "saved", fallo: "failed: ",
     dias: "M,T,W,T,F,S,S", todos: "every day", laborables: "weekdays", finde: "weekend",
     confirmar: "Delete the %s alarm?", sin_conexion: "no connection to the watch"
@@ -61,13 +90,20 @@ const TR = {
     bajada: "Dieselben sechs wie in der Wecker-App der Uhr. Sie klingeln zu dieser Zeit an den markierten Tagen, solange sie an sind; eine Aenderung wird beim Loslassen gespeichert, und die App zeichnet sich neu, wenn sie offen ist.",
     ninguna: "Keine Wecker. Leg einen an.", b_agregar: "Wecker hinzufuegen",
     lleno: "Alle sechs sind belegt. Loesche einen, um einen weiteren anzulegen.",
-    nota: "Ein Wecker piept 20-mal ueber den Lautsprecher und schaltet den Bildschirm ein, egal welche App offen ist. Ohne markierten Tag laesst er sich nicht speichern: ein Wecker, der nie klingelt, ist ein Fehler.",
+    h_suena: "Wie sie klingen", tono: "Ton", tonos: "Klassisch,Glocken,Morgendämmerung,Dringend,Eine Datei der Karte",
+    archivo: "Datei", archivo_pie: "Eine MP3 oder WAV aus dem Ordner alarms oder music der Karte: ihre ersten 20 Sekunden, immer wieder.",
+    sin_archivos: "keine auf der Karte", volumen: "Lautstärke", gradual: "Ansteigende Lautstärke",
+    gradual_pie: "Beginnt ganz leise und steigt über 45 Sekunden.", posponer: "Schlummern",
+    un_dia: "Mindestens einen Tag markieren",
+    nota: "Ein Wecker schaltet den Bildschirm ein, egal welche App offen ist, und ist über der Musik zu hören. Schlummern oder ausschalten geht an der Uhr; reagiert zwei Minuten lang niemand, schlummert er von selbst, bis zu dreimal.",
     alarma: "Wecker %n", borrar: "loeschen", guardado: "gespeichert", fallo: "fehlgeschlagen: ",
     dias: "M,D,M,D,F,S,S", todos: "jeden Tag", laborables: "werktags", finde: "Wochenende",
     confirmar: "Wecker %s loeschen?", sin_conexion: "keine Verbindung zur Uhr"
   }
 };
 const ES = {
+  tonos: "Clásica,Campanas,Amanecer,Urgente,Un archivo de la tarjeta", sin_archivos: "no hay en la tarjeta",
+  un_dia: "Marcá al menos un día",
   alarma: "Alarma %n", borrar: "borrar", guardado: "guardado", fallo: "falló: ",
   dias: "L,M,X,J,V,S,D", todos: "todos los días", laborables: "laborables", finde: "finde",
   confirmar: "¿Borrar la alarma de las %s?", sin_conexion: "sin conexión con el reloj"
@@ -146,7 +182,7 @@ function fila(a) {
                       : a.dias === TODOS ? t("todos") : "→ " + t("todos");
   }
   async function ponerDias(mask) {
-    if (mask === 0) { aos.brindis(t("nota").split(".")[1] || t("fallo")); pintarDias(); return; }
+    if (mask === 0) { aos.brindis(t("un_dia")); pintarDias(); return; }
     const antes = a.dias;
     a.dias = mask;
     pintarDias();
@@ -181,9 +217,51 @@ function pintar() {
   $("lleno").hidden = !lleno;
 }
 
+let sonido = { archivo: "", archivos: [] };
+
+function pintarSonido(d) {
+  if (d.tono === undefined) return;             /* an older firmware */
+  sonido = d;
+  $("tono").innerHTML = "";
+  t("tonos").split(",").forEach((n, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = n;
+    $("tono").append(o);
+  });
+  $("tono").value = String(d.tono);
+  const arch = $("archivo");
+  arch.innerHTML = "";
+  const todos = d.archivos.slice();
+  if (d.archivo && !todos.includes(d.archivo)) todos.unshift(d.archivo);
+  if (!todos.length) arch.append(new Option(t("sin_archivos"), ""));
+  for (const p of todos) arch.append(new Option(p.split("/").pop(), p));
+  arch.value = d.archivo || todos[0] || "";
+  $("fila-archivo").hidden = d.tono !== 4;
+  $("volumen").value = d.volumen;
+  $("v-volumen").textContent = d.volumen + "%";
+  $("gradual").checked = d.gradual;
+  if (![5, 10, 15, 30].includes(d.posponer)) $("posponer").append(new Option(d.posponer + " min", d.posponer));
+  $("posponer").value = String(d.posponer);
+}
+
+async function guardarSonido() {
+  const tono = Number($("tono").value);
+  $("fila-archivo").hidden = tono !== 4;
+  if (tono === 4 && !$("archivo").value) return;    /* nothing to ring with yet */
+  try {
+    await aos.post("/api/alarmas", { tono: tono, archivo: $("archivo").value, volumen: $("volumen").value,
+                                     gradual: $("gradual").checked ? 1 : 0, posponer: $("posponer").value });
+    aos.brindis(t("guardado"));
+  } catch (e) { aos.brindis(t("fallo") + e.message); }
+}
+for (const id of ["tono", "archivo", "volumen", "gradual", "posponer"]) $(id).onchange = guardarSonido;
+$("volumen").oninput = e => { $("v-volumen").textContent = e.target.value + "%"; };
+
 async function cargar() {
   try {
-    alarmas = (await (await fetch("/api/alarmas")).json()).alarmas || [];
+    const d = await (await fetch("/api/alarmas")).json();
+    alarmas = d.alarmas || [];
+    pintarSonido(d);
   } catch (e) {
     $("lista").innerHTML = '<div class="vacio">' + aos.esc(t("sin_conexion")) + "</div>";
     return;
