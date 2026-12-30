@@ -242,6 +242,7 @@ static uint8_t bits_for(const app_t *a, int own, int x)
 {
     switch (own) {
     case NA_OWN_AB:
+        if (a->fown[0] == NA_OWN_DPAD || a->fown[1] == NA_OWN_DPAD) x += AOS_CROSS_PULL;
         if (x < (a->view ? AOS_PADVIEW_BOTH_X0 : BOTH_X0)) return NA_B;
         if (x < (a->view ? AOS_PADVIEW_BOTH_X1 : BOTH_X1)) return NA_A | NA_B;
         return NA_A;
@@ -276,6 +277,8 @@ static uint8_t cross_bits(app_t *a)
  * pad to match. */
 static void pad_apply(app_t *a)
 {
+    /* here and not as each finger moves: the button also depends on the other */
+    for (int i = 0; i < 2; i++) a->fbits[i] = bits_for(a, a->fown[i], (int)a->fx[i]);
     uint8_t want = a->fbits[0] | a->fbits[1] | cross_bits(a);
     uint32_t now = (uint32_t)aos_hal_uptime_ms();
     for (int b = 0; b < 8; b++) {
@@ -323,7 +326,6 @@ static void finger(app_t *a, int i, bool down, bool landed, int x, int y)
     }
     a->fx[i] = (float)x;
     a->fy[i] = (float)y;
-    a->fbits[i] = bits_for(a, a->fown[i], x);
 }
 
 static void pad_poll(app_t *a)

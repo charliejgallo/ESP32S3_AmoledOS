@@ -361,6 +361,7 @@ static int cross_bits(gp_t *p)
 
 static int button_bits(const gp_t *p, float x)
 {
+    if (p->fown[0] == OWN_CROSS || p->fown[1] == OWN_CROSS) x += AOS_CROSS_PULL;
     const bool big = p->view != AOS_PADVIEW_NORMAL;
     if (x < (big ? AOS_PADVIEW_BOTH_X0 : SEAM_L)) return GBX_B;
     if (x > (big ? AOS_PADVIEW_BOTH_X1 : SEAM_R)) return GBX_A;

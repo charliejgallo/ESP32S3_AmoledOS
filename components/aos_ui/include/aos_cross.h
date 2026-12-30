@@ -26,6 +26,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* The columns are right enough to tell the two fingers apart, not to tell B
+ * from A: with a thumb on the cross the other's is reported up to some 40 px
+ * nearer to it (A at 236 read as 196..224 while the cross said "right", and
+ * 248 while it said "left"). A pad whose cross is held moves the seam between
+ * B and A this much towards the cross. */
+#define AOS_CROSS_PULL  22
+
 typedef struct {
     bool  had_c, had_b, two;            /* the fingers of the sample before */
     float yc;                           /* the cross's height then */
