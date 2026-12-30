@@ -3,6 +3,14 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Unreleased
+
+- **The Store offers the update of an app copied by hand** when its file is
+  another build of the very same size. *Check them* saw that it was not the
+  catalogue's but did not say so, and the app stayed "Copied by hand" with no
+  Update button. Until then: Remove, and Install again; what the app saved
+  stays.
+
 ## v0.27.0 — 2026-12-30
 
 - **Several Wi-Fi networks**: the watch remembers up to six and joins the

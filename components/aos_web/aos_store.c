@@ -29,7 +29,7 @@
  * per piece: its destination, size and SHA-256. A file whose receipt says the
  * catalogue's hash, and whose size is still the receipt's, is the catalogue's.
  * Apps copied by hand have no receipt; "verify" hashes them once and writes
- * one for each that turns out to be the catalogue's.
+ * each one's: the catalogue's hash is installed, any other is an update.
  *
  * The card's apps are loaded at boot, and so are new faces: after an install
  * the status says a restart is due, and the restart is the person's.
@@ -844,9 +844,12 @@ static void job_verify(void)
             continue;
         }
         looked++;
-        if (hash_file(path, hex, &size) && size == p->size && strcmp(hex, p->sha) == 0) {
-            receipt_set(p->dest, p->size, p->sha);
-            adopted++;
+        if (hash_file(path, hex, &size) && size == p->size) {
+            /* one that differs gets its own hash as receipt, and the page then
+             * offers the update; without one it stayed "copied by hand" for
+             * good (an older build of the very same size, 2026-12-30) */
+            receipt_set(p->dest, p->size, hex);
+            adopted += strcmp(hex, p->sha) == 0;
         }
     }
     lock();
