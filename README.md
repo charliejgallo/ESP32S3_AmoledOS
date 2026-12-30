@@ -609,6 +609,25 @@ code: the app is one file. How it is built is in
 On the watch it runs at 19 to 20 frames a second; the race between two
 watches has only been tried in the simulator.
 
+#### Bastión, a tower defense in space
+
+<p align="center">
+  <img src="docs/img/app-bastion.png" width="160" alt="Bastión: pink dunes with crystals, towers firing at a line of green aliens on the road to the fort">
+  <img src="docs/img/app-bastion-jungle.png" width="160" alt="Bastión: the neon jungle, two trails that meet, and a swarm of red wasps over the towers">
+  <img src="docs/img/app-bastion-boss.png" width="160" alt="Bastión: the Titan, a boss, almost at the fort in the magma sea">
+  <img src="docs/img/app-bastion-build.png" width="160" alt="Bastión: choosing a tower, with its reach drawn over the road">
+  <img src="docs/img/app-bastion-map.png" width="160" alt="Bastión: the map, a world a page with its three sectors">
+</p>
+
+Waves of aliens walk a road to the fort, and towers go up on the pads beside
+it. Ten worlds of three sectors, fourteen towers with three tiers, twelve
+aliens and three bosses, three powers, a laboratory for what a battle pays,
+a mode without end and one to try everything. It comes from P4OS with its
+rules and its Blender models; the worlds were laid out and rendered again for
+this screen, with pads a finger finds. How it is built is in
+[apps/bastion/README.md](apps/bastion/README.md). It has only been played in
+the simulator so far.
+
 #### Monster Hop, a hop-by-hop monster maze
 
 <p align="center">

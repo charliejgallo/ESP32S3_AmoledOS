@@ -1,0 +1,668 @@
+# amoledos-lang 1   es -> en
+# demo.bastion.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/bastion/main/bastion.c
+Pausa	Paused
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Supervivencia	Survival
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Sector	Sector
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Libre	Free
+
+#: apps/bastion/main/bastion.c
+Próxima meta: oleada %d	Next goal: wave %d
+
+#: apps/bastion/main/bastion.c
+Seguir	Resume
+
+#: apps/bastion/main/bastion.c
+Empezar de nuevo	Start over
+
+#: apps/bastion/main/bastion.c
+Retirarse y cobrar	Retire and cash in
+
+#: apps/bastion/main/bastion.c
+Salir al mapa	Back to the map
+
+#: apps/bastion/main/bastion.c
+Fin de la supervivencia	Survival over
+
+#: apps/bastion/main/bastion.c
+¡Victoria!	Victory!
+
+#: apps/bastion/main/bastion.c
+El fuerte cayó	The fort has fallen
+
+#: apps/bastion/main/bastion.c
+Oleadas aguantadas: %d	Waves held: %d
+
+#: apps/bastion/main/bastion.c
+Vida del fuerte: %d de %d	Fort's life: %d of %d
+
+#: apps/bastion/main/bastion.c
+Llegaste a la oleada %d de %d	You reached wave %d of %d
+
+#: apps/bastion/main/bastion.c
+¡Récord nuevo!	New record!
+
+#: apps/bastion/main/bastion.c
+Tu récord en este mundo: %d	Your record in this world: %d
+
+#: apps/bastion/main/bastion.c
+Bajas: %d	Kills: %d
+
+#: apps/bastion/main/bastion.c
+El modo libre no da núcleos ni experiencia.	Free mode gives no cores and no experience.
+
+#: apps/bastion/main/bastion.c
+Bajas: %d · Núcleos: +%d · Experiencia: +%d	Kills: %d · Cores: +%d · Experience: +%d
+
+#: apps/bastion/main/bastion.c
+¡Subiste al rango %d! Tus torres pegan un 1 %% más.	You rose to rank %d! Your towers hit 1 %% harder.
+
+#: apps/bastion/main/bastion.c
+Gastá los núcleos en el laboratorio y volvé más fuerte.	Spend the cores in the laboratory and come back stronger.
+
+#: apps/bastion/main/bastion.c
+Sector siguiente	Next sector
+
+#: apps/bastion/main/bastion.c
+Mundo siguiente	Next world
+
+#: apps/bastion/main/bastion.c
+Otra vez	Again
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Laboratorio	Laboratory
+
+#: apps/bastion/main/bastion.c
+Mapa	Map
+
+#: apps/bastion/main/bastion.c
+Desplegando defensas...	Deploying defences...
+
+#: apps/bastion/main/bastion.c
+No se pudo cargar la batalla: puede faltar memoria	The battle could not load: memory may be short
+
+#: apps/bastion/main/bs_data.c
+Ametralladora	Gatling
+
+#: apps/bastion/main/bs_data.c
+Barata y rápida. Floja contra las corazas.	Cheap and fast. Weak against armour.
+
+#: apps/bastion/main/bs_data.c
+Cañón	Cannon
+
+#: apps/bastion/main/bs_data.c
+Obuses que explotan. No llega a los que vuelan.	Shells that explode. Cannot reach fliers.
+
+#: apps/bastion/main/bs_data.c
+Láser	Laser
+
+#: apps/bastion/main/bs_data.c
+Un rayo que quema más cuanto más dura sobre el mismo.	A beam that burns more the longer it stays on one target.
+
+#: apps/bastion/main/bs_data.c
+Misiles	Missiles
+
+#: apps/bastion/main/bs_data.c
+Persiguen de lejos. Lo mejor contra los que vuelan.	They chase from afar. The best against fliers.
+
+#: apps/bastion/main/bs_data.c
+Tesla	Tesla
+
+#: apps/bastion/main/bs_data.c
+Un rayo que salta de uno a otro.	Lightning that jumps from one to the next.
+
+#: apps/bastion/main/bs_data.c
+Criogénica	Cryo
+
+#: apps/bastion/main/bs_data.c
+Frena a todos los que tiene cerca.	Slows everything near it.
+
+#: apps/bastion/main/bs_data.c
+Lanzallamas	Flamethrower
+
+#: apps/bastion/main/bs_data.c
+Un chorro corto que deja ardiendo a la fila entera.	A short jet that sets the whole line on fire.
+
+#: apps/bastion/main/bs_data.c
+Cañón de riel	Railgun
+
+#: apps/bastion/main/bs_data.c
+Atraviesa a todos los de la línea. Lento y carísimo.	Goes through everyone in the line. Slow and very dear.
+
+#: apps/bastion/main/bs_data.c
+Mortero de plasma	Plasma mortar
+
+#: apps/bastion/main/bs_data.c
+Explosiones enormes muy lejos. Ciego de cerca.	Huge blasts far away. Blind up close.
+
+#: apps/bastion/main/bs_data.c
+Hangar de drones	Drone hangar
+
+#: apps/bastion/main/bs_data.c
+Drones que salen a buscar a los que se escapan.	Drones that go after the ones getting away.
+
+#: apps/bastion/main/bs_data.c
+Pulso EMP	EMP pulse
+
+#: apps/bastion/main/bs_data.c
+Paraliza a los de alrededor y les apaga los escudos.	Stuns everything around it and puts out their shields.
+
+#: apps/bastion/main/bs_data.c
+Pozo de gravedad	Gravity well
+
+#: apps/bastion/main/bs_data.c
+Los frena y cada tanto los tira para atrás.	Slows them and now and then throws them back.
+
+#: apps/bastion/main/bs_data.c
+Amplificador	Amplifier
+
+#: apps/bastion/main/bs_data.c
+Las torres vecinas pegan más y ven a los espectros.	Nearby towers hit harder and see the spectres.
+
+#: apps/bastion/main/bs_data.c
+Refinería	Refinery
+
+#: apps/bastion/main/bs_data.c
+Da créditos al final de cada oleada.	Pays credits at the end of every wave.
+
+#: apps/bastion/main/bs_data.c
+Larva	Grub
+
+#: apps/bastion/main/bs_data.c
+Corredor	Runner
+
+#: apps/bastion/main/bs_data.c
+Ácaro	Mite
+
+#: apps/bastion/main/bs_data.c
+Coraza	Shell
+
+#: apps/bastion/main/bs_data.c
+Avispa	Wasp
+
+#: apps/bastion/main/bs_data.c
+Divisor	Splitter
+
+#: apps/bastion/main/bs_data.c
+Escudero	Shielder
+
+#: apps/bastion/main/bs_data.c
+Sanador	Healer
+
+#: apps/bastion/main/bs_data.c
+Bruto	Brute
+
+#: apps/bastion/main/bs_data.c
+Espectro	Spectre
+
+#: apps/bastion/main/bs_data.c
+Saboteador	Jammer
+
+#: apps/bastion/main/bs_data.c
+Portador	Carrier
+
+#: apps/bastion/main/bs_data.c
+Reina	Queen
+
+#: apps/bastion/main/bs_data.c
+Titán	Titan
+
+#: apps/bastion/main/bs_data.c
+Mente	Overmind
+
+#: apps/bastion/main/bs_data.c
+#: apps/bastion/main/bs_gallery.c
+Blindaje	Armour
+
+#: apps/bastion/main/bs_data.c
++3 de vida del fuerte por nivel	+3 fort life per level
+
+#: apps/bastion/main/bs_data.c
+Financiación	Funding
+
+#: apps/bastion/main/bs_data.c
++10 % de créditos al empezar	+10 % starting credits
+
+#: apps/bastion/main/bs_data.c
+Recompensas	Bounties
+
+#: apps/bastion/main/bs_data.c
++6 % de créditos por cada alien	+6 % credits per alien
+
+#: apps/bastion/main/bs_data.c
+Munición	Ammunition
+
+#: apps/bastion/main/bs_data.c
++5 % de daño de todas las torres	+5 % damage for every tower
+
+#: apps/bastion/main/bs_data.c
+Óptica	Optics
+
+#: apps/bastion/main/bs_data.c
++3 % de alcance de todas las torres	+3 % range for every tower
+
+#: apps/bastion/main/bs_data.c
+Reciclaje	Recycling
+
+#: apps/bastion/main/bs_data.c
++6 % al vender una torre	+6 % when selling a tower
+
+#: apps/bastion/main/bs_data.c
+Interés	Interest
+
+#: apps/bastion/main/bs_data.c
++2 % de lo ahorrado al terminar cada oleada	+2 % of your savings after every wave
+
+#: apps/bastion/main/bs_data.c
+Puntería	Marksmanship
+
+#: apps/bastion/main/bs_data.c
++4 % de golpes críticos, que pegan el doble	+4 % critical hits, which hit twice as hard
+
+#: apps/bastion/main/bs_data.c
+Ataque orbital	Orbital strike
+
+#: apps/bastion/main/bs_data.c
+Un rayo del cielo donde toques.	A beam from the sky where you tap.
+
+#: apps/bastion/main/bs_data.c
+Criobomba	Cryo bomb
+
+#: apps/bastion/main/bs_data.c
+Congela a todos unos segundos.	Freezes everyone for a few seconds.
+
+#: apps/bastion/main/bs_data.c
+Reparación	Repair
+
+#: apps/bastion/main/bs_data.c
+Le devuelve vida al fuerte.	Gives the fort some life back.
+
+#: apps/bastion/main/bs_gallery.c
+El más común. Lento y blando: llegan de a muchos.	The commonest. Slow and soft: they come in numbers.
+
+#: apps/bastion/main/bs_gallery.c
+Rápido y frágil. Pasa de largo si nada dispara seguido.	Fast and frail. It runs past anything that does not fire quickly.
+
+#: apps/bastion/main/bs_gallery.c
+Diminuto y por docenas. Las explosiones y los rayos en cadena lo barren.	Tiny and by the dozen. Blasts and chain lightning sweep them away.
+
+#: apps/bastion/main/bs_gallery.c
+Su coraza le resta 7 a cada golpe. Hacen falta golpes fuertes, o fuego.	Its armour takes 7 off every hit. It needs heavy hits, or fire.
+
+#: apps/bastion/main/bs_gallery.c
+Vuela y corta las curvas del camino. Cañón, Lanzallamas, Riel y Mortero no le llegan.	It flies and cuts the road's corners. Cannon, Flamethrower, Rail and Mortar cannot reach it.
+
+#: apps/bastion/main/bs_gallery.c
+Al morir se parte en tres más chicos y más rápidos.	When it dies it splits into three smaller, faster ones.
+
+#: apps/bastion/main/bs_gallery.c
+Lleva un escudo que se recarga si lo dejan de golpear. El pulso EMP se lo apaga.	It carries a shield that comes back when left alone. The EMP pulse puts it out.
+
+#: apps/bastion/main/bs_gallery.c
+Cura a los que tiene alrededor. Conviene matarlo primero.	It heals the ones around it. Best killed first.
+
+#: apps/bastion/main/bs_gallery.c
+Mucha vida, algo de coraza, y le saca tres vidas al fuerte.	A lot of life, some armour, and it takes three lives from the fort.
+
+#: apps/bastion/main/bs_gallery.c
+Se vuelve invisible de a ratos: sólo un Amplificador o un pulso EMP lo delatan.	It turns invisible now and then: only an Amplifier or an EMP pulse gives it away.
+
+#: apps/bastion/main/bs_gallery.c
+Cada tanto apaga por dos segundos las torres que tiene cerca.	Now and then it shuts down the towers near it for two seconds.
+
+#: apps/bastion/main/bs_gallery.c
+Vuela, aguanta mucho y va soltando ácaros por el camino.	It flies, takes a lot, and drops mites along the way.
+
+#: apps/bastion/main/bs_gallery.c
+La madre de la colmena: va poniendo larvas mientras avanza.	The hive mother: she lays grubs as she goes.
+
+#: apps/bastion/main/bs_gallery.c
+Coraza pesada, y sus pisotones apagan las torres cercanas.	Heavy armour, and its stomps shut down the towers nearby.
+
+#: apps/bastion/main/bs_gallery.c
+Un gran escudo, cura a los suyos y cada tanto salta hacia adelante.	A great shield, it heals its own and now and then blinks forward.
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Jefe	Boss
+
+#: apps/bastion/main/bs_gallery.c
+Vuela	Flies
+
+#: apps/bastion/main/bs_gallery.c
+Camina	Walks
+
+#: apps/bastion/main/bs_gallery.c
+Vida	Health
+
+#: apps/bastion/main/bs_gallery.c
+Velocidad	Speed
+
+#: apps/bastion/main/bs_gallery.c
+Escudo	Shield
+
+#: apps/bastion/main/bs_gallery.c
+Recompensa	Bounty
+
+#: apps/bastion/main/bs_gallery.c
+Daño al fuerte	Fort damage
+
+#: apps/bastion/main/bs_gallery.c
+La vida es la de base: cada sector la multiplica.	The health is the base one: each sector multiplies it.
+
+#: apps/bastion/main/bs_gallery.c
+Créditos por oleada	Credits per wave
+
+#: apps/bastion/main/bs_gallery.c
+Daño de las vecinas	Neighbours' damage
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_hud.c
+Daño	Damage
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_hud.c
+Alcance	Range
+
+#: apps/bastion/main/bs_gallery.c
+Cadencia	Reload
+
+#: apps/bastion/main/bs_gallery.c
+Costo	Cost
+
+#: apps/bastion/main/bs_gallery.c
+Ataca	Attacks
+
+#: apps/bastion/main/bs_gallery.c
+tierra y aire	ground and air
+
+#: apps/bastion/main/bs_gallery.c
+sólo tierra	ground only
+
+#: apps/bastion/main/bs_gallery.c
+no ataca	nothing
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Maestría	Mastery
+
+#: apps/bastion/main/bs_gallery.c
+Los tres números son los tres niveles de la torre.	The three numbers are the tower's three tiers.
+
+#: apps/bastion/main/bs_gallery.c
+Estrellas	Stars
+
+#: apps/bastion/main/bs_gallery.c
+Récord	Record
+
+#: apps/bastion/main/bs_gallery.c
+Todavía no lo viste en batalla	You have not met it in battle yet
+
+#: apps/bastion/main/bs_gallery.c
+Se abre en el laboratorio	It opens in the laboratory
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Llegá a este mundo en la campaña	Reach this world in the campaign
+
+#: apps/bastion/main/bs_gallery.c
+Aliens	Aliens
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Torres	Towers
+
+#: apps/bastion/main/bs_gallery.c
+Mundos	Worlds
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Galería	Gallery
+
+#: apps/bastion/main/bs_hud.c
+Oleada	Wave
+
+#: apps/bastion/main/bs_hud.c
+¡OLEADA!	WAVE!
+
+#: apps/bastion/main/bs_hud.c
+#: apps/bastion/main/bs_menu.c
+Mejorar	Upgrade
+
+#: apps/bastion/main/bs_hud.c
+Vender	Sell
+
+#: apps/bastion/main/bs_hud.c
+#: apps/bastion/main/bs_menu.c
+Al máximo	Maxed out
+
+#: apps/bastion/main/bs_hud.c
+Primero	First
+
+#: apps/bastion/main/bs_hud.c
+Más fuerte	Strongest
+
+#: apps/bastion/main/bs_hud.c
+Más débil	Weakest
+
+#: apps/bastion/main/bs_hud.c
+Más cercano	Nearest
+
+#: apps/bastion/main/bs_hud.c
+Bajas	Kills
+
+#: apps/bastion/main/bs_hud.c
+Quedan	Left
+
+#: apps/bastion/main/bs_hud.c
+Tocá una plataforma para poner una torre	Tap a pad to place a tower
+
+#: apps/bastion/main/bs_hud.c
+Tocala de nuevo para construirla	Tap it again to build it
+
+#: apps/bastion/main/bs_hud.c
+Tocá dónde cae el rayo, o el botón otra vez: apunta solo	Tap where the beam falls, or the button again: it aims itself
+
+#: apps/bastion/main/bs_hud.c
+Entre oleadas podés construir, mejorar y vender con calma	Between waves: build, upgrade and sell at your own pace
+
+#: apps/bastion/main/bs_hud.c
+No alcanzan los créditos	Not enough credits
+
+#: apps/bastion/main/bs_hud.c
+¡JEFE!	BOSS!
+
+#: apps/bastion/main/bs_hud.c
+Saboteada	Jammed
+
+#: apps/bastion/main/bs_hud.c
+por oleada	per wave
+
+#: apps/bastion/main/bs_hud.c
+por segundo	per second
+
+#: apps/bastion/main/bs_hud.c
+ÚLTIMA OLEADA	LAST WAVE
+
+#: apps/bastion/main/bs_hud.c
+aire	air
+
+#: apps/bastion/main/bs_hud.c
+tierra	ground
+
+#: apps/bastion/main/bs_hud.c
+amplificada	amplified
+
+#: apps/bastion/main/bs_hud.c
+Oleada final	Final wave
+
+#: apps/bastion/main/bs_hud.c
+¡%d OLEADAS!	%d WAVES!
+
+#: apps/bastion/main/bs_hud.c
++%d núcleos  +%d créditos  +%d vidas	+%d cores  +%d credits  +%d lives
+
+#: apps/bastion/main/bs_hud.c
+Tocá una torre para ver qué hace y hasta dónde llega	Tap a tower to see what it does and how far it reaches
+
+#: apps/bastion/main/bs_hud.c
+Voladores: no les llegan Cañón, Lanzallamas, Riel ni Mortero	Fliers next: Cannon, Flamethrower, Rail, Mortar can't reach
+
+#: apps/bastion/main/bs_menu.c
+Cráter Selene	Selene Crater
+
+#: apps/bastion/main/bs_menu.c
+Una luna gris bajo un planeta azul. El primer puesto de avanzada.	A grey moon under a blue planet. The first outpost.
+
+#: apps/bastion/main/bs_menu.c
+Selva de Neón	Neon Jungle
+
+#: apps/bastion/main/bs_menu.c
+Plantas que brillan en la oscuridad y dos senderos que se juntan.	Plants that glow in the dark and two trails that meet.
+
+#: apps/bastion/main/bs_menu.c
+Mar de Magma	Magma Sea
+
+#: apps/bastion/main/bs_menu.c
+Roca negra sobre ríos de lava. Acá llega el primer jefe.	Black rock over rivers of lava. The first boss comes here.
+
+#: apps/bastion/main/bs_menu.c
+Glaciar de Metano	Methane Glacier
+
+#: apps/bastion/main/bs_menu.c
+El fuerte en el centro y el camino que lo rodea en espiral.	The fort in the middle and the road spiralling round it.
+
+#: apps/bastion/main/bs_menu.c
+Estación Órbita	Orbit Station
+
+#: apps/bastion/main/bs_menu.c
+Cubiertas de metal en el vacío. Atacan por los dos pasillos.	Metal decks in the void. They attack along both corridors.
+
+#: apps/bastion/main/bs_menu.c
+Dunas de Cristal	Crystal Dunes
+
+#: apps/bastion/main/bs_menu.c
+Arena rosa y agujas de amatista. El camino baja en zigzag.	Pink sand and amethyst needles. The road zigzags down.
+
+#: apps/bastion/main/bs_menu.c
+Ciénaga Tóxica	Toxic Swamp
+
+#: apps/bastion/main/bs_menu.c
+Charcos de ácido verde. Entran por arriba y por el costado.	Pools of green acid. They come from the top and from the side.
+
+#: apps/bastion/main/bs_menu.c
+Anillos de Nébula	Nebula Rings
+
+#: apps/bastion/main/bs_menu.c
+Plataformas flotando sobre una nebulosa. El camino más largo.	Platforms floating over a nebula. The longest road.
+
+#: apps/bastion/main/bs_menu.c
+Colmena Xil	Xil Hive
+
+#: apps/bastion/main/bs_menu.c
+El nido de ellos. Salen de tres túneles a la vez.	Their nest. They come out of three tunnels at once.
+
+#: apps/bastion/main/bs_menu.c
+Núcleo Oscuro	Dark Core
+
+#: apps/bastion/main/bs_menu.c
+Obsidiana y energía roja bajo un agujero negro. El último bastión.	Obsidian and red energy under a black hole. The last bastion.
+
+#: apps/bastion/main/bs_menu.c
+Efectos: sí	Effects: on
+
+#: apps/bastion/main/bs_menu.c
+Efectos: no	Effects: off
+
+#: apps/bastion/main/bs_menu.c
+Música: sí	Music: on
+
+#: apps/bastion/main/bs_menu.c
+Música: no	Music: off
+
+#: apps/bastion/main/bs_menu.c
+Dificultad: fácil	Difficulty: easy
+
+#: apps/bastion/main/bs_menu.c
+Dificultad: difícil	Difficulty: hard
+
+#: apps/bastion/main/bs_menu.c
+Dificultad: normal	Difficulty: normal
+
+#: apps/bastion/main/bs_menu.c
+Más créditos en batalla, menos núcleos al ganar.	More credits in battle, fewer cores for winning.
+
+#: apps/bastion/main/bs_menu.c
+Menos créditos en batalla, más núcleos al ganar.	Fewer credits in battle, more cores for winning.
+
+#: apps/bastion/main/bs_menu.c
+Los créditos y los núcleos de siempre.	The usual credits and cores.
+
+#: apps/bastion/main/bs_menu.c
+Ajustes	Settings
+
+#: apps/bastion/main/bs_menu.c
+Listo	Done
+
+#: apps/bastion/main/bs_menu.c
+El último fuerte entre ellos y nosotros	The last fort between them and us
+
+#: apps/bastion/main/bs_menu.c
+Falta bastion.pak en la carpeta apps de la tarjeta, o no hay memoria.	bastion.pak is missing from the card's apps folder, or memory is short.
+
+#: apps/bastion/main/bs_menu.c
+Rango	Rank
+
+#: apps/bastion/main/bs_menu.c
+Jugar	Play
+
+#: apps/bastion/main/bs_menu.c
+Campaña	Campaign
+
+#: apps/bastion/main/bs_menu.c
+Ganá el sector anterior	Win the sector before
+
+#: apps/bastion/main/bs_menu.c
+Ganá el mundo anterior	Win the world before
+
+#: apps/bastion/main/bs_menu.c
+Récord: %d oleadas	Record: %d waves
+
+#: apps/bastion/main/bs_menu.c
+Sin récord todavía	No record yet
+
+#: apps/bastion/main/bs_menu.c
+El doble de vida y oleadas sin fin. Cada 20 hay premio.	Twice the health and waves without end. A prize every 20.
+
+#: apps/bastion/main/bs_menu.c
+Todas las torres y el triple de créditos, para probar. No da núcleos.	Every tower and three times the credits, to try things. No cores.
+
+#: apps/bastion/main/bs_menu.c
+Te faltan núcleos: se ganan en las batallas	Not enough cores: you win them in battle
+
+#: apps/bastion/main/bs_menu.c
+Tecnología	Technology
+
+#: apps/bastion/main/bs_menu.c
+Poderes	Powers
+
+#: apps/bastion/main/bs_menu.c
++8 % de daño\n-3 % de costo	+8 % damage\n-3 % cost
+
+#: apps/bastion/main/bs_menu.c
+Abrir	Unlock

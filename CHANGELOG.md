@@ -33,6 +33,11 @@ Newest first. Versions are git tags; what is above the latest tag is on
   tilting or with a finger (`apps/milakart`). On the watch, 19 to 20
   frames a second in the four circuits, with 71 KB of internal RAM free (143
   with it closed). The race between two watches is not tried on them yet.
+- **Bastión**, a tower defense in space, ported from P4OS: ten worlds of three
+  sectors, fourteen towers, twelve aliens and three bosses, powers, a
+  laboratory, a mode without end and a free one (`apps/bastion`). The worlds
+  are laid out and rendered again for this screen, with pads a finger finds.
+  Its pack is 10 MB. Tried in the simulator; not yet measured on the watch.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.

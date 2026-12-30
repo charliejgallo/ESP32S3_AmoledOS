@@ -2724,3 +2724,6 @@ Tocadiscos	Giradischi
 
 #: apps/faces/face_zen  (nombre de app)
 Jardín zen	Giardino zen
+
+#: apps/bastion/main/bastion.c  (nombre de app)
+Bastión	Bastione

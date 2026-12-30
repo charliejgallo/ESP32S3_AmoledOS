@@ -2724,3 +2724,6 @@ Tocadiscos	Plattenspieler
 
 #: apps/faces/face_zen  (nombre de app)
 Jardín zen	Zen-Garten
+
+#: apps/bastion/main/bastion.c  (nombre de app)
+Bastión	Bastion

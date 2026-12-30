@@ -1,0 +1,668 @@
+# amoledos-lang 1   es -> de
+# demo.bastion.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/bastion/main/bastion.c
+Pausa	Pause
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Supervivencia	Überleben
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Sector	Sektor
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Libre	Frei
+
+#: apps/bastion/main/bastion.c
+Próxima meta: oleada %d	Nächstes Ziel: Welle %d
+
+#: apps/bastion/main/bastion.c
+Seguir	Weiter
+
+#: apps/bastion/main/bastion.c
+Empezar de nuevo	Neu beginnen
+
+#: apps/bastion/main/bastion.c
+Retirarse y cobrar	Aufhören und kassieren
+
+#: apps/bastion/main/bastion.c
+Salir al mapa	Zur Karte
+
+#: apps/bastion/main/bastion.c
+Fin de la supervivencia	Überleben beendet
+
+#: apps/bastion/main/bastion.c
+¡Victoria!	Sieg!
+
+#: apps/bastion/main/bastion.c
+El fuerte cayó	Die Festung ist gefallen
+
+#: apps/bastion/main/bastion.c
+Oleadas aguantadas: %d	Gehaltene Wellen: %d
+
+#: apps/bastion/main/bastion.c
+Vida del fuerte: %d de %d	Leben der Festung: %d von %d
+
+#: apps/bastion/main/bastion.c
+Llegaste a la oleada %d de %d	Du kamst bis Welle %d von %d
+
+#: apps/bastion/main/bastion.c
+¡Récord nuevo!	Neuer Rekord!
+
+#: apps/bastion/main/bastion.c
+Tu récord en este mundo: %d	Dein Rekord in dieser Welt: %d
+
+#: apps/bastion/main/bastion.c
+Bajas: %d	Abschüsse: %d
+
+#: apps/bastion/main/bastion.c
+El modo libre no da núcleos ni experiencia.	Der freie Modus gibt weder Kerne noch Erfahrung.
+
+#: apps/bastion/main/bastion.c
+Bajas: %d · Núcleos: +%d · Experiencia: +%d	Abschüsse: %d · Kerne: +%d · Erfahrung: +%d
+
+#: apps/bastion/main/bastion.c
+¡Subiste al rango %d! Tus torres pegan un 1 %% más.	Rang %d erreicht! Deine Türme treffen 1 %% härter.
+
+#: apps/bastion/main/bastion.c
+Gastá los núcleos en el laboratorio y volvé más fuerte.	Gib die Kerne im Labor aus und komm stärker zurück.
+
+#: apps/bastion/main/bastion.c
+Sector siguiente	Nächster Sektor
+
+#: apps/bastion/main/bastion.c
+Mundo siguiente	Nächste Welt
+
+#: apps/bastion/main/bastion.c
+Otra vez	Nochmal
+
+#: apps/bastion/main/bastion.c
+#: apps/bastion/main/bs_menu.c
+Laboratorio	Labor
+
+#: apps/bastion/main/bastion.c
+Mapa	Karte
+
+#: apps/bastion/main/bastion.c
+Desplegando defensas...	Verteidigung wird aufgebaut...
+
+#: apps/bastion/main/bastion.c
+No se pudo cargar la batalla: puede faltar memoria	Der Kampf konnte nicht laden: vielleicht fehlt Speicher
+
+#: apps/bastion/main/bs_data.c
+Ametralladora	Gatling
+
+#: apps/bastion/main/bs_data.c
+Barata y rápida. Floja contra las corazas.	Billig und schnell. Schwach gegen Panzerung.
+
+#: apps/bastion/main/bs_data.c
+Cañón	Kanone
+
+#: apps/bastion/main/bs_data.c
+Obuses que explotan. No llega a los que vuelan.	Granaten, die explodieren. Erreicht keine Flieger.
+
+#: apps/bastion/main/bs_data.c
+Láser	Laser
+
+#: apps/bastion/main/bs_data.c
+Un rayo que quema más cuanto más dura sobre el mismo.	Ein Strahl, der auf demselben Ziel immer stärker brennt.
+
+#: apps/bastion/main/bs_data.c
+Misiles	Raketen
+
+#: apps/bastion/main/bs_data.c
+Persiguen de lejos. Lo mejor contra los que vuelan.	Verfolgen aus der Ferne. Am besten gegen Flieger.
+
+#: apps/bastion/main/bs_data.c
+Tesla	Tesla
+
+#: apps/bastion/main/bs_data.c
+Un rayo que salta de uno a otro.	Ein Blitz, der von einem zum nächsten springt.
+
+#: apps/bastion/main/bs_data.c
+Criogénica	Kryo
+
+#: apps/bastion/main/bs_data.c
+Frena a todos los que tiene cerca.	Bremst alles in der Nähe.
+
+#: apps/bastion/main/bs_data.c
+Lanzallamas	Flammenwerfer
+
+#: apps/bastion/main/bs_data.c
+Un chorro corto que deja ardiendo a la fila entera.	Ein kurzer Strahl, der die ganze Reihe in Brand setzt.
+
+#: apps/bastion/main/bs_data.c
+Cañón de riel	Railgun
+
+#: apps/bastion/main/bs_data.c
+Atraviesa a todos los de la línea. Lento y carísimo.	Durchschlägt alle in der Linie. Langsam und sehr teuer.
+
+#: apps/bastion/main/bs_data.c
+Mortero de plasma	Plasmamörser
+
+#: apps/bastion/main/bs_data.c
+Explosiones enormes muy lejos. Ciego de cerca.	Riesige Explosionen in der Ferne. Blind aus der Nähe.
+
+#: apps/bastion/main/bs_data.c
+Hangar de drones	Drohnenhangar
+
+#: apps/bastion/main/bs_data.c
+Drones que salen a buscar a los que se escapan.	Drohnen, die den Entkommenden nachjagen.
+
+#: apps/bastion/main/bs_data.c
+Pulso EMP	EMP-Puls
+
+#: apps/bastion/main/bs_data.c
+Paraliza a los de alrededor y les apaga los escudos.	Lähmt alles ringsum und löscht die Schilde.
+
+#: apps/bastion/main/bs_data.c
+Pozo de gravedad	Gravitationsfalle
+
+#: apps/bastion/main/bs_data.c
+Los frena y cada tanto los tira para atrás.	Bremst sie und wirft sie ab und zu zurück.
+
+#: apps/bastion/main/bs_data.c
+Amplificador	Verstärker
+
+#: apps/bastion/main/bs_data.c
+Las torres vecinas pegan más y ven a los espectros.	Türme in der Nähe treffen härter und sehen die Phantome.
+
+#: apps/bastion/main/bs_data.c
+Refinería	Raffinerie
+
+#: apps/bastion/main/bs_data.c
+Da créditos al final de cada oleada.	Zahlt Credits am Ende jeder Welle.
+
+#: apps/bastion/main/bs_data.c
+Larva	Larve
+
+#: apps/bastion/main/bs_data.c
+Corredor	Läufer
+
+#: apps/bastion/main/bs_data.c
+Ácaro	Milbe
+
+#: apps/bastion/main/bs_data.c
+Coraza	Panzer
+
+#: apps/bastion/main/bs_data.c
+Avispa	Wespe
+
+#: apps/bastion/main/bs_data.c
+Divisor	Teiler
+
+#: apps/bastion/main/bs_data.c
+Escudero	Schildträger
+
+#: apps/bastion/main/bs_data.c
+Sanador	Heiler
+
+#: apps/bastion/main/bs_data.c
+Bruto	Koloss
+
+#: apps/bastion/main/bs_data.c
+Espectro	Phantom
+
+#: apps/bastion/main/bs_data.c
+Saboteador	Störer
+
+#: apps/bastion/main/bs_data.c
+Portador	Träger
+
+#: apps/bastion/main/bs_data.c
+Reina	Königin
+
+#: apps/bastion/main/bs_data.c
+Titán	Titan
+
+#: apps/bastion/main/bs_data.c
+Mente	Übergeist
+
+#: apps/bastion/main/bs_data.c
+#: apps/bastion/main/bs_gallery.c
+Blindaje	Panzerung
+
+#: apps/bastion/main/bs_data.c
++3 de vida del fuerte por nivel	+3 Leben der Festung pro Stufe
+
+#: apps/bastion/main/bs_data.c
+Financiación	Finanzierung
+
+#: apps/bastion/main/bs_data.c
++10 % de créditos al empezar	+10 % Credits zu Beginn
+
+#: apps/bastion/main/bs_data.c
+Recompensas	Kopfgeld
+
+#: apps/bastion/main/bs_data.c
++6 % de créditos por cada alien	+6 % Credits pro Alien
+
+#: apps/bastion/main/bs_data.c
+Munición	Munition
+
+#: apps/bastion/main/bs_data.c
++5 % de daño de todas las torres	+5 % Schaden für alle Türme
+
+#: apps/bastion/main/bs_data.c
+Óptica	Optik
+
+#: apps/bastion/main/bs_data.c
++3 % de alcance de todas las torres	+3 % Reichweite für alle Türme
+
+#: apps/bastion/main/bs_data.c
+Reciclaje	Recycling
+
+#: apps/bastion/main/bs_data.c
++6 % al vender una torre	+6 % beim Verkauf eines Turms
+
+#: apps/bastion/main/bs_data.c
+Interés	Zinsen
+
+#: apps/bastion/main/bs_data.c
++2 % de lo ahorrado al terminar cada oleada	+2 % des Ersparten nach jeder Welle
+
+#: apps/bastion/main/bs_data.c
+Puntería	Zielkunst
+
+#: apps/bastion/main/bs_data.c
++4 % de golpes críticos, que pegan el doble	+4 % kritische Treffer mit doppeltem Schaden
+
+#: apps/bastion/main/bs_data.c
+Ataque orbital	Orbitalschlag
+
+#: apps/bastion/main/bs_data.c
+Un rayo del cielo donde toques.	Ein Strahl vom Himmel, wohin du tippst.
+
+#: apps/bastion/main/bs_data.c
+Criobomba	Kryobombe
+
+#: apps/bastion/main/bs_data.c
+Congela a todos unos segundos.	Friert alle für einige Sekunden ein.
+
+#: apps/bastion/main/bs_data.c
+Reparación	Reparatur
+
+#: apps/bastion/main/bs_data.c
+Le devuelve vida al fuerte.	Gibt der Festung Leben zurück.
+
+#: apps/bastion/main/bs_gallery.c
+El más común. Lento y blando: llegan de a muchos.	Der häufigste. Langsam und weich: sie kommen in Massen.
+
+#: apps/bastion/main/bs_gallery.c
+Rápido y frágil. Pasa de largo si nada dispara seguido.	Schnell und zerbrechlich. Läuft an allem vorbei, was nicht schnell feuert.
+
+#: apps/bastion/main/bs_gallery.c
+Diminuto y por docenas. Las explosiones y los rayos en cadena lo barren.	Winzig und im Dutzend. Explosionen und Kettenblitze fegen sie weg.
+
+#: apps/bastion/main/bs_gallery.c
+Su coraza le resta 7 a cada golpe. Hacen falta golpes fuertes, o fuego.	Sein Panzer zieht jedem Treffer 7 ab. Es braucht schwere Treffer oder Feuer.
+
+#: apps/bastion/main/bs_gallery.c
+Vuela y corta las curvas del camino. Cañón, Lanzallamas, Riel y Mortero no le llegan.	Fliegt und kürzt die Kurven ab. Kanone, Flammenwerfer, Railgun und Mörser erreichen sie nicht.
+
+#: apps/bastion/main/bs_gallery.c
+Al morir se parte en tres más chicos y más rápidos.	Stirbt er, teilt er sich in drei kleinere, schnellere.
+
+#: apps/bastion/main/bs_gallery.c
+Lleva un escudo que se recarga si lo dejan de golpear. El pulso EMP se lo apaga.	Trägt einen Schild, der sich erholt, wenn man ihn in Ruhe lässt. Der EMP-Puls löscht ihn.
+
+#: apps/bastion/main/bs_gallery.c
+Cura a los que tiene alrededor. Conviene matarlo primero.	Heilt alle um sich herum. Am besten zuerst töten.
+
+#: apps/bastion/main/bs_gallery.c
+Mucha vida, algo de coraza, y le saca tres vidas al fuerte.	Viel Leben, etwas Panzerung, und er kostet die Festung drei Leben.
+
+#: apps/bastion/main/bs_gallery.c
+Se vuelve invisible de a ratos: sólo un Amplificador o un pulso EMP lo delatan.	Wird zeitweise unsichtbar: nur ein Verstärker oder ein EMP-Puls verrät es.
+
+#: apps/bastion/main/bs_gallery.c
+Cada tanto apaga por dos segundos las torres que tiene cerca.	Schaltet ab und zu die Türme in seiner Nähe für zwei Sekunden ab.
+
+#: apps/bastion/main/bs_gallery.c
+Vuela, aguanta mucho y va soltando ácaros por el camino.	Fliegt, hält viel aus und wirft unterwegs Milben ab.
+
+#: apps/bastion/main/bs_gallery.c
+La madre de la colmena: va poniendo larvas mientras avanza.	Die Mutter des Stocks: sie legt unterwegs Larven.
+
+#: apps/bastion/main/bs_gallery.c
+Coraza pesada, y sus pisotones apagan las torres cercanas.	Schwere Panzerung, und sein Stampfen schaltet nahe Türme ab.
+
+#: apps/bastion/main/bs_gallery.c
+Un gran escudo, cura a los suyos y cada tanto salta hacia adelante.	Ein großer Schild, heilt die Seinen und springt ab und zu nach vorn.
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Jefe	Boss
+
+#: apps/bastion/main/bs_gallery.c
+Vuela	Fliegt
+
+#: apps/bastion/main/bs_gallery.c
+Camina	Läuft
+
+#: apps/bastion/main/bs_gallery.c
+Vida	Leben
+
+#: apps/bastion/main/bs_gallery.c
+Velocidad	Tempo
+
+#: apps/bastion/main/bs_gallery.c
+Escudo	Schild
+
+#: apps/bastion/main/bs_gallery.c
+Recompensa	Kopfgeld
+
+#: apps/bastion/main/bs_gallery.c
+Daño al fuerte	Festungsschaden
+
+#: apps/bastion/main/bs_gallery.c
+La vida es la de base: cada sector la multiplica.	Das Leben ist der Grundwert: jeder Sektor vervielfacht ihn.
+
+#: apps/bastion/main/bs_gallery.c
+Créditos por oleada	Credits pro Welle
+
+#: apps/bastion/main/bs_gallery.c
+Daño de las vecinas	Schaden der Nachbarn
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_hud.c
+Daño	Schaden
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_hud.c
+Alcance	Reichweite
+
+#: apps/bastion/main/bs_gallery.c
+Cadencia	Nachladen
+
+#: apps/bastion/main/bs_gallery.c
+Costo	Kosten
+
+#: apps/bastion/main/bs_gallery.c
+Ataca	Greift an
+
+#: apps/bastion/main/bs_gallery.c
+tierra y aire	Boden und Luft
+
+#: apps/bastion/main/bs_gallery.c
+sólo tierra	nur Boden
+
+#: apps/bastion/main/bs_gallery.c
+no ataca	nichts
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Maestría	Meister
+
+#: apps/bastion/main/bs_gallery.c
+Los tres números son los tres niveles de la torre.	Die drei Zahlen sind die drei Stufen des Turms.
+
+#: apps/bastion/main/bs_gallery.c
+Estrellas	Sterne
+
+#: apps/bastion/main/bs_gallery.c
+Récord	Rekord
+
+#: apps/bastion/main/bs_gallery.c
+Todavía no lo viste en batalla	Du hast es noch nicht im Kampf gesehen
+
+#: apps/bastion/main/bs_gallery.c
+Se abre en el laboratorio	Wird im Labor freigeschaltet
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Llegá a este mundo en la campaña	Erreiche diese Welt in der Kampagne
+
+#: apps/bastion/main/bs_gallery.c
+Aliens	Aliens
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Torres	Türme
+
+#: apps/bastion/main/bs_gallery.c
+Mundos	Welten
+
+#: apps/bastion/main/bs_gallery.c
+#: apps/bastion/main/bs_menu.c
+Galería	Galerie
+
+#: apps/bastion/main/bs_hud.c
+Oleada	Welle
+
+#: apps/bastion/main/bs_hud.c
+¡OLEADA!	WELLE!
+
+#: apps/bastion/main/bs_hud.c
+#: apps/bastion/main/bs_menu.c
+Mejorar	Ausbauen
+
+#: apps/bastion/main/bs_hud.c
+Vender	Verkaufen
+
+#: apps/bastion/main/bs_hud.c
+#: apps/bastion/main/bs_menu.c
+Al máximo	Maximal
+
+#: apps/bastion/main/bs_hud.c
+Primero	Erster
+
+#: apps/bastion/main/bs_hud.c
+Más fuerte	Stärkster
+
+#: apps/bastion/main/bs_hud.c
+Más débil	Schwächster
+
+#: apps/bastion/main/bs_hud.c
+Más cercano	Nächster
+
+#: apps/bastion/main/bs_hud.c
+Bajas	Abschüsse
+
+#: apps/bastion/main/bs_hud.c
+Quedan	Übrig
+
+#: apps/bastion/main/bs_hud.c
+Tocá una plataforma para poner una torre	Tippe auf eine Plattform, um einen Turm zu setzen
+
+#: apps/bastion/main/bs_hud.c
+Tocala de nuevo para construirla	Nochmal antippen zum Bauen
+
+#: apps/bastion/main/bs_hud.c
+Tocá dónde cae el rayo, o el botón otra vez: apunta solo	Tippe, wo der Strahl einschlägt, oder nochmal den Knopf: er zielt selbst
+
+#: apps/bastion/main/bs_hud.c
+Entre oleadas podés construir, mejorar y vender con calma	Zwischen den Wellen in Ruhe bauen, ausbauen, verkaufen
+
+#: apps/bastion/main/bs_hud.c
+No alcanzan los créditos	Nicht genug Credits
+
+#: apps/bastion/main/bs_hud.c
+¡JEFE!	BOSS!
+
+#: apps/bastion/main/bs_hud.c
+Saboteada	Gestört
+
+#: apps/bastion/main/bs_hud.c
+por oleada	pro Welle
+
+#: apps/bastion/main/bs_hud.c
+por segundo	pro Sekunde
+
+#: apps/bastion/main/bs_hud.c
+ÚLTIMA OLEADA	LETZTE WELLE
+
+#: apps/bastion/main/bs_hud.c
+aire	Luft
+
+#: apps/bastion/main/bs_hud.c
+tierra	Boden
+
+#: apps/bastion/main/bs_hud.c
+amplificada	verstärkt
+
+#: apps/bastion/main/bs_hud.c
+Oleada final	Letzte Welle
+
+#: apps/bastion/main/bs_hud.c
+¡%d OLEADAS!	%d WELLEN!
+
+#: apps/bastion/main/bs_hud.c
++%d núcleos  +%d créditos  +%d vidas	+%d Kerne  +%d Credits  +%d Leben
+
+#: apps/bastion/main/bs_hud.c
+Tocá una torre para ver qué hace y hasta dónde llega	Tippe einen Turm an: was er kann und wie weit er reicht
+
+#: apps/bastion/main/bs_hud.c
+Voladores: no les llegan Cañón, Lanzallamas, Riel ni Mortero	Flieger: Kanone, Flamme, Railgun und Mörser treffen nicht
+
+#: apps/bastion/main/bs_menu.c
+Cráter Selene	Selene-Krater
+
+#: apps/bastion/main/bs_menu.c
+Una luna gris bajo un planeta azul. El primer puesto de avanzada.	Ein grauer Mond unter einem blauen Planeten. Der erste Vorposten.
+
+#: apps/bastion/main/bs_menu.c
+Selva de Neón	Neon-Dschungel
+
+#: apps/bastion/main/bs_menu.c
+Plantas que brillan en la oscuridad y dos senderos que se juntan.	Pflanzen, die im Dunkeln leuchten, und zwei Pfade, die sich treffen.
+
+#: apps/bastion/main/bs_menu.c
+Mar de Magma	Magmameer
+
+#: apps/bastion/main/bs_menu.c
+Roca negra sobre ríos de lava. Acá llega el primer jefe.	Schwarzer Fels über Lavaströmen. Hier kommt der erste Boss.
+
+#: apps/bastion/main/bs_menu.c
+Glaciar de Metano	Methangletscher
+
+#: apps/bastion/main/bs_menu.c
+El fuerte en el centro y el camino que lo rodea en espiral.	Die Festung in der Mitte, der Weg führt als Spirale herum.
+
+#: apps/bastion/main/bs_menu.c
+Estación Órbita	Station Orbit
+
+#: apps/bastion/main/bs_menu.c
+Cubiertas de metal en el vacío. Atacan por los dos pasillos.	Metalldecks im Leeren. Sie greifen durch beide Gänge an.
+
+#: apps/bastion/main/bs_menu.c
+Dunas de Cristal	Kristalldünen
+
+#: apps/bastion/main/bs_menu.c
+Arena rosa y agujas de amatista. El camino baja en zigzag.	Rosa Sand und Amethystnadeln. Der Weg führt im Zickzack hinab.
+
+#: apps/bastion/main/bs_menu.c
+Ciénaga Tóxica	Giftsumpf
+
+#: apps/bastion/main/bs_menu.c
+Charcos de ácido verde. Entran por arriba y por el costado.	Tümpel aus grüner Säure. Sie kommen von oben und von der Seite.
+
+#: apps/bastion/main/bs_menu.c
+Anillos de Nébula	Nebelringe
+
+#: apps/bastion/main/bs_menu.c
+Plataformas flotando sobre una nebulosa. El camino más largo.	Plattformen über einem Nebel. Der längste Weg.
+
+#: apps/bastion/main/bs_menu.c
+Colmena Xil	Xil-Stock
+
+#: apps/bastion/main/bs_menu.c
+El nido de ellos. Salen de tres túneles a la vez.	Ihr Nest. Sie kommen aus drei Tunneln zugleich.
+
+#: apps/bastion/main/bs_menu.c
+Núcleo Oscuro	Dunkler Kern
+
+#: apps/bastion/main/bs_menu.c
+Obsidiana y energía roja bajo un agujero negro. El último bastión.	Obsidian und rote Energie unter einem schwarzen Loch. Die letzte Bastion.
+
+#: apps/bastion/main/bs_menu.c
+Efectos: sí	Effekte: an
+
+#: apps/bastion/main/bs_menu.c
+Efectos: no	Effekte: aus
+
+#: apps/bastion/main/bs_menu.c
+Música: sí	Musik: an
+
+#: apps/bastion/main/bs_menu.c
+Música: no	Musik: aus
+
+#: apps/bastion/main/bs_menu.c
+Dificultad: fácil	Schwierigkeit: leicht
+
+#: apps/bastion/main/bs_menu.c
+Dificultad: difícil	Schwierigkeit: schwer
+
+#: apps/bastion/main/bs_menu.c
+Dificultad: normal	Stufe: normal
+
+#: apps/bastion/main/bs_menu.c
+Más créditos en batalla, menos núcleos al ganar.	Mehr Credits im Kampf, weniger Kerne beim Sieg.
+
+#: apps/bastion/main/bs_menu.c
+Menos créditos en batalla, más núcleos al ganar.	Weniger Credits im Kampf, mehr Kerne beim Sieg.
+
+#: apps/bastion/main/bs_menu.c
+Los créditos y los núcleos de siempre.	Die üblichen Credits und Kerne.
+
+#: apps/bastion/main/bs_menu.c
+Ajustes	Einstellungen
+
+#: apps/bastion/main/bs_menu.c
+Listo	Fertig
+
+#: apps/bastion/main/bs_menu.c
+El último fuerte entre ellos y nosotros	Die letzte Festung zwischen ihnen und uns
+
+#: apps/bastion/main/bs_menu.c
+Falta bastion.pak en la carpeta apps de la tarjeta, o no hay memoria.	bastion.pak fehlt im Ordner apps der Karte, oder der Speicher reicht nicht.
+
+#: apps/bastion/main/bs_menu.c
+Rango	Rang
+
+#: apps/bastion/main/bs_menu.c
+Jugar	Spielen
+
+#: apps/bastion/main/bs_menu.c
+Campaña	Kampagne
+
+#: apps/bastion/main/bs_menu.c
+Ganá el sector anterior	Gewinne zuerst den Sektor davor
+
+#: apps/bastion/main/bs_menu.c
+Ganá el mundo anterior	Gewinne zuerst die Welt davor
+
+#: apps/bastion/main/bs_menu.c
+Récord: %d oleadas	Rekord: %d Wellen
+
+#: apps/bastion/main/bs_menu.c
+Sin récord todavía	Noch kein Rekord
+
+#: apps/bastion/main/bs_menu.c
+El doble de vida y oleadas sin fin. Cada 20 hay premio.	Doppeltes Leben, Wellen ohne Ende. Alle 20 gibt es einen Preis.
+
+#: apps/bastion/main/bs_menu.c
+Todas las torres y el triple de créditos, para probar. No da núcleos.	Alle Türme und dreimal so viele Credits, zum Ausprobieren. Keine Kerne.
+
+#: apps/bastion/main/bs_menu.c
+Te faltan núcleos: se ganan en las batallas	Zu wenig Kerne: man gewinnt sie in den Schlachten
+
+#: apps/bastion/main/bs_menu.c
+Tecnología	Technik
+
+#: apps/bastion/main/bs_menu.c
+Poderes	Kräfte
+
+#: apps/bastion/main/bs_menu.c
++8 % de daño\n-3 % de costo	+8 % Schaden\n-3 % Kosten
+
+#: apps/bastion/main/bs_menu.c
+Abrir	Öffnen

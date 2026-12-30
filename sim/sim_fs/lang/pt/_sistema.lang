@@ -2724,3 +2724,6 @@ Tocadiscos	Toca-discos
 
 #: apps/faces/face_zen  (nombre de app)
 Jardín zen	Jardim zen
+
+#: apps/bastion/main/bastion.c  (nombre de app)
+Bastión	Bastião
