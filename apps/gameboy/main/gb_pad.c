@@ -534,23 +534,42 @@ static void doubled(const uint16_t *src, uint16_t *out)
     }
 }
 
-/* 160x144 to 240x216: two pixels to three, the middle one half of each. */
+/* Two pixels at once, half of each; both words in the panel's order. */
+static inline uint32_t mix_pair(uint32_t a, uint32_t b)
+{
+    if (PANEL_SWAP) {
+        a = (a & 0x00FF00FFu) << 8 | (a >> 8 & 0x00FF00FFu);
+        b = (b & 0x00FF00FFu) << 8 | (b >> 8 & 0x00FF00FFu);
+    }
+    a = (a & b) + (((a ^ b) & 0xF7DEF7DEu) >> 1);
+    return PANEL_SWAP ? (a & 0x00FF00FFu) << 8 | (a >> 8 & 0x00FF00FFu) : a;
+}
+
+/* 160x144 to 240x216: two pixels to three, the middle one half of each.
+ * Every store is a whole word: four pixels in, three words out. */
 static void half_again(const uint16_t *src, uint16_t *out)
 {
-    for (int y = 0; y < GBX_H; y += 2, src += 2 * GBX_W, out += 3 * GA_SMALL_W) {
-        uint16_t *top = out, *mid = out + GA_SMALL_W, *bot = out + 2 * GA_SMALL_W;
-        for (int k = 0; k < 2; k++) {
-            const uint16_t *in = src + k * GBX_W;
-            uint16_t *o = k ? bot : top;
-            for (int x = 0; x < GBX_W; x += 2, o += 3) {
-                o[0] = in[x];
-                o[1] = in[x] == in[x + 1] ? in[x] : aos_padview_mix2(in[x], in[x + 1], PANEL_SWAP);
-                o[2] = in[x + 1];
+    enum { WORDS = GA_SMALL_W / 2 };
+    static uint32_t line[2][WORDS];     /* the two rows, kept out of the PSRAM */
+    for (int y = 0; y < GBX_H; y += 2) {
+        for (int k = 0; k < 2; k++, src += GBX_W) {
+            uint32_t *o = line[k];
+            for (int x = 0; x < GBX_W; x += 4, o += 3) {
+                uint32_t a = src[x], b = src[x + 1], c = src[x + 2], d = src[x + 3];
+                uint32_t m = a == b && c == d ? a | c << 16 : mix_pair(a | c << 16, b | d << 16);
+                o[0] = a | m << 16;
+                o[1] = b | c << 16;
+                o[2] = m >> 16 | d << 16;
             }
         }
-        for (int x = 0; x < GA_SMALL_W; x++) {
-            mid[x] = top[x] == bot[x] ? top[x] : aos_padview_mix2(top[x], bot[x], PANEL_SWAP);
+        uint32_t *mid = (uint32_t *)out + WORDS;
+        memcpy(out, line[0], sizeof line[0]);
+        for (int x = 0; x < WORDS; x++) {
+            uint32_t a = line[0][x], b = line[1][x];
+            mid[x] = a == b ? a : mix_pair(a, b);
         }
+        memcpy(mid + WORDS, line[1], sizeof line[1]);
+        out += 3 * GA_SMALL_W;
     }
 }
 

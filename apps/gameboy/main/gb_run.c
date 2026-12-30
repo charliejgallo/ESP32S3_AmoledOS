@@ -121,6 +121,11 @@ const uint16_t *gr_frame_take(void)
         }
     }
     if (best < 0 || !cas(&s_slot_state[best], SLOT_READY, SLOT_SHOWN)) return NULL;
+    /* an older one still waiting is given up: shown on the next turn, the
+     * picture would step back in time */
+    for (int i = 0; i < GA_SLOTS; i++) {
+        if (i != best && s_slot_seq[i] < bs) cas(&s_slot_state[i], SLOT_READY, SLOT_FREE);
+    }
     s_shown = best;
     return s_slot[best];
 }

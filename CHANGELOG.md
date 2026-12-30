@@ -33,6 +33,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
   smaller picture with a much bigger pad, or that pad see-through over the
   lower edge of the whole picture. In the two new ones SELECT, START and MENU
   leave the middle, where the left thumb could press them.
+- **Game Boy and NES: no more ghosts of earlier frames.** When the screen's
+  turn came late and two frames were waiting, the newer was shown and then the
+  older one after it. The older one is now dropped.
 - **Game Boy: a rest for the core in a heavy game**, 3 ms in every 100.
   µCity's heavy parts left core 0's idle task without a turn for 5 s, and the
   watchdog restarted the watch. NES and Arduboy rest as much.

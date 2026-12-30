@@ -69,12 +69,6 @@ static inline uint16_t aos_padview_mix(uint16_t p, uint16_t c, bool swap)
     return swap ? (uint16_t)(p << 8 | p >> 8) : p;
 }
 
-/* The same of two pixels that are both in the panel's order. */
-static inline uint16_t aos_padview_mix2(uint16_t p, uint16_t q, bool swap)
-{
-    return aos_padview_mix(p, swap ? (uint16_t)(q << 8 | q >> 8) : q, swap);
-}
-
 static inline void aos_padview_span(uint16_t *row, int x0, int w, int from, int to, uint16_t c, bool swap)
 {
     if (from < x0) from = x0;

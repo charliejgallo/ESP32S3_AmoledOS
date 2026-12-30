@@ -149,6 +149,11 @@ const uint16_t *na_frame_take(bool *small)
         }
     }
     if (best < 0 || !cas(&s_slot_state[best], SLOT_READY, SLOT_SHOWN)) return NULL;
+    /* an older one still waiting is given up: shown on the next turn, the
+     * picture would step back in time */
+    for (int i = 0; i < NA_SLOTS; i++) {
+        if (i != best && s_slot_seq[i] < bs) cas(&s_slot_state[i], SLOT_READY, SLOT_FREE);
+    }
     s_prev_shown = best;
     *small = s_slot_small[best];
     return s_slot[best];
