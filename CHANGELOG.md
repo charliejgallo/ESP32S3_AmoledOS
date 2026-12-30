@@ -31,11 +31,12 @@ Newest first. Versions are git tags; what is above the latest tag is on
   cross stuck. Every game with two fingers gets both fixes.
 - **NES and Game Boy: three views**, in the game's menu: the usual one, a
   smaller picture with a much bigger pad, or that pad see-through over the
-  lower edge of the whole picture. In the two new ones SELECT, START and MENU
+  lower edge of the whole picture, which is now how a game starts. In the two new ones SELECT, START and MENU
   leave the middle, where the left thumb could press them.
 - **Game Boy and NES: no more ghosts of earlier frames.** When the screen's
   turn came late and two frames were waiting, the newer was shown and then the
-  older one after it. The older one is now dropped.
+  older one after it, one frame in five on the watch. The older one is now
+  dropped.
 - **Game Boy: a rest for the core in a heavy game**, 3 ms in every 100.
   µCity's heavy parts left core 0's idle task without a turn for 5 s, and the
   watchdog restarted the watch. NES and Arduboy rest as much.

@@ -314,9 +314,9 @@ static void *na_create(aos_app_t *self, lv_obj_t *root)
     lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLLABLE);
 
     int32_t snd = 1;
-    int32_t view = AOS_PADVIEW_NORMAL;
+    int32_t view = AOS_PADVIEW_DEFAULT;
     aos_hal_pref_get_i32("nes_view", &view);
-    a->view = view > 0 && view < AOS_PADVIEW_N ? (int)view : AOS_PADVIEW_NORMAL;
+    a->view = aos_padview_valid(view);
     aos_hal_pref_get_i32("nes_sound", &snd);
     a->sound_on = snd != 0;
 

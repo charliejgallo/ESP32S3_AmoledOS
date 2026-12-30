@@ -57,7 +57,7 @@ the games A-Z, the last one played first (*Continuar*); up to 150.
 - **Three views**, in the menu (*Vista*), changed on the spot and kept:
   *normal*; *pantalla chica*, a smaller picture (one and a half times) with a much
   bigger pad under it; *controles encima*, the whole picture with that same pad
-  over its lower edge, see-through. In the last two SELECT, START and MENU
+  over its lower edge, see-through, which is how a game starts. In the last two SELECT, START and MENU
   have a strip of their own (`aos_padview.h`).
 - **Leaving keeps your place**: *Salir*, or anything else that closes the
   app, writes the battery save and where the game was, and opening the game

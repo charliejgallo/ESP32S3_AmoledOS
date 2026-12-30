@@ -709,9 +709,9 @@ static void *gb_create(aos_app_t *self, lv_obj_t *root)
     int32_t v = 1;
     a->sound = aos_hal_pref_get_i32(PREF_SOUND, &v) ? v != 0 : true;
     v = GBX_PAL_AUTO;
-    int32_t view = AOS_PADVIEW_NORMAL;
+    int32_t view = AOS_PADVIEW_DEFAULT;
     aos_hal_pref_get_i32(PREF_VIEW, &view);
-    a->view = view > 0 && view < AOS_PADVIEW_N ? (int)view : AOS_PADVIEW_NORMAL;
+    a->view = aos_padview_valid(view);
     aos_hal_pref_get_i32(PREF_PALETTE, &v);
     a->palette = v >= 0 && v < GBX_PAL_N ? (int)v : GBX_PAL_AUTO;
 

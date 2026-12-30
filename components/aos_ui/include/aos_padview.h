@@ -25,6 +25,9 @@
 #include <stdint.h>
 
 enum { AOS_PADVIEW_NORMAL = 0, AOS_PADVIEW_SMALL, AOS_PADVIEW_OVER, AOS_PADVIEW_N };
+/* The one a game starts with: the most comfortable of the three on the watch,
+ * by the one who plays (2026-12-30). */
+#define AOS_PADVIEW_DEFAULT     AOS_PADVIEW_OVER
 
 #define AOS_PADVIEW_CROSS_X     78      /* the cross's centre */
 #define AOS_PADVIEW_ARM         68      /* centre to the end of an arm */
@@ -42,6 +45,9 @@ enum { AOS_PADVIEW_NORMAL = 0, AOS_PADVIEW_SMALL, AOS_PADVIEW_OVER, AOS_PADVIEW_
 /* The strip's top and the pad's centre line. */
 static inline int aos_padview_strip_y(int view) { return view == AOS_PADVIEW_OVER ? 2 : 228; }
 static inline int aos_padview_center_y(int view) { return view == AOS_PADVIEW_OVER ? 330 : 328; }
+
+/* A setting read back: anything unknown is the default. */
+static inline int aos_padview_valid(int32_t v) { return v >= 0 && v < AOS_PADVIEW_N ? (int)v : AOS_PADVIEW_DEFAULT; }
 
 /* What a finger landing at (x, y) takes. */
 enum { AOS_PADVIEW_AT_PICTURE = 0, AOS_PADVIEW_AT_CROSS, AOS_PADVIEW_AT_BUTTONS, AOS_PADVIEW_AT_PILL };
