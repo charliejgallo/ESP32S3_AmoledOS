@@ -156,8 +156,11 @@ with it.
 
 ### What to measure on the watch
 
-The board's numbers are not in yet. While a game plays the app logs every
-5 s (`/api/log`):
+Measured on 2026-12-29 with µCity, a heavy Game Boy Color game, sound on:
+58-60 frames emulated a second and 52-58 drawn in its menus; 54-55 and 31-34
+in its heavy parts, 90 % of full speed, with core 0 at 97 % and a short sound
+cut every few seconds. 123 KB of internal RAM free. While a game plays the app
+logs every 5 s (`/api/log`):
 
 ```
 gameboy: 59.7 fps emulated, 30.1 drawn, 9 ms a frame, worker 85% busy, 0 speaker underruns | internal ... B, psram ... B
