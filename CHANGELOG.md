@@ -16,7 +16,8 @@ Newest first. Versions are git tags; what is above the latest tag is on
   2x, seven palettes, sound. The machine is P4OS's with its interpreter
   rewritten for this chip, and checked against it instruction by instruction
   and over whole games. It brings no games. On the watch,
-  Ardu-Racer runs at 96 to 101 % of its speed.
+  Ardu-Racer, which
+  never rests, runs at 97 % of its speed.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.
