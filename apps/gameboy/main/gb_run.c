@@ -36,7 +36,8 @@
 #define N_(s) s                     /* Spanish keys, through _() in gameboy.c */
 #define WORKER_STACK    (10 * 1024)
 #define MAX_SKIP        3           /* frames not drawn in a row, at most   */
-#define BREATH_MS       1000        /* without a sleep, at most             */
+#define BREATH_MS       100         /* without a sleep, at most             */
+#define BREATH_REST     3           /* and then this long                   */
 #define FLUSH_MS        30000       /* the battery save, if it changed      */
 
 /* The speaker's ring, in samples at 16 kHz: a frame makes 268. The task
@@ -378,10 +379,13 @@ static void worker(void *arg)
 
         uint32_t ms = (uint32_t)aos_hal_uptime_ms();
         /* A game that takes the whole core never sleeps above, and the core's
-         * idle task is watched: 5 s without it and the watch restarts. */
+         * idle task is watched: 5 s without it and the watch restarts. It is
+         * the last in line: 1 ms a second went to the main task's work and the
+         * watch still restarted (µCity, 2026-12-29). The time comes out of the
+         * pictures drawn, not of the game's speed. */
         if (ms - last_sleep >= BREATH_MS) {
-            aos_hal_worker_sleep(1);
-            last_sleep = ms;
+            aos_hal_worker_sleep(BREATH_REST);
+            last_sleep = (uint32_t)aos_hal_uptime_ms();
         }
         if (ms - last_flush >= FLUSH_MS) {
             last_flush = ms;

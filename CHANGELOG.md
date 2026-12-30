@@ -23,9 +23,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **Game Boy and NES: no stray diagonals while a button is held.** The panel
   mixes two fingers' heights, and the cross could read "right" as "right and
   down". Their pads now work out the thumb's own height, as Arduboy's does.
-- **Game Boy: a rest of 1 ms a second in a heavy game**, for the core's idle
-  task, as the other emulators do. µCity still freezes the watch in its heavy
-  part: the cause is not found yet.
+- **Game Boy: a rest for the core in a heavy game**, 3 ms in every 100.
+  µCity's heavy parts left core 0's idle task without a turn for 5 s, and the
+  watchdog restarted the watch.
 
 ## v0.26.0 — 2026-12-24
 
