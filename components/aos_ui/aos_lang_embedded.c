@@ -901,6 +901,8 @@ static const char blob_en__sistema_lang[] =
     "Mila Kart\tMila Kart\n"
     "Python\tPython\n"
     "Sudoku\tSudoku\n"
+    "Bastión\tBastion\n"
+    "Arduboy\tArduboy\n"
     ;
 
 static const char blob_en_aos_ble_lang[] =
@@ -4584,6 +4586,8 @@ static const char blob_de__sistema_lang[] =
     "Python\tPython\n"
     "Sudoku\tSudoku\n"
     "Foto\tFoto\n"
+    "Bastión\tBastion\n"
+    "Arduboy\tArduboy\n"
     ;
 
 static const char blob_de_aos_ble_lang[] =
@@ -7380,7 +7384,7 @@ static const aos_lang_file_t files_de[] = {
 };
 
 const aos_lang_pack_t aos_lang_packs[] = {
-    { "en", "English", 887, 50, files_en, 51 },
-    { "de", "Deutsch", 887, 50, files_de, 51 },
+    { "en", "English", 889, 50, files_en, 51 },
+    { "de", "Deutsch", 889, 50, files_de, 51 },
 };
 const int aos_lang_pack_count = 2;

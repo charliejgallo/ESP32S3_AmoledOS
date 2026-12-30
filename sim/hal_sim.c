@@ -2679,7 +2679,7 @@ int aos_hal_net_scan_result(aos_wifi_ap_t *out, int max)
     return aos_hal_net_scan(out, max);
 }
 /* Three known networks, the first one in use; AOS_SIM_NET=none knows none. */
-static char s_known[6][33] = { "simulator", "Taller", "iPhone de Ana" };
+static char s_known[6][33] = { "simulator", "Office", "Phone" };
 static int  s_known_n = 3;
 int         aos_hal_net_saved_count(void)     { return strcmp(sim_net(), "none") ? s_known_n : 0; }
 bool        aos_hal_net_has_credentials(void) { return aos_hal_net_saved_count() > 0; }

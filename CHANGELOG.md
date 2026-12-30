@@ -3,7 +3,7 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Unreleased
+## v0.27.0 — 2026-12-30
 
 - **Several Wi-Fi networks**: the watch remembers up to six and joins the
   strongest of those it finds; when one goes away it looks for another.

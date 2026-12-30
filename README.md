@@ -3,9 +3,9 @@
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
 368x448 AMOLED you can hold in your hand. Fifty-two watchfaces — forty-five of
 them modules installed from the card or the Store, most of them moved by the
-accelerometer — twenty built-in apps, seventy-six more loaded from the microSD
+accelerometer — twenty built-in apps, eighty-one more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
-file on the card is an app too, two emulators, and one a street map with offline zones — a web portal with a
+file on the card is an app too, three emulators, and one a street map with offline zones — a web portal with a
 Store that installs them, updates the watch installs by itself, iPhone
 notifications over BLE, a link between two watches over ESP-NOW with fourteen
 apps on it, and a desktop simulator that runs the same UI code so you can
@@ -625,8 +625,8 @@ aliens and three bosses, three powers, a laboratory for what a battle pays,
 a mode without end and one to try everything. It comes from P4OS with its
 rules and its Blender models; the worlds were laid out and rendered again for
 this screen, with pads a finger finds. How it is built is in
-[apps/bastion/README.md](apps/bastion/README.md). It has only been played in
-the simulator so far.
+[apps/bastion/README.md](apps/bastion/README.md). It has been played on
+the watch.
 
 #### Monster Hop, a hop-by-hop monster maze
 
@@ -767,6 +767,19 @@ Golf's aiming map and Mila zoom with a pinch too; Control PC's mouse face is
 a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 `gesture()` callback. More in [apps/visor3d/README.md](apps/visor3d/README.md).
 
+#### New in v0.27.0
+
+Three games, each with its section or its row here: Mila Kart, Bastión and
+Arduboy. And a watch easier to live with every day:
+
+| | | |
+|---|---|---|
+| <img src="docs/img/alarm-snooze.png" width="200"><br>**Alarms with Snooze and Stop** — four tones or a file of the card, their own volume, which can rise little by little, heard over music and games. | <img src="docs/img/wifi-saved.png" width="200"><br>**Several Wi-Fi networks** — up to six remembered; the watch joins the strongest it finds, and looks for another when one goes away. | <img src="docs/img/recent-apps.png" width="200"><br>**Recent apps** — the last four at the top of the menu, in its three styles. |
+| <img src="docs/img/night-mode.png" width="200"><br>**Night mode** — warmer colours on the whole screen and less light, always or between two hours. | <img src="docs/img/pin-lock.png" width="200"><br>**PIN lock** — four digits to get past the watchface. What it does and does not protect is in [docs/SECURITY.md](docs/SECURITY.md). | <img src="docs/img/app-nes-game.png" width="200"><br>**NES and Game Boy** — two thumbs at once, three views to choose from, and no more freezes in heavy games. |
+
+The watch also says when there is a new version, once, and never installs it
+by itself.
+
 #### New in v0.26.0
 
 A watchface you draw yourself, and a system that is easier to start and to
@@ -822,7 +835,7 @@ it, for two thumbs with the watch in the hand.
 |---|---|---|
 | <img src="docs/img/app-nes-game.png" width="200"><br>**NES** — a NES emulator as an app of its own: nofrendo, from P4OS's Emulador, with the picture across the whole width at the TV's pixel shape (368 x 280) and a big pad for two thumbs, see-through where it reaches over it. The menu has two more views: a smaller picture, or a smaller pad under it. | <img src="docs/img/app-nes-menu.png" width="200"><br>Battery saves on the card every 30 s and on leaving, a quick save and its load, reset and the sound in a menu from MENÚ or the side button. The console runs on the second core and skips drawing, not playing, when the watch cannot keep up. | <img src="docs/img/app-nes-lib.png" width="200"><br>Bring your own games: `.nes` files in the card's `nes/` folder, the last one played on top. The app brings and downloads none. More in [apps/nes/README.md](apps/nes/README.md). |
 | <img src="docs/img/app-gameboy.png" width="200"><br>**Game Boy** — a Game Boy and Game Boy Color emulator for your own games on the card: gnuboy, P4OS's core, as an app of its own. The picture doubled to 320x288 and a big pad for two thumbs, see-through where it reaches over it, or one of two other views. | <img src="docs/img/app-gameboy-libbet.png" width="200"><br>Battery saves in the format other emulators use, a quick save, and leaving keeps your place. Game Boy games in colour or on the first Game Boy's green, Grey or Pocket screen. Sound through the speaker. | <img src="docs/img/app-gameboy-menu.png" width="200"><br>The console runs on the second core and draws into three slots; LVGL's core doubles the newest and blits it to the panel, and a late frame is not drawn so the game keeps its speed. No game comes with it. More in [apps/gameboy/README.md](apps/gameboy/README.md). |
-| <img src="docs/img/app-arduboy.png" width="200"><br>**Arduboy** (new, for v0.27) — the little 8-bit console's games from the card, `.hex` files and `.arduboy` packages: P4OS's emulator with its interpreter rewritten for this chip. The 128x64 picture at two and a half times its size, the cross and A and B below it for two thumbs. | <img src="docs/img/app-arduboy-lasers.png" width="200"><br>Seven palettes, two sizes, sound, a save for each game, a quick save, and leaving keeps your place. | <img src="docs/img/app-arduboy-menu.png" width="200"><br>The console runs on the second core and LVGL's draws. No game comes with it, and its speed on the watch is not measured yet. More in [apps/arduboy/README.md](apps/arduboy/README.md). |
+| <img src="docs/img/app-arduboy.png" width="200"><br>**Arduboy** (new in v0.27.0) — the little 8-bit console's games from the card, `.hex` files and `.arduboy` packages: P4OS's emulator with its interpreter rewritten for this chip. The 128x64 picture at two and a half times its size, the cross and A and B below it for two thumbs. | <img src="docs/img/app-arduboy-lasers.png" width="200"><br>Seven palettes, two sizes, sound, a save for each game, a quick save, and leaving keeps your place. | <img src="docs/img/app-arduboy-menu.png" width="200"><br>The console runs on the second core and LVGL's draws. No game comes with it, and Ardu-Racer, which never rests, runs at 97 % of its speed on the watch. More in [apps/arduboy/README.md](apps/arduboy/README.md). |
 
 #### New in v0.21.0
 

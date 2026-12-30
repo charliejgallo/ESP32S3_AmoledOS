@@ -261,6 +261,14 @@ def shot_name(url):
 # What a release brings that is not an item of the Store: under "New in", after
 # the apps and the watchfaces. (group, picture of docs/img, name, line).
 NEW_FEATURES = {
+    "v0.27.0": [
+        ("The system", "alarm-snooze.png", "Snooze or stop", "An alarm has a screen of its own, four tones or a song of yours, and a volume that rises little by little"),
+        ("The system", "wifi-saved.png", "Several Wi-Fi networks", "Up to six remembered, and the watch joins the strongest one it finds"),
+        ("The system", "recent-apps.png", "Recent apps", "The last four at the top of the menu, in its three styles"),
+        ("The system", "night-mode.png", "Night mode", "Warmer colours and less light on the whole screen, always or between two hours"),
+        ("The system", "pin-lock.png", "PIN lock", "Four digits to get past the watchface"),
+        ("The system", "app-nes-game.png", "Two thumbs in NES and Game Boy", "Run and jump at once, with three views to choose from in the game's menu"),
+    ],
     "v0.26.0": [
         ("Watchfaces", "face-lienzo-gatito.png", "Canvas, by hand", "Captured on the watch: a kitten and the time in digits, all drawn by hand in the browser"),
         ("Watchfaces", "face-lienzo-simetria.png", "Canvas, with symmetry", "A few strokes repeated twelve times around the centre, under two hands"),
