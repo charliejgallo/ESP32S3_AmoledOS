@@ -36,6 +36,7 @@
 #define N_(s) s                     /* Spanish keys, through _() in gameboy.c */
 #define WORKER_STACK    (10 * 1024)
 #define MAX_SKIP        3           /* frames not drawn in a row, at most   */
+#define BREATH_MS       1000        /* without a sleep, at most             */
 #define FLUSH_MS        30000       /* the battery save, if it changed      */
 
 /* The speaker's ring, in samples at 16 kHz: a frame makes 268. The task
@@ -310,7 +311,7 @@ static void worker(void *arg)
     uint32_t slow = slow_env && *slow_env ? (uint32_t)atoi(slow_env) : 0;
 #endif
     uint64_t next = now_us();
-    uint32_t last_flush = (uint32_t)aos_hal_uptime_ms();
+    uint32_t last_flush = (uint32_t)aos_hal_uptime_ms(), last_sleep = last_flush;
     int skipped = 0;
     bool quit = false;
 
@@ -321,6 +322,7 @@ static void worker(void *arg)
         }
         if (s_paused) {
             aos_hal_worker_sleep(10);
+            last_sleep = (uint32_t)aos_hal_uptime_ms();
             next = now_us();
             continue;
         }
@@ -330,6 +332,7 @@ static void worker(void *arg)
             int q = aos_hal_spk_queued();
             if (q > AUDIO_TARGET) {
                 aos_hal_worker_sleep(2);
+                last_sleep = (uint32_t)aos_hal_uptime_ms();
                 continue;
             }
             late = q < AUDIO_LOW;
@@ -339,6 +342,7 @@ static void worker(void *arg)
             uint64_t now = now_us();
             if (now + 1000 <= next) {
                 aos_hal_worker_sleep((uint32_t)((next - now) / 1000));
+                last_sleep = (uint32_t)aos_hal_uptime_ms();
                 continue;
             }
             late = now > next + GBX_FRAME_US;
@@ -373,6 +377,12 @@ static void worker(void *arg)
         s_busy_ms += (uint32_t)aos_hal_uptime_ms() - t0;
 
         uint32_t ms = (uint32_t)aos_hal_uptime_ms();
+        /* A game that takes the whole core never sleeps above, and the core's
+         * idle task is watched: 5 s without it and the watch restarts. */
+        if (ms - last_sleep >= BREATH_MS) {
+            aos_hal_worker_sleep(1);
+            last_sleep = ms;
+        }
         if (ms - last_flush >= FLUSH_MS) {
             last_flush = ms;
             gbx_sram_flush();

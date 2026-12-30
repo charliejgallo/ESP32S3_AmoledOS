@@ -23,6 +23,9 @@ Newest first. Versions are git tags; what is above the latest tag is on
 - **Game Boy and NES: no stray diagonals while a button is held.** The panel
   mixes two fingers' heights, and the cross could read "right" as "right and
   down". Their pads now work out the thumb's own height, as Arduboy's does.
+- **Game Boy: a heavy game no longer restarts the watch.** One that kept the
+  core busy all the time (µCity) left its idle task without a turn, and after
+  5 s the watchdog took the watch for hung.
 
 ## v0.26.0 — 2026-12-24
 
