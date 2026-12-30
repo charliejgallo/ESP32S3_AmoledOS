@@ -18,6 +18,9 @@
 #define NA_W        368
 #define NA_H        280
 #define NA_SLOTS    3
+/* The small one (aos_padview.h): a line each, the width at the same shape. */
+#define NA_SMALL_W  292
+#define NA_SMALL_H  224
 
 /* The sound: mono, the rate every other app's speaker uses. */
 #define NA_RATE     16000
@@ -84,10 +87,12 @@ bool        na_sound_quiet(void);
 bool        na_command(na_cmd_t cmd);
 int         na_command_result(void);
 
-/* The newest finished frame, or NULL; then, after the blit of the NEXT
+/* The size the frames are drawn at from now on, NA_W x NA_H or the small one. */
+void        na_view(bool small);
+/* The newest finished frame, or NULL; 'small' says which size it is; then, after the blit of the NEXT
  * one is queued, na_frame_blitted() lets the older one go (the blit reads
  * the slot after the call returns). */
-const uint16_t *na_frame_take(void);
+const uint16_t *na_frame_take(bool *small);
 void        na_frame_blitted(void);
 
 /* For the log: frames emulated and frames drawn since the start, and the

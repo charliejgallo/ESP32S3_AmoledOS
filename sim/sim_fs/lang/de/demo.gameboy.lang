@@ -118,3 +118,18 @@ No se pudo cargar el juego	Das Spiel ließ sich nicht laden
 
 #: apps/gameboy/main
 No se pudo leer el juego	Das Spiel ließ sich nicht lesen
+
+#: apps/gameboy/main/gameboy.c
+Vista	Ansicht
+
+#: apps/gameboy/main/gameboy.c
+Normal	Normal
+
+#: apps/gameboy/main/gameboy.c
+Pantalla chica	Kleines Bild
+
+#: apps/gameboy/main/gameboy.c
+Controles encima	Tasten im Bild
+
+#: apps/gameboy/main/gb_pad.c
+MENÚ	MENÜ

@@ -28,6 +28,9 @@
  * The cross and the buttons sit level with each other on purpose (the chip
  * pairs two fingers cleanly side by side).
  *
+ * That is the pad's own layout. The menu offers two more, with a bigger pad
+ * (aos_padview.h): a smaller picture above it, or the pad over the picture.
+ *
  * Without a second finger (aos_gesture_multitouch() false) one finger works
  * through LVGL's events, owning things the same way.
  */
@@ -41,6 +44,7 @@
 #include "aos_i18n.h"
 #include "aos_gesture.h"
 #include "aos_cross.h"
+#include "aos_padview.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +52,12 @@
 
 #ifndef AOS_SIM
 #include "esp_heap_caps.h"
+#endif
+
+#ifdef AOS_SIM
+#define PANEL_SWAP      false
+#else
+#define PANEL_SWAP      true        /* the panel is big-endian */
 #endif
 
 #define PAD_TOP         294
@@ -97,6 +107,7 @@ enum {
     OWN_SELECT,
     OWN_START,
     OWN_PICTURE,
+    OWN_MENU,                       /* the strip's: the menu when it lifts */
 };
 
 /* the cross's five cells: centre, up, down, left, right */
@@ -113,6 +124,8 @@ struct gp {
     const uint16_t *big_last;
     lv_obj_t   *touch;
     lv_obj_t   *msg;
+    int         view;               /* AOS_PADVIEW_* */
+    lv_obj_t   *pad;                /* the drawn pad, built again with the view */
     lv_obj_t   *cell[CC_N];
     lv_obj_t   *btn_a, *btn_b, *sel, *start;
 
@@ -173,36 +186,96 @@ static lv_obj_t *text(lv_obj_t *parent, const char *s, const lv_font_t *font, ui
     return l;
 }
 
+/* The picture's corner and size on the glass. */
+static lv_area_t picture(const gp_t *p)
+{
+    int x = GA_PIC_X, y = GA_PIC_Y, w = GA_PIC_W, h = GA_PIC_H;
+    if (p->view == AOS_PADVIEW_SMALL) {
+        x = (AOS_SCREEN_W - GA_SMALL_W) / 2;
+        y = 6;
+        w = GA_SMALL_W;
+        h = GA_SMALL_H;
+    } else if (p->view == AOS_PADVIEW_OVER) {
+        y = 30;
+    }
+    lv_area_t r = { x, y, x + w - 1, y + h - 1 };
+    return r;
+}
+
 static void build_pad(gp_t *p)
 {
-    lv_obj_t *r = p->root;
+    const bool big = p->view != AOS_PADVIEW_NORMAL;
+    const int cx = big ? AOS_PADVIEW_CROSS_X : DX;
+    const int arm = big ? AOS_PADVIEW_ARM : 3 * CELL / 2, half = big ? AOS_PADVIEW_ARM_W / 2 : CELL / 2;
+    const int rad = big ? AOS_PADVIEW_BTN_R : AB_R;
+    int cy = big ? aos_padview_center_y(p->view) : DY;
+    int by = big ? cy : B_Y, ay = big ? cy : A_Y;
+
+    if (p->pad) lv_obj_delete(p->pad);
+    p->pad = box(p->root, 0, 0, AOS_SCREEN_W, AOS_SCREEN_H, 0, 0);
+    lv_obj_set_style_bg_opa(p->pad, LV_OPA_TRANSP, 0);
+    lv_obj_move_to_index(p->pad, p->canvas ? 1 : 0);    /* under the message and the touch */
+    p->lit_bits = 0;
+
+    lv_obj_t *r = p->pad;
+    if (p->view == AOS_PADVIEW_OVER) {
+        /* only what is below the picture: gp_tick() draws the rest into it */
+        int top = picture(p).y2 + 1;
+        r = box(p->pad, 0, top, AOS_SCREEN_W, AOS_SCREEN_H - top, 0, 0);
+        lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
+        cy -= top;
+        by -= top;
+        ay -= top;
+    }
+
     /* the cross: two rounded bars, and over them the four arms, drawn
      * only while lit */
-    box(r, DX - CELL / 2, DY - 3 * CELL / 2, CELL, 3 * CELL, 8, C_CROSS);
-    box(r, DX - 3 * CELL / 2, DY - CELL / 2, 3 * CELL, CELL, 8, C_CROSS);
-    static const int8_t at[CC_N][2] = { {0, 0}, {0, -1}, {0, 1}, {-1, 0}, {1, 0} };
+    const int len = arm - half;
+    box(r, cx - half, cy - arm, 2 * half, 2 * arm, 8, C_CROSS);
+    box(r, cx - arm, cy - half, 2 * arm, 2 * half, 8, C_CROSS);
+    const lv_area_t at[CC_N] = {            /* x, y, width, height */
+        { cx - half, cy - half, 2 * half, 2 * half },
+        { cx - half, cy - arm, 2 * half, len }, { cx - half, cy + half, 2 * half, len },
+        { cx - arm, cy - half, len, 2 * half }, { cx + half, cy - half, len, 2 * half },
+    };
     static const char *const sym[CC_N] = { "", LV_SYMBOL_UP, LV_SYMBOL_DOWN, LV_SYMBOL_LEFT, LV_SYMBOL_RIGHT };
     for (int i = 0; i < CC_N; i++) {
-        int x = DX - CELL / 2 + at[i][0] * CELL;
-        int y = DY - CELL / 2 + at[i][1] * CELL;
-        p->cell[i] = box(r, x, y, CELL, CELL, 8, C_CROSS_LIT);
+        p->cell[i] = box(r, at[i].x1, at[i].y1, at[i].x2, at[i].y2, 8, C_CROSS_LIT);
         lv_obj_set_style_bg_opa(p->cell[i], LV_OPA_TRANSP, 0);
         if (sym[i][0]) {
             lv_obj_t *l = text(p->cell[i], sym[i], aos_font_small, 0x70707C);
             lv_obj_center(l);
         }
     }
-    /* SELECT and START: the Game Boy's slanted pills, flat here */
-    p->sel = box(r, MID_X - 26, SEL_Y - 8, 52, 16, 8, C_PILL);
-    p->start = box(r, MID_X - 26, START_Y - 8, 52, 16, 8, C_PILL);
-    lv_obj_t *l = text(r, "SELECT", aos_font_small, C_TEXT);
-    lv_obj_set_pos(l, 0, 0);
-    lv_obj_align_to(l, p->sel, LV_ALIGN_OUT_BOTTOM_MID, 0, 2);
-    l = text(r, "START", aos_font_small, C_TEXT);
-    lv_obj_align_to(l, p->start, LV_ALIGN_OUT_BOTTOM_MID, 0, 2);
+    lv_obj_t *l;
+    if (big) {
+        /* the strip: SELECT, START, and a MENU of its own */
+        const int y = aos_padview_strip_y(p->view), h = AOS_PADVIEW_PILL_H;
+        const char *const name[3] = { "SELECT", "START", _("MENÚ") };
+        lv_obj_t *o[3];
+        for (int i = 0; i < 3; i++) {
+            o[i] = box(p->pad, AOS_PADVIEW_PILL_X(i), y, AOS_PADVIEW_PILL_W, h, h / 2, i < 2 ? C_PILL : 0x1C1C22);
+            l = text(o[i], name[i], aos_font_small, C_TEXT);
+            lv_obj_center(l);
+        }
+        lv_obj_set_style_border_color(o[2], lv_color_hex(C_PILL), 0);
+        lv_obj_set_style_border_width(o[2], 2, 0);
+        p->sel = o[0];
+        p->start = o[1];
+    } else {
+        /* SELECT and START: the Game Boy's slanted pills, flat here */
+        p->sel = box(r, MID_X - 26, SEL_Y - 8, 52, 16, 8, C_PILL);
+        p->start = box(r, MID_X - 26, START_Y - 8, 52, 16, 8, C_PILL);
+        l = text(r, "SELECT", aos_font_small, C_TEXT);
+        lv_obj_set_pos(l, 0, 0);
+        lv_obj_align_to(l, p->sel, LV_ALIGN_OUT_BOTTOM_MID, 0, 2);
+        l = text(r, "START", aos_font_small, C_TEXT);
+        lv_obj_align_to(l, p->start, LV_ALIGN_OUT_BOTTOM_MID, 0, 2);
+    }
 
-    p->btn_b = box(r, B_X - AB_R, B_Y - AB_R, 2 * AB_R, 2 * AB_R, LV_RADIUS_CIRCLE, C_BTN);
-    p->btn_a = box(r, A_X - AB_R, A_Y - AB_R, 2 * AB_R, 2 * AB_R, LV_RADIUS_CIRCLE, C_BTN);
+    const int bx = big ? AOS_PADVIEW_B_X : B_X, ax = big ? AOS_PADVIEW_A_X : A_X;
+    p->btn_b = box(r, bx - rad, by - rad, 2 * rad, 2 * rad, LV_RADIUS_CIRCLE, C_BTN);
+    p->btn_a = box(r, ax - rad, ay - rad, 2 * rad, 2 * rad, LV_RADIUS_CIRCLE, C_BTN);
     l = text(p->btn_b, "B", aos_font_title, 0xF4D8E4);
     lv_obj_center(l);
     l = text(p->btn_a, "A", aos_font_title, 0xF4D8E4);
@@ -238,8 +311,18 @@ static void show_bits(gp_t *p, int bits)
 
 /* ---- the fingers ------------------------------------------------------- */
 
-static int claim(int x, int y)
+static int claim(const gp_t *p, int x, int y)
 {
+    if (p->view != AOS_PADVIEW_NORMAL) {
+        static const int pills[3] = { OWN_SELECT, OWN_START, OWN_MENU };
+        int pill = 0;
+        switch (aos_padview_at(p->view, x, y, &pill)) {
+        case AOS_PADVIEW_AT_CROSS:   return OWN_CROSS;
+        case AOS_PADVIEW_AT_BUTTONS: return OWN_BUTTONS;
+        case AOS_PADVIEW_AT_PILL:    return pills[pill];
+        default:                     return OWN_PICTURE;
+        }
+    }
     if (y < PAD_TOP - 14) return OWN_PICTURE;
     if (x < CROSS_COL_R) return OWN_CROSS;
     if (x < BTN_COL_L) return y < MID_SPLIT_Y ? OWN_SELECT : OWN_START;
@@ -247,8 +330,9 @@ static int claim(int x, int y)
 }
 
 /* How high the button under a finger's column is drawn. */
-static float button_y(float x)
+static float button_y(const gp_t *p, float x)
 {
+    if (p->view != AOS_PADVIEW_NORMAL) return (float)aos_padview_center_y(p->view);
     float t = (x - SEAM_L) / (SEAM_R - SEAM_L);
     return B_Y + (A_Y - B_Y) * LV_CLAMP(0.0f, t, 1.0f);
 }
@@ -261,29 +345,32 @@ static int cross_bits(gp_t *p)
     for (int i = 0; i < 2; i++) {
         if (!p->fid[i]) continue;
         if (p->fown[i] == OWN_CROSS) c = i;
-        else if (p->fown[i] != OWN_PICTURE) k = i;
+        else if (p->fown[i] != OWN_PICTURE && p->fown[i] != OWN_MENU) k = i;
     }
     float y = aos_cross_height(&p->cross, c >= 0, c >= 0 ? p->fy[c] : 0,
-                               k >= 0, k >= 0 ? p->fy[k] : 0, k >= 0 ? button_y(p->fx[k]) : 0);
+                               k >= 0, k >= 0 ? p->fy[k] : 0, k >= 0 ? button_y(p, p->fx[k]) : 0);
     if (c < 0) return 0;
     int h, v, b = 0;
-    aos_cross_dirs(&p->cross, p->fx[c] - DX, y - DY, DEAD_R, THUMB_LOW, THUMB_BAND, &h, &v);
+    const bool big = p->view != AOS_PADVIEW_NORMAL;
+    aos_cross_dirs(&p->cross, p->fx[c] - (big ? AOS_PADVIEW_CROSS_X : DX),
+                   y - (float)(big ? aos_padview_center_y(p->view) : DY), DEAD_R, THUMB_LOW, THUMB_BAND, &h, &v);
     if (h) b |= h < 0 ? GBX_LEFT : GBX_RIGHT;
     if (v) b |= v < 0 ? GBX_UP : GBX_DOWN;
     return b;
 }
 
-static int button_bits(float x)
+static int button_bits(const gp_t *p, float x)
 {
-    if (x < SEAM_L) return GBX_B;
-    if (x > SEAM_R) return GBX_A;
+    const bool big = p->view != AOS_PADVIEW_NORMAL;
+    if (x < (big ? AOS_PADVIEW_BOTH_X0 : SEAM_L)) return GBX_B;
+    if (x > (big ? AOS_PADVIEW_BOTH_X1 : SEAM_R)) return GBX_A;
     return GBX_A | GBX_B;
 }
 
-static int owned_bits(int own, float x)
+static int owned_bits(const gp_t *p, int own, float x)
 {
     switch (own) {
-    case OWN_BUTTONS: return button_bits(x);
+    case OWN_BUTTONS: return button_bits(p, x);
     case OWN_SELECT:  return GBX_SELECT;
     case OWN_START:   return GBX_START;
     default:          return 0;
@@ -294,7 +381,7 @@ static void apply(gp_t *p)
 {
     int want = p->script_bits | cross_bits(p);
     for (int i = 0; i < 2; i++) {
-        if (p->fid[i]) want |= owned_bits(p->fown[i], p->fx[i]);
+        if (p->fid[i]) want |= owned_bits(p, p->fown[i], p->fx[i]);
     }
     uint32_t now = (uint32_t)aos_hal_uptime_ms();
     /* a quick tap is held for MIN_PRESS_MS, so the game sees it */
@@ -322,7 +409,7 @@ static void apply(gp_t *p)
 
 static void finger_up(gp_t *p, int i)
 {
-    if (p->fown[i] == OWN_PICTURE && p->fid[i]) {
+    if ((p->fown[i] == OWN_PICTURE || p->fown[i] == OWN_MENU) && p->fid[i]) {
         uint32_t held = (uint32_t)aos_hal_uptime_ms() - p->fdown_ms[i];
         p->fid[i] = 0;
         p->fown[i] = OWN_NONE;
@@ -344,7 +431,7 @@ static void fingers(gp_t *p, const aos_touch_point_t pts[2])
             if (p->fid[i]) finger_up(p, i);
             if (id) {
                 p->fid[i] = id;
-                p->fown[i] = claim((int)pts[i].x, (int)pts[i].y);
+                p->fown[i] = claim(p, (int)pts[i].x, (int)pts[i].y);
                 p->fdown_ms[i] = (uint32_t)aos_hal_uptime_ms();
             }
         }
@@ -446,9 +533,48 @@ static void doubled(const uint16_t *src, uint16_t *out)
     }
 }
 
+/* 160x144 to 240x216: two pixels to three, the middle one half of each. */
+static void half_again(const uint16_t *src, uint16_t *out)
+{
+    for (int y = 0; y < GBX_H; y += 2, src += 2 * GBX_W, out += 3 * GA_SMALL_W) {
+        uint16_t *top = out, *mid = out + GA_SMALL_W, *bot = out + 2 * GA_SMALL_W;
+        for (int k = 0; k < 2; k++) {
+            const uint16_t *in = src + k * GBX_W;
+            uint16_t *o = k ? bot : top;
+            for (int x = 0; x < GBX_W; x += 2, o += 3) {
+                o[0] = in[x];
+                o[1] = in[x] == in[x + 1] ? in[x] : aos_padview_mix2(in[x], in[x + 1], PANEL_SWAP);
+                o[2] = in[x + 1];
+            }
+        }
+        for (int x = 0; x < GA_SMALL_W; x++) {
+            mid[x] = top[x] == bot[x] ? top[x] : aos_padview_mix2(top[x], bot[x], PANEL_SWAP);
+        }
+    }
+}
+
+/* The console's picture as this view shows it. */
+static void render(gp_t *p, const uint16_t *src, uint16_t *out)
+{
+    if (p->view == AOS_PADVIEW_SMALL) {
+        half_again(src, out);
+        return;
+    }
+    doubled(src, out);
+    if (p->view == AOS_PADVIEW_OVER) {
+        int b = p->bits;
+        unsigned on = (b & GBX_UP ? 1u : 0) | (b & GBX_DOWN ? 2u : 0) | (b & GBX_LEFT ? 4u : 0) |
+                      (b & GBX_RIGHT ? 8u : 0) | (b & GBX_B ? 16u : 0) | (b & GBX_A ? 32u : 0);
+        aos_padview_over(out, GA_PIC_X, picture(p).y1, GA_PIC_W, GA_PIC_H, PANEL_SWAP, on,
+                         lv_color_to_u16(lv_color_hex(0x8A8A94)), lv_color_to_u16(lv_color_hex(0xFFFFFF)),
+                         lv_color_to_u16(lv_color_hex(C_BTN_LIT)), lv_color_to_u16(lv_color_hex(0xFFC8DC)));
+    }
+}
+
 static void blit(gp_t *p, const uint16_t *big)
 {
-    if (big && aos_hal_display_blit(GA_PIC_X, GA_PIC_Y, GA_PIC_W, GA_PIC_H, big)) {
+    lv_area_t r = picture(p);
+    if (big && aos_hal_display_blit(r.x1, r.y1, lv_area_get_width(&r), lv_area_get_height(&r), big)) {
         p->big_last = big;
     }
 }
@@ -482,12 +608,12 @@ void gp_tick(gp_t *p)
     }
     if (p->cv) {
         /* the simulator: straight into the canvas */
-        doubled(f, p->cv);
+        render(p, f, p->cv);
         gr_frame_done();
         lv_obj_invalidate(p->canvas);
     } else if (p->big[0]) {
         uint16_t *b = p->big[p->big_next];
-        doubled(f, b);
+        render(p, f, b);
         gr_frame_done();
         blit(p, b);
         p->big_next ^= 1;
@@ -495,6 +621,20 @@ void gp_tick(gp_t *p)
         gr_frame_done();
     }
     p->blits++;
+}
+
+void gp_set_view(gp_t *p, int view)
+{
+    p->view = view;
+    p->big_last = NULL;             /* the last picture has the other size */
+    if (p->canvas) {
+        lv_area_t r = picture(p);
+        memset(p->cv, 0, (size_t)GA_PIC_W * GA_PIC_H * 2);
+        lv_canvas_set_buffer(p->canvas, p->cv, lv_area_get_width(&r), lv_area_get_height(&r),
+                             LV_COLOR_FORMAT_RGB565);
+        lv_obj_set_pos(p->canvas, r.x1, r.y1);
+    }
+    build_pad(p);
 }
 
 void gp_redraw(gp_t *p)
@@ -530,7 +670,7 @@ void gp_message(gp_t *p, const char *t)
 
 /* ---- life -------------------------------------------------------------- */
 
-gp_t *gp_create(lv_obj_t *parent, void (*on_menu)(void *), void *user)
+gp_t *gp_create(lv_obj_t *parent, int view, void (*on_menu)(void *), void *user)
 {
     gp_t *p = (gp_t *)lv_malloc_zeroed(sizeof(gp_t));
     if (!p) return NULL;
@@ -560,13 +700,11 @@ gp_t *gp_create(lv_obj_t *parent, void (*on_menu)(void *), void *user)
     if (p->cv) {
         memset(p->cv, 0, (size_t)GA_PIC_W * GA_PIC_H * 2);
         p->canvas = lv_canvas_create(p->root);
-        lv_canvas_set_buffer(p->canvas, p->cv, GA_PIC_W, GA_PIC_H, LV_COLOR_FORMAT_RGB565);
-        lv_obj_set_pos(p->canvas, GA_PIC_X, GA_PIC_Y);
         lv_obj_remove_flag(p->canvas, LV_OBJ_FLAG_CLICKABLE);
     }
 #endif
 
-    build_pad(p);
+    gp_set_view(p, view);
 
     p->msg = lv_label_create(p->root);
     lv_obj_set_width(p->msg, GA_PIC_W - 40);

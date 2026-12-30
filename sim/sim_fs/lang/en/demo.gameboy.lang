@@ -118,3 +118,18 @@ No se pudo cargar el juego	The game could not be loaded
 
 #: apps/gameboy/main
 No se pudo leer el juego	The game could not be read
+
+#: apps/gameboy/main/gameboy.c
+Vista	View
+
+#: apps/gameboy/main/gameboy.c
+Normal	Normal
+
+#: apps/gameboy/main/gameboy.c
+Pantalla chica	Small picture
+
+#: apps/gameboy/main/gameboy.c
+Controles encima	Controls on top
+
+#: apps/gameboy/main/gb_pad.c
+MENÚ	MENU

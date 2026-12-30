@@ -19,6 +19,7 @@
  * menu: go on, quick save and load, sound, palette, reset, leave.
  */
 #include "gb_app.h"
+#include "aos_padview.h"
 #include "core/gbx.h"
 
 #include "aos_app.h"
@@ -57,13 +58,14 @@
 #define PREF_SOUND      "gb_sound"
 #define PREF_PALETTE    "gb_pal"
 #define PREF_LAST       "gb_last"
+#define PREF_VIEW       "gb_view"
 
 typedef struct {
     char name[NAME_MAX_GB];         /* the file's name, extension included */
     bool color;                     /* .gbc / .cgb */
 } game_t;
 
-enum { MB_GO, MB_SAVE, MB_LOAD, MB_SOUND, MB_PALETTE, MB_RESET, MB_QUIT, MB_N };
+enum { MB_GO, MB_SAVE, MB_LOAD, MB_SOUND, MB_PALETTE, MB_VIEW, MB_RESET, MB_QUIT, MB_N };
 
 typedef struct {
     aos_app_t  *self;
@@ -99,6 +101,7 @@ typedef struct {
     bool        sound;              /* the setting */
     bool        spk_open;
     int         palette;
+    int         view;               /* AOS_PADVIEW_* */
 
     bool        want_menu;          /* from the button's task */
     uint32_t    log_ms, log_emulated, log_drawn, log_busy;
@@ -106,6 +109,10 @@ typedef struct {
 
 static const char *const PALETTE_NAMES[GBX_PAL_N] = {
     N_("Color"), N_("Verde"), N_("Gris"), N_("Pocket"),
+};
+
+static const char *const VIEW_NAMES[AOS_PADVIEW_N] = {
+    N_("Normal"), N_("Pantalla chica"), N_("Controles encima"),
 };
 
 static void open_game(app_t *a, int index);
@@ -320,6 +327,7 @@ static void menu_texts(app_t *a)
 {
     lv_label_set_text(a->mlabel[MB_SOUND], a->sound ? _("Sí") : _("No"));
     lv_label_set_text(a->mlabel[MB_PALETTE], _(PALETTE_NAMES[a->palette]));
+    lv_label_set_text(a->mlabel[MB_VIEW], _(VIEW_NAMES[a->view]));
     lv_label_set_text(a->mlabel[MB_RESET], a->reset_armed_ms ? _("¿Seguro?") : _("Reiniciar"));
 }
 
@@ -361,6 +369,12 @@ static void menu_cb(lv_event_t *e)
         if (gr_kind() == GBX_KIND_COLOR) status(a, _("Este juego es solo de color"));
         else if (gr_kind() == GBX_KIND_BOTH) status(a, _("Para este juego vale al volver a abrirlo"));
         else status(a, NULL);
+        break;
+    case MB_VIEW:
+        a->view = (a->view + 1) % AOS_PADVIEW_N;
+        aos_hal_pref_set_i32(PREF_VIEW, a->view);
+        gp_set_view(a->pad, a->view);
+        status(a, NULL);
         break;
     case MB_RESET:
         if (!a->reset_armed_ms || now - a->reset_armed_ms > 4000) {
@@ -427,38 +441,40 @@ static void build_menu(app_t *a)
     lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 28);
 
-    const int L = 26, W2 = 154, G = 8, H = 56;
-    menu_button(a, MB_GO, L, 62, 2 * W2 + G, H, C_MENU_MAIN);
+    const int L = 26, W2 = 154, G = 8, H = 50;
+    menu_button(a, MB_GO, L, 52, 2 * W2 + G, H, C_MENU_MAIN);
     lv_label_set_text(a->mlabel[MB_GO], _("Seguir"));
 
     lv_obj_t *q = label(m, _("Guardado rápido"), aos_font_small, C_DIM);
-    lv_obj_set_pos(q, L + 6, 130);
-    menu_button(a, MB_SAVE, L, 152, W2, H, C_MENU_BTN);
-    menu_button(a, MB_LOAD, L + W2 + G, 152, W2, H, C_MENU_BTN);
+    lv_obj_set_pos(q, L + 6, 108);
+    menu_button(a, MB_SAVE, L, 128, W2, H, C_MENU_BTN);
+    menu_button(a, MB_LOAD, L + W2 + G, 128, W2, H, C_MENU_BTN);
     lv_label_set_text(a->mlabel[MB_SAVE], _("Guardar"));
     lv_label_set_text(a->mlabel[MB_LOAD], _("Cargar"));
 
-    menu_button(a, MB_SOUND, L, 218, W2, H, C_MENU_BTN);
-    menu_button(a, MB_PALETTE, L + W2 + G, 218, W2, H, C_MENU_BTN);
+    menu_button(a, MB_SOUND, L, 184, W2, H, C_MENU_BTN);
+    menu_button(a, MB_PALETTE, L + W2 + G, 184, W2, H, C_MENU_BTN);
     /* two lines: what it is, small, and what it is set to */
-    static const char *const caption[2] = { N_("Sonido"), N_("Paleta") };
-    for (int k = 0; k < 2; k++) {
-        int id = k ? MB_PALETTE : MB_SOUND;
+    menu_button(a, MB_VIEW, L, 240, 2 * W2 + G, H, C_MENU_BTN);
+    static const char *const caption[3] = { N_("Sonido"), N_("Paleta"), N_("Vista") };
+    static const int captioned[3] = { MB_SOUND, MB_PALETTE, MB_VIEW };
+    for (int k = 0; k < 3; k++) {
+        int id = captioned[k];
         lv_obj_t *c = label(a->mbtn[id], _(caption[k]), aos_font_small, C_DIM);
         lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_align(c, LV_ALIGN_TOP_MID, 0, 5);
-        lv_obj_align(a->mlabel[id], LV_ALIGN_BOTTOM_MID, 0, -6);
+        lv_obj_align(c, LV_ALIGN_TOP_MID, 0, 3);
+        lv_obj_align(a->mlabel[id], LV_ALIGN_BOTTOM_MID, 0, -4);
         a->mcaption[id] = c;
     }
-    menu_button(a, MB_RESET, L, 284, W2, H, C_MENU_BTN);
-    menu_button(a, MB_QUIT, L + W2 + G, 284, W2, H, 0x4A1C24);
+    menu_button(a, MB_RESET, L, 296, W2, H, C_MENU_BTN);
+    menu_button(a, MB_QUIT, L + W2 + G, 296, W2, H, 0x4A1C24);
     lv_label_set_text(a->mlabel[MB_QUIT], _("Salir"));
 
     a->mstatus = label(m, "", aos_font_small, C_DIM);
     lv_obj_set_width(a->mstatus, 316);
     lv_label_set_long_mode(a->mstatus, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(a->mstatus, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_align(a->mstatus, LV_ALIGN_TOP_MID, 0, 352);
+    lv_obj_align(a->mstatus, LV_ALIGN_TOP_MID, 0, 356);
     menu_texts(a);
 }
 
@@ -511,7 +527,7 @@ static void open_game(app_t *a, int i)
     a->remembered = false;
     a->menu_open = false;
     lv_obj_add_flag(a->list_scr, LV_OBJ_FLAG_HIDDEN);
-    a->pad = gp_create(a->root, on_pad_menu, a);
+    a->pad = gp_create(a->root, a->view, on_pad_menu, a);
     build_menu(a);
     gr_result(&a->result_seq, &(int){0}, &(bool){false});
 
@@ -693,6 +709,9 @@ static void *gb_create(aos_app_t *self, lv_obj_t *root)
     int32_t v = 1;
     a->sound = aos_hal_pref_get_i32(PREF_SOUND, &v) ? v != 0 : true;
     v = GBX_PAL_AUTO;
+    int32_t view = AOS_PADVIEW_NORMAL;
+    aos_hal_pref_get_i32(PREF_VIEW, &view);
+    a->view = view > 0 && view < AOS_PADVIEW_N ? (int)view : AOS_PADVIEW_NORMAL;
     aos_hal_pref_get_i32(PREF_PALETTE, &v);
     a->palette = v >= 0 && v < GBX_PAL_N ? (int)v : GBX_PAL_AUTO;
 

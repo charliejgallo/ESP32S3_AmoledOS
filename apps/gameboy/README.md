@@ -52,8 +52,13 @@ the games A-Z, the last one played first (*Continuar*); up to 150.
   does not press the wrong button.
 - **The menu**: the side button, a tap on the picture, or SELECT+START held
   for a second. *Seguir*; the quick save (*Guardar*, *Cargar*); sound on or
-  off; the palette; *Reiniciar* (tap twice); *Salir*, which saves and goes
+  off; the palette; the view; *Reiniciar* (tap twice); *Salir*, which saves and goes
   back to the list. The game pauses while the menu is up.
+- **Three views**, in the menu (*Vista*), changed on the spot and kept:
+  *normal*; *pantalla chica*, a smaller picture (one and a half times) with a much
+  bigger pad under it; *controles encima*, the whole picture with that same pad
+  over its lower edge, see-through. In the last two SELECT, START and MENU
+  have a strip of their own (`aos_padview.h`).
 - **Leaving keeps your place**: *Salir*, or anything else that closes the
   app, writes the battery save and where the game was, and opening the game
   again goes on from there. A long press of the side button (to the clock)
