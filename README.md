@@ -2,7 +2,7 @@
 
 A smartwatch firmware for the **Waveshare ESP32-S3-Touch-AMOLED-1.8** — a
 368x448 AMOLED you can hold in your hand. Fifty-two watchfaces — forty-five of
-them modules installed from the card or the Store, most of them moved by the
+them modules installed from the card or the Store, many of them moved by the
 accelerometer — twenty built-in apps, eighty-one more loaded from the microSD
 as shared objects — a Lua and a Python interpreter among them, so a text
 file on the card is an app too, three emulators, and one a street map with offline zones — a web portal with a
@@ -61,7 +61,7 @@ almost nothing to leave lit.
 **Watchfaces from the card** (since v0.15.0, [docs/FACES.md](docs/FACES.md)).
 A face can be a module of its own, delivered on the card or by the Store and
 installed into the flash at boot, so the face you chose is there with or
-without a card. There are forty-five, most of them moved by the accelerometer.
+without a card. There are forty-five, many of them moved by the accelerometer.
 The picker opens with a long press or a double tap on any face; its arrows or
 a swipe sideways go through the faces, with the real face behind it. A face
 from the card is removed from the portal's settings, and writing one of your

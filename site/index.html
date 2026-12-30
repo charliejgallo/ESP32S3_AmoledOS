@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AmoledOS – a smartwatch firmware for the Waveshare ESP32-S3-Touch-AMOLED-1.8</title>
-<meta name="description" content="AmoledOS is an open-source smartwatch firmware for the Waveshare ESP32-S3-Touch-AMOLED-1.8: @@FACE_COUNT@@ watchfaces moved by the accelerometer, @@FW_APPS@@ built-in apps and @@APP_COUNT@@ more from a Store, games, iPhone notifications over BLE, two watches over ESP-NOW, a web portal and updates over Wi-Fi. Install it from Chrome over USB.">
+<meta name="description" content="AmoledOS is an open-source smartwatch firmware for the Waveshare ESP32-S3-Touch-AMOLED-1.8: @@FACE_COUNT@@ watchfaces, many of them moved by the accelerometer, @@FW_APPS@@ built-in apps and @@APP_COUNT@@ more from a Store, games, iPhone notifications over BLE, two watches over ESP-NOW, a web portal and updates over Wi-Fi. Install it from Chrome over USB.">
 <meta name="keywords" content="AmoledOS, ESP32-S3 smartwatch, ESP32-S3 watch firmware, Waveshare ESP32-S3-Touch-AMOLED-1.8, ESP32 watchface, AMOLED watch, ESP-IDF, LVGL, ESP-NOW, ANCS, open-source smartwatch, web installer">
 <link rel="canonical" href="@@BASE@@">
 <meta name="theme-color" content="#000000">
@@ -66,9 +66,9 @@
     <p class="lead">A smartwatch firmware for the
       <a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.8.htm">Waveshare <span class="nw">ESP32-S3-Touch-AMOLED-1.8</span></a>,
       a 368×448 AMOLED you can hold in your hand.</p>
-    <p>@@FACE_COUNT@@ watchfaces, most of them moved by the accelerometer. @@FW_APPS@@ apps in the firmware
+    <p>@@FACE_COUNT@@ watchfaces, many of them moved by the accelerometer. @@FW_APPS@@ apps in the firmware
       and @@APP_COUNT@@ more from a Store, @@GAME_COUNT@@ of them games. iPhone notifications over Bluetooth,
-      two watches talking over ESP-NOW, a web portal, and a firmware that updates itself over Wi-Fi.
+      two watches talking over ESP-NOW, a web portal, and firmware updates over Wi-Fi.
       Open source, MIT licence.</p>
     <div class="cta">
       <a class="btn primary" href="#install">Install from the browser</a>
@@ -78,7 +78,7 @@
   </div>
   <div class="hero-shots">
     <span class="watch back"><img src="img/face-cielo.png" width="368" height="448" alt="The Cielo de hoy watchface: the real sky over your city, its stars, constellations and planets"></span>
-    <span class="watch front"><img src="img/board-watchface.png" width="368" height="448" alt="The flip watchface, captured from the watch's own panel"></span>
+    <span class="watch front"><img src="img/board-watchface.png" width="368" height="448" alt="The Nixie watchface, captured from the watch's own panel"></span>
     <span class="watch back right"><img src="img/app-espectros.png" width="368" height="448" alt="Specters: neon ghosts floating round you, found by turning with the watch"></span>
   </div>
 </section>
@@ -111,8 +111,8 @@
 
 <section id="builtin" class="builtin">
   <h2>Built into the firmware</h2>
-  <p class="intro">@@FW_APPS@@ apps ship inside the binary: the ones the watch cannot be without. They work with no
-    card in it.</p>
+  <p class="intro">@@FW_APPS@@ apps ship inside the binary: the ones the watch cannot be without. They open with no
+    card in it; Music, Photos and Rubber duck need one for their files.</p>
 <!-- @@BUILTIN@@ -->
 </section>
 
@@ -135,17 +135,22 @@
   <h2>What it does</h2>
   <div class="grid">
     <article><h3>A Store of its own</h3>
-      <p>The portal's Store lists the apps and faces of the latest release with their pictures, and installs,
-      updates or removes them. The firmware updates itself from Settings → Update, on trial, and goes back by
-      itself if the new one does not start.</p></article>
+      <p>The portal's Store lists the apps, faces, languages and voices of the latest release, and installs,
+      updates or removes them. The watch says when there is new firmware, and installs it when you ask, from
+      Settings → Update. It starts on trial, and goes back by itself if it does not start.</p></article>
+    <article><h3>Every day</h3>
+      <p>Alarms with Snooze and Stop, several Wi-Fi networks remembered, recent apps at the top of the menu,
+      night mode and a four-digit PIN. And for easier reading or the other wrist: large text, colour filters
+      and an upside-down screen.</p></article>
     <article><h3>Two watches</h3>
       <p>Two of them pair with a bump and talk over ESP-NOW, with no router. Pong with the ball leaving one
       screen for the other, Truco, hockey, snakes, a walkie-talkie, and a robot RPG with a phone booth to
       fight the other watch.</p></article>
     <article><h3>Games</h3>
       <p>Specters, neon ghosts you hunt by turning round with the watch in your hand; Creatures, a
-      sanctuary of mythical creatures modelled in Blender that grow while the watch sleeps; Golf, Doom,
-      Monster Hop, Generala, a pinball, Sudoku, a crossword. @@GAME_COUNT@@ in all.</p></article>
+      sanctuary of mythical creatures modelled in Blender that grow while the watch sleeps; Mila Kart,
+      Bastion, Golf, Monster Hop, a pinball, Sudoku, a crossword. Doom, if you bring its WAD file (the
+      shareware one works), and NES, Game Boy and Arduboy emulators for your own games. @@GAME_COUNT@@ in all.</p></article>
     <article><h3>Your iPhone</h3>
       <p>Its notifications over Bluetooth LE (ANCS), with history and actions, and its music (AMS): title,
       artist and the transport keys on the wrist.</p></article>
@@ -192,7 +197,8 @@
   <h2>Install it from the browser</h2>
   <p>This flashes AmoledOS @@VERSION@@ over USB, straight from this page, with
     <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. It takes a minute or two and is the
-    only time the watch needs a cable: later versions arrive by themselves, from Settings → Update.</p>
+    only time the watch needs a cable: later versions install over Wi-Fi. The watch looks once a day,
+    tells you when there is a new one, and installs it only when you say so, in Settings → Update.</p>
 
   <aside class="notice" aria-label="Both revisions of the board">
     <p><strong>Both revisions of the board.</strong> AmoledOS was built and measured on the v2 of the board
@@ -223,7 +229,7 @@
     </esp-web-install-button>
     <p class="small">Before it writes, the installer offers to <strong>erase the device</strong>. On a new
       board, tick it. On a watch that already runs AmoledOS, leave it unticked: only the bootloader, the
-      partition table and the firmware are written, and its settings, its watchfaces and the card stay as
+      partition table, the boot record and the firmware are written, and its settings, its watchfaces and the card stay as
       they are.</p>
   </div>
 
@@ -241,7 +247,7 @@
     Wi-Fi password is typed on the phone, not on the watch.</p>
   <ol class="setup-strip" tabindex="0" aria-label="The seven pages of the setup assistant">
       <li><span class="watch"><img loading="lazy" src="img/setup-language.png" width="368" height="448" alt="Setup assistant: the list of languages"></span>
-        <b>Language</b><span>Spanish, English and German; more if the card has them</span></li>
+        <b>Language</b><span>Spanish, English and German; French, Italian and Portuguese come from the Store</span></li>
       <li><span class="watch"><img loading="lazy" src="img/setup-touch.png" width="368" height="448" alt="Setup assistant: the touch calibration"></span>
         <b>Touch screen</b><span>Five crosses, and the watch learns where your finger lands</span></li>
       <li><span class="watch"><img loading="lazy" src="img/setup-wifi.png" width="368" height="448" alt="Setup assistant: a QR code to join the watch's network"></span>
@@ -260,7 +266,7 @@
     again: Settings → About this watch → <strong>Setup assistant</strong>.</p>
 
   <h3 id="wifi" class="wifi-title">Connecting to Wi-Fi from Settings</h3>
-  <p class="wifi-lead">For another network, or if you skipped the assistant. The watch has no keyboard, so your network and its password are typed on a phone (or a
+  <p class="wifi-lead">For another network, or if you skipped the assistant. The watch remembers up to six and joins the strongest it finds; Settings → Wi-Fi lists them, to use one now or to forget it. It has no keyboard, so your network and its password are typed on a phone (or a
     computer), in a page the watch serves from a small network of its own. Five steps, a couple of minutes.</p>
   <ol class="wifi-steps">
     <li>
@@ -322,8 +328,8 @@
       <li><strong>A guest network, or a router with "client isolation"</strong>, does not let your phone reach the
         watch: use your main network.</li>
       <li><strong>The portal is slow or does not answer</strong>: wake the watch. With the screen off its Wi-Fi
-        sleeps deeply to save battery, so the first page can take a second or two; and away from its network it
-        stops looking until the screen comes on again.</li>
+        sleeps deeply to save battery, so the first page can take a second or two; and on battery, away from the
+        networks it knows, it stops looking until the screen comes on again.</li>
       <li><strong>No Wi-Fi at all?</strong> Settings → USB → <strong>Keyboard + network</strong> serves the same
         portal over the cable, at <code>http://192.168.7.1</code>.</li>
     </ul>
@@ -417,7 +423,7 @@ AOS_SIM_FACE=face.mine ./build/amoledos_sim</code></pre></li>
 </main>
 
 <footer>
-  <p>AmoledOS is open source under the MIT licence, by
+  <p>AmoledOS is open source under the MIT licence (the Doom app, GPL v2), by
     <a href="https://github.com/charliejgallo">Charlie Gallo</a>. Its sibling for the ESP32-P4 is
     <a href="https://charliejgallo.github.io/P4OS/">P4OS</a>.</p>
   <p class="small">Not affiliated with Apple, Espressif or Waveshare; the names belong to their owners.
