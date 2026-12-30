@@ -37,10 +37,37 @@ Newest first. Versions are git tags; what is above the latest tag is on
   sectors, fourteen towers, twelve aliens and three bosses, powers, a
   laboratory, a mode without end and a free one (`apps/bastion`). The worlds
   are laid out and rendered again for this screen, with pads a finger finds.
-  Its pack is 10 MB. Tried in the simulator; not yet measured on the watch.
+  Its pack is 10 MB. Played on the watch.
+- **Arduboy**, the little 8-bit console's games from the card (`apps/arduboy`):
+  `.hex` files and `.arduboy` packages, FX data included, each with its own
+  save, a quick save and its place kept on leaving. The picture at 2.5x or
+  2x, seven palettes, sound. The machine is P4OS's with its interpreter
+  rewritten for this chip, and checked against it instruction by instruction
+  and over whole games. It brings no games. On the watch, Ardu-Racer, which never
+  rests, runs at 97 % of its speed.
 - **The portal's Store opens sooner**: its list, 280 KB since it is in six
   languages, goes gzipped, a third of the size: about 4 s where it took 7 to
   8, measured in turns on the watch. A bad moment of the Wi-Fi still shows.
+- **Game Boy and NES: no stray diagonals while a button is held.** The panel
+  mixes two fingers' heights, and the cross could read "right" as "right and
+  down". Their pads now work out the thumb's own height, as Arduboy's does.
+- **Two thumbs at once, really.** With one thumb resting on the cross, a
+  still press of A was never seen, so a Mario that ran could not jump: the
+  touch panel says nothing while the fingers rest, and the firmware waited to
+  hear of the second one twice. And lifting one of two fingers could leave the
+  cross stuck. Every game with two fingers gets both fixes.
+- **NES and Game Boy: three views**, in the game's menu: the usual one, a
+  smaller picture with a much bigger pad, or that pad see-through over the
+  lower edge of the whole picture, which is now how a game starts. In the two
+  new ones SELECT, START and MENU leave the middle, where the left thumb could
+  press them.
+- **Game Boy and NES: no more ghosts of earlier frames.** When the screen's
+  turn came late and two frames were waiting, the newer was shown and then the
+  older one after it, one frame in five on the watch. The older one is now
+  dropped.
+- **Game Boy: a rest for the core in a heavy game**, 3 ms in every 100.
+  µCity's heavy parts left core 0's idle task without a turn for 5 s, and the
+  watchdog restarted the watch. NES and Arduboy rest as much.
 
 ## v0.26.0 — 2026-12-24
 

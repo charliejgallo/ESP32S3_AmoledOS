@@ -52,8 +52,13 @@ the games A-Z, the last one played first (*Continuar*); up to 150.
   does not press the wrong button.
 - **The menu**: the side button, a tap on the picture, or SELECT+START held
   for a second. *Seguir*; the quick save (*Guardar*, *Cargar*); sound on or
-  off; the palette; *Reiniciar* (tap twice); *Salir*, which saves and goes
+  off; the palette; the view; *Reiniciar* (tap twice); *Salir*, which saves and goes
   back to the list. The game pauses while the menu is up.
+- **Three views**, in the menu (*Vista*), changed on the spot and kept:
+  *normal*; *pantalla chica*, a smaller picture (one and a half times) with a much
+  bigger pad under it; *controles encima*, the whole picture with that same pad
+  over its lower edge, see-through, which is how a game starts. In the last two SELECT, START and MENU
+  have a strip of their own (`aos_padview.h`).
 - **Leaving keeps your place**: *Salir*, or anything else that closes the
   app, writes the battery save and where the game was, and opening the game
   again goes on from there. A long press of the side button (to the clock)
@@ -156,8 +161,11 @@ with it.
 
 ### What to measure on the watch
 
-The board's numbers are not in yet. While a game plays the app logs every
-5 s (`/api/log`):
+Measured on 2026-12-29 with µCity, a heavy Game Boy Color game, sound on:
+58-60 frames emulated a second and 52-58 drawn in its menus; 54-55 and 31-34
+in its heavy parts, 90 % of full speed, with core 0 at 97 % and a short sound
+cut every few seconds. 123 KB of internal RAM free. While a game plays the app
+logs every 5 s (`/api/log`):
 
 ```
 gameboy: 59.7 fps emulated, 30.1 drawn, 9 ms a frame, worker 85% busy, 0 speaker underruns | internal ... B, psram ... B

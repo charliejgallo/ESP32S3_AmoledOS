@@ -36,6 +36,8 @@
 #define N_(s) s                     /* Spanish keys, through _() in gameboy.c */
 #define WORKER_STACK    (10 * 1024)
 #define MAX_SKIP        3           /* frames not drawn in a row, at most   */
+#define BREATH_MS       100         /* without a sleep, at most             */
+#define BREATH_REST     3           /* and then this long                   */
 #define FLUSH_MS        30000       /* the battery save, if it changed      */
 
 /* The speaker's ring, in samples at 16 kHz: a frame makes 268. The task
@@ -119,6 +121,11 @@ const uint16_t *gr_frame_take(void)
         }
     }
     if (best < 0 || !cas(&s_slot_state[best], SLOT_READY, SLOT_SHOWN)) return NULL;
+    /* an older one still waiting is given up: shown on the next turn, the
+     * picture would step back in time */
+    for (int i = 0; i < GA_SLOTS; i++) {
+        if (i != best && s_slot_seq[i] < bs) cas(&s_slot_state[i], SLOT_READY, SLOT_FREE);
+    }
     s_shown = best;
     return s_slot[best];
 }
@@ -310,7 +317,7 @@ static void worker(void *arg)
     uint32_t slow = slow_env && *slow_env ? (uint32_t)atoi(slow_env) : 0;
 #endif
     uint64_t next = now_us();
-    uint32_t last_flush = (uint32_t)aos_hal_uptime_ms();
+    uint32_t last_flush = (uint32_t)aos_hal_uptime_ms(), last_sleep = last_flush;
     int skipped = 0;
     bool quit = false;
 
@@ -321,6 +328,7 @@ static void worker(void *arg)
         }
         if (s_paused) {
             aos_hal_worker_sleep(10);
+            last_sleep = (uint32_t)aos_hal_uptime_ms();
             next = now_us();
             continue;
         }
@@ -330,6 +338,7 @@ static void worker(void *arg)
             int q = aos_hal_spk_queued();
             if (q > AUDIO_TARGET) {
                 aos_hal_worker_sleep(2);
+                last_sleep = (uint32_t)aos_hal_uptime_ms();
                 continue;
             }
             late = q < AUDIO_LOW;
@@ -339,6 +348,7 @@ static void worker(void *arg)
             uint64_t now = now_us();
             if (now + 1000 <= next) {
                 aos_hal_worker_sleep((uint32_t)((next - now) / 1000));
+                last_sleep = (uint32_t)aos_hal_uptime_ms();
                 continue;
             }
             late = now > next + GBX_FRAME_US;
@@ -373,6 +383,15 @@ static void worker(void *arg)
         s_busy_ms += (uint32_t)aos_hal_uptime_ms() - t0;
 
         uint32_t ms = (uint32_t)aos_hal_uptime_ms();
+        /* A game that takes the whole core never sleeps above, and the core's
+         * idle task is watched: 5 s without it and the watch restarts. It is
+         * the last in line: 1 ms a second went to the main task's work and the
+         * watch still restarted (µCity, 2026-12-29). The time comes out of the
+         * pictures drawn, not of the game's speed. */
+        if (ms - last_sleep >= BREATH_MS) {
+            aos_hal_worker_sleep(BREATH_REST);
+            last_sleep = (uint32_t)aos_hal_uptime_ms();
+        }
         if (ms - last_flush >= FLUSH_MS) {
             last_flush = ms;
             gbx_sram_flush();

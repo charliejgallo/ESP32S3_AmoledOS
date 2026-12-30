@@ -107,6 +107,15 @@ separately, so with two fingers it knows two X and two Y but not which goes
 with which. Distance and midpoint are the same for both pairings, which is
 why a pinch survives it and a two-finger rotation would not.
 
+**Heights also come out mixed, not only crossed** (2026-12-29, Arduboy's pad:
+one thumb on the cross, another holding A some 150 px to the right). A thumb
+held still at 337 was reported at 299 and 289 while the other went up, both
+fingers within a few pixels of each other. The columns stayed right. Crossed
+or mixed, the sum of the two heights holds, so with one finger known to rest
+the other's is the sum less the resting one: `aos_cross.h`, which Arduboy's,
+Game Boy's and NES's pads share, with those samples in its test
+(`apps/arduboy/tools/cross_test.c`).
+
 **Two fingers at rest send one sample, not two** (2026-12-30, NES: "right"
 held and A pressed did not jump). `aos_touch_points()` waited for a second
 sample before it believed a second finger, since the first can be garbage;

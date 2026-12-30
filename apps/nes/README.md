@@ -2,8 +2,8 @@
 
 A NES emulator as an app of its own: nofrendo, the core P4OS's
 multi-console Emulador plays the NES with, with the screen made again for
-the watch, the way Doom's is. The picture fills the width and the pad sits
-below it.
+the watch, the way Doom's is. The picture fills the width and the pad reaches
+over its lower edge, or sits below it (*Vista*, in the menu).
 
 | | | |
 |---|---|---|
@@ -44,7 +44,7 @@ forty more).
 ```
 
 - **The cross**, on the left, follows the thumb's angle from its centre:
-  eight ways, 45° each, with a small dead centre. The thumb that lands on
+  eight ways, the plain ones wider, with a small dead centre. The thumb that lands on
   it keeps it until it lifts, wherever it slides.
 - **B and A**, on the right, side by side as on the console. A thumb on
   the seam between them presses both; sliding from B to A rolls across.
@@ -57,6 +57,11 @@ forty more).
 - **The side button** opens and closes the menu; held, it goes back to the
   watch as everywhere. The back swipe is off while playing (the pad drags);
   in the list a swipe right leaves.
+- **Three views**, in the menu (*Vista*), changed on the spot and kept:
+  *normal*; *pantalla chica*, a smaller picture (292 x 224) with a much
+  bigger pad under it; *controles encima*, the whole picture with that same pad
+  over its lower edge, see-through, which is how a game starts. In the last two SELECT, START and MENU
+  have a strip of their own (`aos_padview.h`).
 - **The menu**: Seguir, Guardar partida (the quick save), Cargar partida,
   Sonido (kept between games), Reiniciar (the power switch: the battery
   save survives it), Salir del juego (back to the list).

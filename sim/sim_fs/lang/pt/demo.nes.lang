@@ -86,3 +86,12 @@ Copiá archivos .nes a la carpeta	Copie arquivos .nes para a pasta
 
 #: apps/nes/main/nes.c
 %d juegos	%d jogos
+
+#: apps/nes/main/na_pad.c
+Vista: normal	Vista: normal
+
+#: apps/nes/main/na_pad.c
+Vista: pantalla chica	Vista: imagem pequena
+
+#: apps/nes/main/na_pad.c
+Vista: controles encima	Vista: controles por cima

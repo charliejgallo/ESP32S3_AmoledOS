@@ -7,6 +7,8 @@
 
 #include "aos_app.h"
 #include "lvgl.h"
+#include "aos_cross.h"
+#include "aos_padview.h"
 #include "na_port.h"
 
 #include <stdbool.h>
@@ -55,10 +57,12 @@ typedef struct {
     lv_obj_t   *touch;
     lv_obj_t   *msg;                /* loading, errors, over the picture */
     lv_obj_t   *status;             /* a line under the pad, to read only */
+    int         view;               /* AOS_PADVIEW_*, the setting */
+    lv_obj_t   *pad;                /* the drawn pad, built again with the view */
     lv_obj_t   *part[NA_PAD_PARTS];
     bool        part_lit[NA_PAD_PARTS];
     lv_obj_t   *menu;
-    lv_obj_t   *menu_load, *menu_sound;
+    lv_obj_t   *menu_load, *menu_sound, *menu_view;
     char        playing[NA_NAME_MAX];
     char        state_path[192];
     bool        running;
@@ -75,7 +79,9 @@ typedef struct {
     /* fingers: what each slot of aos_touch_points() holds */
     uint8_t     fid[2];
     int         fown[2];
-    uint8_t     fbits[2];           /* what each finger presses now */
+    uint8_t     fbits[2];           /* what each finger presses now, the cross aside */
+    float       fx[2], fy[2];       /* where it is */
+    aos_cross_t cross;
     uint8_t     sent;               /* the bits the console was last given */
     uint32_t    bit_ms[8];          /* when each bit went down */
     int         single_owner;       /* one finger through LVGL (fallback) */

@@ -1,0 +1,120 @@
+# amoledos-lang 1   es -> it
+# demo.arduboy.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/arduboy/main
+Azul	Blu
+
+#: apps/arduboy/main
+Blanco/negro	Bianco e nero
+
+#: apps/arduboy/main
+Cargando...	Caricamento...
+
+#: apps/arduboy/main
+Cargar	Carica
+
+#: apps/arduboy/main
+Continuar	Continua
+
+#: apps/arduboy/main
+Archivos .hex o .arduboy	File .hex o .arduboy
+
+#: apps/arduboy/main
+Copiá tus juegos a la carpeta	Copia i tuoi giochi nella cartella
+
+#: apps/arduboy/main
+El archivo .hex está dañado	Il file .hex è danneggiato
+
+#: apps/arduboy/main
+El parlante está ocupado	L'altoparlante è occupato
+
+#: apps/arduboy/main
+Game Boy	Game Boy
+
+#: apps/arduboy/main
+Grande	Grande
+
+#: apps/arduboy/main
+Guardando...	Salvataggio...
+
+#: apps/arduboy/main
+Guardar	Salva
+
+#: apps/arduboy/main
+La app no trae juegos: usá los tuyos.	L'app non include giochi: usa i tuoi.
+
+#: apps/arduboy/main
+Los datos del juego no entran en la memoria	I dati del gioco non entrano in memoria
+
+#: apps/arduboy/main
+No	No
+
+#: apps/arduboy/main
+No hay juegos	Nessun gioco
+
+#: apps/arduboy/main
+No hay memoria	Memoria esaurita
+
+#: apps/arduboy/main
+No hay nada guardado	Nessun salvataggio
+
+#: apps/arduboy/main
+No hay tarjeta	Nessuna microSD
+
+#: apps/arduboy/main
+No se pudo guardar	Impossibile salvare
+
+#: apps/arduboy/main
+No se pudo leer el juego	Impossibile leggere il gioco
+
+#: apps/arduboy/main
+Nítido	Nitido
+
+#: apps/arduboy/main
+OLED	OLED
+
+#: apps/arduboy/main
+Paleta	Palette
+
+#: apps/arduboy/main
+Papel	Carta
+
+#: apps/arduboy/main
+Partida guardada	Partita salvata
+
+#: apps/arduboy/main
+Reiniciar	Riavvia
+
+#: apps/arduboy/main
+Salir	Esci
+
+#: apps/arduboy/main
+Seguir	Riprendi
+
+#: apps/arduboy/main
+Sonido	Suono
+
+#: apps/arduboy/main
+Sí	Sì
+
+#: apps/arduboy/main
+Tamaño	Formato
+
+#: apps/arduboy/main
+Tocá otra vez para reiniciar	Tocca di nuovo per riavviare
+
+#: apps/arduboy/main
+Tocá para volver	Tocca per tornare
+
+#: apps/arduboy/main
+Verde	Verde
+
+#: apps/arduboy/main
+¿Seguro?	Sicuro?
+
+#: apps/arduboy/main
+Ámbar	Ambra

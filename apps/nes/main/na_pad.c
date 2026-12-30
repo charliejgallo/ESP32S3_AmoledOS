@@ -8,12 +8,17 @@
  *
  *      x  10..122   the cross, centre (66, 340). The finger that lands on
  *                   it keeps it until it lifts and steers by its angle from
- *                   the centre: eight ways, 45° each, a small dead centre.
+ *                   the centre: eight ways, a small dead centre. With a
+ *                   button held too, its height is worked out from both
+ *                   fingers' (aos_cross.h).
  *      x 128..198   SELECT, START and MENU, one above the other.
  *      x 209..347   B (240) and A (316). The finger follows between them
  *                   (rolling from B to A works), and a thumb on the seam,
  *                   x 270..286, presses both. Decided by X only, which is
  *                   what the chip gets right.
+ *
+ * That is the pad's own layout. The menu offers two more, with a bigger pad
+ * (aos_padview.h): a smaller picture above it, or the pad over the picture.
  *
  * Everything clickable ends above y 395, where the glass stops reading;
  * below it there is only a status line to read.
@@ -24,6 +29,7 @@
 #include "aos_theme.h"
 #include "aos_i18n.h"
 #include "aos_gesture.h"
+#include "aos_cross.h"
 #include "lvgl.h"
 
 #include "na_app.h"
@@ -33,12 +39,20 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef AOS_SIM
+#define PANEL_SWAP      false
+#else
+#define PANEL_SWAP      true        /* the panel is big-endian */
+#endif
+
 #define PAD_Y           NA_H
 #define DPAD_X          66
 #define DPAD_Y          340
 #define DPAD_ARM        56          /* centre to the end of an arm */
 #define DPAD_W          40          /* an arm's width */
 #define DPAD_DEAD       12
+#define THUMB_LOW       0           /* with a button held: aos_cross_dirs() */
+#define THUMB_BAND      18
 #define DPAD_RIGHT_EDGE 124         /* fingers left of this hold the cross */
 #define MID_RIGHT_EDGE  204         /* ... then SELECT/START/MENU */
 #define MID_X           128
@@ -50,7 +64,6 @@
 #define BTN_R           31
 #define B_X             240
 #define A_X             316
-#define AB_Y            340
 #define BOTH_X0         270         /* the seam between B and A */
 #define BOTH_X1         286
 #define MIN_PRESS_MS    50          /* three frames: a quick tap is seen */
@@ -103,34 +116,93 @@ static uint32_t part_color(int i, bool lit)
     return lit ? C_PILL_LIT : C_PILL;
 }
 
+/* The picture's corner and size on the glass. */
+static lv_area_t picture(const app_t *a)
+{
+    lv_area_t r = { 0, 0, NA_W - 1, NA_H - 1 };
+    if (a->view == AOS_PADVIEW_SMALL) {
+        lv_area_set(&r, (AOS_SCREEN_W - NA_SMALL_W) / 2, 2,
+                    (AOS_SCREEN_W + NA_SMALL_W) / 2 - 1, 2 + NA_SMALL_H - 1);
+    } else if (a->view == AOS_PADVIEW_OVER) {
+        r.y1 = 30;
+        r.y2 = 30 + NA_H - 1;
+    }
+    return r;
+}
+
+static int cross_x(const app_t *a) { return a->view ? AOS_PADVIEW_CROSS_X : DPAD_X; }
+static int pad_y(const app_t *a)   { return a->view ? aos_padview_center_y(a->view) : DPAD_Y; }
+
 static void build_pad(app_t *a)
 {
-    lv_obj_t *g = a->game;
+    const bool big = a->view != AOS_PADVIEW_NORMAL;
+    const int cx = cross_x(a), arm = big ? AOS_PADVIEW_ARM : DPAD_ARM;
+    const int wide = big ? AOS_PADVIEW_ARM_W : DPAD_W;
+    const int r = big ? AOS_PADVIEW_BTN_R : BTN_R;
+    const int bx = big ? AOS_PADVIEW_B_X : B_X, ax = big ? AOS_PADVIEW_A_X : A_X;
+    int cy = pad_y(a);
+
+    if (a->pad) lv_obj_delete(a->pad);
+    a->pad = box(a->game, 0, 0, AOS_SCREEN_W, AOS_SCREEN_H, 0, 0);
+    lv_obj_set_style_bg_opa(a->pad, LV_OPA_TRANSP, 0);
+    lv_obj_move_to_index(a->pad, a->canvas ? 1 : 0);    /* under the messages, the touch and the menu */
+    memset(a->part_lit, 0, sizeof a->part_lit);
+
+    lv_obj_t *g = a->pad;
+    if (a->view == AOS_PADVIEW_OVER) {
+        /* only what is below the picture: push_frame() draws the rest into it */
+        int top = picture(a).y2 + 1;
+        g = box(a->pad, 0, top, AOS_SCREEN_W, AOS_SCREEN_H - top, 0, 0);
+        lv_obj_set_style_bg_opa(g, LV_OPA_TRANSP, 0);
+        cy -= top;
+    }
 
     /* the cross: two bars, and a pip at the end of each arm that lights */
-    box(g, DPAD_X - DPAD_ARM, DPAD_Y - DPAD_W / 2, DPAD_ARM * 2, DPAD_W, 8, C_BODY);
-    box(g, DPAD_X - DPAD_W / 2, DPAD_Y - DPAD_ARM, DPAD_W, DPAD_ARM * 2, 8, C_BODY);
-    box(g, DPAD_X - 9, DPAD_Y - 9, 18, 18, LV_RADIUS_CIRCLE, 0x202024);
-    const int pip = 14, off = DPAD_ARM - 16;
-    a->part[0] = box(g, DPAD_X - pip / 2, DPAD_Y - off - pip / 2, pip, pip, 4, C_PIP);
-    a->part[1] = box(g, DPAD_X - pip / 2, DPAD_Y + off - pip / 2, pip, pip, 4, C_PIP);
-    a->part[2] = box(g, DPAD_X - off - pip / 2, DPAD_Y - pip / 2, pip, pip, 4, C_PIP);
-    a->part[3] = box(g, DPAD_X + off - pip / 2, DPAD_Y - pip / 2, pip, pip, 4, C_PIP);
+    box(g, cx - arm, cy - wide / 2, arm * 2, wide, 8, C_BODY);
+    box(g, cx - wide / 2, cy - arm, wide, arm * 2, 8, C_BODY);
+    box(g, cx - 9, cy - 9, 18, 18, LV_RADIUS_CIRCLE, 0x202024);
+    const int pip = 14, off = arm - 16;
+    a->part[0] = box(g, cx - pip / 2, cy - off - pip / 2, pip, pip, 4, C_PIP);
+    a->part[1] = box(g, cx - pip / 2, cy + off - pip / 2, pip, pip, 4, C_PIP);
+    a->part[2] = box(g, cx - off - pip / 2, cy - pip / 2, pip, pip, 4, C_PIP);
+    a->part[3] = box(g, cx + off - pip / 2, cy - pip / 2, pip, pip, 4, C_PIP);
 
-    a->part[4] = box(g, B_X - BTN_R, AB_Y - BTN_R, BTN_R * 2, BTN_R * 2, LV_RADIUS_CIRCLE, C_RED);
+    a->part[4] = box(g, bx - r, cy - r, r * 2, r * 2, LV_RADIUS_CIRCLE, C_RED);
     box_text(a->part[4], "B", aos_font_title, 0xF4E6E6);
-    a->part[5] = box(g, A_X - BTN_R, AB_Y - BTN_R, BTN_R * 2, BTN_R * 2, LV_RADIUS_CIRCLE, C_RED);
+    a->part[5] = box(g, ax - r, cy - r, r * 2, r * 2, LV_RADIUS_CIRCLE, C_RED);
     box_text(a->part[5], "A", aos_font_title, 0xF4E6E6);
 
-    /* SELECT and START are the console's own names, as printed on it */
-    a->part[6] = box(g, MID_X, SELECT_Y, MID_W, MID_H, MID_H / 2, C_PILL);
-    box_text(a->part[6], "SELECT", aos_font_small, 0xD0D0D8);
-    a->part[7] = box(g, MID_X, START_Y, MID_W, MID_H, MID_H / 2, C_PILL);
-    box_text(a->part[7], "START", aos_font_small, 0xD0D0D8);
-    lv_obj_t *m = box(g, MID_X, MENU_Y, MID_W, MID_H, MID_H / 2, 0x1E1E22);
-    lv_obj_set_style_border_color(m, lv_color_hex(C_PILL), 0);
-    lv_obj_set_style_border_width(m, 2, 0);
-    box_text(m, _("MENÚ"), aos_font_small, 0xA0A0A8);
+    /* SELECT and START are the console's own names, as printed on it. In the
+     * middle one above the other, or in a strip of their own */
+    static const int own_y[3] = { SELECT_Y, START_Y, MENU_Y };
+    for (int i = 0; i < 3; i++) {
+        int h = big ? AOS_PADVIEW_PILL_H : MID_H;
+        lv_obj_t *m = box(a->pad, big ? AOS_PADVIEW_PILL_X(i) : MID_X,
+                          big ? aos_padview_strip_y(a->view) : own_y[i],
+                          big ? AOS_PADVIEW_PILL_W : MID_W, h, h / 2, i == 2 ? 0x1E1E22 : C_PILL);
+        if (i < 2) {
+            a->part[6 + i] = m;
+            box_text(m, i ? "START" : "SELECT", aos_font_small, 0xD0D0D8);
+        } else {
+            lv_obj_set_style_border_color(m, lv_color_hex(C_PILL), 0);
+            lv_obj_set_style_border_width(m, 2, 0);
+            box_text(m, _("MENÚ"), aos_font_small, 0xA0A0A8);
+        }
+    }
+}
+
+/* The view of a->view: the picture's size and place, and the pad. */
+static void view_apply(app_t *a)
+{
+    lv_area_t r = picture(a);
+    na_view(a->view == AOS_PADVIEW_SMALL);
+    if (a->canvas) {
+        memset(a->cv, 0, (size_t)NA_W * NA_H * 2);
+        lv_canvas_set_buffer(a->canvas, a->cv, lv_area_get_width(&r), lv_area_get_height(&r),
+                             LV_COLOR_FORMAT_RGB565);
+        lv_obj_set_pos(a->canvas, r.x1, r.y1);
+    }
+    build_pad(a);
 }
 
 static void part_lit(app_t *a, int i, bool on)
@@ -144,8 +216,18 @@ static void part_lit(app_t *a, int i, bool on)
  * Fingers
  * -------------------------------------------------------------------------- */
 
-static int claim(int x, int y)
+static int claim(const app_t *a, int x, int y)
 {
+    if (a->view != AOS_PADVIEW_NORMAL) {
+        static const int pills[3] = { NA_OWN_SELECT, NA_OWN_START, NA_OWN_MENU };
+        int pill = 0;
+        switch (aos_padview_at(a->view, x, y, &pill)) {
+        case AOS_PADVIEW_AT_CROSS:   return NA_OWN_DPAD;
+        case AOS_PADVIEW_AT_BUTTONS: return NA_OWN_AB;
+        case AOS_PADVIEW_AT_PILL:    return pills[pill];
+        default:                     return NA_OWN_NONE;
+        }
+    }
     if (y < PAD_Y - 4) return NA_OWN_NONE;          /* the picture */
     if (x < DPAD_RIGHT_EDGE) return NA_OWN_DPAD;
     if (x < MID_RIGHT_EDGE) {
@@ -156,22 +238,13 @@ static int claim(int x, int y)
     return NA_OWN_AB;
 }
 
-static uint8_t bits_for(int own, int x, int y)
+static uint8_t bits_for(const app_t *a, int own, int x)
 {
     switch (own) {
-    case NA_OWN_DPAD: {
-        int dx = x - DPAD_X, dy = y - DPAD_Y;
-        if (dx * dx + dy * dy < DPAD_DEAD * DPAD_DEAD) return 0;
-        int ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
-        uint8_t b = 0;
-        /* a component counts within 67.5° of its axis: eight sectors of 45° */
-        if (ax * 1000 > ay * 414) b |= dx < 0 ? NA_LEFT : NA_RIGHT;
-        if (ay * 1000 > ax * 414) b |= dy < 0 ? NA_UP : NA_DOWN;
-        return b;
-    }
     case NA_OWN_AB:
-        if (x < BOTH_X0) return NA_B;
-        if (x < BOTH_X1) return NA_A | NA_B;
+        if (a->fown[0] == NA_OWN_DPAD || a->fown[1] == NA_OWN_DPAD) x += AOS_CROSS_PULL;
+        if (x < (a->view ? AOS_PADVIEW_BOTH_X0 : BOTH_X0)) return NA_B;
+        if (x < (a->view ? AOS_PADVIEW_BOTH_X1 : BOTH_X1)) return NA_A | NA_B;
         return NA_A;
     case NA_OWN_SELECT: return NA_SELECT;
     case NA_OWN_START:  return NA_START;
@@ -179,12 +252,34 @@ static uint8_t bits_for(int own, int x, int y)
     }
 }
 
+/* The cross, eight ways by angle. The other finger, if any, is needed for the
+ * height: called on every pass, with the cross held or not. */
+static uint8_t cross_bits(app_t *a)
+{
+    int c = -1, k = -1;                 /* the finger on the cross, on a button */
+    for (int i = 0; i < 2; i++) {
+        if (a->fown[i] == NA_OWN_DPAD) c = i;
+        else if (a->fown[i] != NA_OWN_NONE) k = i;
+    }
+    float y = aos_cross_height(&a->cross, c >= 0, c >= 0 ? a->fy[c] : 0,
+                               k >= 0, k >= 0 ? a->fy[k] : 0, pad_y(a));
+    if (c < 0) return 0;
+    int h, v;
+    uint8_t b = 0;
+    aos_cross_dirs(&a->cross, a->fx[c] - cross_x(a), y - pad_y(a), DPAD_DEAD, THUMB_LOW, THUMB_BAND, &h, &v);
+    if (h) b |= h < 0 ? NA_LEFT : NA_RIGHT;
+    if (v) b |= v < 0 ? NA_UP : NA_DOWN;
+    return b;
+}
+
 /* Gives the console the union of what the fingers press, each bit held
  * at least MIN_PRESS_MS so a quick tap lasts a few frames, and lights the
  * pad to match. */
 static void pad_apply(app_t *a)
 {
-    uint8_t want = a->fbits[0] | a->fbits[1];
+    /* here and not as each finger moves: the button also depends on the other */
+    for (int i = 0; i < 2; i++) a->fbits[i] = bits_for(a, a->fown[i], (int)a->fx[i]);
+    uint8_t want = a->fbits[0] | a->fbits[1] | cross_bits(a);
     uint32_t now = (uint32_t)aos_hal_uptime_ms();
     for (int b = 0; b < 8; b++) {
         uint8_t m = (uint8_t)(1u << b);
@@ -205,6 +300,7 @@ static void pad_release_all(app_t *a)
         a->fown[i] = NA_OWN_NONE;
         a->fbits[i] = 0;
     }
+    memset(&a->cross, 0, sizeof a->cross);
     a->single_owner = NA_OWN_NONE;
     a->sent = 0;
     na_pad(0);
@@ -220,7 +316,7 @@ static void finger(app_t *a, int i, bool down, bool landed, int x, int y)
         return;
     }
     if (landed) {
-        a->fown[i] = claim(x, y);
+        a->fown[i] = claim(a, x, y);
         if (a->fown[i] == NA_OWN_MENU) {
             a->fown[i] = NA_OWN_NONE;
             a->fbits[i] = 0;
@@ -228,7 +324,8 @@ static void finger(app_t *a, int i, bool down, bool landed, int x, int y)
             return;
         }
     }
-    a->fbits[i] = bits_for(a->fown[i], x, y);
+    a->fx[i] = (float)x;
+    a->fy[i] = (float)y;
 }
 
 static void pad_poll(app_t *a)
@@ -345,6 +442,10 @@ static void sound_tick(app_t *a)
  * The menu
  * -------------------------------------------------------------------------- */
 
+static const char *const VIEWS[AOS_PADVIEW_N] = {
+    N_("Vista: normal"), N_("Vista: pantalla chica"), N_("Vista: controles encima"),
+};
+
 static void menu_refresh(app_t *a)
 {
     bool have = na_file_exists(a->state_path);
@@ -352,6 +453,7 @@ static void menu_refresh(app_t *a)
     else lv_obj_add_state(a->menu_load, LV_STATE_DISABLED);
     lv_label_set_text(lv_obj_get_child(a->menu_sound, 0),
                       a->sound_on ? _("Sonido: sí") : _("Sonido: no"));
+    lv_label_set_text(lv_obj_get_child(a->menu_view, 0), _(VIEWS[a->view]));
 }
 
 static void menu_close(app_t *a)
@@ -387,7 +489,7 @@ static void send_cmd(app_t *a, na_cmd_t cmd)
     a->cmd = cmd;
 }
 
-enum { MI_RESUME = 0, MI_SAVE, MI_LOAD, MI_SOUND, MI_RESET, MI_QUIT, MI_N };
+enum { MI_RESUME = 0, MI_SAVE, MI_LOAD, MI_SOUND, MI_VIEW, MI_RESET, MI_QUIT, MI_N };
 
 static void menu_cb(lv_event_t *e)
 {
@@ -411,6 +513,12 @@ static void menu_cb(lv_event_t *e)
         if (!a->sound_on) sound_close(a);
         menu_refresh(a);
         break;
+    case MI_VIEW:                       /* the pad changes behind the menu, at once */
+        a->view = (a->view + 1) % AOS_PADVIEW_N;
+        aos_hal_pref_set_i32("nes_view", a->view);
+        view_apply(a);
+        menu_refresh(a);
+        break;
     case MI_RESET:
         send_cmd(a, NA_CMD_RESET);
         menu_close(a);
@@ -430,7 +538,7 @@ static void build_menu(app_t *a)
     a->menu = lv_obj_create(a->game);
     lv_obj_remove_style_all(a->menu);
     lv_obj_set_pos(a->menu, 24, 6);
-    lv_obj_set_size(a->menu, AOS_SCREEN_W - 48, NA_H - 12);
+    lv_obj_set_size(a->menu, AOS_SCREEN_W - 48, MI_N * 42 + 18);
     lv_obj_set_style_bg_color(a->menu, AOS_C_CARD, 0);
     lv_obj_set_style_bg_opa(a->menu, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(a->menu, 18, 0);
@@ -444,7 +552,7 @@ static void build_menu(app_t *a)
 
     static const char *const labels[MI_N] = {
         N_("Seguir"), N_("Guardar partida"), N_("Cargar partida"),
-        N_("Sonido: sí"), N_("Reiniciar"), N_("Salir del juego"),
+        N_("Sonido: sí"), N_("Vista: normal"), N_("Reiniciar"), N_("Salir del juego"),
     };
     for (int i = 0; i < MI_N; i++) {
         lv_obj_t *b = lv_obj_create(a->menu);
@@ -466,6 +574,7 @@ static void build_menu(app_t *a)
         lv_obj_center(l);
         if (i == MI_LOAD) a->menu_load = b;
         if (i == MI_SOUND) a->menu_sound = b;
+        if (i == MI_VIEW) a->menu_view = b;
     }
     lv_obj_add_flag(a->menu, LV_OBJ_FLAG_HIDDEN);
 }
@@ -485,12 +594,10 @@ static void build_game(app_t *a)
     if (a->cv) {
         memset(a->cv, 0, (size_t)NA_W * NA_H * 2);
         a->canvas = lv_canvas_create(a->game);
-        lv_canvas_set_buffer(a->canvas, a->cv, NA_W, NA_H, LV_COLOR_FORMAT_RGB565);
-        lv_obj_set_pos(a->canvas, 0, 0);
         lv_obj_remove_flag(a->canvas, LV_OBJ_FLAG_CLICKABLE);
     }
 
-    build_pad(a);
+    view_apply(a);
 
     a->status = lv_label_create(a->game);
     lv_obj_set_width(a->status, AOS_SCREEN_W - 40);
@@ -554,12 +661,7 @@ void na_play_start(app_t *a, const char *file)
     a->cmd_pending = false;
     a->log_ms = 0;
     show_msg(a, _("Cargando..."), false);
-#ifdef AOS_SIM
-    bool swap = false;
-#else
-    bool swap = true;                   /* the panel is big-endian */
-#endif
-    a->running = na_start(rom, save, a->state_path, swap);
+    a->running = na_start(rom, save, a->state_path, PANEL_SWAP);
     if (!a->running) {
         show_error(a);
     }
@@ -580,8 +682,22 @@ void na_play_stop(app_t *a)
 
 static void push_frame(app_t *a)
 {
-    const uint16_t *f = na_frame_take();
+    bool small;
+    const uint16_t *f = na_frame_take(&small);
     if (!f) return;
+    if (small != (a->view == AOS_PADVIEW_SMALL)) {      /* drawn before the view changed */
+        na_frame_blitted();
+        return;
+    }
+    lv_area_t r = picture(a);
+    int w = lv_area_get_width(&r), h = lv_area_get_height(&r);
+    if (a->view == AOS_PADVIEW_OVER) {
+        /* the slot is ours until na_frame_blitted() of the next one */
+        aos_padview_over((uint16_t *)f, r.x1, r.y1, w, h, PANEL_SWAP,
+                         (a->sent >> 4 & 15u) | (a->sent & NA_B ? 16u : 0) | (a->sent & NA_A ? 32u : 0),
+                         lv_color_to_u16(lv_color_hex(0x8A8A94)), lv_color_to_u16(lv_color_hex(0xFFFFFF)),
+                         lv_color_to_u16(lv_color_hex(C_RED_LIT)), lv_color_to_u16(lv_color_hex(0xFFC0C4)));
+    }
     if (!a->shown_any) {
         /* the "loading" label goes before the first blit, drawn away now:
          * LVGL's own redraw of that area would land on top of the frame */
@@ -589,10 +705,10 @@ static void push_frame(app_t *a)
         lv_obj_add_flag(a->msg, LV_OBJ_FLAG_HIDDEN);
         lv_refr_now(NULL);
     }
-    if (!aos_hal_display_blit(0, 0, NA_W, NA_H, f)) {
+    if (!aos_hal_display_blit(r.x1, r.y1, w, h, f)) {
         /* the simulator (or the panel asleep): through the canvas */
         if (a->cv) {
-            memcpy(a->cv, f, (size_t)NA_W * NA_H * 2);
+            memcpy(a->cv, f, (size_t)w * h * 2);
             lv_obj_invalidate(a->canvas);
         }
     }

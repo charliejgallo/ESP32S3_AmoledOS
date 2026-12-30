@@ -24,6 +24,9 @@
 #define GA_PIC_W    320
 #define GA_PIC_H    288
 #define GA_SLOTS    3
+/* The small one (aos_padview.h): one and a half times. */
+#define GA_SMALL_W  240
+#define GA_SMALL_H  216
 
 /* ---- the console in the worker (gb_run.c) ---- */
 
@@ -86,7 +89,9 @@ typedef struct gp gp_t;
 
 /* Builds the screen inside 'parent' (the whole 368x448). on_menu is called
  * from the pad when the picture is tapped or SELECT+START are held. */
-gp_t *gp_create(lv_obj_t *parent, void (*on_menu)(void *), void *user);
+gp_t *gp_create(lv_obj_t *parent, int view, void (*on_menu)(void *), void *user);
+/* The picture's size and the pad: AOS_PADVIEW_*. With the game paused. */
+void  gp_set_view(gp_t *p, int view);
 /* delete_objs false when the app's root was already cleaned */
 void  gp_destroy(gp_t *p, bool delete_objs);
 /* A finger landed since the last call (the error screen's "tap to go back"). */

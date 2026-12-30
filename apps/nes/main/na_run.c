@@ -37,6 +37,8 @@
 
 #define WORKER_STACK    (12 * 1024)
 #define MAX_SKIP        3           /* frames in a row left undrawn */
+#define BREATH_MS       100         /* without a sleep, at most */
+#define BREATH_REST     3           /* and then this long */
 #define SRAM_EVERY_MS   30000       /* battery save, if the game changed it */
 #define SPK_LOW         (NA_RATE * 50 / 1000)    /* 50 ms queued: hurry */
 #define SPK_HIGH        (NA_RATE * 120 / 1000)   /* 120 ms: slow down */
@@ -51,6 +53,9 @@ static int                s_prev_shown = -1;     /* app side */
 
 static uint16_t           s_xmap[NA_W];
 static uint8_t            s_ymap[NA_H];
+static volatile bool      s_small;              /* the size asked for */
+static bool               s_map_small;          /* the size the maps are for */
+static bool               s_slot_small[NA_SLOTS];
 static int                s_map_rows = -1;       /* the visible rows the maps are for */
 
 static volatile int       s_state = NA_IDLE;
@@ -128,7 +133,12 @@ void na_counters(uint32_t *emulated, uint32_t *drawn, uint32_t *busy_ms)
     *busy_ms = s_busy_ms;
 }
 
-const uint16_t *na_frame_take(void)
+void na_view(bool small)
+{
+    s_small = small;
+}
+
+const uint16_t *na_frame_take(bool *small)
 {
     int best = -1;
     uint32_t bs = 0;
@@ -139,7 +149,13 @@ const uint16_t *na_frame_take(void)
         }
     }
     if (best < 0 || !cas(&s_slot_state[best], SLOT_READY, SLOT_SHOWN)) return NULL;
+    /* an older one still waiting is given up: shown on the next turn, the
+     * picture would step back in time */
+    for (int i = 0; i < NA_SLOTS; i++) {
+        if (i != best && s_slot_seq[i] < bs) cas(&s_slot_state[i], SLOT_READY, SLOT_FREE);
+    }
     s_prev_shown = best;
+    *small = s_slot_small[best];
     return s_slot[best];
 }
 
@@ -156,11 +172,13 @@ void na_frame_blitted(void)
 
 /* ---- the picture --------------------------------------------------------- */
 
-static void build_maps(int rows)
+static void build_maps(int rows, bool small)
 {
-    for (int x = 0; x < NA_W; x++) s_xmap[x] = (uint16_t)(x * NCORE_W / NA_W);
-    for (int y = 0; y < NA_H; y++) s_ymap[y] = (uint8_t)(y * rows / NA_H);
+    int w = small ? NA_SMALL_W : NA_W, h = small ? NA_SMALL_H : NA_H;
+    for (int x = 0; x < w; x++) s_xmap[x] = (uint16_t)(x * NCORE_W / w);
+    for (int y = 0; y < h; y++) s_ymap[y] = (uint8_t)(y * rows / h);
     s_map_rows = rows;
+    s_map_small = small;
 }
 
 /* A free slot, or -1. With 'force', a frame the app has not taken yet is
@@ -182,7 +200,10 @@ static void scale_into(int slot)
 {
     int crop = ncore_overscan();
     int rows = NCORE_H - 2 * crop;
-    if (rows != s_map_rows) build_maps(rows);
+    bool small = s_small;
+    if (rows != s_map_rows || small != s_map_small) build_maps(rows, small);
+    s_slot_small[slot] = small;
+    const int w = small ? NA_SMALL_W : NA_W, h = small ? NA_SMALL_H : NA_H;
 
     const uint8_t *frame = ncore_frame() + crop * NCORE_PITCH;
     const uint16_t *pal = ncore_palette();
@@ -190,15 +211,15 @@ static void scale_into(int slot)
     const uint8_t *prev_src = NULL;
     const uint16_t *prev_out = NULL;
 
-    for (int y = 0; y < NA_H; y++, out += NA_W) {
+    for (int y = 0; y < h; y++, out += w) {
         const uint8_t *src = frame + s_ymap[y] * NCORE_PITCH;
         if (src == prev_src) {
-            memcpy(out, prev_out, NA_W * 2);
+            memcpy(out, prev_out, (size_t)w * 2);
             continue;
         }
-        /* two screen pixels per store: rows are 736 bytes, so aligned */
+        /* two screen pixels per store: rows are 736 or 584 bytes, so aligned */
         const uint16_t *xm = s_xmap;
-        for (int x = 0; x < NA_W; x += 2) {
+        for (int x = 0; x < w; x += 2) {
             uint32_t a = pal[src[xm[x]]];
             uint32_t b = pal[src[xm[x + 1]]];
             *(uint32_t *)(out + x) = a | (b << 16);
@@ -308,10 +329,11 @@ static void worker(void *arg)
         }
 
         /* core 0 also runs its idle task, which the task watchdog watches:
-         * a loop that never blocks starves it (Doom's port/dg_video.c) */
-        if (t1 - last_yield > 1000) {
-            aos_hal_worker_sleep(1);
-            last_yield = t1;
+         * a loop that never blocks starves it, and so does a rest too short,
+         * which goes to the tasks ahead of it (Game Boy's gb_run.c) */
+        if (t1 - last_yield >= BREATH_MS) {
+            aos_hal_worker_sleep(BREATH_REST);
+            last_yield = now_ms();
         }
         if (t1 - last_sram > SRAM_EVERY_MS) {
             ncore_sram_flush();

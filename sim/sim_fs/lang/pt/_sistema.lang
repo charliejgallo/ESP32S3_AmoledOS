@@ -2727,3 +2727,6 @@ Jardín zen	Jardim zen
 
 #: apps/bastion/main/bastion.c  (nombre de app)
 Bastión	Bastião
+
+#: apps/arduboy/main/arduboy.c  (nombre de app)
+Arduboy	Arduboy
