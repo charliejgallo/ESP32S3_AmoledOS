@@ -1141,6 +1141,11 @@ The easiest way is a browser:
    `amoledos-full.bin`. It takes a minute or two; the watch restarts at
    the end. That is how the second watch of this project was flashed.
 
+AmoledOS is also on [WaveHub](https://hub.waveshare.com/projects/WS-85JDET5B),
+Waveshare's own firmware site, with the same one-click install. Flashing from
+there erases the watch's settings and its watchfaces, so use it for a new
+board; a watch that already runs AmoledOS updates from Settings → Update.
+
 If the port does not show up, or the flasher cannot talk to the board, put
 it in download mode: hold **BOOT** while you plug the cable in, then try
 again. [Espressif's esptool-js](https://espressif.github.io/esptool-js/) also
