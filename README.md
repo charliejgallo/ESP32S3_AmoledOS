@@ -1414,7 +1414,11 @@ portal's `/lua` page and run as soon as it is saved ([LUA.md](docs/LUA.md)).
 ## Community
 
 Apps and watchfaces made by other people are welcome, and go in with their
-author's name on them.
+author's name on them. In the Store they have a group of their own, Community.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/app-sdr.png" width="200"><br>**SDR**, by [Dmitriy Nasvit](https://github.com/nasvit) — the 2.4 GHz band live, with a waterfall, received by the watch's own radio ([docs/SDR.md](docs/SDR.md)). | <img src="docs/img/app-sdr-scan.png" width="200"><br>What is around, in one list: Bluetooth devices, trackers, Wi-Fi and home things. | <img src="docs/img/app-sdr-find.png" width="200"><br>And a hot or cold page to walk towards one of them. |
 
 - **[Share an app or a watchface](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/new?template=share.yml)** you
   made: a short form, or a pull request if you prefer.
@@ -1466,6 +1470,7 @@ and UDP in the simulator.
 | [GESTURES.md](docs/GESTURES.md) | the second finger the touch chip reports, and the gesture recogniser built on it |
 | [SECURITY.md](docs/SECURITY.md) | the portal's security: other sites refused, trusted networks, the watch approving each browser, the token for scripts |
 | [LINK.md](docs/LINK.md) | two watches over ESP-NOW: the plan in phases, the design, what every phase measured, and the apps on it |
+| [SDR.md](docs/SDR.md) | the 2.4 GHz spectrum and the radio lent to apps: how it is captured, what it costs, and the 64 KB taken only while it is open |
 | [I18N.md](docs/I18N.md) | how translation works and why the key is the Spanish string |
 | [LUA.md](docs/LUA.md) | scripts on the watch: what a script is, everything it can reach, the rules the app enforces and why, and what a frame actually costs |
 | [MENU.md](docs/MENU.md) | the launcher's order and folders: `menu.txt`, the hexagon icons, the `/menu` page, and what 256 apps cost the board |

@@ -1,6 +1,6 @@
 set(srcs "aos_sdr.c")
 if(CONFIG_AOS_SDR)
-    list(APPEND srcs "sdr_radio_s3.c" "sdr_fft.c")
+    list(APPEND srcs "sdr_radio_s3.c" "sdr_fft.c" "sdr_bank.c")
 endif()
 
 idf_component_register(

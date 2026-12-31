@@ -167,6 +167,15 @@ def main():
     def name3(es):
         return dict({"es": es}, **{code: tr[code].get(es, es) for code in tr})
 
+    def author(e):
+        """Who made it, when it is the community's (docs/STORE.md)."""
+        by = e.get("by")
+        if not by:
+            return {}
+        if not by.get("name") or not by.get("url", "https://").startswith("https://"):
+            raise SystemExit("store/catalog.json: %s: 'by' wants a name, and an https address if any" % e["file"])
+        return {"by": by}
+
     items, missing = [], []
     for e in src["apps"]:
         so = os.path.join(a.apps, e["file"] + ".so")
@@ -188,7 +197,7 @@ def main():
             "name": name3(d["name"]), "about": e["about"],
             "icon": base64.b64encode(bytes.fromhex(d["icon"])).decode(),
             "colors": [d["color_a"], d["color_b"]],
-            "shots": shots(e["shots"]),
+            "shots": shots(e["shots"]), **author(e),
             "size": sum(f["size"] for f in files), "files": files,
         })
     for e in src["faces"]:
@@ -206,7 +215,7 @@ def main():
             "kind": "face", "id": e["id"], "file": e["file"], "cat": "esferas",
             "name": name3(d["name"]), "about": e["about"],
             # a face's other pictures are strips of several: only a list shows more
-            "shots": shots(e["shots"]) if isinstance(e["shots"], list) else shots(e["shots"])[:1],
+            "shots": shots(e["shots"]) if isinstance(e["shots"], list) else shots(e["shots"])[:1], **author(e),
             "size": sum(f["size"] for f in files), "files": files,
         })
 

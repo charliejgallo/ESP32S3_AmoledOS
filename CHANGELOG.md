@@ -5,6 +5,25 @@ Newest first. Versions are git tags; what is above the latest tag is on
 
 ## Unreleased
 
+**SDR**, the first app of the community, by **Dmitriy Nasvit**
+([nasvit](https://github.com/nasvit), pull request
+[#11](https://github.com/charliejgallo/ESP32S3_AmoledOS/pull/11)). Thank you!
+
+- **Spectrum**: the 2.4 GHz band live, with a waterfall, received by the
+  watch's own radio. **Scan**: Bluetooth devices, trackers, Wi-Fi and home
+  things in one list, and a hot or cold page to walk towards one. In the five
+  languages. How it works: [docs/SDR.md](docs/SDR.md).
+- Apps can borrow the radio, listen to Wi-Fi's management frames and ask the
+  network who is there (`aos_hal_wifi_sniff_*`, `aos_hal_lan_browse_*`,
+  `aos_hal_sdr_*`), and Bluetooth stops in the right order: his too.
+- The 64 KB of internal RAM the spectrum needs are taken only while it is
+  open. Measured on the watch: 139 KB free before, 106 KB with it open, 139 KB
+  after, six times in a row.
+- **A Community group** in the Store and on the page, for the apps and
+  watchfaces other people make, with their name on them, and
+  [a form](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/new?template=share.yml)
+  to share one or [an idea](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/new?template=idea.yml).
+
 Two restarts found and mended by **Dmitriy Nasvit**
 ([nasvit](https://github.com/nasvit), pull request
 [#10](https://github.com/charliejgallo/ESP32S3_AmoledOS/pull/10)). Thank you!

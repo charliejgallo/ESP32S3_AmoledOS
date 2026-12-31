@@ -39,5 +39,7 @@
  "tamano": "%s",
  "nada": "Niente con questo filtro.",
  "esfera": "Quadrante",
+ "comunidad": "Comunità",
+ "de_autor": "Di %s",
  "no_publicado": "L'ultima versione pubblicata non ha ancora lo store (arriva con la v0.18.0)."
 }

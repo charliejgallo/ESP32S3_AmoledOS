@@ -1,5 +1,5 @@
 {
- "_": "What the Store says of each app and watchface that is not in its own code. tools/gen_store.py adds the name, the icon, the files with their sizes and SHA-256, and the pictures (docs/img/<shots>*.png). One line about it, in each of the six languages; 'shots' is the prefix of its pictures in docs/img.",
+ "_": "What the Store says of each app and watchface that is not in its own code. tools/gen_store.py adds the name, the icon, the files with their sizes and SHA-256, and the pictures (docs/img/<shots>*.png). One line about it, in each of the six languages; 'shots' is the prefix of its pictures in docs/img. 'by' (name, url) is who made it, when it comes from the community: it is shown with their name, and in the Community group too.",
  "cats": [
   {"id": "juegos",    "name": {"es": "Juegos", "en": "Games", "de": "Spiele", "fr": "Jeux", "it": "Giochi", "pt": "Jogos"}},
   {"id": "enlace",    "name": {"es": "Entre relojes", "en": "Between watches", "de": "Zwischen Uhren", "fr": "Entre montres", "it": "Tra orologi", "pt": "Entre relógios"}},
@@ -434,6 +434,14 @@
                  "fr": "Scanner et analyseur Bluetooth LE : qui est proche, ce que ça semble être et ce que ça dit.",
                  "it": "Scanner e analizzatore Bluetooth LE: chi c'è vicino, cosa sembra e cosa dice.",
                  "pt": "Scanner e analisador de Bluetooth LE: quem está por perto, o que parece ser e o que diz."}},
+  {"file": "sdr", "id": "aos.sdr", "cat": "casa", "shots": ["app-sdr", "app-sdr-scan", "app-sdr-find", "app-sdr-home"],
+   "by": {"name": "Dmitriy Nasvit", "url": "https://github.com/nasvit"},
+   "about": {"es": "El aire de 2,4 GHz en vivo, con cascada, y un buscador de lo que hay cerca: Bluetooth, rastreadores, Wi-Fi y casa.",
+             "en": "The 2.4 GHz air live, with a waterfall, and a finder of what is around: Bluetooth, trackers, Wi-Fi and home.",
+             "de": "Das 2,4-GHz-Band live, mit Wasserfall, und eine Suche nach allem in der Nähe: Bluetooth, Tracker, WLAN und Haus.",
+                 "fr": "La bande des 2,4 GHz en direct, avec cascade, et une recherche de ce qui est proche : Bluetooth, traceurs, Wi-Fi et maison.",
+                 "it": "La banda dei 2,4 GHz dal vivo, con cascata, e una ricerca di ciò che è vicino: Bluetooth, tracker, Wi-Fi e casa.",
+                 "pt": "A faixa de 2,4 GHz ao vivo, com cascata, e uma busca do que está por perto: Bluetooth, rastreadores, Wi-Fi e casa."}},
   {"file": "vuelos", "id": "aos.vuelos", "cat": "casa", "shots": "app-vuelos",
    "about": {"es": "Los aviones que pasan cerca, en vivo en un radar: altura, velocidad y ruta (datos de adsb.fi).",
              "en": "The aircraft passing near, live on a radar: altitude, speed and route (data from adsb.fi).",

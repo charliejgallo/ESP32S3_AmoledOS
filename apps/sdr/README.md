@@ -6,7 +6,7 @@ phone; no code of it is used.
 
 ## Spectrum
 
-Needs a firmware built with `CONFIG_AOS_SDR` ([docs/SDR.md](../../docs/SDR.md)).
+How it works: [docs/SDR.md](../../docs/SDR.md).
 While it runs the watch is off Wi-Fi and Bluetooth; pause (the button on the
 left) gives them back. The frequency at the top opens tuning, the gear
 the settings; both close with their back button, BOOT or a swipe.

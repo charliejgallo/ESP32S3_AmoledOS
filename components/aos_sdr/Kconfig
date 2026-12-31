@@ -4,11 +4,12 @@ menu "AmoledOS SDR"
         bool "Receive only 2.4 GHz spectrum analyser for apps (aos_sdr.h)"
         depends on IDF_TARGET_ESP32S3
         depends on !ESP32S3_TRAX    # its trace memory is this same bank
-        default n
+        default y
         help
-            Sets aside 64 KB of internal SRAM (0x3FCD0000) where the radio
-            writes its samples, and builds the receiver behind aos_hal_sdr_*.
-            Without it the functions exist and report "unsupported".
+            Builds the receiver behind aos_hal_sdr_*. It takes 64 KB of
+            internal SRAM (0x3FCD0000), where the radio writes its samples,
+            while a spectrum is open and only then. Without it the functions
+            exist and report "unsupported".
 
             The capture uses undocumented registers and PHY functions, so it
             is tied to the ESP-IDF version it was measured with (5.5).

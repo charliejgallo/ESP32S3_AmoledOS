@@ -39,5 +39,7 @@
  "tamano": "%s",
  "nada": "Rien avec ce filtre.",
  "esfera": "Cadran",
+ "comunidad": "Communauté",
+ "de_autor": "De %s",
  "no_publicado": "La dernière version publiée n'a pas encore de boutique (elle arrive avec la v0.18.0)."
 }

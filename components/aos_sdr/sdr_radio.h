@@ -5,10 +5,16 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#define SDR_BANK         0x3fcd0000u    /* where the chip writes them */
+#define SDR_BANK_END     0x3fce0000u
 #define SDR_SAMPLES      16380          /* complex samples in one burst */
 #define SDR_GAIN_MAX     80
 #define SDR_FREQ_MIN_KHZ 2200000u
 #define SDR_FREQ_MAX_KHZ 2700000u
+
+/* The bank, taken from the heap: NULL while somebody has a piece of it.
+ * heap_caps_free() gives it back (sdr_bank.c). */
+void *sdr_bank_take(void);
 
 void sdr_radio_begin(void);             /* remembers the analog filter */
 void sdr_radio_tune(uint32_t khz);

@@ -725,7 +725,8 @@ void spec_tick(void)
         receiver_stop();
         S.paused = true;
         ui_button_text(S.pause_btn, LV_SYMBOL_PLAY);
-        status(err == AOS_SDR_BUSY ? _("La radio está ocupada") : _("La radio no entrega muestras"));
+        status(err == AOS_SDR_BUSY ? _("La radio está ocupada")
+               : err == AOS_SDR_NO_MEMORY ? _("No hay memoria") : _("La radio no entrega muestras"));
         return;
     }
     if (state != AOS_SDR_RUNNING) return;

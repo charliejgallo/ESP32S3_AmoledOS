@@ -19,15 +19,11 @@
 #include "esp_idf_version.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
-#include "heap_memory_layout.h"
 #include "soc/soc.h"
 
 #if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 5, 0) || ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 6, 0)
 #error "CONFIG_AOS_SDR uses private PHY functions checked with ESP-IDF 5.5 only: see docs/SDR.md"
 #endif
-
-#define DUMP_BASE       0x3fcd0000u
-#define DUMP_END        0x3fce0000u
 
 #define REG_DUMP_CTRL   0x60033d5cu
 #define REG_DUMP_LANES  0x60033d90u
@@ -47,9 +43,6 @@
 #define I2C_RXFILTER    0x67
 #define FILTER_WIDE     0u
 #define FILTER_NARROW   63u
-
-/* Kept out of the heap and, by sdr_guard.ld, out of the static sections. */
-SOC_RESERVE_MEMORY_REGION(DUMP_BASE, DUMP_END, aos_sdr_dump);
 
 /* libphy */
 extern void set_chanfreq(unsigned mhz, unsigned arg);
@@ -102,7 +95,7 @@ void sdr_radio_end(void)
 
 bool sdr_radio_capture(int rate_msps)
 {
-    volatile uint32_t *buf = (volatile uint32_t *)DUMP_BASE;
+    volatile uint32_t *buf = (volatile uint32_t *)SDR_BANK;
     buf[0] = SENTINEL;
     buf[SDR_SAMPLES - 1] = SENTINEL;
 
@@ -133,5 +126,5 @@ bool sdr_radio_capture(int rate_msps)
 
 const uint32_t *sdr_radio_samples(void)
 {
-    return (const uint32_t *)DUMP_BASE;
+    return (const uint32_t *)SDR_BANK;
 }

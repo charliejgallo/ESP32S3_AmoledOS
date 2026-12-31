@@ -17,6 +17,7 @@
 #include "aos_hal.h"
 #include "aos_ui.h"
 #include "aos_splash.h"
+#include "aos_sdr_bank.h"
 #include "aos_theme.h"
 #include "aos_alarm_ui.h"
 #include "aos_apps.h"
@@ -226,7 +227,9 @@ void app_main(void)
     audit_trace_start();
     audit_psram_bss_check();
 #endif
-    /* First thing: from here on the log is also kept for /registro. */
+    /* Before anything that stays: the radio's sample bank is kept clear. */
+    aos_sdr_bank_boot_hold();
+    /* From here on the log is also kept for /registro. */
     aos_log_init();
     /* Second: the USB port back on the console, whatever the last mode was
      * (the mux survives a software reset; docs/USB.md). */
@@ -354,6 +357,11 @@ void app_main(void)
                          aos_hal_net_state() == AOS_NET_CONNECTED ? aos_hal_net_ip()
                          : aos_usb_net_up() ? "192.168.7.1" : aos_hal_net_ip());
             }
+        }
+
+        /* All that stays is made by now, the portal the last. */
+        if (aos_web_running() || aos_hal_uptime_ms() >= 15000) {
+            aos_sdr_bank_boot_release();
         }
 
         if (aos_hal_lock(100)) {

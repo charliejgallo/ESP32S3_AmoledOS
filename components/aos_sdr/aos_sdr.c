@@ -4,6 +4,7 @@
  * chip specific part is sdr_radio_s3.c.
  */
 #include "aos_sdr.h"
+#include "aos_sdr_bank.h"
 
 #include "sdkconfig.h"
 
@@ -45,6 +46,9 @@ int aos_hal_sdr_read(aos_sdr_frame_t *frame, int16_t *avg_db10, int16_t *peak_db
 
 void aos_hal_sdr_close(void) {}
 
+void aos_sdr_bank_boot_hold(void) {}
+void aos_sdr_bank_boot_release(void) {}
+
 #else
 
 #include "sdr_fft.h"
@@ -69,6 +73,7 @@ static const char *TAG = "aos_sdr";
 #define SETTLE_MS       3       /* after tuning or changing the gain */
 #define RETUNE_MS       2000    /* in case somebody else moved the tuner */
 #define MAX_FAILS       10
+#define BANK_TRIES      15      /* of 200 ms: the portal takes a second to go */
 
 typedef struct {
     /* the request */
@@ -87,6 +92,7 @@ typedef struct {
     float *win, *acc, *peak;    /* NFFT_MAX */
     int16_t *tmp_avg, *tmp_peak;
     float win_sum;
+    void *bank;                 /* the radio's 64 KB (sdr_bank.c) */
 } sdr_t;
 
 static sdr_t *s_sdr;
@@ -264,14 +270,23 @@ static void sdr_task(void *arg)
     if (cpu) esp_pm_lock_acquire(cpu);
     if (awake) esp_pm_lock_acquire(awake);
 
+    /* Somebody was in the bank when the session opened. With the network gone
+     * the portal stops, and Bluetooth has given its memory back: once more. */
+    for (int i = 0; !s->bank && !s->stop && i < BANK_TRIES; i++) {
+        vTaskDelay(pdMS_TO_TICKS(200));
+        s->bank = sdr_bank_take();
+    }
+
     /* Promiscuous keeps the receiver on; the frames themselves are unwanted. */
     wifi_promiscuous_filter_t none = { .filter_mask = 0 };
     esp_wifi_set_promiscuous_filter(&none);
-    if (!pm_ok) {
+    if (s->stop) {
+        /* closed while it waited */
+    } else if (!pm_ok || !s->bank) {
         s->error = AOS_SDR_NO_MEMORY;
     } else if (esp_wifi_set_promiscuous(true) != ESP_OK) {
         s->error = AOS_SDR_CAPTURE_FAILED;      /* no receiver to tune */
-    } else if (!s->stop) {
+    } else {
         sdr_radio_begin();
         s->state = AOS_SDR_RUNNING;
         ESP_LOGI(TAG, "receiving");
@@ -289,6 +304,11 @@ static void sdr_task(void *arg)
         esp_pm_lock_release(awake);
         esp_pm_lock_delete(awake);
     }
+    /* The bank first: Wi-Fi and Bluetooth need more to start than they keep, and
+     * with the 64 KB still taken that left 23 KB for everybody. The heap is
+     * handed out from its low end, so what they keep lands before the bank. */
+    heap_caps_free(s->bank);
+    s->bank = NULL;
     aos_wifi_radio_return(&lend);
     if (s->error) s->state = AOS_SDR_FAILED;
     ESP_LOGI(TAG, "radio returned, stack left %u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
@@ -308,6 +328,7 @@ static void sdr_free(sdr_t *s)
     if (s->done) vSemaphoreDelete(s->done);
     heap_caps_free(s->work);            /* and the twiddles */
     heap_caps_free(s->win);             /* one block with everything else */
+    heap_caps_free(s->bank);            /* the task gave it back, if it ran */
     heap_caps_free(s);
 }
 
@@ -315,6 +336,7 @@ static sdr_t *sdr_alloc(void)
 {
     sdr_t *s = heap_caps_calloc(1, sizeof *s, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     if (!s) return NULL;
+    s->bank = sdr_bank_take();          /* first: the rest must not land in it */
     const int n = AOS_SDR_NFFT_MAX;
     float *big = heap_caps_calloc(1, 3 * n * sizeof(float) + 4 * n * sizeof(int16_t),
                                   MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);

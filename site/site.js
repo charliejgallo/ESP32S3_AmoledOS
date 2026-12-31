@@ -104,6 +104,11 @@
 
     const links = card.querySelector(".c-links");
     links.replaceChildren();
+    if (a.by) {
+      const l = el(a.by.url ? "a" : "span", `By ${a.by.name}`);
+      if (a.by.url) l.href = a.by.url;
+      links.append(l, " · ");
+    }
     if (a.src) { const l = el("a", "Source code"); l.href = a.src; links.append(l); }
 
     if (push !== false) history.replaceState(null, "", "#app/" + encodeURIComponent(id));

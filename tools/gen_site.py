@@ -369,6 +369,12 @@ def apps_html(cats, apps, fw_icons):
     by = {}
     for a in apps:
         by.setdefault(a["cat"], []).append(a)
+    # What other people made is shown first, in a group of its own, and in its
+    # category too (store/catalog.json, "by").
+    theirs = [a for a in apps if a.get("by")]
+    if theirs:
+        by["comunidad"] = theirs
+        cats = [("comunidad", "Community")] + cats
     chips, groups = [], []
     for cid, cname in cats:
         group = by.get(cid, [])
@@ -384,7 +390,8 @@ def apps_html(cats, apps, fw_icons):
                 + (f'<span class="thumb"><img loading="lazy" src="shots/{esc(shot)}" width="368" height="448" alt=""></span>'
                    if shot else '<span class="thumb"></span>')
                 + f'<span class="row">{icon_html(a.get("colors") or ["0A84FF", "003C8A"], a.get("icon"))}'
-                f'<b>{esc(name)}</b></span><span class="about">{esc(about)}</span></button></li>')
+                f'<b>{esc(name)}</b></span><span class="about">{esc(about)}'
+                + (f' <em>By {esc(a["by"]["name"])}.</em>' if a.get("by") else "") + '</span></button></li>')
         groups.append("  </ul></div>")
     return '  <nav class="chips" aria-label="Categories">' + "".join(chips) + "</nav>\n" + "\n".join(groups)
 
@@ -415,13 +422,13 @@ def cards(release, cats, apps, faces, fw_apps):
         out[a["id"]] = {"kind": "app", "name": en(a["name"]), "about": en(a.get("about")),
                         "meta": [cname.get(a["cat"], a["cat"]), "in the Store"], "size": a.get("size", 0),
                         "shots": ["shots/" + shot_name(u) for u in a.get("shots") or []],
-                        "src": src(a, "apps")}
+                        "by": a.get("by"), "src": src(a, "apps")}
     for f in faces:
         out[f["id"]] = {"kind": "face", "name": en(f["name"]), "about": en(f.get("about")),
                         "meta": ["Watchface", "in the Store"], "size": f.get("size", 0),
                         "shots": ["shots/" + shot_name(u) for u in f.get("shots") or []],
                         "extras": [{"src": "shots/" + n, "cap": c} for n, c in FACE_EXTRAS.get(f["id"], [])],
-                        "src": src(f, "faces")}
+                        "by": f.get("by"), "src": src(f, "faces")}
     for key, name, about in BUILTIN_FACES:
         out["fw." + key] = {"kind": "face", "name": name, "about": about,
                             "meta": ["Watchface", "in the firmware"], "size": 0,

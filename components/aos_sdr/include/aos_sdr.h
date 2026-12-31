@@ -6,9 +6,10 @@
  * takes bursts, turns them into a power spectrum and hands the last one to
  * whoever asks. It never transmits.
  *
- * Optional (CONFIG_AOS_SDR, off by default): the bank is 64 KB of internal
- * RAM that has to be set aside at build time. The functions below always
- * exist, so an app loads on any firmware; without the option they say so.
+ * The bank is 64 KB of internal RAM, taken from the heap when a session opens
+ * and given back when it closes (aos_sdr_bank.h). A build may leave all this
+ * out (CONFIG_AOS_SDR): the functions below always exist, so an app loads on
+ * any firmware, and they say so.
  *
  * While a session is open the radio belongs to it: the watch leaves its Wi-Fi
  * network and Bluetooth is off. Closing gives both back, without touching the

@@ -6,19 +6,28 @@ usual mDNS questions.
 
 | Addition | Where | Cost when unused |
 |---|---|---|
-| Spectrum of the 2.4 GHz band (`aos_sdr.h`) | `components/aos_sdr` | none unless built with `CONFIG_AOS_SDR=y` |
+| Spectrum of the 2.4 GHz band (`aos_sdr.h`) | `components/aos_sdr` | some flash; its 64 KB of RAM only while it is open |
 | Listening to Wi-Fi management frames (`aos_hal_wifi_sniff_*`) | `components/aos_hal/aos_sniff.c` | some flash |
 | Browsing mDNS services (`aos_hal_lan_browse_*`) | `components/aos_hal/aos_lan.c` | some flash |
 
-## Building with the spectrum
+## The 64 KB it needs
 
-`CONFIG_AOS_SDR` is **off by default**: it sets aside 64 KB of internal SRAM.
+The radio writes its samples at an address of its own, `0x3FCD0000`, 64 KB of
+internal RAM. Set aside for good they would be missed: a game like Mila Kart
+leaves 71 KB free with all of it. So the bank is part of the heap like the
+rest, and the spectrum takes it when it opens and gives it back when it closes
+(`components/aos_sdr/sdr_bank.c`).
 
-    rm -f sdkconfig
-    idf.py -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sdr" build
+For that it has to be found empty, and what is made at boot and stays (tasks'
+stacks, drivers) would land in it. `app_main()` holds the bank from its first
+line until the portal is up, so all that goes elsewhere, and then lets it go.
+Apps may use it meanwhile. If somebody is in it when the spectrum opens, it is
+asked for again for 3 seconds, with the network and Bluetooth down, and then
+the app says there is no memory.
 
-Without it the `aos_hal_sdr_*` functions still exist and answer
-"unsupported", so the symbol table and the apps are the same either way.
+`CONFIG_AOS_SDR=n` leaves the receiver out of a build. The `aos_hal_sdr_*`
+functions still exist and answer "unsupported", so the symbol table and the
+apps are the same either way.
 
 ## How the capture works
 

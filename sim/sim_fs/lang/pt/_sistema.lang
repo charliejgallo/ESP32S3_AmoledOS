@@ -2375,6 +2375,9 @@ Blackjack	Blackjack
 #: apps/ble  (nombre de app)
 BLE	BLE
 
+#: apps/sdr  (nombre de app)
+SDR	SDR
+
 #: apps/bolos  (nombre de app)
 Bolos	Boliche
 

@@ -116,6 +116,7 @@ const TR = {
     fuente: "Test source: %s",
     fallo: "It failed: %s", sin_lugar: "There is no room left in the watch's memory for more watchfaces: remove one you do not use (each has Remove on its page). %s", hecho: "%s is installed.", sin_red: "The watch does not answer",
     archivos: "Files", tamano: "%s", nada: "Nothing with that filter.", esfera: "Watchface",
+    comunidad: "Community", de_autor: "By %s",
     no_publicado: "The latest published version has no store yet (it comes with v0.18.0)."
   },
   de: {
@@ -141,6 +142,7 @@ const TR = {
     fuente: "Testquelle: %s",
     fallo: "Fehlgeschlagen: %s", sin_lugar: "Im Speicher der Uhr ist kein Platz für weitere Zifferblätter: entferne eines, das du nicht nutzt (jedes hat Entfernen auf seiner Seite). %s", hecho: "%s ist installiert.", sin_red: "Die Uhr antwortet nicht",
     archivos: "Dateien", tamano: "%s", nada: "Nichts mit diesem Filter.", esfera: "Zifferblatt",
+    comunidad: "Community", de_autor: "Von %s",
     no_publicado: "Die neueste Version hat noch keinen Store (er kommt mit v0.18.0)."
   }
 };
@@ -162,6 +164,7 @@ const ES = {
     fuente: "Fuente de prueba: %s",
     fallo: "No se pudo: %s", sin_lugar: "No hay lugar en la memoria del reloj para más esferas: quitá alguna que no uses (cada una tiene Quitar en su ficha). %s", hecho: "%s quedó instalada.", sin_red: "El reloj no contesta",
     archivos: "Archivos", tamano: "%s", nada: "Nada con ese filtro.", esfera: "Esfera",
+    comunidad: "Comunidad", de_autor: "De %s",
     no_publicado: "La última versión publicada todavía no trae tienda (llega con v0.18.0)."
 };
 function tx(k, ...a) {
@@ -203,9 +206,10 @@ function pasa(it) {
   const e = estadoDe(it);
   if (filtro === "instaladas" && e === "absent") return false;
   if (filtro === "actualizar" && e !== "update") return false;
-  if (filtro !== "todas" && filtro !== "instaladas" && filtro !== "actualizar" && it.cat !== filtro) return false;
+  if (filtro === "comunidad" && !it.by) return false;
+  if (filtro !== "todas" && filtro !== "comunidad" && filtro !== "instaladas" && filtro !== "actualizar" && it.cat !== filtro) return false;
   if (texto) {
-    const h = (lang3(it.name) + " " + lang3(it.about) + " " + it.file).toLowerCase();
+    const h = (lang3(it.name) + " " + lang3(it.about) + " " + it.file + " " + (it.by ? it.by.name : "")).toLowerCase();
     if (h.indexOf(texto) < 0) return false;
   }
   return true;
@@ -268,6 +272,9 @@ function pintarChips() {
   const ins = cat.items.filter(i => estadoDe(i) !== "absent").length;
   const lista = [["todas", tx("todas"), cat.items.length], ["instaladas", tx("instaladas"), ins]];
   if (upd) lista.push(["actualizar", tx("actualizar"), upd]);
+  /* what other people made (store/catalog.json, "by"), whatever its category */
+  const com = cat.items.filter(i => i.by).length;
+  if (com) lista.push(["comunidad", tx("comunidad"), com]);
   for (const c of cat.cats) {
     const n = cat.items.filter(i => i.cat === c.id).length;
     if (n) lista.push([c.id, lang3(c.name), n]);
@@ -338,7 +345,7 @@ function pintar() {
     const t = document.createElement("div");
     t.className = "txt";
     t.innerHTML = "<b>" + esc(lang3(it.name)) + '</b><span class="linea">' + esc(lang3(it.about)) +
-      '</span><div class="meta">' + mb(it.size) +
+      '</span><div class="meta">' + (it.by ? esc(tx("de_autor", it.by.name)) + " · " : "") + mb(it.size) +
       (e === "installed" ? ' · <span class="ok">' + esc(tx("instalada")) + "</span>" :
        e === "update" ? ' · <span class="upd">' + esc(tx("actualizarla")) + "</span>" :
        e === "hand" ? ' · <span class="mano">' + esc(tx("mano")) + "</span>" : "") + "</div>";
@@ -365,6 +372,12 @@ function ficha(it) {
     f.appendChild(tiras);
   }
   const p = document.createElement("p"); p.textContent = lang3(it.about); f.appendChild(p);
+  if (it.by) {
+    const q = document.createElement("p"), web = /^https:\/\//.test(it.by.url || "");
+    const a = document.createElement(web ? "a" : "span");
+    if (web) { a.href = it.by.url; a.target = "_blank"; a.rel = "noopener"; }
+    a.textContent = tx("de_autor", it.by.name); q.appendChild(a); f.appendChild(q);
+  }
   const bot = document.createElement("div"); bot.className = "botones";
   const e = estadoDe(it);
   if (e !== "installed" && e !== "hand") {
