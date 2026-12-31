@@ -1531,26 +1531,6 @@ static QueueHandle_t s_tone_queue;
 static volatile bool s_tone_open;       /* tone_task holds the codec */
 static volatile bool s_spk_wants;       /* spk_open() waits for tone_task to let it go */
 
-/* RAM audit (E1b): with AOS_AUDIT_PSRAM_STACKS the tone task gets its stack
- * in PSRAM: it only writes PCM to I2S and never touches flash. The http,
- * player and mic tasks were moved too at first and the http one crashed the
- * board the moment Clima ran: it reads a preference (NVS) before the request,
- * and the flash driver asserts when the calling task's stack is in PSRAM
- * (cache_utils.c, esp_task_stack_is_sane_cache_disabled). Any task that may
- * reach NVS, SPIFFS or OTA stays internal. */
-#ifdef AOS_AUDIT_PSRAM_STACKS
-#define AOS_XTASKCREATE(fn, name, stack, arg, prio, handle) \
-    xTaskCreateWithCaps(fn, name, stack, arg, prio, handle, MALLOC_CAP_SPIRAM)
-#else
-#define AOS_XTASKCREATE(fn, name, stack, arg, prio, handle) \
-    xTaskCreate(fn, name, stack, arg, prio, handle)
-#endif
-/* Only the tone task, which never exits, is created through AOS_XTASKCREATE.
- * (A first fix here defined a macro NAMED vTaskDelete by mistake, turning every
- * vTaskDelete() of this file into vTaskDeleteWithCaps(): the mic task, created
- * with plain xTaskCreate, then died in FreeRTOS's assert at the end of a
- * recording. Measured on the board 2026-09-12.) */
-
 /* What the codec is set to: the user's volume, or a ringing alarm's. */
 static int volume_now(void)
 {
@@ -7918,9 +7898,12 @@ bool aos_hal_init(void)
         /* Priority 6, above the LVGL task (4): with drawing at 100% CPU and
          * the same priority, this task got no turn and the notes came out
          * mute. Audio cannot depend on how long a frame takes to draw. */
-        /* 4 K, not 3: 2,500 B peak measured while a tone played (RAM audit). In
-         * PSRAM, so the extra kilobyte costs no internal RAM. */
-        AOS_XTASKCREATE(tone_task, "aos_tone", 4096, NULL, 6, NULL);
+        /* 4 K, not 3: 2,500 B peak measured while a tone played (RAM audit).
+         * Internal, not PSRAM: opening the codec reads its registers over I2C
+         * into this stack, and the I2C interrupt writes the byte there also
+         * while the flash is busy (CONFIG_I2C_ISR_IRAM_SAFE), when PSRAM
+         * cannot be reached: a beep during a preference read was a CacheError. */
+        xTaskCreate(tone_task, "aos_tone", 4096, NULL, 6, NULL);
     }
 
     int32_t saved = 0;

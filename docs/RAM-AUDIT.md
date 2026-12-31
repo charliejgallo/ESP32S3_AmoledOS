@@ -475,7 +475,10 @@ Two things the day found that the audit had not:
   driver asserts when the task that starts a flash operation has a PSRAM
   stack. Clima and Cotizaciones reset the watch until the stack went back to
   internal RAM; the player and mic stacks followed by the same rule. Only the
-  tone task keeps a PSRAM stack.
+  tone task kept a PSRAM stack, until 2026-12-31: the I2C interrupt, in IRAM
+  since v0.21.0, writes the codec's registers into it while the flash is busy
+  and PSRAM out of reach (a CacheError). It is internal again, 4 K, and
+  `AOS_AUDIT_PSRAM_STACKS` is gone.
 * **A macro fix that renamed `vTaskDelete`.** The first correction turned
   every `vTaskDelete()` of `aos_hal_esp32.c` into `vTaskDeleteWithCaps()`,
   so the mic task, created with plain `xTaskCreate`, died in FreeRTOS's

@@ -60,22 +60,18 @@ endif()
 
 # RAM audit switches (docs/RAM-AUDIT.md). All ON by default since the
 # candidate build of 2026-09-12; pass -D<name>=0 to idf.py to turn one off.
-foreach(_sw AOS_AUDIT_LVGL_PSRAM AOS_AUDIT_LVGL_STACK16 AOS_AUDIT_PSRAM_STACKS)
+foreach(_sw AOS_AUDIT_LVGL_PSRAM AOS_AUDIT_LVGL_STACK16)
     if(NOT DEFINED ${_sw})
         set(${_sw} 1)
     endif()
 endforeach()
 #   AOS_AUDIT_LVGL_PSRAM    LVGL objects, styles and layers go to PSRAM (aos_lvmem.c)
 #   AOS_AUDIT_LVGL_STACK16  LVGL task stack 16 KB instead of 20
-#   AOS_AUDIT_PSRAM_STACKS  the tone task's stack in PSRAM (http/player/mic stay internal: they can reach NVS)
 if(AOS_AUDIT_LVGL_PSRAM)
     target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=lv_malloc_core" "-Wl,--wrap=lv_realloc_core")
 endif()
 if(AOS_AUDIT_LVGL_STACK16)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE AOS_AUDIT_LVGL_STACK16=1)
-endif()
-if(AOS_AUDIT_PSRAM_STACKS)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE AOS_AUDIT_PSRAM_STACKS=1)
 endif()
 
 # Test-only, OFF by default and never for a release: the brightness write
