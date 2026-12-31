@@ -34,10 +34,13 @@ DEFAULT_LIBS = ["lvgl__lvgl", "lvgl_port_lib",
                 # aos_hal_ble_* (the apps' scanner and GATT client) are declared
                 # in aos_hal.h and live in aos_ble, next to the stack; only
                 # that prefix is lent (LIB_ONLY), the phone's code stays private.
-                "aos_ble"]
+                "aos_ble",
+                # aos_hal_sdr_* (aos_sdr.h): stubs when CONFIG_AOS_SDR is off,
+                # so the table and the apps are the same either way.
+                "aos_sdr"]
 
 # Libraries from which only some prefixes are exported.
-LIB_ONLY = {"aos_ble": ("aos_hal_ble_",)}
+LIB_ONLY = {"aos_ble": ("aos_hal_ble_",), "aos_sdr": ("aos_hal_sdr_",)}
 
 # libc and libm functions nearly any app will need and that the table
 # elf_loader brings does NOT include (snprintf, for instance: there you only

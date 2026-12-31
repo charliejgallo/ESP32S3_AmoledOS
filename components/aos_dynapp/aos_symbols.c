@@ -2,9 +2,9 @@
  * GENERADO POR tools/gen_symbols.py - no editar a mano.
  *
  * Simbolos que el firmware le presta a las apps dinamicas.
- * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
+ * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble, aos_sdr
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 3030 simbolos.
+ * Total: 3037 simbolos.
  */
 
 #include <stddef.h>
@@ -450,6 +450,13 @@ extern int aos_hal_sd_present;
 extern int aos_hal_sd_reclaim;
 extern int aos_hal_sd_release;
 extern int aos_hal_sd_usage;
+extern int aos_hal_sdr_caps;
+extern int aos_hal_sdr_close;
+extern int aos_hal_sdr_config;
+extern int aos_hal_sdr_open;
+extern int aos_hal_sdr_read;
+extern int aos_hal_sdr_state;
+extern int aos_hal_sdr_supported;
 extern int aos_hal_set_button_cb;
 extern int aos_hal_set_display_state_cb;
 extern int aos_hal_set_night_guard_cb;
@@ -3483,6 +3490,13 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_sd_reclaim),
     ESP_ELFSYM_EXPORT(aos_hal_sd_release),
     ESP_ELFSYM_EXPORT(aos_hal_sd_usage),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_caps),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_close),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_config),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_open),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_read),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_state),
+    ESP_ELFSYM_EXPORT(aos_hal_sdr_supported),
     ESP_ELFSYM_EXPORT(aos_hal_set_button_cb),
     ESP_ELFSYM_EXPORT(aos_hal_set_display_state_cb),
     ESP_ELFSYM_EXPORT(aos_hal_set_night_guard_cb),

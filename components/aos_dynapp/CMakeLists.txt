@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS "aos_dynapp.c" "aos_symbols.c"
     INCLUDE_DIRS "include"
-    REQUIRES aos_ui aos_hal espressif__elf_loader espressif__esp_new_jpeg
+    REQUIRES aos_ui aos_hal aos_sdr espressif__elf_loader espressif__esp_new_jpeg
     PRIV_REQUIRES esp_app_format spiffs
 )
 
