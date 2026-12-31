@@ -122,6 +122,7 @@
  * 2026-09-12). 5 K since v0.5.1: aos_stats_tick() writes the battery history
  * to the card from here, and a FAT write goes deep. */
 #define HK_STACK            5120
+#define TOUCH_STACK         3072
 
 
 /* --------------------------------------------------------------------------
@@ -299,6 +300,7 @@ static int  cpu_mhz_now(void);
 static void net_retry_kick(const char *why);
 static SemaphoreHandle_t s_main_wake;   /* given on every display change */
 static TaskHandle_t s_touch_task;       /* the CST820 reader, v2 only    */
+static TaskHandle_t s_hk_task;          /* housekeeping */
 static void night_check(void);
 static TaskHandle_t s_player_task;
 static TaskHandle_t s_mic_task;
@@ -495,13 +497,25 @@ bool aos_hal_pref_erase(const char *key)
 /* Display and power                                                           */
 /* -------------------------------------------------------------------------- */
 
+/* Who has the lock through here, both only written while holding it. */
+static TaskHandle_t volatile s_lock_owner;
+static int s_lock_depth;
+
 bool aos_hal_lock(uint32_t timeout_ms)
 {
-    return bsp_display_lock(timeout_ms);
+    if (!bsp_display_lock(timeout_ms)) {
+        return false;
+    }
+    s_lock_owner = xTaskGetCurrentTaskHandle();
+    s_lock_depth++;
+    return true;
 }
 
 void aos_hal_unlock(void)
 {
+    if (s_lock_owner == xTaskGetCurrentTaskHandle() && --s_lock_depth == 0) {
+        s_lock_owner = NULL;
+    }
     bsp_display_unlock();
 }
 
@@ -606,13 +620,29 @@ aos_display_state_t aos_hal_display_state(void)
     return s_display_state;
 }
 
-void aos_hal_display_set_state(aos_display_state_t state)
-{
-    if (state == s_display_state) {
-        return;
-    }
-    s_display_state = state;
+/* What was asked of the display so far, also what changed nothing: "off" on a
+ * dark screen still cancels a wake that is waiting. It and the state change
+ * together, whichever core asks. */
+static uint32_t     s_display_asked;
+static portMUX_TYPE s_display_mux = portMUX_INITIALIZER_UNLOCKED;
 
+/* Takes the state, unless something was asked after *asked (if given). true
+ * when it is a change, and the caller has to carry it out. */
+static bool display_take(aos_display_state_t state, const uint32_t *asked)
+{
+    portENTER_CRITICAL(&s_display_mux);
+    bool ok = !asked || *asked == s_display_asked;
+    bool change = ok && state != s_display_state;
+    if (ok) {
+        s_display_asked++;
+        s_display_state = state;
+    }
+    portEXIT_CRITICAL(&s_display_mux);
+    return change;
+}
+
+static void display_carry_out(aos_display_state_t state)
+{
     switch (state) {
     case AOS_DISPLAY_ACTIVE:
         panel_sleep(false);
@@ -627,6 +657,14 @@ void aos_hal_display_set_state(aos_display_state_t state)
         panel_brightness(0);
         panel_sleep(true);
         break;
+    }
+    /* Another task changed it again meanwhile (a finger as the screen went
+     * off): the rest is that change's. */
+    if (state != s_display_state) {
+        if (s_display_state == AOS_DISPLAY_ACTIVE) {
+            panel_brightness(dimmed(s_brightness));
+        }
+        return;
     }
     lvgl_timers_idle(state);
     pm_policy_apply();
@@ -643,6 +681,78 @@ void aos_hal_display_set_state(aos_display_state_t state)
 
     if (s_display_cb) {
         s_display_cb(state);
+    }
+}
+
+/* Waking the panel draws the whole screen (panel_sleep), and LVGL drawing a
+ * layer goes 4 KB deep and more. The touch task (a finger) and housekeeping
+ * (the buttons, the raised wrist) have 3 and 5 KB: the touch task's stack ran
+ * over the heap below it, and the watch restarted some time later, in whoever
+ * asked for memory next. So these two have it done by LVGL's own task, which
+ * has the stack for it, and wait: what comes after counts on a lit screen. An
+ * app's button() is called with LVGL's lock held, and there it is only asked
+ * for, or the two would wait for each other. */
+#define WAKE_WAIT_MS    3000
+
+typedef struct {
+    TaskHandle_t        from;
+    aos_display_state_t state;
+    uint32_t            asked;      /* s_display_asked at the time */
+    bool                queued;     /* under LVGL's lock, like the rest */
+} wake_t;
+
+static void wake_cb(void *arg)
+{
+    wake_t *w = arg;
+    w->queued = false;
+    /* Overtaken by another request while LVGL was busy: that one stands. */
+    if (display_take(w->state, &w->asked)) {
+        display_carry_out(w->state);
+    }
+    xTaskNotifyGive(w->from);
+}
+
+static void wake_from_small_stack(wake_t *w, aos_display_state_t state)
+{
+    bool locked = s_lock_owner == xTaskGetCurrentTaskHandle();
+    if (!aos_hal_lock(2000)) {
+        ESP_LOGW(TAG, "wake: could not take the LVGL lock");
+        return;
+    }
+    ulTaskNotifyTake(pdTRUE, 0);        /* one that came too late last time */
+    w->from  = xTaskGetCurrentTaskHandle();
+    w->state = state;
+    portENTER_CRITICAL(&s_display_mux);
+    w->asked = s_display_asked;
+    portEXIT_CRITICAL(&s_display_mux);
+    if (!w->queued) {
+        w->queued = lv_async_call(wake_cb, w) == LV_RESULT_OK;
+    }
+    bool queued = w->queued;
+    aos_hal_unlock();
+    if (!queued) {
+        ESP_LOGW(TAG, "wake: no memory to ask for it");
+        return;
+    }
+    lvgl_port_task_wake(LVGL_PORT_EVENT_USER, NULL);    /* it may be asleep */
+    if (!locked && !ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(WAKE_WAIT_MS))) {
+        ESP_LOGW(TAG, "wake: LVGL's task is busy, the screen comes when it is done");
+    }
+}
+
+void aos_hal_display_set_state(aos_display_state_t state)
+{
+    static wake_t by_touch, by_hk;
+    TaskHandle_t me = xTaskGetCurrentTaskHandle();
+    /* Not asked whether the panel sleeps: it may be on its way there. */
+    if (state != AOS_DISPLAY_OFF && (me == s_touch_task || me == s_hk_task)) {
+        if (state != s_display_state) {
+            wake_from_small_stack(me == s_touch_task ? &by_touch : &by_hk, state);
+        }
+        return;
+    }
+    if (display_take(state, NULL)) {
+        display_carry_out(state);
     }
 }
 
@@ -5951,7 +6061,7 @@ static void touch_task_start(void)
         return;
     }
     /* Above LVGL's task (the port's default, 4) and on its core. */
-    if (xTaskCreatePinnedToCore(touch_task, "touch", 3072, NULL, 6,
+    if (xTaskCreatePinnedToCore(touch_task, "touch", TOUCH_STACK, NULL, 6,
                                 &s_touch_task, AOS_LVGL_CORE) != pdPASS) {
         s_touch_task = NULL;
         ESP_LOGE(TAG, "touch task: could not start, LVGL keeps reading the chip");
@@ -6180,7 +6290,7 @@ static void lvgl_timers_idle(aos_display_state_t state)
 /* true when the panel was actually put to sleep or woken by this call */
 static bool panel_sleep(bool sleep)
 {
-    if (!s_panel || !s_panel_io || sleep == s_panel_asleep) {
+    if (!s_panel || !s_panel_io) {
         return false;
     }
     if (sleep && !s_panel_sleep_enabled) {
@@ -6188,6 +6298,12 @@ static bool panel_sleep(bool sleep)
     }
     if (!aos_hal_lock(2000)) {
         ESP_LOGW(TAG, "panel %s: could not take the LVGL lock", sleep ? "sleep" : "wake");
+        return false;
+    }
+    /* Looked at with the lock: a finger that lands while the screen goes off
+     * finds the panel half way, and the last to ask is the one that counts. */
+    if (sleep == s_panel_asleep || (sleep && s_display_state != AOS_DISPLAY_OFF)) {
+        aos_hal_unlock();
         return false;
     }
     int64_t t0 = esp_timer_get_time();
@@ -6960,8 +7076,10 @@ static void housekeeping_task(void *arg)
                 snprintf(extra + strlen(extra), sizeof(extra) - strlen(extra),
                          " mic=%u", (unsigned)uxTaskGetStackHighWaterMark(s_mic_task));
             }
-            ESP_LOGI(TAG, "free stacks: hk=%u (of %d)%s",
-                     (unsigned)uxTaskGetStackHighWaterMark(NULL), HK_STACK, extra);
+            ESP_LOGI(TAG, "free stacks: hk=%u (of %d) touch=%u (of %d)%s",
+                     (unsigned)uxTaskGetStackHighWaterMark(NULL), HK_STACK,
+                     s_touch_task ? (unsigned)uxTaskGetStackHighWaterMark(s_touch_task) : 0,
+                     TOUCH_STACK, extra);
         }
 
         int64_t idle_ms = (esp_timer_get_time() - s_last_activity_us) / 1000;
@@ -7950,7 +8068,7 @@ bool aos_hal_init(void)
     s_last_activity_us = esp_timer_get_time();
     /* on the panel's core: it sends the brightness and sleep commands over
      * the same SPI device as the flush (see display_start) */
-    xTaskCreatePinnedToCore(housekeeping_task, "aos_hk", HK_STACK, NULL, 4, NULL, AOS_LVGL_CORE);
+    xTaskCreatePinnedToCore(housekeeping_task, "aos_hk", HK_STACK, NULL, 4, &s_hk_task, AOS_LVGL_CORE);
 
     if (aos_hal_net_enabled()) {
         aos_hal_net_enable(true);
