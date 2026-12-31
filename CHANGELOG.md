@@ -3,6 +3,21 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
+## Unreleased
+
+Two restarts found and mended by **Dmitriy Nasvit**
+([nasvit](https://github.com/nasvit), pull request
+[#10](https://github.com/charliejgallo/ESP32S3_AmoledOS/pull/10)). Thank you!
+
+- **Waking the screen with a finger could restart the watch**, some time later
+  and with no apparent relation. The wake draws the whole screen, and it was
+  drawn on the touch task's 3 KB stack: a watchface that takes more ran over
+  the memory below. LVGL's own task draws it now, for a finger, the buttons
+  and the raised wrist. A touch as the screen goes off no longer leaves it dark.
+- **A beep could restart the watch** when it met a preference being read: the
+  tone task's stack was in PSRAM, which cannot be reached at that moment. It is
+  in internal RAM again, for 4 KB.
+
 ## v0.27.1 — 2026-12-30
 
 An urgent one: **install it before updating or adding watchfaces.**
