@@ -1338,8 +1338,9 @@ int aos_dynapp_scan(void)
  * and a stat per face cost the boot 0.6 s with nothing to do (measured on
  * charlie, 2026-11-01). The card is FAT and quick to ask. Whatever changes
  * the folder behind the index's back (an upload or a delete through the
- * portal, a face removed) deletes it, and the next boot walks the flash once
- * and writes it again: aos_dynapp_faces_changed().
+ * portal, a face removed) adds a line "*<file>" to it, and the next boot looks
+ * at those files alone: aos_dynapp_faces_changed(). With no index, or one that
+ * was left half written, the flash is walked once and it is written again.
  *
  * SPIFFS has no folders: "/spiffs/faces/x.so" is a file called "/faces/x.so",
  * and opendir() on the prefix lists them. Names are at most 32 bytes with the
@@ -1462,6 +1463,7 @@ typedef struct {
     uint32_t mtime;
     char     id[24];                /* a .so's; empty for a page */
     char     name[32];
+    bool     stale;                 /* changed since the index was written */
 } face_rec_t;
 
 static face_rec_t *s_frec;          /* PSRAM: only boot needs it */
@@ -1488,7 +1490,10 @@ static face_rec_t *rec_add(const char *file)
     return r;
 }
 
-/* "<file>\t<size>\t<mtime>\t<id>\t<name>" per line, after the header */
+/* The header is "aosfaces 1 <how many>" and then a line per file,
+ * "<file>\t<size>\t<mtime>\t<id>\t<name>". After them, a "*<file>" for each
+ * change since. The count tells an index that a power cut left short; one from
+ * v0.27.1 or before has none, and is taken as it is. */
 static bool idx_load(void)
 {
     FILE *f = fopen(FACES_IDX, "r");
@@ -1497,8 +1502,16 @@ static bool idx_load(void)
     }
     char line[160];
     bool ok = fgets(line, sizeof(line), f) && strncmp(line, FACES_IDX_HEAD, 10) == 0;
+    int expected = ok && line[10] == ' ' ? atoi(line + 11) : -1, read = 0;
     while (ok && fgets(line, sizeof(line), f)) {
         line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '*') {
+            face_rec_t *changed = face_file_name_ok(line + 1) ? rec_add(line + 1) : NULL;
+            if (changed) {
+                changed->stale = true;
+            }
+            continue;
+        }
         char *save = NULL;
         char *file = strtok_r(line, "\t", &save);
         char *size = strtok_r(NULL, "\t", &save);
@@ -1512,6 +1525,7 @@ static bool idx_load(void)
         if (!r) {
             break;
         }
+        read++;
         r->size = (uint32_t)strtoul(size, NULL, 10);
         r->mtime = (uint32_t)strtoul(time, NULL, 10);
         /* a page has no id: its line ends after the date, or has a "-" */
@@ -1521,6 +1535,9 @@ static bool idx_load(void)
         }
     }
     fclose(f);
+    if (expected >= 0 && read != expected) {
+        ok = false;
+    }
     if (!ok) {
         s_nfrec = 0;
     }
@@ -1533,7 +1550,7 @@ static void idx_save(void)
     if (!f) {
         return;
     }
-    fprintf(f, "%s\n", FACES_IDX_HEAD);
+    fprintf(f, "%s %d\n", FACES_IDX_HEAD, s_nfrec);
     for (int i = 0; i < s_nfrec; i++) {
         const face_rec_t *r = &s_frec[i];
         fprintf(f, "%s\t%lu\t%lu\t%s\t%s\n", r->file, (unsigned long)r->size,
@@ -1571,8 +1588,58 @@ static bool rec_describe(face_rec_t *r)
     return true;
 }
 
-/* No index (the first boot of this firmware, or the folder changed through
- * the portal): the flash is walked once. The .desc files of the first
+/* The files that changed since the index was written, looked at again: gone,
+ * or with a new size, date and name. Returns how many there were. */
+static int idx_refresh(void)
+{
+    int changed = 0;
+    for (int i = 0; i < s_nfrec; ) {
+        face_rec_t *r = &s_frec[i];
+        if (!r->stale) {
+            i++;
+            continue;
+        }
+        changed++;
+        r->stale = false;
+        walk_breathe();
+        char path[48];
+        snprintf(path, sizeof(path), AOS_FACES_DIR "/%s", r->file);
+        struct stat st;
+        if (stat(path, &st) != 0) {
+            memmove(r, r + 1, (size_t)(s_nfrec - i - 1) * sizeof(*r));
+            s_nfrec--;
+            continue;
+        }
+        r->size = (uint32_t)st.st_size;
+        r->mtime = (uint32_t)st.st_mtime;
+        if (ends_with(r->file, ".so")) {
+            rec_describe(r);
+        }
+        i++;
+    }
+    return changed;
+}
+
+void aos_dynapp_faces_changed(const char *file)
+{
+    /* only a face or its page: a face's own settings (face_casa.cfg) are
+     * written there too, and saving them must not cost the next boot */
+    if (!file || !face_file_name_ok(file)) {
+        return;
+    }
+    FILE *f = fopen(FACES_IDX, "r+");       /* no index: the boot makes one */
+    if (!f) {
+        return;
+    }
+    bool ok = fseek(f, 0, SEEK_END) == 0 && fprintf(f, "*%s\n", file) > 0;
+    ok = fclose(f) == 0 && ok;
+    if (!ok) {
+        remove(FACES_IDX);                  /* a full flash: all of it again */
+    }
+}
+
+/* No index (the first boot of this firmware, or a power cut while it was
+ * written): the flash is walked once. The .desc files of the first
  * version of this are deleted on the way. */
 static void idx_rebuild(void)
 {
@@ -1682,16 +1749,6 @@ static int faces_sync_from_card(void)
     return copied;
 }
 
-void aos_dynapp_faces_changed(const char *file)
-{
-    /* only a face or its page: a face's own settings (face_casa.cfg) are
-     * written there too, and saving them must not cost the next boot */
-    if (file && strncmp(file, "face_", 5) == 0 &&
-        (ends_with(file, ".so") || ends_with(file, ".html"))) {
-        remove(FACES_IDX);
-    }
-}
-
 int aos_dynapp_faces_init(void)
 {
 #if !CONFIG_ELF_LOADER_TEXT_PSRAM_MMU
@@ -1708,12 +1765,15 @@ int aos_dynapp_faces_init(void)
     }
     s_nfrec = 0;
     bool indexed = idx_load();
-    if (!indexed) {
+    int changed = 0;
+    if (indexed) {
+        changed = idx_refresh();
+    } else {
         idx_rebuild();
     }
     int64_t t1 = esp_timer_get_time();
     int copied = faces_sync_from_card();
-    if (!indexed || copied) {
+    if (!indexed || changed || copied) {
         idx_save();
     }
 
@@ -1733,8 +1793,8 @@ int aos_dynapp_faces_init(void)
     }
     free(s_frec);
     s_frec = NULL;
-    ESP_LOGI(TAG, "faces: %d registered, %d copied from the card, %s, %u ms "
-                  "(flash %u ms)", registered, copied,
+    ESP_LOGI(TAG, "faces: %d registered, %d changed, %d copied from the card, %s, %u ms "
+                  "(flash %u ms)", registered, changed, copied,
              indexed ? "from the index" : "the flash walked and indexed",
              (unsigned)((esp_timer_get_time() - t0) / 1000),
              (unsigned)((t1 - t0) / 1000));

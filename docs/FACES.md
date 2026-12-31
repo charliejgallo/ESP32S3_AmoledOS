@@ -473,10 +473,14 @@ At every boot, **before the UI exists**, `aos_dynapp_faces_init()`
 The index is there because SPIFFS answers every `stat()` and every open by
 walking its pages: asking the flash about each face cost the boot 0.6 s with
 nothing to do; with the index it is 34 ms. Whatever changes the folder behind
-its back deletes it (an upload or a delete through the portal of a face or a
-page, a face removed; a face's settings file does not count), and the next
-boot walks the flash once and writes it again: ~0.5 s with a few faces, 8.3 s
-with 46 (2026-12-30), under a loading screen with a bar (`aos_splash.c`). The
+its back (an upload or a delete through the portal of a face or a page, a face
+removed; a face's settings file does not count) adds a line `*<file>` to it,
+and the next boot looks at those files alone. Up to v0.27.1 a change deleted
+the index, and the boot opened every face again: ~0.5 s with a few, 8.3 s with
+46 (2026-12-30). That whole walk is still there for a watch with no index, or
+with one a power cut left short (its first line says how many files it has),
+under a loading screen with a bar (`aos_splash.c`).
+`components/aos_dynapp/test/faces_idx_test.sh` tries the index on the Mac. The
 walk pauses after each file: the boot runs on CPU 0, and a walk of over 5 s
 without a pause is a watchdog restart, with the index never written and every
 boot the same. That was v0.15.0 to v0.27.0.
@@ -620,8 +624,8 @@ later faces and the frame rates):
   boot; one uploaded to the flash through the portal (`install_apps.sh`) was
   newer than the card's and was left alone, as it should.
 - **What it costs a boot**: 34 ms with nothing to copy (from the index);
-  ~0.5 s the one boot after the folder changed through the portal (the flash
-  walked and indexed again); ~0.45 s per file copied from the card. Before
+  ~0.5 s, with the few faces of then, the one boot after the folder changed
+  through the portal (up to v0.27.1, which walked it all again); ~0.45 s per file copied from the card. Before
   the index it was 0.6 s every boot: a `.desc` and a `stat()` per face, and
   SPIFFS answers each slowly.
 - **Frame rates**, watch on the table, screen lit, from `/api/status`

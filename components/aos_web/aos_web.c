@@ -3024,19 +3024,31 @@ static esp_err_t usb_handler(httpd_req_t *req)
 /* POST /api/coredump/test: a panic on purpose, after answering, to try the
  * core dump and the previous boot's log end to end (from P4OS). The same
  * door as /api/ota/restart: whoever reaches the portal can restart the
- * watch anyway. */
+ * watch anyway. ?wdt=1 leaves CPU 0 with no turn for its idle task instead,
+ * and it is the task watchdog that panics, 5 s later: that one gets to the
+ * core dump by another way (aos_panic.c). */
 static void panic_task(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS(300));     /* let the answer leave */
+    if (arg) {
+        ESP_LOGW(TAG, "watchdog panic asked for by the portal (/api/coredump/test?wdt=1)");
+        for (;;) {
+            esp_rom_delay_us(1000);
+        }
+    }
     ESP_LOGW(TAG, "panic asked for by the portal (/api/coredump/test)");
     abort();
 }
 
 static esp_err_t coredump_test_handler(httpd_req_t *req)
 {
+    char query[16] = "", v[4] = "";
+    bool wdt = httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK &&
+               httpd_query_key_value(query, "wdt", v, sizeof(v)) == ESP_OK && v[0] == '1';
     httpd_resp_set_type(req, "application/json");
     httpd_resp_sendstr(req, "{\"ok\":true}");
-    xTaskCreate(panic_task, "panic", 2048, NULL, 5, NULL);
+    xTaskCreatePinnedToCore(panic_task, "panic", 2048, wdt ? (void *)1 : NULL, wdt ? 1 : 5, NULL,
+                            wdt ? 0 : tskNO_AFFINITY);
     return ESP_OK;
 }
 

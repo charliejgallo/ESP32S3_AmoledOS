@@ -18,6 +18,14 @@ Two restarts found and mended by **Dmitriy Nasvit**
   tone task's stack was in PSRAM, which cannot be reached at that moment. It is
   in internal RAM again, for 4 KB.
 
+And two of our own:
+
+- **Installing or updating a watchface no longer makes the next start slow.**
+  The watch opened every installed face again, some 10 seconds with 46 of
+  them; it opens the one that changed.
+- **A restart by the watchdog keeps its crash report.** The Bluetooth could
+  interrupt it while it was being written, and it was lost.
+
 ## v0.27.1 — 2026-12-30
 
 An urgent one: **install it before updating or adding watchfaces.**

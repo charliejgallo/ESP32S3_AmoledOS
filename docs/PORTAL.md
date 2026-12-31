@@ -156,7 +156,8 @@ GET  /api/usb                    the USB port (docs/USB.md): mode, hid_ready, ne
 GET  /api/coredump               the last panic's core dump (ELF); ?erase=1 clears it;
                                  ?info=1 {present, size, elf_sha, slot: running|other|none,
                                  version, task, pc}: which firmware made it (docs/BUILDING.md)
-POST /api/coredump/test          a panic on purpose, to try the dump and ?prev=1
+POST /api/coredump/test          a panic on purpose, to try the dump and ?prev=1;
+                                 ?wdt=1 the task watchdog's, 5 s later
 GET  /api/pmu?...                the power experiments (docs/POWER.md)
 GET  /api/mem                    the RAM audit's report (docs/RAM-AUDIT.md): heaps by
                                  region, tasks with stack peaks, block histogram, the

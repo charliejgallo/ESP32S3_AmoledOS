@@ -317,7 +317,10 @@ at the wrong lines. The ELFs are kept in `build/elf/<sha>.elf`, the last 10:
 (`tools/elf_keep.sh`). A firmware installed from a release has its ELF in that
 release (`amoledos.elf.xz`, from v0.14.0 on), which the script fetches with
 `gh`. With no ELF of that sha anywhere it stops and says so. `POST
-/api/coredump/test` panics on purpose, to try the whole path.
+/api/coredump/test` panics on purpose, to try the whole path, and with `?wdt=1`
+it is the task watchdog that panics. That one reached the dump with the
+Bluetooth's interrupt still open, and it could cut the dump short: until
+v0.27.1 a "watchdog" restart could leave none (`components/aos_hal/aos_panic.c`).
 
 The dump is the `/api/coredump` download with a 24-byte header before the ELF;
 by hand: strip up to `\x7fELF` and `esp-coredump info_corefile --core <file>

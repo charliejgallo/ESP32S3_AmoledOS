@@ -73,8 +73,8 @@ bool aos_dynapp_module_app(const char *file, char *id, size_t id_len,
 int aos_dynapp_faces_init(void);
 
 /* The portal wrote or deleted 'file' in AOS_FACES_DIR: if it is a face or a
- * face's page, the boot's index is dropped and the next boot walks the flash
- * once to write it again. A face's settings file does not count. */
+ * face's page, the boot's index takes note and the next boot looks at that
+ * file again. A face's settings file does not count. */
 void aos_dynapp_faces_changed(const char *file);
 
 /* .so modules loaded right now. Returns how many; 'out' receives the names
