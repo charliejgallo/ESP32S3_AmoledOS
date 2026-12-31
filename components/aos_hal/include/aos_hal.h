@@ -1680,6 +1680,62 @@ bool aos_hal_device_name_set(const char *name);
 bool aos_hal_mdns_add_netif(void *esp_netif);
 void aos_hal_mdns_remove_netif(void *esp_netif);
 
+/* -------------------------------------------------------------------------- */
+/* Listening to the Wi-Fi around (aos_sniff.c), for apps that list it          */
+/* -------------------------------------------------------------------------- */
+
+/* Only 802.11 management frames, and only what says what is around: beacons
+ * and probe responses whole (up to AOS_SNIFF_BODY_MAX), the first 14 bytes
+ * of an action frame (category, vendor and kind, short of its content), and of the rest (probe requests,
+ * authentication...) just who sent them. No user data passes through here. */
+#define AOS_SNIFF_BODY_MAX 256
+
+typedef struct {
+    uint32_t t_ms;                  /* aos_hal_uptime_ms() when it was heard */
+    uint8_t  sa[6];                 /* the transmitter */
+    uint8_t  subtype;               /* 0..15, of a management frame */
+    uint8_t  channel;
+    int8_t   rssi;                  /* dBm */
+    uint16_t len;                   /* bytes in body */
+    uint8_t  body[AOS_SNIFF_BODY_MAX];
+} aos_wifi_frame_t;
+
+/* Takes the radio: the watch leaves its network and the listener walks the
+ * channels 1 to 13. false if it is already running; if the radio cannot be
+ * had, running() turns false again shortly after. */
+bool aos_hal_wifi_sniff_start(void);
+bool aos_hal_wifi_sniff_running(void);
+/* Stay on one channel (1..13), to follow one access point; 0 walks them all. */
+void aos_hal_wifi_sniff_channel(int channel);
+/* Oldest first off a ring in PSRAM; what does not fit is lost. */
+int  aos_hal_wifi_sniff_read(aos_wifi_frame_t *out, int max);
+/* Gives the radio back and returns when the watch is rejoining. Harmless if it
+ * is not running; an app calls it from destroy(). Like the rest of this block,
+ * from LVGL's thread only. */
+void aos_hal_wifi_sniff_stop(void);
+
+/* -------------------------------------------------------------------------- */
+/* What the local network announces over mDNS (aos_lan.c)                      */
+/* -------------------------------------------------------------------------- */
+
+#define AOS_LAN_SERVICES_MAX 16
+
+typedef struct {
+    char service[24];               /* as asked: "_matter._tcp" */
+    char instance[64];              /* a DNS label whole: they may differ at the end */
+    char host[64];                  /* the machine, "" if the answer did not say */
+    char ip[16];                    /* IPv4, "" if none came */
+} aos_lan_service_t;
+
+/* From LVGL's thread only.
+ * Asks the network for each "_name._proto" at once, in the background.
+ * false when the watch is not on a network or a browse is still running. */
+bool aos_hal_lan_browse_start(const char *const *services, int n);
+/* -1 while still asking; else how many answers were copied, once. Cancel
+ * returns at once; a new browse may be refused for a few seconds after it. */
+int  aos_hal_lan_browse_result(aos_lan_service_t *out, int max);
+void aos_hal_lan_browse_cancel(void);
+
 uint64_t aos_hal_uptime_ms(void);
 void     aos_hal_heap_info(uint32_t *free_internal, uint32_t *free_psram);
 const char *aos_hal_board_name(void);       /* "CO5300 + CST816 (v2)" etc */
@@ -2037,7 +2093,8 @@ void aos_hal_link_set_channel_info(uint8_t channel);       /* raw layer -> stats
 /* The channel policy (LINK.md): leave the access point and sit on 'channel'
  * so two watches on different networks meet; unpark reconnects and
  * measures the time back to an address. While parked the portal is off
- * the air: whatever parks must schedule its own unpark. */
+ * the air: whatever parks must schedule its own unpark, also if park said
+ * false (off the access point it may be all the same). */
 bool     aos_hal_link_park(uint8_t channel);
 void     aos_hal_link_unpark(void);
 bool     aos_hal_link_parked(void);

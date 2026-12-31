@@ -10,6 +10,7 @@
  * in aos_hal_esp32.c, next to the WiFi event handler it has to talk to.
  */
 #include "aos_hal.h"
+#include "aos_wifi_internal.h"
 #include "aos_link_internal.h"
 #include "aos_board.h"
 
@@ -107,11 +108,26 @@ static void bump_cb(uint32_t t_ms, float magnitude_g)
 
 /* ---- the raw interface ---------------------------------------------------- */
 
+static bool raw_start(uint8_t own_mac[6], uint32_t *version);
+
 bool aos_link_raw_start(uint8_t own_mac[6], uint32_t *version)
 {
     if (s_up) {
         return true;
     }
+    if (!aos_wifi_radio_use()) {        /* given back in aos_link_raw_stop() */
+        ESP_LOGW(TAG, "the radio is lent to a listener");
+        return false;
+    }
+    if (!raw_start(own_mac, version)) {
+        aos_wifi_radio_unuse();
+        return false;
+    }
+    return true;
+}
+
+static bool raw_start(uint8_t own_mac[6], uint32_t *version)
+{
     wifi_mode_t mode = WIFI_MODE_NULL;
     if (esp_wifi_get_mode(&mode) != ESP_OK || mode == WIFI_MODE_NULL) {
         ESP_LOGW(TAG, "wifi is not started: the link needs the radio on");
@@ -169,6 +185,7 @@ void aos_link_raw_stop(void)
     esp_now_unregister_send_cb();
     esp_now_deinit();
     s_up = false;
+    aos_wifi_radio_unuse();
     ESP_LOGI(TAG, "link down");
 }
 

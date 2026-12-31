@@ -34,3 +34,30 @@ bool aos_wifi_scan_prepare(aos_wifi_scan_ctx_t *ctx);
 /* Puts the radio back the way prepare found it. Always call it after a
  * successful prepare, also when the scan itself failed. */
 void aos_wifi_scan_finish(const aos_wifi_scan_ctx_t *ctx);
+
+/* Who has the radio. Ordinary users (a scan, the link between two watches, a
+ * hotspot or switch being changed, FTM, an update being written) are counted
+ * and get along as they always did; a borrower wants it alone. Either side is
+ * refused while the other has it.
+ *
+ * use() is false while the radio is lent. Each true needs one unuse(), once
+ * the driver is no longer being used. */
+bool aos_wifi_radio_use(void);
+void aos_wifi_radio_unuse(void);
+
+/* The whole radio, for a tool that listens to it raw (the sniffer of
+ * aos_sniff.c, the SDR of components/aos_sdr): the station leaves its access
+ * point, the watch's own hotspot goes quiet and power save is off until it is
+ * given back. The Wi-Fi and Bluetooth switches only take note meanwhile. */
+typedef struct {
+    aos_wifi_scan_ctx_t scan;
+} aos_wifi_lend_t;
+
+/* false, with everything as it was, if the radio has a user or an internet
+ * radio is playing, or if the stacks do not do as told. quiet_ble also stops
+ * Bluetooth until the radio is returned. */
+bool aos_wifi_radio_borrow(aos_wifi_lend_t *lend, bool quiet_ble);
+
+/* Restarts the driver (raw tools leave the tuner where they please) and puts
+ * the network, the hotspot and Bluetooth back as the switches say now. */
+void aos_wifi_radio_return(const aos_wifi_lend_t *lend);

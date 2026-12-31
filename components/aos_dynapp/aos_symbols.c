@@ -4,7 +4,7 @@
  * Simbolos que el firmware le presta a las apps dinamicas.
  * Librerias: lvgl__lvgl, lvgl_port_lib, aos_hal, aos_ui, aos_apps, aos_board, aos_fonts, aos_usb, aos_ble
  * Mas 122 funciones de libc/libm agregadas a mano.
- * Total: 3022 simbolos.
+ * Total: 3030 simbolos.
  */
 
 #include <stddef.h>
@@ -252,6 +252,9 @@ extern int aos_hal_imu_read;
 extern int aos_hal_imu_steps;
 extern int aos_hal_imu_steps_reset;
 extern int aos_hal_init;
+extern int aos_hal_lan_browse_cancel;
+extern int aos_hal_lan_browse_result;
+extern int aos_hal_lan_browse_start;
 extern int aos_hal_light_sleep_enable;
 extern int aos_hal_light_sleep_enabled;
 extern int aos_hal_link_bulk_drain;
@@ -501,6 +504,11 @@ extern int aos_hal_usb_mouse;
 extern int aos_hal_usb_type;
 extern int aos_hal_volume_get;
 extern int aos_hal_volume_set;
+extern int aos_hal_wifi_sniff_channel;
+extern int aos_hal_wifi_sniff_read;
+extern int aos_hal_wifi_sniff_running;
+extern int aos_hal_wifi_sniff_start;
+extern int aos_hal_wifi_sniff_stop;
 extern int aos_hal_worker_running;
 extern int aos_hal_worker_should_stop;
 extern int aos_hal_worker_sleep;
@@ -3277,6 +3285,9 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_imu_steps),
     ESP_ELFSYM_EXPORT(aos_hal_imu_steps_reset),
     ESP_ELFSYM_EXPORT(aos_hal_init),
+    ESP_ELFSYM_EXPORT(aos_hal_lan_browse_cancel),
+    ESP_ELFSYM_EXPORT(aos_hal_lan_browse_result),
+    ESP_ELFSYM_EXPORT(aos_hal_lan_browse_start),
     ESP_ELFSYM_EXPORT(aos_hal_light_sleep_enable),
     ESP_ELFSYM_EXPORT(aos_hal_light_sleep_enabled),
     ESP_ELFSYM_EXPORT(aos_hal_link_bulk_drain),
@@ -3526,6 +3537,11 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_usb_type),
     ESP_ELFSYM_EXPORT(aos_hal_volume_get),
     ESP_ELFSYM_EXPORT(aos_hal_volume_set),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_channel),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_read),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_running),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_start),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_stop),
     ESP_ELFSYM_EXPORT(aos_hal_worker_running),
     ESP_ELFSYM_EXPORT(aos_hal_worker_should_stop),
     ESP_ELFSYM_EXPORT(aos_hal_worker_sleep),
