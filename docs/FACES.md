@@ -475,7 +475,8 @@ walking its pages: asking the flash about each face cost the boot 0.6 s with
 nothing to do; with the index it is 34 ms. Whatever changes the folder behind
 its back (an upload or a delete through the portal of a face or a page, a face
 removed; a face's settings file does not count) adds a line `*<file>` to it,
-and the next boot looks at those files alone. Up to v0.27.1 a change deleted
+and the next boot looks at those files alone: 0.66 s with one of 46 changed
+(2026-12-31). Up to v0.27.1 a change deleted
 the index, and the boot opened every face again: ~0.5 s with a few, 8.3 s with
 46 (2026-12-30). That whole walk is still there for a watch with no index, or
 with one a power cut left short (its first line says how many files it has),

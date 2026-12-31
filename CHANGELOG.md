@@ -22,7 +22,7 @@ And two of our own:
 
 - **Installing or updating a watchface no longer makes the next start slow.**
   The watch opened every installed face again, some 10 seconds with 46 of
-  them; it opens the one that changed.
+  them; it opens the one that changed, in under a second.
 - **A restart by the watchdog keeps its crash report.** The Bluetooth could
   interrupt it while it was being written, and it was lost.
 
