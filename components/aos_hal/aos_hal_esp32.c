@@ -315,6 +315,16 @@ static aos_net_state_t s_net_state = AOS_NET_OFF;
 static bool     s_link_parked;       /* off the access point, on a fixed channel */
 static bool     s_wifi_started;
 static volatile bool s_scan_hold;     /* a scan borrowed the radio: do not reconnect */
+/* Who has the radio, all four under s_radio_mux (aos_wifi_internal.h) */
+static portMUX_TYPE  s_radio_mux = portMUX_INITIALIZER_UNLOCKED;
+static volatile bool s_radio_lent;    /* aos_wifi_radio_borrow(): nobody touches it */
+static int           s_radio_users;   /* scans, link, FTM, OTA...: not to be lent */
+static bool          s_wifi_pending;  /* switched while lent: applied on return */
+static bool          s_ap_stop_pending;
+static void net_apply(bool on);
+static void net_ap_stop_now(void);
+static bool          s_ble_held;      /* Bluetooth is off for the borrower */
+static SemaphoreHandle_t s_ble_lock;  /* one start or stop of NimBLE at a time */
 static int64_t  s_unpark_at_us;
 static uint32_t s_rejoin_ms;
 static char            s_net_ssid[33];
@@ -3048,6 +3058,9 @@ bool aos_hal_player_info(aos_player_info_t *out)
 
 bool aos_hal_radio_play(const aos_radio_station_t *list, int count, int index)
 {
+    if (s_radio_lent) {                 /* no network until it is returned */
+        return false;
+    }
     if (!list || count <= 0 || index < 0 || index >= count || !list[index].url[0]) {
         return false;
     }
@@ -3899,16 +3912,30 @@ bool aos_hal_media_command(aos_media_cmd_t cmd)
  * in docs/HANDOFF-BLE-ANCS.md section 2.4.
  * -------------------------------------------------------------------------- */
 
+static void ble_lock(void)
+{
+    static StaticSemaphore_t mem;
+    portENTER_CRITICAL(&s_radio_mux);
+    if (!s_ble_lock) s_ble_lock = xSemaphoreCreateMutexStatic(&mem);
+    portEXIT_CRITICAL(&s_radio_mux);
+    xSemaphoreTake(s_ble_lock, portMAX_DELAY);
+}
+
 void aos_hal_bt_enable(bool on)
 {
     aos_hal_pref_set_i32("bt_on", on ? 1 : 0);
-    if (on) {
-        if (!aos_ble_start()) {
-            ESP_LOGE(TAG, "could not bring up the BLE stack");
+    ble_lock();
+    /* While the radio is lent without Bluetooth, the switch only takes note. */
+    if (!s_ble_held) {
+        if (on) {
+            if (!aos_ble_start()) {
+                ESP_LOGE(TAG, "could not bring up the BLE stack");
+            }
+        } else if (!aos_ble_stop()) {
+            ESP_LOGE(TAG, "the BLE stack did not stop");
         }
-    } else {
-        aos_ble_stop();
     }
+    xSemaphoreGive(s_ble_lock);
 }
 
 bool aos_hal_bt_enabled(void)
@@ -4191,19 +4218,22 @@ static bool net_pick_start(void)
 
 static void net_retry_connect(void)
 {
-    if (s_link_parked || s_scan_hold || !s_wifi_started || !aos_hal_net_enabled()) {
-        return;
+    if (!aos_wifi_radio_use()) {
+        return;                             /* its return connects */
     }
-    /* A cut goes back to its network at once; a network that is not there,
-     * or a second failure, looks for the others. */
-    if (!s_pick_last && (s_retry_n > 1 || reason_absent(s_retry_reason)) && net_pick_start()) {
-        s_pick_last = true;
-        return;
+    if (!s_link_parked && !s_scan_hold && s_wifi_started && aos_hal_net_enabled()) {
+        /* A cut goes back to its network at once; a network that is not there,
+         * or a second failure, looks for the others. */
+        if (!s_pick_last && (s_retry_n > 1 || reason_absent(s_retry_reason)) && net_pick_start()) {
+            s_pick_last = true;
+        } else {
+            s_pick_last = false;
+            if (esp_wifi_connect() == ESP_OK) {
+                s_net_state = AOS_NET_CONNECTING;
+            }
+        }
     }
-    s_pick_last = false;
-    if (esp_wifi_connect() == ESP_OK) {
-        s_net_state = AOS_NET_CONNECTING;
-    }
+    aos_wifi_radio_unuse();
 }
 
 static void net_retry_cb(void *arg)
@@ -4327,6 +4357,9 @@ void aos_hal_net_test_absent(uint32_t seconds, bool idle)
             return;
         }
     }
+    if (!aos_wifi_radio_use()) {
+        return;
+    }
     ESP_LOGW(TAG, "wifi test: the network is gone for %lu s%s", (unsigned long)seconds,
              idle ? ", acting as if on battery with the screen off" : "");
     s_retry_test_idle = idle;
@@ -4339,6 +4372,7 @@ void aos_hal_net_test_absent(uint32_t seconds, bool idle)
     esp_wifi_set_config(WIFI_IF_STA, &config);
     esp_timer_start_once(s_net_test_timer, (uint64_t)seconds * 1000000ULL);
     esp_wifi_connect();
+    aos_wifi_radio_unuse();
 }
 
 void aos_hal_net_retry_info(uint32_t *failures, bool *parked, uint32_t *next_s, uint8_t *reason)
@@ -4349,6 +4383,36 @@ void aos_hal_net_retry_info(uint32_t *failures, bool *parked, uint32_t *next_s, 
     if (reason)   *reason   = s_retry_reason;
 }
 
+/* A use of the radio that lasts, told by a flag. true only for the caller who
+ * raised it: false while the radio is lent, and if it was up already. */
+static bool radio_hold(bool *flag)
+{
+    portENTER_CRITICAL(&s_radio_mux);
+    bool ok = !s_radio_lent && !*flag;
+    if (ok) {
+        *flag = true;
+        s_radio_users++;
+    }
+    portEXIT_CRITICAL(&s_radio_mux);
+    return ok;
+}
+
+static void radio_let_go(bool *flag)
+{
+    portENTER_CRITICAL(&s_radio_mux);
+    if (*flag) {
+        *flag = false;
+        if (s_radio_users > 0) s_radio_users--;
+    }
+    portEXIT_CRITICAL(&s_radio_mux);
+}
+
+/* The measurement ended, or the radio went away under it. */
+static void ftm_over(void)
+{
+    radio_let_go(&s_ftm.busy);
+}
+
 static void wifi_event_handler(void *arg, esp_event_base_t base,
                                int32_t id, void *data)
 {
@@ -4356,9 +4420,12 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         /* A stack brought up only to scan must not go off and connect: a
          * station that is connecting cannot scan (aos_wifi_internal.h). */
-        if (!s_scan_hold) {
-            esp_wifi_connect();
-            s_net_state = AOS_NET_CONNECTING;
+        if (aos_wifi_radio_use()) {         /* lent: its return connects */
+            if (!s_scan_hold) {
+                esp_wifi_connect();
+                s_net_state = AOS_NET_CONNECTING;
+            }
+            aos_wifi_radio_unuse();
         }
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         bool joining = s_net_state == AOS_NET_CONNECTING;
@@ -4382,7 +4449,12 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_SCAN_DONE) {
         if (s_pick_scanning) {              /* everybody else's scans block */
             s_pick_scanning = false;
-            net_pick_done();
+            if (aos_wifi_radio_use()) {     /* lent: its return connects */
+                net_pick_done();
+                aos_wifi_radio_unuse();
+            } else {
+                esp_wifi_clear_ap_list();   /* the driver keeps them until then */
+            }
         }
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)data;
@@ -4402,7 +4474,6 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
 #if CONFIG_ESP_WIFI_FTM_ENABLE
     else if (base == WIFI_EVENT && id == WIFI_EVENT_FTM_REPORT) {
         const wifi_event_ftm_report_t *r = (const wifi_event_ftm_report_t *)data;
-        s_ftm.busy   = false;
         s_ftm.status = (uint8_t)r->status;
         s_ftm.ms     = (uint32_t)(esp_timer_get_time() / 1000);
         if (r->status == FTM_STATUS_SUCCESS) {
@@ -4418,6 +4489,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
             ESP_LOGW(TAG, "ftm: status %d", (int)r->status);
         }
         esp_wifi_ftm_get_report(NULL, 0);       /* frees the driver's report */
+        ftm_over();
     }
 #endif
 }
@@ -4432,7 +4504,11 @@ bool aos_hal_link_park(uint8_t channel)
     if (channel < 1 || channel > 13) {
         return false;
     }
-    s_link_parked = true;
+    /* Two uses: this call's, and the parking's, which lasts until unparked. */
+    if (!aos_wifi_radio_use()) {
+        return false;
+    }
+    radio_hold(&s_link_parked);
     if (s_pick_scanning) {
         s_pick_scanning = false;
         esp_wifi_scan_stop();
@@ -4441,6 +4517,7 @@ bool aos_hal_link_park(uint8_t channel)
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_err_t e = esp_wifi_set_channel(channel, WIFI_SECOND_CHAN_NONE);
     ESP_LOGI(TAG, "parked on channel %u: %s", channel, esp_err_to_name(e));
+    aos_wifi_radio_unuse();
     return e == ESP_OK;
 }
 
@@ -4449,12 +4526,12 @@ void aos_hal_link_unpark(void)
     if (!s_link_parked) {
         return;
     }
-    s_link_parked = false;
     net_retry_reset();
     s_unpark_at_us = esp_timer_get_time();
     s_rejoin_ms = 0;
     esp_wifi_connect();
     s_net_state = AOS_NET_CONNECTING;
+    radio_let_go(&s_link_parked);
 }
 
 bool aos_hal_link_parked(void)
@@ -4518,6 +4595,7 @@ static void wifi_stack_stop(void)
     s_pick_scanning = false;
     esp_wifi_stop();
     esp_wifi_deinit();
+    ftm_over();                         /* its report will not come */
     s_wifi_started = false;
     s_ap_active   = false;
     strcpy(s_net_ip, "0.0.0.0");
@@ -4528,7 +4606,7 @@ static void wifi_stack_stop(void)
 /* Borrowing the radio for a scan (aos_wifi_internal.h explains why)           */
 /* -------------------------------------------------------------------------- */
 
-bool aos_wifi_scan_prepare(aos_wifi_scan_ctx_t *ctx)
+static bool scan_prepare(aos_wifi_scan_ctx_t *ctx)
 {
     memset(ctx, 0, sizeof(*ctx));
     ctx->state_before   = s_net_state;
@@ -4578,7 +4656,20 @@ bool aos_wifi_scan_prepare(aos_wifi_scan_ctx_t *ctx)
     return true;
 }
 
-void aos_wifi_scan_finish(const aos_wifi_scan_ctx_t *ctx)
+bool aos_wifi_scan_prepare(aos_wifi_scan_ctx_t *ctx)
+{
+    if (!aos_wifi_radio_use()) {
+        memset(ctx, 0, sizeof(*ctx));
+        return false;
+    }
+    if (!scan_prepare(ctx)) {
+        aos_wifi_radio_unuse();
+        return false;
+    }
+    return true;
+}
+
+static void scan_finish(const aos_wifi_scan_ctx_t *ctx)
 {
     if (!ctx) {
         return;
@@ -4615,10 +4706,161 @@ void aos_wifi_scan_finish(const aos_wifi_scan_ctx_t *ctx)
     }
 }
 
+void aos_wifi_scan_finish(const aos_wifi_scan_ctx_t *ctx)
+{
+    scan_finish(ctx);
+    aos_wifi_radio_unuse();
+}
+
+/* Counts one more user in, unless the radio is lent: then the request is left
+ * noted in *pending (if given) for the borrower's return. One step, so that
+ * neither a borrower slips in nor a request is lost. */
+static bool radio_use(bool *pending)
+{
+    portENTER_CRITICAL(&s_radio_mux);
+    bool ok = !s_radio_lent;
+    if (ok) s_radio_users++;
+    else if (pending) *pending = true;
+    portEXIT_CRITICAL(&s_radio_mux);
+    return ok;
+}
+
+bool aos_wifi_radio_use(void)
+{
+    return radio_use(NULL);
+}
+
+void aos_wifi_radio_unuse(void)
+{
+    portENTER_CRITICAL(&s_radio_mux);
+    if (s_radio_users > 0) s_radio_users--;
+    portEXIT_CRITICAL(&s_radio_mux);
+}
+
+/* The end of a loan: what was switched meanwhile is applied while the radio is
+ * still ours, and it is free only once nothing is left to apply. */
+static void radio_release(void)
+{
+    for (;;) {
+        portENTER_CRITICAL(&s_radio_mux);
+        bool wifi = s_wifi_pending, ap_stop = s_ap_stop_pending;
+        s_wifi_pending = s_ap_stop_pending = false;
+        if (!wifi && !ap_stop) s_radio_lent = false;
+        portEXIT_CRITICAL(&s_radio_mux);
+        if (!wifi && !ap_stop) {
+            return;
+        }
+        if (ap_stop) net_ap_stop_now();
+        if (wifi) net_apply(aos_hal_net_enabled());
+    }
+}
+
+bool aos_wifi_radio_borrow(aos_wifi_lend_t *lend, bool quiet_ble)
+{
+    /* Claimed before the driver is touched. */
+    portENTER_CRITICAL(&s_radio_mux);
+    bool free_now = !s_radio_lent && !s_radio_users;
+    if (free_now) s_radio_lent = true;
+    portEXIT_CRITICAL(&s_radio_mux);
+    if (!free_now) {
+        return false;
+    }
+    if (aos_hal_radio_active()) {
+        radio_release();
+        return false;
+    }
+    net_retry_cancel();
+    if (!scan_prepare(&lend->scan)) {
+        radio_release();
+        return false;
+    }
+    if (!lend->scan.held) {             /* associated: leave the access point too */
+        s_scan_hold = true;
+        lend->scan.held = true;
+        esp_wifi_disconnect();
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    /* From a standstill, so that nothing is in flight: a pick of ours that gave
+     * way ends here for certain, and its list with it. STA alone: a beacon of
+     * ours would be all it heard. */
+    esp_wifi_clear_ap_list();
+    esp_wifi_stop();
+    bool ok = esp_wifi_set_mode(WIFI_MODE_STA) == ESP_OK && esp_wifi_start() == ESP_OK;
+    esp_wifi_set_ps(WIFI_PS_NONE);
+    if (ok && quiet_ble) {
+        ble_lock();
+        s_ble_held = true;
+        ok = aos_ble_stop();
+        xSemaphoreGive(s_ble_lock);
+    }
+    if (!ok) {
+        ESP_LOGE(TAG, "the radio could not be lent");
+        aos_wifi_radio_return(lend);
+    }
+    return ok;
+}
+
+void aos_wifi_radio_return(const aos_wifi_lend_t *lend)
+{
+    esp_err_t started = ESP_OK, joined = ESP_OK;
+    esp_wifi_set_promiscuous(false);
+    if (lend->scan.stack_was_off) {
+        wifi_stack_stop();
+        s_net_state = lend->scan.state_before;
+        s_scan_hold = false;
+    } else {
+        /* A full restart: the tuner may be anywhere. The hold is still up, so
+         * the start does not connect by itself. */
+        esp_wifi_stop();
+        portENTER_CRITICAL(&s_radio_mux);
+        bool ap = s_ap_active && !s_ap_stop_pending;
+        portEXIT_CRITICAL(&s_radio_mux);
+        bool sta = aos_hal_net_has_credentials() && aos_hal_net_enabled();
+        if (ap || sta) {
+            esp_wifi_set_mode(ap ? WIFI_MODE_APSTA : WIFI_MODE_STA);
+            started = esp_wifi_start();
+            vTaskDelay(pdMS_TO_TICKS(50));
+        }
+        s_scan_hold = false;
+        s_net_state = AOS_NET_OFF;
+        if (sta) {
+            joined = started == ESP_OK ? esp_wifi_connect() : started;
+            s_net_state = joined == ESP_OK ? AOS_NET_CONNECTING : AOS_NET_FAILED;
+        }
+    }
+    s_wifi_ps = -1;                     /* the policy sets it again */
+    ble_lock();
+    if (s_ble_held) {
+        s_ble_held = false;
+        if (aos_hal_bt_enabled() && !aos_ble_start()) {
+            ESP_LOGE(TAG, "Bluetooth did not come back");
+        }
+    }
+    xSemaphoreGive(s_ble_lock);
+    radio_release();
+    /* Only now, free again, can what failed be tried once more. */
+    if (started != ESP_OK && aos_wifi_radio_use()) {
+        ESP_LOGE(TAG, "wifi did not come back (%s): from the beginning", esp_err_to_name(started));
+        wifi_stack_stop();
+        net_apply(aos_hal_net_enabled());
+        aos_wifi_radio_unuse();
+    } else if (joined != ESP_OK) {
+        net_retry_schedule();
+    }
+    pm_policy_apply();
+}
+
 void aos_hal_net_enable(bool on)
 {
     aos_hal_pref_set_i32("wifi_on", on ? 1 : 0);
+    if (radio_use(&s_wifi_pending)) {
+        net_apply(on);
+        aos_wifi_radio_unuse();
+    }
+}
 
+static void net_apply(bool on)
+{
     net_retry_reset();
     if (!on) {
         wifi_stack_stop();
@@ -4676,11 +4918,14 @@ bool aos_hal_net_has_credentials(void)
  * hold is what keeps the disconnect event from going back to the old one. */
 static void net_rejoin(void)
 {
-    if (s_wifi_started && !s_scan_hold && !s_link_parked) {
-        s_scan_hold = true;
-        esp_wifi_disconnect();
-        vTaskDelay(pdMS_TO_TICKS(100));
-        s_scan_hold = false;
+    if (aos_wifi_radio_use()) {         /* lent: it is off it already */
+        if (s_wifi_started && !s_scan_hold && !s_link_parked) {
+            s_scan_hold = true;
+            esp_wifi_disconnect();
+            vTaskDelay(pdMS_TO_TICKS(100));
+            s_scan_hold = false;
+        }
+        aos_wifi_radio_unuse();
     }
     aos_hal_net_enable(true);
 }
@@ -4908,7 +5153,19 @@ bool aos_hal_net_ap_set_config(const char *ssid, const char *pass,
     return true;
 }
 
+static bool net_ap_start_now(void);
+
 bool aos_hal_net_ap_start(void)
+{
+    if (!aos_wifi_radio_use()) {
+        return false;
+    }
+    bool ok = net_ap_start_now();
+    aos_wifi_radio_unuse();
+    return ok;
+}
+
+static bool net_ap_start_now(void)
 {
     if (s_ap_active) {
         return true;
@@ -5204,6 +5461,9 @@ bool aos_hal_ftm_responder(bool on)
 {
 #if CONFIG_ESP_WIFI_FTM_ENABLE
     if (on) {
+        if (s_radio_lent) {
+            return false;
+        }
         if (s_ftm_resp && s_ap_active) {
             return true;
         }
@@ -5253,7 +5513,7 @@ bool aos_hal_ftm_responder_info(uint8_t mac[6], uint8_t *channel)
 bool aos_hal_ftm_measure(const uint8_t mac[6], uint8_t channel, uint8_t frames)
 {
 #if CONFIG_ESP_WIFI_FTM_ENABLE
-    if (!mac || s_ftm.busy) {
+    if (!mac || !radio_hold(&s_ftm.busy)) {
         return false;
     }
     wifi_ftm_initiator_cfg_t cfg = {
@@ -5264,10 +5524,10 @@ bool aos_hal_ftm_measure(const uint8_t mac[6], uint8_t channel, uint8_t frames)
     };
     memcpy(cfg.resp_mac, mac, 6);
     if (esp_wifi_ftm_initiate_session(&cfg) != ESP_OK) {
+        ftm_over();
         s_ftm.failures++;
         return false;
     }
-    s_ftm.busy = true;
     return true;
 #else
     (void)mac; (void)channel; (void)frames;
@@ -5286,6 +5546,14 @@ bool aos_hal_ftm_result(aos_ftm_result_t *out)
 
 void aos_hal_net_ap_stop(void)
 {
+    if (radio_use(&s_ap_stop_pending)) {
+        net_ap_stop_now();
+        aos_wifi_radio_unuse();
+    }
+}
+
+static void net_ap_stop_now(void)
+{
     if (!s_ap_active) {
         return;
     }
@@ -5296,6 +5564,7 @@ void aos_hal_net_ap_stop(void)
         esp_wifi_set_mode(WIFI_MODE_STA);
     } else {
         esp_wifi_stop();
+        ftm_over();
         s_net_state = AOS_NET_OFF;
     }
     ESP_LOGI(TAG, "access point down");
@@ -5499,6 +5768,18 @@ static void ota_fail(const char *what, esp_err_t err)
     ESP_LOGE(TAG, "ota: %s", s_ota_err);
 }
 
+/* An update keeps the radio out of power save and from being lent. */
+static bool ota_radio(bool on)
+{
+    if (on && !aos_wifi_radio_use()) {
+        return false;
+    }
+    if (!on) aos_wifi_radio_unuse();
+    s_ota_ps = on;
+    pm_policy_apply();
+    return true;
+}
+
 bool aos_hal_ota_begin(size_t total_bytes)
 {
     if (s_ota) {
@@ -5534,13 +5815,14 @@ bool aos_hal_ota_begin(size_t total_bytes)
      * (and the "OTA cut by a watchdog" of v0.11.0 and v0.13.0). A sector at a
      * time, the network reads in between and IDLE runs. The Wi-Fi leaves
      * power save first, so the erase does not start on a dozing radio. */
-    s_ota_ps = true;
-    pm_policy_apply();
+    if (!ota_radio(true)) {
+        snprintf(s_ota_err, sizeof(s_ota_err), "the radio is in use by an app");
+        return false;
+    }
     esp_err_t err = esp_ota_begin(s_ota_part, OTA_WITH_SEQUENTIAL_WRITES, &s_ota);
     if (err != ESP_OK) {
         s_ota = 0;
-        s_ota_ps = false;
-        pm_policy_apply();
+        ota_radio(false);
         ota_fail("esp_ota_begin", err);
         return false;
     }
@@ -5559,8 +5841,7 @@ bool aos_hal_ota_write(const void *data, size_t len)
         ota_fail("esp_ota_write", err);
         esp_ota_abort(s_ota);
         s_ota = 0;
-        s_ota_ps = false;
-        pm_policy_apply();
+        ota_radio(false);
         return false;
     }
     return true;
@@ -5573,8 +5854,7 @@ bool aos_hal_ota_end(void)
     }
     esp_err_t err = esp_ota_end(s_ota);
     s_ota = 0;
-    s_ota_ps = false;
-    pm_policy_apply();
+    ota_radio(false);
     if (err != ESP_OK) {
         /* ESP_ERR_OTA_VALIDATE_FAILED is the interesting one: the image
          * arrived whole but its checksum does not match. */
@@ -5596,8 +5876,7 @@ void aos_hal_ota_abort(void)
     if (s_ota) {
         esp_ota_abort(s_ota);
         s_ota = 0;
-        s_ota_ps = false;
-        pm_policy_apply();
+        ota_radio(false);
         ESP_LOGW(TAG, "ota: aborted, the running image is untouched");
     }
 }
@@ -6400,7 +6679,7 @@ static void pm_policy_apply(void)
         }
     }
 
-    if (s_net_state != AOS_NET_OFF) {
+    if (s_net_state != AOS_NET_OFF && !s_radio_lent) {
         bool fast = s_net_low_latency || s_ota_ps ||
                     (s_radio_ps == 2 && aos_hal_bt_state() == AOS_BT_OFF);
         int ps = fast ? WIFI_PS_NONE

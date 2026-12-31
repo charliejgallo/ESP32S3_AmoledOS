@@ -34,10 +34,13 @@ DEFAULT_LIBS = ["lvgl__lvgl", "lvgl_port_lib",
                 # aos_hal_ble_* (the apps' scanner and GATT client) are declared
                 # in aos_hal.h and live in aos_ble, next to the stack; only
                 # that prefix is lent (LIB_ONLY), the phone's code stays private.
-                "aos_ble"]
+                "aos_ble",
+                # aos_hal_sdr_* (aos_sdr.h): stubs when CONFIG_AOS_SDR is off,
+                # so the table and the apps are the same either way.
+                "aos_sdr"]
 
 # Libraries from which only some prefixes are exported.
-LIB_ONLY = {"aos_ble": ("aos_hal_ble_",)}
+LIB_ONLY = {"aos_ble": ("aos_hal_ble_",), "aos_sdr": ("aos_hal_sdr_",)}
 
 # libc and libm functions nearly any app will need and that the table
 # elf_loader brings does NOT include (snprintf, for instance: there you only
@@ -157,6 +160,9 @@ EXCLUDE_PREFIXES = ("_", ".", "$", "__",
                     # (Regenerating the table for v0.15.0 is what brought
                     # them in: v0.13.0 and v0.14.0 shipped a table from before.)
                     "aos_access_",
+                    # The radio's owner book (aos_wifi_internal.h): apps go
+                    # through the sniffer and the SDR, which keep it straight.
+                    "aos_wifi_radio_",
                     # The decoder's block (aos_h264_hot.c): an app opens a decoder
                     # with aos_hal_h264_open(), which takes it.
                     "aos_h264_hot_")

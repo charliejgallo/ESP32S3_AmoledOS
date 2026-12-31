@@ -1,0 +1,84 @@
+# The radio as an instrument: spectrum and listening
+
+Three small additions to the OS that let an app look at the air, all used by
+`apps/sdr`. The first two only receive; the third asks the local network the
+usual mDNS questions.
+
+| Addition | Where | Cost when unused |
+|---|---|---|
+| Spectrum of the 2.4 GHz band (`aos_sdr.h`) | `components/aos_sdr` | none unless built with `CONFIG_AOS_SDR=y` |
+| Listening to Wi-Fi management frames (`aos_hal_wifi_sniff_*`) | `components/aos_hal/aos_sniff.c` | some flash |
+| Browsing mDNS services (`aos_hal_lan_browse_*`) | `components/aos_hal/aos_lan.c` | some flash |
+
+## Building with the spectrum
+
+`CONFIG_AOS_SDR` is **off by default**: it sets aside 64 KB of internal SRAM.
+
+    rm -f sdkconfig
+    idf.py -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sdr" build
+
+Without it the `aos_hal_sdr_*` functions still exist and answer
+"unsupported", so the symbol table and the apps are the same either way.
+
+## How the capture works
+
+The ESP32-S3 can copy what its receiver's ADC sees into the SRAM bank at
+`0x3FCD0000`: 16380 complex samples of 10+10 bits, at 80, 40 or 16 MS/s. The
+registers and PHY calls are not documented by Espressif; how they are used was
+learned from [ESP-SDR by ESPARGOS](https://github.com/ESPARGOS/esp-sdr), which
+is GPL. `sdr_radio_s3.c` is an independent implementation under this project's
+licence, with no code taken from it.
+
+Measured on the Waveshare 1.8" board with ESP-IDF 5.5.7:
+
+- A burst takes 207 µs at 80 MS/s, 411 µs at 40 and 1026 µs at 16. Bursts are
+  milliseconds apart: most of the air is never seen.
+- The analog filter register takes 0 (the whole 80 MHz) to 63 (about ±6 MHz);
+  the driver's own value passes about ±11 MHz.
+- The spectrum of the samples is mirrored: baseband +f is LO − f.
+- `set_rf_freq_offset()` tunes off the Wi-Fi channels. LTE band 7 (2.63–2.67
+  GHz) stayed put across retunes; the limits of 2200–2700 MHz are accepted,
+  not verified at the ends.
+- `rom_rx_gain_force()` sets the gain; the samples carry the value back.
+- After tuning by hand the Wi-Fi driver still believes it is on its channel:
+  the stack is restarted before the network is used again.
+- A few steady spurs show as thin lines (for one, near 2448 MHz).
+- No `--wrap` hooks, no RF test library, no `CONFIG_ESP_PHY_ENABLE_CERT_TEST`.
+
+It leans on private PHY functions, so a new ESP-IDF has to be checked on the
+board before it is trusted: outside 5.5 `sdr_radio_s3.c` refuses to compile.
+It cannot be combined with TRAX (`CONFIG_ESP32S3_TRAX`), whose trace memory is
+the same bank.
+
+The FFT is the component's own (`sdr_fft.c`), tested on a computer with
+`components/aos_sdr/test/run.sh`; no library is added to the firmware.
+
+## Who owns the radio
+
+`aos_wifi_radio_borrow()` / `return()` (`aos_wifi_internal.h`) lend the whole
+radio to one borrower: the station leaves its access point, the hotspot goes
+quiet, power save is off, the reconnect loop is held. Returning restarts the
+driver and puts everything back.
+
+- Everybody else who needs the radio to stay put (a scan, the link between two
+  watches, a hotspot being raised, an FTM measurement, a firmware update) is
+  counted with `aos_wifi_radio_use()` / `unuse()`. The radio is lent only with
+  the count at zero and no internet radio playing; while it is lent, `use()`
+  is refused. Both sides change under one spinlock.
+- The Wi-Fi and Bluetooth switches, and taking the hotspot down, only leave a
+  note while it is lent. The return applies the notes before it lets go.
+- The SDR also asks for Bluetooth to be stopped for the session; if NimBLE
+  cannot stop (a connection that does not close), the radio is not lent. The
+  sniffer lives with Bluetooth on.
+
+While the radio is lent the watch is off Wi-Fi: no portal over the air, no
+streaming.
+
+Known limit, not new: the BLE scan ring (`aos_hal_ble_scan_read`) has no
+owner, so an app and the portal's BLE page reading at once share the reports.
+
+## For apps
+
+See `aos_sdr.h` and the block "Listening to the Wi-Fi around" in `aos_hal.h`.
+Close or stop in `destroy()`, and also when the screen is switched off with the
+power button: the runtime does not call `hide` for that.

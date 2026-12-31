@@ -1,0 +1,4 @@
+# The SDR build: the OS with the 2.4 GHz receiver (components/aos_sdr).
+#   rm -f sdkconfig
+#   idf.py -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sdr" build
+CONFIG_AOS_SDR=y
