@@ -41,15 +41,14 @@ The firmware is ~3.0 MB in a 5 MB partition.
 **The build carries the RAM audit's levers, on by default.** `sdkconfig.defaults`
 holds the configuration measured in [RAM-AUDIT.md](RAM-AUDIT.md) — the apps'
 code in PSRAM through the MMU, a 16 K DMA reserve, the SPI/I2C interrupt
-handlers in flash, IPv6 off, the stacks that had run out of margin — and four
-CMake switches move LVGL's objects, our components' `.bss` and the tone task's
-stack to PSRAM. Each one is a variable of the CMake cache, so a `-D` sticks
+handlers in flash, IPv6 off, the stacks that had run out of margin — and three
+CMake switches move LVGL's objects and our components' `.bss` to PSRAM and trim
+the LVGL task's stack. Each one is a variable of the CMake cache, so a `-D` sticks
 until it is set again:
 
 ```bash
 idf.py -DAOS_AUDIT_LVGL_PSRAM=0 build     # LVGL's objects back in internal RAM
 idf.py -DAOS_AUDIT_LVGL_STACK16=0 build   # the LVGL task stack 20 K again
-idf.py -DAOS_AUDIT_PSRAM_STACKS=0 build   # the tone task's stack internal
 idf.py -DAOS_AUDIT_PSRAM_BSS=0 build      # our .bss back in internal RAM
 ```
 
