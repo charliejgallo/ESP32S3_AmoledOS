@@ -1,0 +1,21 @@
+name: Suggest an app or a watchface
+description: An idea you would like to see on the watch, no code needed
+title: "[Idea] "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options: [An app, A watchface, Something else]
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What it would do, or how it would look. A sketch or a picture is welcome. Any language is fine.
+    validations: {required: true}
+  - type: input
+    id: credit
+    attributes:
+      label: If we make it, how should we credit you?
+      description: This issue is public.

@@ -1411,6 +1411,16 @@ cd sim && cmake --build build -j8 && AOS_SIM_VIEW=demo.my_app ./build/amoledos_s
 No compiler at all: a **Lua script** on the card is an app too, written in the
 portal's `/lua` page and run as soon as it is saved ([LUA.md](docs/LUA.md)).
 
+## Community
+
+Apps and watchfaces made by other people are welcome, and go in with their
+author's name on them.
+
+- **[Share an app or a watchface](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/new?template=share.yml)** you
+  made: a short form, or a pull request if you prefer.
+- **[Suggest one](https://github.com/charliejgallo/ESP32S3_AmoledOS/issues/new?template=idea.yml)**: an idea is enough, no
+  code needed.
+
 ## How it is put together
 
 ```
