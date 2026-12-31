@@ -769,6 +769,10 @@ a touchpad, Doom walks and shoots with two fingers, and Lua scripts get a
 
 #### New in v0.27.0
 
+**v0.27.1** mends a watch that restarted for ever on a white screen after many
+watchfaces were installed or updated, and shows a loading screen while it
+prepares them ([CHANGELOG](CHANGELOG.md)).
+
 Three games, each with its section or its row here: Mila Kart, Bastión and
 Arduboy. And a watch easier to live with every day:
 

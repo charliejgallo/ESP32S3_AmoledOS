@@ -3,8 +3,21 @@
 Newest first. Versions are git tags; what is above the latest tag is on
 `main` and not yet in a release.
 
-## Unreleased
+## v0.27.1 — 2026-12-30
 
+An urgent one: **install it before updating or adding watchfaces.**
+
+- **The watch no longer gets stuck restarting on a white screen after
+  watchfaces are installed or updated.** The next boot describes every
+  installed face again: 8.3 s with 46 on the watch it was found on. It did it
+  without a pause, the watchdog restarted the watch at 5 s, and as the work was
+  only written down at the end, every boot began it again. It pauses after each
+  face now, and after each app: the 81 of the Store, all new at once, take 7 s.
+  It was not new in v0.27.0 (v0.26.0 does the same); it takes many faces to
+  show. **A watch caught in it** is mended by installing this version over USB
+  *without erasing*: settings, faces and the card stay as they were.
+- **A loading screen**, *AmoledOS* and a bar, while that work is done. Before,
+  the screen was white. An ordinary boot does not show it.
 - **The Store offers the update of an app copied by hand** when its file is
   another build of the very same size. *Check them* saw that it was not the
   catalogue's but did not say so, and the app stayed "Copied by hand" with no

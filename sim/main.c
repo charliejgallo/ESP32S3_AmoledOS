@@ -9,6 +9,7 @@
 #include "lvgl.h"
 #include <SDL2/SDL.h>
 #include "aos_ui.h"
+#include "aos_splash.h"
 #include "../components/aos_hal/aos_filter.h"
 #include "aos_i18n.h"
 #include "aos_apps.h"
@@ -1652,6 +1653,10 @@ int main(void)
         }
     }
     aos_ui_init();
+    /* AOS_SIM_SPLASH=60 leaves the boot's loading screen up, at that per cent */
+    if (getenv("AOS_SIM_SPLASH")) {
+        aos_splash_progress(atoi(getenv("AOS_SIM_SPLASH")), 100);
+    }
     dim_veil_init();
     aos_apps_register_builtin();
     sim_register_dynamic_apps();

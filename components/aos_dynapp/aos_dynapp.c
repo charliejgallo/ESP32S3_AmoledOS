@@ -13,8 +13,11 @@
 #include "aos_dynapp.h"
 #include "aos_app.h"
 #include "aos_ui.h"
+#include "aos_splash.h"
 #include "aos_hal.h"
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_heap_caps.h"
@@ -1262,6 +1265,9 @@ int aos_dynapp_scan(void)
             cache_keep(hit);
             continue;
         }
+        /* the idle task's turn: many new apps at once are over 5 s of opening,
+         * and the watchdog would restart the boot for ever (walk_breathe()) */
+        vTaskDelay(1);
         module_rest_t rest;
         int before = s_count;
         if (register_first(item->d_name, &rest)) {
@@ -1536,7 +1542,19 @@ static void idx_save(void)
     fclose(f);
 }
 
-/* A .so's id and name, by opening it: 5-9 ms on the board. */
+/* Boot walks the faces in the main task, on CPU 0, and that CPU's idle task
+ * has to run once every 5 s or the watchdog restarts the watch. A walk that
+ * never paused did not fit with 46 faces installed (some take 260 ms to open),
+ * and as the index is only written at the end, every boot began it again: the
+ * watch restarted for ever, on a white screen (2026-12-30). Hence a pause
+ * after each file. */
+static void walk_breathe(void)
+{
+    vTaskDelay(1);
+}
+
+/* A .so's id and name, by opening it: 5-9 ms on the board, up to 260 ms in a
+ * flash that is nearly full. */
 static bool rec_describe(face_rec_t *r)
 {
     char path[48];
@@ -1563,8 +1581,16 @@ static void idx_rebuild(void)
     if (!dir) {
         return;
     }
+    /* counted first, for the loading screen's bar: it is seconds of work */
+    int total = 0, done = 0;
     struct dirent *item;
     while ((item = readdir(dir)) != NULL) {
+        total += face_file_name_ok(item->d_name);
+    }
+    rewinddir(dir);
+    aos_splash_progress(0, total);
+    while ((item = readdir(dir)) != NULL) {
+        walk_breathe();
         char path[48];
         snprintf(path, sizeof(path), AOS_FACES_DIR "/%.24s", item->d_name);
         if (strncmp(item->d_name, "face_", 5) == 0 && ends_with(item->d_name, ".desc")) {
@@ -1587,6 +1613,7 @@ static void idx_rebuild(void)
         if (ends_with(r->file, ".so")) {
             rec_describe(r);
         }
+        aos_splash_progress(++done, total);
     }
     closedir(dir);
 }
@@ -1611,6 +1638,7 @@ static int faces_sync_from_card(void)
         if (!face_file_name_ok(item->d_name)) {
             continue;
         }
+        walk_breathe();
         char card[128], flash[48];
         snprintf(card, sizeof(card), "%s/%.24s", dir_path, item->d_name);
         snprintf(flash, sizeof(flash), AOS_FACES_DIR "/%.24s", item->d_name);
@@ -1630,6 +1658,7 @@ static int faces_sync_from_card(void)
                      (unsigned)sc.st_size);
             continue;
         }
+        aos_splash_progress(0, 1);      /* each copy takes a second or two */
         int64_t t0 = esp_timer_get_time();
         aos_hal_flash_fs_make_room((uint32_t)sc.st_size);
         if (!face_copy(card, flash, sc.st_mtime)) {

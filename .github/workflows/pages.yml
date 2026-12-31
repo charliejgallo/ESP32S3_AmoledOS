@@ -87,11 +87,13 @@ jobs:
             -p 'amoledos-firmware-files.zip' -p 'amoledos-store.json'
           unzip -q rel/amoledos-firmware-files.zip -d rel/fw
           # its title, and the published release before it: the page shows
-          # what is new against that one's catalogue ("New in <tag>")
+          # what is new against that one's catalogue ("New in <tag>"). A patch
+          # release (v0.27.1) looks past its own minor version's, or the page
+          # would lose what v0.27.0 brought.
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name -q .name > rel/title.txt
           prev=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
                    --limit 50 --json tagName,publishedAt \
-                   -q "sort_by(.publishedAt) | reverse | map(.tagName) | .[(index(\"$tag\") // -1) + 1] // empty")
+                   -q "sort_by(.publishedAt) | reverse | map(.tagName) | .[(index(\"$tag\") // -1) + 1:] | map(select(startswith(\"${tag%.*}.\") | not)) | .[0] // empty")
           echo "previous release: ${prev:-none}"
           if [ -n "$prev" ] && gh release download "$prev" --repo "$GITHUB_REPOSITORY" -D rel/prev \
                -p 'amoledos-store.json'; then

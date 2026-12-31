@@ -16,6 +16,8 @@
 
 #include "aos_hal.h"
 #include "aos_ui.h"
+#include "aos_splash.h"
+#include "aos_theme.h"
 #include "aos_alarm_ui.h"
 #include "aos_apps.h"
 #include "aos_dynapp.h"
@@ -264,12 +266,17 @@ void app_main(void)
      * card's are installed into the flash and every installed one goes into
      * the registry BEFORE the UI exists, so the face chosen is mounted at
      * once, from the flash, with or without a card. */
+    if (aos_hal_lock(portMAX_DELAY)) {
+        aos_theme_init();       /* LVGL's own first screen is white */
+        aos_hal_unlock();
+    }
     int faces = aos_dynapp_faces_init();
     ESP_LOGI(TAG, "watchfaces from modules: %d", faces);
 
     if (aos_hal_lock(portMAX_DELAY)) {
         aos_ui_init();
         aos_apps_register_builtin();
+        aos_splash_close();
         aos_hal_unlock();
     }
 

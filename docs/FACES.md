@@ -475,7 +475,11 @@ walking its pages: asking the flash about each face cost the boot 0.6 s with
 nothing to do; with the index it is 34 ms. Whatever changes the folder behind
 its back deletes it (an upload or a delete through the portal of a face or a
 page, a face removed; a face's settings file does not count), and the next
-boot walks the flash once, ~0.5 s, and writes it again.
+boot walks the flash once and writes it again: ~0.5 s with a few faces, 8.3 s
+with 46 (2026-12-30), under a loading screen with a bar (`aos_splash.c`). The
+walk pauses after each file: the boot runs on CPU 0, and a walk of over 5 s
+without a pause is a watchdog restart, with the index never written and every
+boot the same. That was v0.15.0 to v0.27.0.
 
 So the face chosen is in the registry when the clock is mounted, and it is
 mounted **from the flash**: with the card out, unreadable or half-mounted,

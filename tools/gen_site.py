@@ -260,7 +260,11 @@ def shot_name(url):
 
 # What a release brings that is not an item of the Store: under "New in", after
 # the apps and the watchfaces. (group, picture of docs/img, name, line).
+# A patch release (v0.27.1) shows its own after those of its minor version.
 NEW_FEATURES = {
+    "v0.27.1": [
+        ("The system", "boot-loading.png", "A loading screen", "When a start has faces to prepare, with a bar; and that start no longer gets stuck"),
+    ],
     "v0.27.0": [
         ("The system", "alarm-snooze.png", "Snooze or stop", "An alarm has a screen of its own, four tones or a song of yours, and a volume that rises little by little"),
         ("The system", "wifi-saved.png", "Several Wi-Fi networks", "Up to six remembered, and the watch joins the strongest one it finds"),
@@ -309,7 +313,8 @@ def new_html(items, release, title):
            f'  <h2>New in {esc(release)}</h2>',
            f'  <p class="intro">{lead} <a href="{REPO}/releases/tag/{esc(release)}">The release notes</a>.</p>',
            ]
-    more = NEW_FEATURES.get(release, [])
+    first = release.rsplit(".", 1)[0] + ".0"
+    more = NEW_FEATURES.get(first, []) + (NEW_FEATURES.get(release, []) if release != first else [])
     groups = [("Apps", [x for x in items if x["kind"] == "app"]),
               ("Watchfaces", [x for x in items if x["kind"] == "face"])]
     groups += [(g, []) for g in dict.fromkeys(m[0] for m in more) if g not in ("Apps", "Watchfaces")]
