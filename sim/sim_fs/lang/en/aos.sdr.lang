@@ -1,0 +1,1034 @@
+# amoledos-lang 1   es -> en
+# aos.sdr.lang
+#
+# Una linea por cadena: el espanol, un TAB, la traduccion.
+# Los \n van escapados a proposito; el cargador los desescapa.
+# Una linea sin traducir (las dos mitades iguales) se ve en espanol.
+
+#: apps/sdr/main/classify.c
+#: apps/sdr/main/decoder_labels.c
+Desconocido	Unknown
+
+#: apps/sdr/main/classify.c
+Matter (modo de emparejamiento)	Matter (pairing mode)
+
+#: apps/sdr/main/classify.c
+#: apps/sdr/main/decoder_labels.c
+Accesorio HomeKit	HomeKit accessory
+
+#: apps/sdr/main/classify.c
+Dispositivo BLE	BLE device
+
+#: apps/sdr/main/classify.c
+#: apps/sdr/main/scan.c
+Abierta	Open
+
+#: apps/sdr/main/classify.c
+#: apps/sdr/main/scan.c
+Protegida	Protected
+
+#: apps/sdr/main/scan.c
+Más fuerte	Stronger
+
+#: apps/sdr/main/scan.c
+Más débil	Weaker
+
+#: apps/sdr/main/classify.c
+#: apps/sdr/main/decoder_labels.c
+Punto de acceso	Access point
+
+#: apps/sdr/main/classify.c
+Buscando Wi-Fi	Looking for Wi-Fi
+
+#: apps/sdr/main/classify.c
+Conectándose a Wi-Fi	Joining Wi-Fi
+
+#: apps/sdr/main/classify.c
+dirección aleatoria	random address
+
+#: apps/sdr/main/decoder_labels.c
+Pública	public
+
+#: apps/sdr/main/decoder_labels.c
+Aleatoria estática	random static
+
+#: apps/sdr/main/decoder_labels.c
+Privada resoluble	private, resolvable
+
+#: apps/sdr/main/decoder_labels.c
+Privada no resoluble	private, non-resolvable
+
+#: apps/sdr/main/decoder_labels.c
+Sensor BTHome	BTHome sensor
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro (pvvx)	Thermometer (pvvx)
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro (ATC)	Thermometer (ATC)
+
+#: apps/sdr/main/decoder_labels.c
+Sensor Xiaomi	Xiaomi sensor
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro SwitchBot	SwitchBot thermometer
+
+#: apps/sdr/main/decoder_labels.c
+Sensor Qingping	Qingping sensor
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro Inkbird	Inkbird thermometer
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro Govee	Govee thermometer
+
+#: apps/sdr/main/decoder_labels.c
+Otro	Other
+
+#: apps/sdr/main/decoder_labels.c
+cargando	charging
+
+#: apps/sdr/main/decoder_labels.c
+modelo	model
+
+#: apps/sdr/main/decoder_labels.c
+izq.	left
+
+#: apps/sdr/main/decoder_labels.c
+der.	right
+
+#: apps/sdr/main/decoder_labels.c
+estuche	case
+
+#: apps/sdr/main/decoder_labels.c
+Equipo Apple	Apple device
+
+#: apps/sdr/main/decoder_labels.c
+Accesorio Find My	Find My accessory
+
+#: apps/sdr/main/decoder_labels.c
+batería llena	battery full
+
+#: apps/sdr/main/decoder_labels.c
+batería media	battery medium
+
+#: apps/sdr/main/decoder_labels.c
+batería baja	battery low
+
+#: apps/sdr/main/decoder_labels.c
+batería muy baja	battery critical
+
+#: apps/sdr/main/decoder_labels.c
+lejos del dueño	away from owner
+
+#: apps/sdr/main/decoder_labels.c
+cerca del dueño	near owner
+
+#: apps/sdr/main/decoder_labels.c
+Teléfono	Phone
+
+#: apps/sdr/main/decoder_labels.c
+Computadora	Computer
+
+#: apps/sdr/main/decoder_labels.c
+Tableta	Tablet
+
+#: apps/sdr/main/decoder_labels.c
+Reloj	Watch
+
+#: apps/sdr/main/decoder_labels.c
+Audio	Audio
+
+#: apps/sdr/main/decoder_labels.c
+#: apps/sdr/main/scan.c
+Rastreador	Tracker
+
+#: apps/sdr/main/decoder_labels.c
+Sensor	Sensor
+
+#: apps/sdr/main/decoder_labels.c
+Baliza	Beacon
+
+#: apps/sdr/main/decoder_labels.c
+Teclado o mouse	Keyboard or mouse
+
+#: apps/sdr/main/decoder_labels.c
+Joystick	Gamepad
+
+#: apps/sdr/main/decoder_labels.c
+Tele	TV
+
+#: apps/sdr/main/decoder_labels.c
+Salud	Health
+
+#: apps/sdr/main/decoder_labels.c
+Luz	Light
+
+#: apps/sdr/main/decoder_labels.c
+Deporte	Fitness
+
+#: apps/sdr/main/decoder_labels.c
+Placa de desarrollo	Dev board
+
+#: apps/sdr/main/decoder_labels.c
+AirTag (lejos del dueño)	AirTag (away from owner)
+
+#: apps/sdr/main/decoder_labels.c
+Find My (lejos del dueño)	Find My (away from owner)
+
+#: apps/sdr/main/decoder_labels.c
+iPhone (punto de acceso)	iPhone (hotspot)
+
+#: apps/sdr/main/decoder_labels.c
+Impresora AirPrint	AirPrint printer
+
+#: apps/sdr/main/decoder_labels.c
+Teclado (Swift Pair)	Keyboard (Swift Pair)
+
+#: apps/sdr/main/decoder_labels.c
+Mouse (Swift Pair)	Mouse (Swift Pair)
+
+#: apps/sdr/main/decoder_labels.c
+Joystick (Swift Pair)	Gamepad (Swift Pair)
+
+#: apps/sdr/main/decoder_labels.c
+Audio (Swift Pair)	Audio (Swift Pair)
+
+#: apps/sdr/main/decoder_labels.c
+PC con Windows	Windows PC
+
+#: apps/sdr/main/decoder_labels.c
+Teléfono con Windows	Windows phone
+
+#: apps/sdr/main/decoder_labels.c
+Notebook con Windows	Windows laptop
+
+#: apps/sdr/main/decoder_labels.c
+Tableta con Windows	Windows tablet
+
+#: apps/sdr/main/decoder_labels.c
+Teclado	Keyboard
+
+#: apps/sdr/main/decoder_labels.c
+Mouse	Mouse
+
+#: apps/sdr/main/decoder_labels.c
+Control remoto	Remote control
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro	Thermometer
+
+#: apps/sdr/main/decoder_labels.c
+UART de Nordic	Nordic UART
+
+#: apps/sdr/main/decoder_labels.c
+Auriculares (Fast Pair)	Headphones (Fast Pair)
+
+#: apps/sdr/main/decoder_labels.c
+Teléfono (exposición)	Phone (exposure notif.)
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de pulso	Heart rate sensor
+
+#: apps/sdr/main/decoder_labels.c
+Tensiómetro	Blood pressure
+
+#: apps/sdr/main/decoder_labels.c
+Glucómetro	Glucose meter
+
+#: apps/sdr/main/decoder_labels.c
+Balanza	Scale
+
+#: apps/sdr/main/decoder_labels.c
+Oxímetro	Pulse oximeter
+
+#: apps/sdr/main/decoder_labels.c
+Computadora de escritorio	Desktop computer
+
+#: apps/sdr/main/decoder_labels.c
+Servidor	Server
+
+#: apps/sdr/main/decoder_labels.c
+Notebook	Laptop
+
+#: apps/sdr/main/decoder_labels.c
+Computadora de mano	Handheld computer
+
+#: apps/sdr/main/decoder_labels.c
+Computadora de bolsillo	Palm-size computer
+
+#: apps/sdr/main/decoder_labels.c
+Computadora vestible	Wearable computer
+
+#: apps/sdr/main/decoder_labels.c
+Base de acoplamiento	Docking station
+
+#: apps/sdr/main/decoder_labels.c
+Computadora todo en uno	All-in-one computer
+
+#: apps/sdr/main/decoder_labels.c
+Servidor blade	Blade server
+
+#: apps/sdr/main/decoder_labels.c
+Notebook convertible	Convertible laptop
+
+#: apps/sdr/main/decoder_labels.c
+Notebook desmontable	Detachable laptop
+
+#: apps/sdr/main/decoder_labels.c
+Gateway IoT	IoT gateway
+
+#: apps/sdr/main/decoder_labels.c
+Mini PC	Mini PC
+
+#: apps/sdr/main/decoder_labels.c
+PC en un stick	Stick PC
+
+#: apps/sdr/main/decoder_labels.c
+Reloj deportivo	Sports watch
+
+#: apps/sdr/main/decoder_labels.c
+Reloj inteligente	Smartwatch
+
+#: apps/sdr/main/decoder_labels.c
+Reloj de mesa o de pared	Clock
+
+#: apps/sdr/main/decoder_labels.c
+Pantalla	Display
+
+#: apps/sdr/main/decoder_labels.c
+Anteojos	Eyeglasses
+
+#: apps/sdr/main/decoder_labels.c
+Etiqueta	Tag
+
+#: apps/sdr/main/decoder_labels.c
+Llavero	Keyring
+
+#: apps/sdr/main/decoder_labels.c
+Reproductor multimedia	Media player
+
+#: apps/sdr/main/decoder_labels.c
+Lector de códigos de barras	Barcode scanner
+
+#: apps/sdr/main/decoder_labels.c
+Termómetro de oído	Ear thermometer
+
+#: apps/sdr/main/decoder_labels.c
+Banda de pulso	Heart rate belt
+
+#: apps/sdr/main/decoder_labels.c
+Tensiómetro de brazo	Upper-arm BP monitor
+
+#: apps/sdr/main/decoder_labels.c
+Tensiómetro de muñeca	Wrist BP monitor
+
+#: apps/sdr/main/decoder_labels.c
+Dispositivo HID	HID device
+
+#: apps/sdr/main/decoder_labels.c
+Control de juegos	Gamepad
+
+#: apps/sdr/main/decoder_labels.c
+Tableta digitalizadora	Digitizer tablet
+
+#: apps/sdr/main/decoder_labels.c
+Lector de tarjetas	Card reader
+
+#: apps/sdr/main/decoder_labels.c
+Lápiz digital	Digital pen
+
+#: apps/sdr/main/decoder_labels.c
+Touchpad	Touchpad
+
+#: apps/sdr/main/decoder_labels.c
+Control de presentaciones	Presentation remote
+
+#: apps/sdr/main/decoder_labels.c
+Sensor para correr o caminar	Running or walking sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor dentro del calzado	In-shoe sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor sobre el calzado	On-shoe sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de cadera	Hip sensor
+
+#: apps/sdr/main/decoder_labels.c
+Ciclismo	Cycling
+
+#: apps/sdr/main/decoder_labels.c
+Computadora de bicicleta	Bike computer
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de velocidad	Speed sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de cadencia	Cadence sensor
+
+#: apps/sdr/main/decoder_labels.c
+Medidor de potencia	Power meter
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de velocidad y cadencia	Speed and cadence sensor
+
+#: apps/sdr/main/decoder_labels.c
+Dispositivo de control	Control device
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor	Switch
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor múltiple	Multi-switch
+
+#: apps/sdr/main/decoder_labels.c
+Botón	Button
+
+#: apps/sdr/main/decoder_labels.c
+Deslizador	Slider
+
+#: apps/sdr/main/decoder_labels.c
+Perilla	Knob
+
+#: apps/sdr/main/decoder_labels.c
+Panel táctil	Touch panel
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor simple	Single switch
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor doble	Double switch
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor triple	Triple switch
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor a pila	Battery switch
+
+#: apps/sdr/main/decoder_labels.c
+Interruptor sin pila	Batteryless switch
+
+#: apps/sdr/main/decoder_labels.c
+Pulsador	Push button
+
+#: apps/sdr/main/decoder_labels.c
+Dial	Dial
+
+#: apps/sdr/main/decoder_labels.c
+Equipo de red	Network device
+
+#: apps/sdr/main/decoder_labels.c
+Equipo mesh	Mesh device
+
+#: apps/sdr/main/decoder_labels.c
+Proxy de red mesh	Mesh network proxy
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de movimiento	Motion sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de calidad del aire	Air quality sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de temperatura	Temperature sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de humedad	Humidity sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de pérdidas de agua	Leak sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de humo	Smoke sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de presencia	Occupancy sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de contacto	Contact sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de monóxido de carbono	Carbon monoxide sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de CO2	CO2 sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de luz ambiente	Ambient light sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de energía	Energy sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de color de luz	Light color sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de lluvia	Rain sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de fuego	Fire sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de viento	Wind sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de proximidad	Proximity sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor múltiple	Multi-sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor empotrado	Flush-mounted sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de techo	Ceiling sensor
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de pared	Wall sensor
+
+#: apps/sdr/main/decoder_labels.c
+Multisensor	Multisensor
+
+#: apps/sdr/main/decoder_labels.c
+Medidor de energía	Energy meter
+
+#: apps/sdr/main/decoder_labels.c
+Detector de llama	Flame detector
+
+#: apps/sdr/main/decoder_labels.c
+Sensor de presión de neumáticos	Tire pressure sensor
+
+#: apps/sdr/main/decoder_labels.c
+Luminaria	Luminaire
+
+#: apps/sdr/main/decoder_labels.c
+Aplique de pared	Wall light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de techo	Ceiling light
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara de pie	Floor lamp
+
+#: apps/sdr/main/decoder_labels.c
+Luz de mueble	Cabinet light
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara de escritorio	Desk lamp
+
+#: apps/sdr/main/decoder_labels.c
+Plafón empotrado	Troffer light
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara colgante	Pendant light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de piso	In-ground light
+
+#: apps/sdr/main/decoder_labels.c
+Reflector	Floodlight
+
+#: apps/sdr/main/decoder_labels.c
+Luz subacuática	Underwater light
+
+#: apps/sdr/main/decoder_labels.c
+Baliza con luz	Bollard light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de camino	Pathway light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de jardín	Garden light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de poste	Pole-top light
+
+#: apps/sdr/main/decoder_labels.c
+Spot	Spotlight
+
+#: apps/sdr/main/decoder_labels.c
+Luz lineal	Linear light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de calle	Street light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de estante	Shelf light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de nave	Bay light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de salida de emergencia	Emergency exit light
+
+#: apps/sdr/main/decoder_labels.c
+Controlador de luz	Light controller
+
+#: apps/sdr/main/decoder_labels.c
+Driver de luz	Light driver
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara	Bulb
+
+#: apps/sdr/main/decoder_labels.c
+Luz de nave baja	Low-bay light
+
+#: apps/sdr/main/decoder_labels.c
+Luz de nave alta	High-bay light
+
+#: apps/sdr/main/decoder_labels.c
+Ventilador	Fan
+
+#: apps/sdr/main/decoder_labels.c
+Climatización	HVAC
+
+#: apps/sdr/main/decoder_labels.c
+Aire acondicionado	Air conditioner
+
+#: apps/sdr/main/decoder_labels.c
+Humidificador	Humidifier
+
+#: apps/sdr/main/decoder_labels.c
+Calefacción	Heater
+
+#: apps/sdr/main/decoder_labels.c
+Control de acceso	Access control
+
+#: apps/sdr/main/decoder_labels.c
+Dispositivo motorizado	Motorized device
+
+#: apps/sdr/main/decoder_labels.c
+Equipo de energía	Power device
+
+#: apps/sdr/main/decoder_labels.c
+Fuente de luz	Light source
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara incandescente	Incandescent bulb
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara LED	LED bulb
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara de descarga	Discharge lamp
+
+#: apps/sdr/main/decoder_labels.c
+Lámpara fluorescente	Fluorescent lamp
+
+#: apps/sdr/main/decoder_labels.c
+Arreglo de LED	LED array
+
+#: apps/sdr/main/decoder_labels.c
+Arreglo de LED de colores	Multicolor LED array
+
+#: apps/sdr/main/decoder_labels.c
+Halógena de bajo voltaje	Low-voltage halogen
+
+#: apps/sdr/main/decoder_labels.c
+OLED	OLED
+
+#: apps/sdr/main/decoder_labels.c
+Cortina o persiana	Window covering
+
+#: apps/sdr/main/decoder_labels.c
+Equipo de audio	Audio device
+
+#: apps/sdr/main/decoder_labels.c
+Parlante	Speaker
+
+#: apps/sdr/main/decoder_labels.c
+Barra de sonido	Soundbar
+
+#: apps/sdr/main/decoder_labels.c
+Parlante de estante	Bookshelf speaker
+
+#: apps/sdr/main/decoder_labels.c
+Parlante de pie	Floorstanding speaker
+
+#: apps/sdr/main/decoder_labels.c
+Manos libres	Speakerphone
+
+#: apps/sdr/main/decoder_labels.c
+Fuente de audio	Audio source
+
+#: apps/sdr/main/decoder_labels.c
+Micrófono	Microphone
+
+#: apps/sdr/main/decoder_labels.c
+Alarma	Alarm
+
+#: apps/sdr/main/decoder_labels.c
+Campana	Bell
+
+#: apps/sdr/main/decoder_labels.c
+Bocina	Horn
+
+#: apps/sdr/main/decoder_labels.c
+Equipo de difusión	Broadcast device
+
+#: apps/sdr/main/decoder_labels.c
+Mostrador de atención	Service desk
+
+#: apps/sdr/main/decoder_labels.c
+Kiosco	Kiosk
+
+#: apps/sdr/main/decoder_labels.c
+Sala de difusión	Broadcast room
+
+#: apps/sdr/main/decoder_labels.c
+Auditorio	Auditorium
+
+#: apps/sdr/main/decoder_labels.c
+Vehículo	Vehicle
+
+#: apps/sdr/main/decoder_labels.c
+Electrodoméstico	Home appliance
+
+#: apps/sdr/main/decoder_labels.c
+Audio vestible	Wearable audio
+
+#: apps/sdr/main/decoder_labels.c
+Auriculares in-ear	Earbuds
+
+#: apps/sdr/main/decoder_labels.c
+Auriculares con micrófono	Headset
+
+#: apps/sdr/main/decoder_labels.c
+Auriculares	Headphones
+
+#: apps/sdr/main/decoder_labels.c
+Auriculares de cuello	Neckband
+
+#: apps/sdr/main/decoder_labels.c
+Aeronave	Aircraft
+
+#: apps/sdr/main/decoder_labels.c
+Equipo de audio y video	AV equipment
+
+#: apps/sdr/main/decoder_labels.c
+Amplificador	Amplifier
+
+#: apps/sdr/main/decoder_labels.c
+Receptor	Receiver
+
+#: apps/sdr/main/decoder_labels.c
+Radio	Radio
+
+#: apps/sdr/main/decoder_labels.c
+Sintonizador	Tuner
+
+#: apps/sdr/main/decoder_labels.c
+Tocadiscos	Turntable
+
+#: apps/sdr/main/decoder_labels.c
+Reproductor de CD	CD player
+
+#: apps/sdr/main/decoder_labels.c
+Reproductor de DVD	DVD player
+
+#: apps/sdr/main/decoder_labels.c
+Reproductor de Blu-ray	Blu-ray player
+
+#: apps/sdr/main/decoder_labels.c
+Reproductor de discos	Disc player
+
+#: apps/sdr/main/decoder_labels.c
+Decodificador	Set-top box
+
+#: apps/sdr/main/decoder_labels.c
+Equipo de imagen	Display equipment
+
+#: apps/sdr/main/decoder_labels.c
+Monitor	Monitor
+
+#: apps/sdr/main/decoder_labels.c
+Proyector	Projector
+
+#: apps/sdr/main/decoder_labels.c
+Audífono	Hearing aid
+
+#: apps/sdr/main/decoder_labels.c
+Audífono intrauricular	In-ear hearing aid
+
+#: apps/sdr/main/decoder_labels.c
+Audífono retroauricular	Behind-ear hearing aid
+
+#: apps/sdr/main/decoder_labels.c
+Implante coclear	Cochlear implant
+
+#: apps/sdr/main/decoder_labels.c
+Videojuegos	Gaming
+
+#: apps/sdr/main/decoder_labels.c
+Consola de videojuegos	Game console
+
+#: apps/sdr/main/decoder_labels.c
+Consola portátil	Handheld console
+
+#: apps/sdr/main/decoder_labels.c
+Cartelería	Signage
+
+#: apps/sdr/main/decoder_labels.c
+Oxímetro de dedo	Fingertip oximeter
+
+#: apps/sdr/main/decoder_labels.c
+Oxímetro de muñeca	Wrist oximeter
+
+#: apps/sdr/main/decoder_labels.c
+Vehículo de movilidad personal	Personal mobility device
+
+#: apps/sdr/main/decoder_labels.c
+Silla de ruedas eléctrica	Powered wheelchair
+
+#: apps/sdr/main/decoder_labels.c
+Scooter de movilidad	Mobility scooter
+
+#: apps/sdr/main/decoder_labels.c
+Monitor continuo de glucosa	Continuous glucose monitor
+
+#: apps/sdr/main/decoder_labels.c
+Bomba de insulina	Insulin pump
+
+#: apps/sdr/main/decoder_labels.c
+Bomba de insulina durable	Durable insulin pump
+
+#: apps/sdr/main/decoder_labels.c
+Bomba de insulina de parche	Patch insulin pump
+
+#: apps/sdr/main/decoder_labels.c
+Lapicera de insulina	Insulin pen
+
+#: apps/sdr/main/decoder_labels.c
+Administración de medicamentos	Medication delivery
+
+#: apps/sdr/main/decoder_labels.c
+Espirómetro	Spirometer
+
+#: apps/sdr/main/decoder_labels.c
+Espirómetro portátil	Handheld spirometer
+
+#: apps/sdr/main/decoder_labels.c
+Deporte al aire libre	Outdoor sports
+
+#: apps/sdr/main/decoder_labels.c
+Pantalla de ubicación	Location display
+
+#: apps/sdr/main/decoder_labels.c
+Pantalla de ubicación y navegación	Location and navigation display
+
+#: apps/sdr/main/decoder_labels.c
+Módulo de ubicación	Location pod
+
+#: apps/sdr/main/decoder_labels.c
+Módulo de ubicación y navegación	Location and navigation pod
+
+#: apps/sdr/main/scan.c
+ahora	now
+
+#: apps/sdr/main/scan.c
+dice estar lejos de su dueño	says it is away from its owner
+
+#: apps/sdr/main/scan.c
+dice estar cerca de su dueño	says it is near its owner
+
+#: apps/sdr/main/scan.c
+no dice si está con su dueño	does not say if with owner
+
+#: apps/sdr/main/scan.c
+Detenido	Stopped
+
+#: apps/sdr/main/scan.c
+Escuchando Bluetooth	Listening: Bluetooth
+
+#: apps/sdr/main/scan.c
+Escuchando Wi-Fi	Listening: Wi-Fi
+
+#: apps/sdr/main/scan.c
+Preguntando a la red	Asking the network
+
+#: apps/sdr/main/scan.c
+Esperando la radio	Waiting for the radio
+
+#: apps/sdr/main/scan.c
+Parar	Stop
+
+#: apps/sdr/main/scan.c
+#: apps/sdr/main/sdr.c
+Buscar	Scan
+
+#: apps/sdr/main/scan.c
+Rastreo	Trackers
+
+#: apps/sdr/main/scan.c
+Casa	Home
+
+#: apps/sdr/main/scan.c
+Encender Bluetooth	Turn Bluetooth on
+
+#: apps/sdr/main/scan.c
+Tipo	Type
+
+#: apps/sdr/main/scan.c
+Dirección	Address
+
+#: apps/sdr/main/scan.c
+Canal Wi-Fi	Wi-Fi channel
+
+#: apps/sdr/main/scan.c
+Casa: solo una pista (nombre de red o ESP-NOW)	Home: only a hint (network name or ESP-NOW)
+
+#: apps/sdr/main/scan.c
+Señal	Signal
+
+#: apps/sdr/main/scan.c
+Visto	Seen
+
+#: apps/sdr/main/scan.c
+veces	times
+
+#: apps/sdr/main/scan.c
+Localizar	Find
+
+#: apps/sdr/main/scan.c
+Sonido: sí	Sound: on
+
+#: apps/sdr/main/scan.c
+Sonido: no	Sound: off
+
+#: apps/sdr/main/scan.c
+Sin señal	No signal
+
+#: apps/sdr/main/scan.c
+Frío	Cold
+
+#: apps/sdr/main/scan.c
+Fresco	Cool
+
+#: apps/sdr/main/scan.c
+Tibio	Warm
+
+#: apps/sdr/main/scan.c
+Caliente	Hot
+
+#: apps/sdr/main/scan.c
+Quema	Boiling
+
+#: apps/sdr/main/scan.c
+Igual	Steady
+
+#: apps/sdr/main/scan.c
+Oído	Heard
+
+#: apps/sdr/main/sdr.c
+Espectro	Spectrum
+
+#: apps/sdr/main/sdr.c
+2,4 GHz en vivo, con cascada	Live 2.4 GHz with waterfall
+
+#: apps/sdr/main/sdr.c
+Bluetooth, rastreadores, Wi-Fi, casa	Bluetooth, trackers, Wi-Fi, home
+
+#: apps/sdr/main/sdr.c
+#: apps/sdr/main/spectrum.c
+No hay memoria	Out of memory
+
+#: apps/sdr/main/spectrum.c
+Vista amplia	Wide view
+
+#: apps/sdr/main/spectrum.c
+Este firmware no incluye SDR	This firmware has no SDR
+
+#: apps/sdr/main/spectrum.c
+La radio está ocupada	The radio is busy
+
+#: apps/sdr/main/spectrum.c
+Wi-Fi y Bluetooth en pausa...	Pausing Wi-Fi and Bluetooth...
+
+#: apps/sdr/main/spectrum.c
+abierto	wide
+
+#: apps/sdr/main/spectrum.c
+normal	normal
+
+#: apps/sdr/main/spectrum.c
+estrecho	narrow
+
+#: apps/sdr/main/spectrum.c
+gan.	gain
+
+#: apps/sdr/main/spectrum.c
+Sintonizar	Tune
+
+#: apps/sdr/main/spectrum.c
+no	off
+
+#: apps/sdr/main/spectrum.c
+poco	light
+
+#: apps/sdr/main/spectrum.c
+medio	medium
+
+#: apps/sdr/main/spectrum.c
+mucho	strong
+
+#: apps/sdr/main/spectrum.c
+color	color
+
+#: apps/sdr/main/spectrum.c
+gris	grey
+
+#: apps/sdr/main/spectrum.c
+verde	green
+
+#: apps/sdr/main/spectrum.c
+ninguno	none
+
+#: apps/sdr/main/spectrum.c
+Ancho	Span
+
+#: apps/sdr/main/spectrum.c
+sí	on
+
+#: apps/sdr/main/spectrum.c
+Ganancia	Gain
+
+#: apps/sdr/main/spectrum.c
+Filtro	Filter
+
+#: apps/sdr/main/spectrum.c
+Promedio	Averaging
+
+#: apps/sdr/main/spectrum.c
+Cascada	Waterfall
+
+#: apps/sdr/main/spectrum.c
+picos	peaks
+
+#: apps/sdr/main/spectrum.c
+promedio	average
+
+#: apps/sdr/main/spectrum.c
+Retener máximo	Max hold
+
+#: apps/sdr/main/spectrum.c
+Rango	Range
+
+#: apps/sdr/main/spectrum.c
+Colores	Palette
+
+#: apps/sdr/main/spectrum.c
+Canales	Channels
+
+#: apps/sdr/main/spectrum.c
+Ajustes	Settings
+
+#: apps/sdr/main/spectrum.c
+Valores por defecto	Default settings
+
+#: apps/sdr/main/spectrum.c
+En pausa	Paused
+
+#: apps/sdr/main/spectrum.c
+La radio no entrega muestras	The radio gives no samples

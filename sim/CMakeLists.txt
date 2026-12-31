@@ -193,6 +193,7 @@ add_executable(amoledos_sim
     main.c
     hal_sim.c
     ble_sim.c
+    sdr_sim.c
     sim_codec.c
     sim_aac.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_hal/aos_http.c
@@ -223,6 +224,7 @@ target_include_directories(amoledos_sim PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_ui
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_apps/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_fonts/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/aos_sdr/include
     ${SDL2_INCLUDE_DIRS}
     ${MBEDTLS_INCLUDE_DIR}
     ${AVCODEC_INCLUDE_DIRS}
