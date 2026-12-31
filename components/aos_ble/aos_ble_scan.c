@@ -80,7 +80,9 @@ static volatile bool s_rssi_ok;
 
 /* ---- the host task's own ---- */
 
-static bool s_ready;                    /* the event and the callout exist */
+static bool s_made;                     /* the event and the callout exist */
+static bool s_ready;                    /* and may be used, under s_kick_mx */
+static SemaphoreHandle_t s_kick_mx;     /* from the first start, for good */
 static struct ble_npl_event s_kick;
 static struct ble_npl_callout s_rssi_co;
 static uint16_t s_conn = NO_CONN;
@@ -695,26 +697,42 @@ static void run(struct ble_npl_event *ev)
 
 static void kick(void)
 {
+    if (!s_kick_mx) return;
+    xSemaphoreTake(s_kick_mx, portMAX_DELAY);
     if (s_ready) ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_kick);
+    xSemaphoreGive(s_kick_mx);
 }
 
 /* ---- from aos_ble.c ---- */
 
 void aos_ble_scan_init(void)
 {
-    if (s_ready) return;
+    static StaticSemaphore_t mem;
+    if (!s_kick_mx) s_kick_mx = xSemaphoreCreateMutexStatic(&mem);
+    if (s_made) return;
     ble_npl_event_init(&s_kick, run, NULL);
     ble_npl_callout_init(&s_rssi_co, nimble_port_get_dflt_eventq(), rssi_tick, NULL);
-    s_ready = true;
+    s_made = true;
+    aos_ble_scan_pause(false);
 }
 
+/* Paused, nobody hands the host any more work: it is about to end. */
+void aos_ble_scan_pause(bool on)
+{
+    if (!s_made) return;
+    xSemaphoreTake(s_kick_mx, portMAX_DELAY);
+    s_ready = !on;
+    xSemaphoreGive(s_kick_mx);
+}
+
+/* Paused, and with the host task gone. */
 void aos_ble_scan_deinit(void)
 {
-    if (!s_ready) return;
+    if (!s_made) return;
     ble_npl_callout_stop(&s_rssi_co);
     ble_npl_callout_deinit(&s_rssi_co);
     ble_npl_event_deinit(&s_kick);
-    s_ready = false;
+    s_made = false;
     gone();
     s_scanning = false;
     if (s_state != AOS_BLE_GATT_IDLE) {

@@ -1346,32 +1346,40 @@ bool aos_ble_start(void)
     return true;
 }
 
-void aos_ble_stop(void)
+bool aos_ble_stop(void)
 {
     if (!s_running) {
-        return;
+        return true;
     }
     s_running = false;
 
+    /* The host task may still hold our events: it ends first, and only then
+     * are they freed. */
+    aos_ble_scan_pause(true);
+    int rc = nimble_port_stop();
+    if (rc != 0) {
+        /* A connection that did not close in time: NimBLE leaves the host up
+         * and running, and so it stays for us. */
+        ESP_LOGW(TAG, "nimble_port_stop: %d", rc);
+        s_running = true;
+        aos_ble_scan_pause(false);
+        return false;
+    }
     aos_ble_scan_deinit();
     if (s_sec_co_ok) {
         ble_npl_callout_stop(&s_sec_co);
         ble_npl_callout_deinit(&s_sec_co);
         s_sec_co_ok = false;
     }
-    int rc = nimble_port_stop();
-    if (rc == 0) {
-        esp_err_t e = nimble_port_deinit();
-        if (e != ESP_OK) {
-            ESP_LOGW(TAG, "nimble_port_deinit: %s", esp_err_to_name(e));
-        }
-    } else {
-        ESP_LOGW(TAG, "nimble_port_stop: %d", rc);
+    esp_err_t e = nimble_port_deinit();
+    if (e != ESP_OK) {
+        ESP_LOGW(TAG, "nimble_port_deinit: %s", esp_err_to_name(e));
     }
     limpiar_conexion();
     s_pair_wanted = false;
     s_pair_code   = 0;
     ESP_LOGI(TAG, "BLE stack down");
+    return e == ESP_OK;
 }
 
 /* -------------------------------------------------------------------------- */

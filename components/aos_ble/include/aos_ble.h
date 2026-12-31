@@ -34,8 +34,8 @@ extern "C" {
 bool aos_ble_start(void);
 
 /* Brings it all down and gives the memory back. Measured: 30,352 B return to
- * the pool. */
-void aos_ble_stop(void);
+ * the pool. false if a connection would not close: then it is still up. */
+bool aos_ble_stop(void);
 
 bool           aos_ble_running(void);
 
@@ -80,7 +80,8 @@ bool aos_ble_notif_action(uint32_t uid, bool positive);
  * -------------------------------------------------------------------------- */
 uint8_t aos_ble_own_addr_type(void);
 void    aos_ble_scan_init(void);    /* after nimble_port_init */
-void    aos_ble_scan_deinit(void);  /* before nimble_port_stop */
+void    aos_ble_scan_pause(bool on);  /* before nimble_port_stop: no more work for the host */
+void    aos_ble_scan_deinit(void);  /* after it */
 void    aos_ble_scan_synced(void);  /* from on_sync */
 void    aos_ble_scan_reset(void);   /* from on_reset */
 
