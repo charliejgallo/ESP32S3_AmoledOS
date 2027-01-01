@@ -20,6 +20,8 @@
 #define BLE_RX          48
 #define WIFI_RX         24
 #define LAN_RX          48
+#define STA_RX          32
+#define LOST_MS         60000           /* Find: a station with no data this long is looked for on every channel */
 #define ROUNDS          4               /* reads a tick: a crowded air must not hold the screen */
 
 enum { P_NONE, P_LAN, P_BLE, P_WIFI, P_COUNT };
@@ -35,6 +37,7 @@ static struct {
     aos_ble_adv_t *ble_rx;
     aos_wifi_frame_t *frm;
     aos_lan_service_t *lan;
+    aos_wifi_station_t *sta;
 
     bool running, hidden;
     int mask;
@@ -56,7 +59,7 @@ static struct {
     lv_obj_t *info, *big, *heat, *bar, *trend, *age, *sound_btn;
     float smooth, before;
     bool has, sound;
-    uint32_t heard_ms, trend_ms, beep_ms, retry_ms, listen_ms;
+    uint32_t heard_ms, data_ms, trend_ms, beep_ms, retry_ms, listen_ms;
 } S;
 
 static const int CHIP_CAT[4] = { SC_CAT_BT, SC_CAT_TRACKER, SC_CAT_WIFI, SC_CAT_HOME };
@@ -86,7 +89,9 @@ static bool phase_enter(int p)
         ok = (S.mask & (SC_CAT_BT | SC_CAT_TRACKER | SC_CAT_HOME)) && aos_hal_bt_enabled() &&
              aos_hal_ble_scan_start(true, 100);
     } else if (p == P_WIFI) {
-        ok = (S.mask & (SC_CAT_WIFI | SC_CAT_HOME)) && aos_hal_wifi_sniff_start();
+        /* Clients only when Wi-Fi is asked for: data frames are most of the air. */
+        ok = (S.mask & SC_CAT_WIFI) ? aos_hal_wifi_sniff_start_clients()
+             : (S.mask & SC_CAT_HOME) && aos_hal_wifi_sniff_start();
     }
     if (ok) {
         S.phase = p;
@@ -136,6 +141,18 @@ static void feed_wifi(void)
     }
 }
 
+static void feed_stations(void)
+{
+    for (int k = 0, n = STA_RX; k < ROUNDS && n == STA_RX; k++) {
+        n = aos_hal_wifi_sniff_stations(S.sta, STA_RX);
+        for (int i = 0; i < n; i++) {
+            const aos_wifi_station_t *s = &S.sta[i];
+            sc_feed_station(&S.tab, s->sta, s->bssid, s->rssi, s->channel, s->up_frames, s->up_bytes,
+                            s->down_bytes, s->t_ms);
+        }
+    }
+}
+
 static void engine_tick(void)
 {
     if (!S.running) return;
@@ -159,6 +176,7 @@ static void engine_tick(void)
         break;
     case P_WIFI:
         feed_wifi();
+        feed_stations();
         if (dt > WIFI_MS || !aos_hal_wifi_sniff_running()) {
             if (!(S.mask & (SC_CAT_BT | SC_CAT_TRACKER | SC_CAT_HOME)) && aos_hal_wifi_sniff_running()) {
                 S.phase_ms = now_ms();
@@ -195,6 +213,21 @@ static const char *detail_of(const sc_dev_t *d)
         return t;
     }
     return d->detail[0] ? _(d->detail) : "";
+}
+
+/* "name", or the end of its address when the name was not heard. */
+static void network_text(char *out, size_t n, const sc_dev_t *d)
+{
+    const sc_dev_t *ap = sc_network(&S.tab, d);
+    if (ap && ap->name[0]) snprintf(out, n, "%s", ap->name);
+    else snprintf(out, n, "%02X:%02X:%02X", d->bssid[3], d->bssid[4], d->bssid[5]);
+}
+
+static void bytes_text(char *out, size_t n, uint32_t b)
+{
+    if (b < 1024) snprintf(out, n, "%u B", (unsigned)b);
+    else if (b < 1024 * 1024) snprintf(out, n, "%u KB", (unsigned)(b / 1024));
+    else snprintf(out, n, "%u.%u MB", (unsigned)(b >> 20), (unsigned)((b >> 10 & 1023) * 10 >> 10));
 }
 
 static void age_text(char *out, size_t n, uint32_t ms)
@@ -300,13 +333,23 @@ static void list_refresh(bool asked)
         r->addr_type = d->addr_type;
         memcpy(r->addr, d->addr, 6);
         lv_obj_remove_flag(r->box, LV_OBJ_FLAG_HIDDEN);
-        set_text(r->name, title_of(d));
-        char sub[112];
-        snprintf(sub, sizeof sub, "%s%s%s%s", d->tracker == SC_TRK_SEPARATED ? LV_SYMBOL_WARNING " " : "",
-                 d->name[0] ? _(d->type) : "", d->name[0] && d->detail[0] ? " \xC2\xB7 " : "", detail_of(d));
+        char name[64], sub[112];
+        snprintf(name, sizeof name, "%s", title_of(d));
+        if (d->linked) {
+            char net[33], sent[16];
+            network_text(net, sizeof net, d);
+            bytes_text(sent, sizeof sent, d->up_bytes);
+            /* The network goes last: a long name is what gets cut. */
+            snprintf(name, sizeof name, "%s %02X:%02X", title_of(d), d->addr[4], d->addr[5]);
+            snprintf(sub, sizeof sub, LV_SYMBOL_UP " %s \xC2\xB7 " LV_SYMBOL_WIFI " %s", sent, net);
+        } else {
+            snprintf(sub, sizeof sub, "%s%s%s%s", d->tracker == SC_TRK_SEPARATED ? LV_SYMBOL_WARNING " " : "",
+                     d->name[0] ? _(d->type) : "", d->name[0] && d->detail[0] ? " \xC2\xB7 " : "", detail_of(d));
+        }
         if (!sub[0] && d->src != SC_SRC_LAN) {          /* tell the nameless apart */
             snprintf(sub, sizeof sub, "%02X:%02X:%02X", d->addr[3], d->addr[4], d->addr[5]);
         }
+        set_text(r->name, name);
         set_text(r->sub, sub);
         /* The number shown is the one the list is ranked by, so that it reads
          * in order; the card has the last packet's. */
@@ -427,6 +470,15 @@ static void detail_refresh(void)
     if (d->src == SC_SRC_BLE) {
         LINE("%s: %s\n", _("Dirección"), _(bl_addr_kind_name(bl_addr_kind(d->addr, d->addr_type))));
     }
+    if (d->linked) {
+        char net[33], up[16], down[16];
+        network_text(net, sizeof net, d);
+        bytes_text(up, sizeof up, d->up_bytes);
+        bytes_text(down, sizeof down, d->down_bytes);
+        LINE("%s: %s\n", _("Red"), net);
+        LINE("%s: %s\n", _("Enviado (oído)"), up);
+        LINE("%s: %s\n", _("Recibido (oído)"), down);
+    }
     if (d->channel) LINE("%s: %d\n", _("Canal Wi-Fi"), d->channel);
     if (d->detail[0]) LINE("%s\n", detail_of(d));
     if (d->tracker) LINE("%s: %s\n", _("Rastreador"), tracker_text(d->tracker));
@@ -466,7 +518,7 @@ void scan_detail_build(lv_obj_t *page)
     lv_obj_set_width(S.info, SCR_W - 2 * SIDE);
     lv_label_set_long_mode(S.info, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_line_space(S.info, 6, 0);
-    if (d->src == SC_SRC_BLE || d->src == SC_SRC_AP) {
+    if (d->src != SC_SRC_LAN) {
         ui_button(page, SIDE + 40, BOTTOM_BTN_Y, SCR_W - 2 * SIDE - 80, BOTTOM_BTN_H, _("Localizar"),
                   lv_color_hex(0x0F766E), find_cb, NULL);
     }
@@ -494,14 +546,16 @@ static void find_start(void)
     if (!d) return;
     if (d->src == SC_SRC_BLE) {
         if (aos_hal_ble_scan_start(true, 100)) S.phase = P_BLE;
-    } else if (aos_hal_wifi_sniff_start()) {
-        aos_hal_wifi_sniff_channel(d->channel);
+    } else if (d->src == SC_SRC_STA ? aos_hal_wifi_sniff_start_clients() : aos_hal_wifi_sniff_start()) {
+        const sc_dev_t *ap = sc_network(&S.tab, d);
+        aos_hal_wifi_sniff_channel(ap && ap->channel ? ap->channel : d->channel);
         S.phase = P_WIFI;
     }
 }
 
 static void find_sample(int rssi, uint32_t t_ms)
 {
+    if (S.has && (int32_t)(t_ms - S.heard_ms) < 0) return;      /* older than the last one */
     if (!S.has) S.smooth = S.before = rssi;
     S.smooth += (rssi - S.smooth) * 0.35f;
     S.has = true;
@@ -531,9 +585,21 @@ static void find_tick(void)
                 if (!memcmp(S.frm[i].sa, S.sel_addr, 6)) find_sample(S.frm[i].rssi, S.frm[i].t_ms);
             }
         }
+        for (int k = 0, n = STA_RX; k < ROUNDS && n == STA_RX; k++) {
+            n = aos_hal_wifi_sniff_stations(S.sta, STA_RX);
+            for (int i = 0; i < n; i++) {
+                if (!S.sta[i].up_frames || memcmp(S.sta[i].sta, S.sel_addr, 6)) continue;
+                find_sample(S.sta[i].rssi, S.sta[i].t_ms);
+                S.data_ms = S.sta[i].t_ms;
+                aos_hal_wifi_sniff_channel(S.sta[i].channel);
+            }
+        }
     }
 
     uint32_t now = now_ms(), quiet = now - S.heard_ms;
+    /* It may have moved to another network: walk the channels until it sends
+     * data again. A probe does not count, it makes them on every channel. */
+    if (S.phase == P_WIFI && d->src == SC_SRC_STA && now - S.data_ms > LOST_MS) aos_hal_wifi_sniff_channel(0);
     float heat = (S.smooth + 95) / 60.0f;
     heat = heat < 0 ? 0 : heat > 1 ? 1 : heat;
 
@@ -604,7 +670,7 @@ void scan_find_build(lv_obj_t *page)
     S.sound_btn = ui_button(page, SIDE + 60, BOTTOM_BTN_Y, SCR_W - 2 * SIDE - 120, BOTTOM_BTN_H,
                             S.sound ? _("Sonido: sí") : _("Sonido: no"), AOS_C_CARD2, sound_cb, NULL);
     S.has = false;
-    S.heard_ms = S.trend_ms = S.listen_ms = now_ms();
+    S.heard_ms = S.data_ms = S.trend_ms = S.listen_ms = now_ms();
     S.ui_ms = 0;
     find_start();
 }
@@ -663,7 +729,8 @@ bool scan_init(void)
     S.ble_rx = ui_psram(BLE_RX * sizeof *S.ble_rx);
     S.frm = ui_psram(WIFI_RX * sizeof *S.frm);
     S.lan = ui_psram(LAN_RX * sizeof *S.lan);
-    if (!S.mem || !S.ble_rx || !S.frm || !S.lan) {
+    S.sta = ui_psram(STA_RX * sizeof *S.sta);
+    if (!S.mem || !S.ble_rx || !S.frm || !S.lan || !S.sta) {
         scan_free();
         return false;
     }
@@ -680,9 +747,11 @@ void scan_free(void)
     free(S.ble_rx);
     free(S.frm);
     free(S.lan);
+    free(S.sta);
     S.mem = NULL;
     S.ble_rx = NULL;
     S.frm = NULL;
     S.lan = NULL;
+    S.sta = NULL;
     S.tab.n = 0;
 }

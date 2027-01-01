@@ -59,7 +59,8 @@ static sc_dev_t *record(sc_table_t *t, int src, int addr_type, const uint8_t add
     } else {
         d = &t->dev[0];
         for (int i = 1; i < t->n; i++) {
-            if ((uint32_t)(now - t->dev[i].last_ms) > (uint32_t)(now - d->last_ms)) d = &t->dev[i];
+            /* signed: a summary may be a little older than a record */
+            if ((int32_t)(now - t->dev[i].last_ms) > (int32_t)(now - d->last_ms)) d = &t->dev[i];
         }
         t->dropped++;
     }
@@ -75,6 +76,10 @@ static sc_dev_t *record(sc_table_t *t, int src, int addr_type, const uint8_t add
 
 static void heard(sc_dev_t *d, int rssi, uint32_t now)
 {
+    if (d->hits && (int32_t)(now - d->last_ms) < 0) {   /* older than what is known */
+        d->hits++;
+        return;
+    }
     d->rssi = rssi;
     d->rssi_avg = d->hits && d->src != SC_SRC_LAN ? d->rssi_avg + (rssi - d->rssi_avg) * EMA : rssi;
     d->last_ms = now;
@@ -447,12 +452,56 @@ sc_dev_t *sc_feed_wifi(sc_table_t *t, int subtype, const uint8_t sa[6], const ui
     if (!d) return NULL;
     heard(d, rssi, now_ms);
     d->cats |= SC_CAT_WIFI;
-    d->channel = channel;
-    if (strcmp(d->type, "ESP-NOW")) {
+    /* A linked one probes every channel; its network's is the one to keep. */
+    if (!d->linked) d->channel = channel;
+    if (strcmp(d->type, "ESP-NOW") && !d->linked) {
         d->type = subtype == SUB_PROBE_REQ ? N_("Buscando Wi-Fi") : N_("Conectándose a Wi-Fi");
     }
     if (sa[0] & 0x02) snprintf(d->detail, sizeof d->detail, "%s", N_("dirección aleatoria"));
     return d;
+}
+
+static uint32_t add_sat(uint32_t a, uint32_t b) { return a + b < a ? UINT32_MAX : a + b; }
+
+sc_dev_t *sc_feed_station(sc_table_t *t, const uint8_t sta[6], const uint8_t bssid[6], int rssi,
+                          int channel, uint32_t up_frames, uint32_t up_bytes, uint32_t down_bytes,
+                          uint32_t now_ms)
+{
+    if ((sta[0] | bssid[0]) & 0x01) return NULL;
+    if (lookup(t, SC_SRC_AP, 0, sta)) return NULL;      /* a repeater is listed as what it is */
+
+    sc_dev_t *d = lookup(t, SC_SRC_STA, 0, sta);
+    if (!d) {
+        if (!up_frames) return NULL;                    /* only spoken to: it may be gone */
+        d = record(t, SC_SRC_STA, 0, sta, now_ms);
+        if (!d) return NULL;
+    }
+    /* Only what it sends itself says which network it is on. */
+    if (!up_frames && (!d->linked || memcmp(d->bssid, bssid, 6))) return NULL;
+    if (up_frames) {
+        d->channel = channel;       /* its network's, even if it has probed elsewhere since */
+        heard(d, rssi, now_ms);
+    }
+    if (!d->linked || memcmp(d->bssid, bssid, 6)) {     /* new, or it moved */
+        memcpy(d->bssid, bssid, 6);
+        d->linked = true;
+        d->up_bytes = d->down_bytes = 0;
+    }
+    d->up_bytes = add_sat(d->up_bytes, up_bytes);
+    d->down_bytes = add_sat(d->down_bytes, down_bytes);
+    d->cats |= SC_CAT_WIFI;
+    if (strcmp(d->type, "ESP-NOW")) d->type = N_("Cliente Wi-Fi");
+    if (sta[0] & 0x02) snprintf(d->detail, sizeof d->detail, "%s", N_("dirección aleatoria"));
+    return d;
+}
+
+const sc_dev_t *sc_network(const sc_table_t *t, const sc_dev_t *d)
+{
+    if (d->src != SC_SRC_STA || !d->linked) return NULL;
+    for (int i = 0; i < t->n; i++) {
+        if (sc_is(&t->dev[i], SC_SRC_AP, 0, d->bssid)) return &t->dev[i];
+    }
+    return NULL;
 }
 
 /* -------------------------------------------------------------------------- */

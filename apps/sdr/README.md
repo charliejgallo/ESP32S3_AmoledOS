@@ -34,6 +34,7 @@ watch leaves its network and rejoins after.
 | Phones, computers, audio, sensors, beacons | BLE advertisements (`apps/ble`'s decoder) |
 | AirTag / Find My, SmartTag, Tile, Chipolo, Google Find My | BLE, with "away from its owner" where the advert says so |
 | Access points, stations asking around | Wi-Fi beacons and probe requests |
+| Stations on a network: which one, how much | Wi-Fi data frames, headers only |
 | Smart home | Matter, HomeKit, Mesh, Tuya, sensor formats over BLE; mDNS services; network name and ESP-NOW as hints only |
 
 The list runs from the strongest to the weakest, then those gone quiet, then
@@ -42,6 +43,11 @@ moves when it changes by 3 dB, never while the list is being touched.
 
 What a thing is comes from what it transmits, and anybody can transmit
 anything: take a label as what it says it is.
+
+A client's row says the end of its address, what it was heard to send and its
+network. It appears only once it transmits on the channel while the watch is
+there; only 2.4 GHz is heard, and not every fast frame, so an empty list does
+not prove nothing is there ([docs/SDR.md](../../docs/SDR.md#stations)).
 
 A card shows the details; **Find** follows one device's signal, hot or cold,
 with an optional beep. A tracker listed here is not a warning that it follows

@@ -21,17 +21,11 @@ Dispositivo BLE	Dispositivo BLE
 
 #: apps/sdr/main/classify.c
 #: apps/sdr/main/scan.c
-Abierta	Aperta
+Protegida	Protetta
 
 #: apps/sdr/main/classify.c
 #: apps/sdr/main/scan.c
-Protegida	Protetta
-
-#: apps/sdr/main/scan.c
-Más fuerte	Più forte
-
-#: apps/sdr/main/scan.c
-Más débil	Più debole
+Abierta	Aperta
 
 #: apps/sdr/main/classify.c
 #: apps/sdr/main/decoder_labels.c
@@ -45,6 +39,9 @@ Conectándose a Wi-Fi	Connessione al Wi-Fi
 
 #: apps/sdr/main/classify.c
 dirección aleatoria	indirizzo casuale
+
+#: apps/sdr/main/classify.c
+Cliente Wi-Fi	Client Wi-Fi
 
 #: apps/sdr/main/decoder_labels.c
 Pública	Pubblico
@@ -874,6 +871,15 @@ Tipo	Tipo
 Dirección	Indirizzo
 
 #: apps/sdr/main/scan.c
+Red	Rete
+
+#: apps/sdr/main/scan.c
+Enviado (oído)	Inviato (ascoltato)
+
+#: apps/sdr/main/scan.c
+Recibido (oído)	Ricevuto (ascoltato)
+
+#: apps/sdr/main/scan.c
 Canal Wi-Fi	Canale Wi-Fi
 
 #: apps/sdr/main/scan.c
@@ -914,6 +920,12 @@ Caliente	Caldo
 
 #: apps/sdr/main/scan.c
 Quema	Bollente
+
+#: apps/sdr/main/scan.c
+Más fuerte	Più forte
+
+#: apps/sdr/main/scan.c
+Más débil	Più debole
 
 #: apps/sdr/main/scan.c
 Igual	Uguale
@@ -1022,10 +1034,10 @@ Colores	Colori
 Canales	Canali
 
 #: apps/sdr/main/spectrum.c
-Ajustes	Impostazioni
+Valores por defecto	Valori predefiniti
 
 #: apps/sdr/main/spectrum.c
-Valores por defecto	Valori predefiniti
+Ajustes	Impostazioni
 
 #: apps/sdr/main/spectrum.c
 En pausa	In pausa

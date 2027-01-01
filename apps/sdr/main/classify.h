@@ -21,7 +21,7 @@ enum { SC_CAT_BT = 1, SC_CAT_TRACKER = 2, SC_CAT_WIFI = 4, SC_CAT_HOME = 8, SC_C
 typedef enum {
     SC_SRC_BLE,
     SC_SRC_AP,                  /* a Wi-Fi access point (beacon, probe response) */
-    SC_SRC_STA,                 /* a Wi-Fi station heard asking or talking */
+    SC_SRC_STA,                 /* a Wi-Fi station heard asking, joining or sending */
     SC_SRC_LAN,                 /* a service announced on the local network */
 } sc_src_t;
 
@@ -39,6 +39,9 @@ typedef struct {
     uint8_t cats;               /* SC_CAT_* */
     uint8_t tracker;            /* sc_trk_t */
     uint8_t channel;            /* Wi-Fi */
+    bool linked;                /* station: bssid says whose network it is on */
+    uint8_t bssid[6];
+    uint32_t up_bytes, down_bytes;      /* station: heard from it and to it, in all */
     bool hint;                  /* the smart home label is only a guess (its network name, ESP-NOW) */
     int8_t rssi;                /* last; 0 for LAN, which has none */
     int8_t level;               /* sc_sort()'s: the signal it is ranked by */
@@ -77,6 +80,15 @@ sc_dev_t *sc_feed_ble(sc_table_t *t, const uint8_t addr[6], uint8_t addr_type,
  * follows the 24 byte header). */
 sc_dev_t *sc_feed_wifi(sc_table_t *t, int subtype, const uint8_t sa[6], const uint8_t *body, int len,
                        int rssi, int channel, uint32_t now_ms);
+
+/* What was counted of a station on a network since the last time. up_frames
+ * of 0: it was not heard itself, so rssi and now_ms say nothing new. */
+sc_dev_t *sc_feed_station(sc_table_t *t, const uint8_t sta[6], const uint8_t bssid[6], int rssi,
+                          int channel, uint32_t up_frames, uint32_t up_bytes, uint32_t down_bytes,
+                          uint32_t now_ms);
+
+/* The access point of a linked station, if it was heard; else NULL. */
+const sc_dev_t *sc_network(const sc_table_t *t, const sc_dev_t *d);
 
 /* service is "_matter._tcp" and the like; host and ip may be "". */
 sc_dev_t *sc_feed_lan(sc_table_t *t, const char *service, const char *instance, const char *host,
