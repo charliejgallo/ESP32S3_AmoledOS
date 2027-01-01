@@ -42,6 +42,13 @@ Measured on the Waveshare 1.8" board with ESP-IDF 5.5.7:
 
 - A burst takes 207 µs at 80 MS/s, 411 µs at 40 and 1026 µs at 16. Bursts are
   milliseconds apart: most of the air is never seen.
+- At 40 and 16 MS/s the radio keeps one sample of every 2 or 5 and filters
+  nothing before: with the filter open, signals outside that width fold into
+  it. In quiet pieces of the band that put the median of the max hold 11 to 26
+  dB too high. The app always receives at 80 and draws the middle: about 3 dB
+  or less from the whole view. What that costs at 16 MHz: bins of 78 kHz
+  instead of 31 (with the default FFT), and less of each burst analysed (102
+  µs instead of 256), so a short packet is missed more often.
 - The analog filter register takes 0 (the whole 80 MHz) to 63 (about ±6 MHz);
   the driver's own value passes about ±11 MHz.
 - The spectrum of the samples is mirrored: baseband +f is LO − f.

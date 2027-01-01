@@ -13,8 +13,8 @@ the settings; both close with their back button, BOOT or a swipe.
 
 - **Tuning:** presets (wide view, Wi-Fi 1/6/11, BLE 37/38/39, Zigbee), ±1 and
   ±10 MHz, or any frequency from 2200 to 2700 MHz on the keypad.
-- **Settings:** width (80/40/16 MHz), AGC or manual gain, filter, FFT size,
-  averaging, waterfall of peaks or average, max hold, dB range, palette,
+- **Settings:** width (80/40/16 MHz), AGC or manual gain, filter, FFT size
+  (the two narrow widths always use the finest), averaging, waterfall of peaks or average, max hold, dB range, palette,
   channel marks, and at the end a button that puts everything back to its
   defaults, the frequency too.
 - A tap on the curve or the waterfall puts a marker.
