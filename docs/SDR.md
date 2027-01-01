@@ -7,7 +7,7 @@ usual mDNS questions.
 | Addition | Where | Cost when unused |
 |---|---|---|
 | Spectrum of the 2.4 GHz band (`aos_sdr.h`) | `components/aos_sdr` | some flash; its 64 KB of RAM only while it is open |
-| Listening to Wi-Fi management frames (`aos_hal_wifi_sniff_*`) | `components/aos_hal/aos_sniff.c` | some flash |
+| Listening to Wi-Fi (`aos_hal_wifi_sniff_*`) | `components/aos_hal/aos_sniff.c` | some flash |
 | Browsing mDNS services (`aos_hal_lan_browse_*`) | `components/aos_hal/aos_lan.c` | some flash |
 
 ## The 64 KB it needs
@@ -85,6 +85,35 @@ streaming.
 
 Known limit, not new: the BLE scan ring (`aos_hal_ble_scan_read`) has no
 owner, so an app and the portal's BLE page reading at once share the reports.
+
+## Stations
+
+`aos_hal_wifi_sniff_start_clients()` also takes data frames, to say who is on
+which network. The callback reads the 24 byte header and the length, never what
+the frame carries: the station, its BSSID, the signal of the station's own
+frames and a count of bytes. Nothing is stored beyond the scan.
+
+It costs about 5 KB of internal RAM while it runs. A data frame took about 15
+µs of the Wi-Fi task, measured with some 7 of them a second; a crowded channel
+has not been measured.
+
+What it cannot say:
+
+- Only channels 1 to 13 of 2.4 GHz, one at a time. The S3 is an 802.11b/g/n
+  radio with one stream: what is sent with two streams or as Wi-Fi 6
+  (802.11ax) is not decoded.
+- Where a beacon says its network is 40 MHz wide, the driver is asked to
+  listen that wide; the log of each scan says how many frames came that way.
+  Two such networks on one channel with their other halves on opposite sides:
+  the louder one is followed, and of the other only what it sends 20 MHz wide
+  is heard.
+- A station that sleeps or says nothing while its channel is listened to is
+  not seen. Being listed means it transmitted; not being listed proves nothing.
+- The network is the one it was last heard sending to.
+- The byte counts are of the frames heard, with headers and retries: a sample,
+  not the station's traffic.
+- The network's name comes from the access point's beacon, by BSSID. A hidden
+  network stays without one.
 
 ## For apps
 

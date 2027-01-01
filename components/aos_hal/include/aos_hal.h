@@ -1684,10 +1684,11 @@ void aos_hal_mdns_remove_netif(void *esp_netif);
 /* Listening to the Wi-Fi around (aos_sniff.c), for apps that list it          */
 /* -------------------------------------------------------------------------- */
 
-/* Only 802.11 management frames, and only what says what is around: beacons
+/* 802.11 management frames, and only what says what is around: beacons
  * and probe responses whole (up to AOS_SNIFF_BODY_MAX), the first 14 bytes
  * of an action frame (category, vendor and kind, short of its content), and of the rest (probe requests,
- * authentication...) just who sent them. No user data passes through here. */
+ * authentication...) just who sent them. Of data frames, if asked for, only who
+ * talks to whom and how much. No user data passes through here. */
 #define AOS_SNIFF_BODY_MAX 256
 
 typedef struct {
@@ -1700,11 +1701,31 @@ typedef struct {
     uint8_t  body[AOS_SNIFF_BODY_MAX];
 } aos_wifi_frame_t;
 
+/* A station of a network: who it was last heard talking to, and how much.
+ * Counted from the addresses and the length of its data frames; their content
+ * is never read. The bytes are of the frames heard, with headers and retries
+ * and without the FCS: a sample, not what the station really moved. */
+typedef struct {
+    uint32_t t_ms;                  /* when it last transmitted itself */
+    uint8_t  sta[6];
+    uint8_t  bssid[6];              /* the access point it last sent to */
+    int8_t   rssi;                  /* dBm, of its own frames */
+    uint8_t  channel;
+    uint32_t up_frames, up_bytes;   /* sent by it, since the previous read */
+    uint32_t down_bytes;            /* sent to it, since the previous read */
+} aos_wifi_station_t;
+
 /* Takes the radio: the watch leaves its network and the listener walks the
  * channels 1 to 13. false if it is already running; if the radio cannot be
  * had, running() turns false again shortly after. */
 bool aos_hal_wifi_sniff_start(void);
 bool aos_hal_wifi_sniff_running(void);
+/* As sniff_start(), counting the stations of the networks around too. About
+ * 5 KB more of internal RAM while it runs. */
+bool aos_hal_wifi_sniff_start_clients(void);
+/* The stations that did something since the previous call. One appears once
+ * it has transmitted itself. From LVGL's thread only. */
+int  aos_hal_wifi_sniff_stations(aos_wifi_station_t *out, int max);
 /* Stay on one channel (1..13), to follow one access point; 0 walks them all. */
 void aos_hal_wifi_sniff_channel(int channel);
 /* Oldest first off a ring in PSRAM; what does not fit is lost. */
