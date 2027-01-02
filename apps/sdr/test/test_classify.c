@@ -180,6 +180,51 @@ static void test_wifi(void)
     CHECK(t.n == before);
 }
 
+static void test_stations(void)
+{
+    sc_init(&t, mem, 64);
+    const uint8_t sta[6] = { 0x3A, 1, 2, 3, 4, 5 }, ap[6] = { 0x00, 0x11, 0x22, 0, 0, 7 };
+    const uint8_t other[6] = { 0x00, 0x11, 0x22, 0, 0, 8 };
+
+    /* only spoken to: not listed */
+    CHECK(!sc_feed_station(&t, sta, ap, 0, 6, 0, 0, 500, 10));
+    sc_dev_t *d = sc_feed_station(&t, sta, ap, -55, 6, 3, 300, 500, 20);
+    CHECK(d && d->linked && d->rssi == -55 && d->channel == 6 && d->up_bytes == 300 && d->down_bytes == 500);
+    STREQ(d->type, "Cliente Wi-Fi");
+    CHECK(d->cats == SC_CAT_WIFI);
+    CHECK(!sc_network(&t, d));
+
+    /* what is sent to it does not say it is still there */
+    d = sc_feed_station(&t, sta, ap, -20, 1, 0, 0, 100, 5000);
+    CHECK(d->rssi == -55 && d->channel == 6 && d->last_ms == 20 && d->down_bytes == 600);
+
+    /* a probe afterwards does not make it a searcher again, nor change its channel */
+    d = sc_feed_wifi(&t, 4, sta, NULL, 0, -60, 1, 6000);
+    CHECK(d->channel == 6);
+    STREQ(d->type, "Cliente Wi-Fi");
+
+    uint8_t beacon[32] = { [10] = 0x11, [12] = 0, [13] = 4, 'H', 'o', 'm', 'e' };
+    sc_dev_t *a = sc_feed_wifi(&t, 8, ap, beacon, 18, -40, 6, 7000);
+    CHECK(a && sc_network(&t, d) == a);
+    STREQ(sc_network(&t, d)->name, "Home");
+    CHECK(!sc_feed_station(&t, ap, other, -40, 6, 1, 10, 0, 7000));
+
+    /* a stray frame from another access point does not move it */
+    CHECK(!sc_feed_station(&t, sta, other, 0, 11, 0, 0, 900, 7500));
+    CHECK(!memcmp(d->bssid, ap, 6) && d->down_bytes == 600);
+    /* a summary older than the last probe: its network counts, its signal does not */
+    d = sc_feed_station(&t, sta, other, -90, 11, 1, 0, 0, 5500);
+    CHECK(!memcmp(d->bssid, other, 6) && d->channel == 11 && d->rssi == -60 && d->last_ms == 6000);
+    d = sc_feed_station(&t, sta, ap, -60, 6, 1, 0, 0, 7600);
+
+    /* it moved: counted anew */
+    d = sc_feed_station(&t, sta, other, -50, 11, 1, 40, 0, 8000);
+    CHECK(d->up_bytes == 40 && d->down_bytes == 0 && d->channel == 11);
+    d = sc_feed_station(&t, sta, other, -50, 11, 1, UINT32_MAX, 0, 8001);
+    CHECK(d->up_bytes == UINT32_MAX);
+    CHECK(!sc_feed_station(&t, (const uint8_t[]){ 0x01, 0, 0, 0, 0, 0 }, ap, -50, 1, 1, 1, 0, 1));
+}
+
 static void test_lan_and_full(void)
 {
     sc_init(&t, mem, 4);
@@ -222,6 +267,7 @@ static void test_sort(void)
     CHECK(order[0] == 3 && order[1] == 2);
 
     /* the clock wraps after 49 days */
+    t.dev[1].last_ms = 0xFFFFF000u;             /* so that the next one is newer */
     sc_dev_t *w = sc_feed_ble(&t, a, 1, d, 3, -80, 0xFFFFFF00u);
     sc_sort(&t, order, &n, 0x00000100u);
     CHECK(order[0] == 1 && w == &t.dev[1]);
@@ -255,6 +301,7 @@ int main(int argc, char **argv)
     test_trackers();
     test_home_ble();
     test_wifi();
+    test_stations();
     test_lan_and_full();
     test_sort();
     test_noise(argc > 1 ? atoi(argv[1]) : 100000);

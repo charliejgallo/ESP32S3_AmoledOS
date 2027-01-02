@@ -23,6 +23,10 @@
 #define WF_LINE     2                   /* rows a frame takes in the waterfall */
 
 #define BURSTS      6                   /* bursts per frame */
+/* Always received at the full rate, and a narrower view is the middle of it.
+ * The radio's lower rates only drop samples, with no filter before: what is
+ * outside the view would fold into it, as signals that are not there. */
+#define RATE        80
 #define FREQ_MIN    2200
 #define FREQ_MAX    2700
 #define OV_LABELS   16
@@ -30,12 +34,12 @@
 enum { OV_NONE, OV_WIFI, OV_BLE, OV_ZIGBEE, OV_COUNT };
 
 typedef struct {
-    int32_t mhz, rate, filter, gain, agc, nfft, smooth, wf_peak, hold, range, palette, overlay;
+    int32_t mhz, span, filter, gain, agc, nfft, smooth, wf_peak, hold, range, palette, overlay;
 } cfg_t;
 
 typedef struct {
     const char *name;
-    int mhz, rate, filter, overlay;
+    int mhz, span, filter, overlay;
 } preset_t;
 
 static const preset_t PRESETS[] = {
@@ -51,7 +55,7 @@ static const preset_t PRESETS[] = {
 #define PRESETS_N ((int)(sizeof PRESETS / sizeof PRESETS[0]))
 
 static const cfg_t DEFAULTS = {
-    .mhz = 2442, .rate = 80, .filter = AOS_SDR_FILTER_WIDE, .gain = 40, .agc = 0, .nfft = 512,
+    .mhz = 2442, .span = 80, .filter = AOS_SDR_FILTER_WIDE, .gain = 40, .agc = 0, .nfft = 512,
     .smooth = 1, .wf_peak = 1, .hold = 0, .range = 50, .palette = 0, .overlay = OV_WIFI,
 };
 
@@ -83,7 +87,7 @@ static void load(void)
     cfg_t *c = &S.c;
     const cfg_t *d = &DEFAULTS;
     c->mhz = ui_pref("mhz", d->mhz);
-    c->rate = ui_pref("rate", d->rate);
+    c->span = ui_pref("rate", d->span);
     c->filter = ui_pref("filter", d->filter);
     c->gain = ui_pref("gain", d->gain);
     c->agc = ui_pref("agc", d->agc);
@@ -96,7 +100,7 @@ static void load(void)
     c->overlay = ui_pref("overlay", d->overlay);
     /* A preference file edited by hand must not stop the receiver. */
     if (c->mhz < FREQ_MIN || c->mhz > FREQ_MAX) c->mhz = d->mhz;
-    if (c->rate != 80 && c->rate != 40 && c->rate != 16) c->rate = d->rate;
+    if (c->span != 80 && c->span != 40 && c->span != 16) c->span = d->span;
     if (c->nfft != 256 && c->nfft != 512 && c->nfft != 1024) c->nfft = d->nfft;
     if (c->filter < 0 || c->filter >= AOS_SDR_FILTER_COUNT) c->filter = d->filter;
     if (c->gain < 0 || c->gain > 80) c->gain = d->gain;
@@ -110,7 +114,7 @@ static void save(void)
 {
     const cfg_t *c = &S.c;
     ui_pref_set("mhz", c->mhz);
-    ui_pref_set("rate", c->rate);
+    ui_pref_set("rate", c->span);
     ui_pref_set("filter", c->filter);
     ui_pref_set("gain", c->gain);
     ui_pref_set("agc", c->agc);
@@ -151,14 +155,17 @@ static void palette_build(void)
 /* The receiver                                                                */
 /* -------------------------------------------------------------------------- */
 
+/* A part of the spectrum needs the finest one to have enough bins. */
+static int nfft(void) { return S.c.span < RATE ? AOS_SDR_NFFT_MAX : S.c.nfft; }
+
 static aos_sdr_config_t sdr_config(void)
 {
     return (aos_sdr_config_t){
         .center_khz = (uint32_t)S.c.mhz * 1000u,
-        .rate_msps = S.c.rate,
+        .rate_msps = RATE,
         .filter = S.c.filter,
         .gain = S.c.agc ? -1 : S.c.gain,
-        .nfft = S.c.nfft,
+        .nfft = nfft(),
         .avg = BURSTS,
     };
 }
@@ -203,9 +210,9 @@ static void receiver_start(void)
 /* lroundf is not in the firmware's table */
 static int iround(float v) { return (int)(v < 0 ? v - 0.5f : v + 0.5f); }
 
-static float view_lo(void) { return S.c.mhz - S.c.rate / 2.0f; }
+static float view_lo(void) { return S.c.mhz - S.c.span / 2.0f; }
 
-static int x_of(float mhz) { return iround((mhz - view_lo()) * SCR_W / S.c.rate); }
+static int x_of(float mhz) { return iround((mhz - view_lo()) * SCR_W / S.c.span); }
 
 static void vline(uint16_t *px, int h, int x, int y0, int y1, uint16_t c)
 {
@@ -227,7 +234,7 @@ static void overlay_draw(void)
 
     if (S.c.overlay == OV_WIFI) {
         for (int ch = 1; ch <= 13 && n < OV_LABELS; ch++) {
-            if (S.c.rate > 40 && ch != 1 && ch != 6 && ch != 11) continue;
+            if (S.c.span > 40 && ch != 1 && ch != 6 && ch != 11) continue;
             freq[n] = 2407 + 5 * ch;
             snprintf(text[n++], 4, "%d", ch);
         }
@@ -256,10 +263,15 @@ static void overlay_draw(void)
     for (int i = used; i < OV_LABELS; i++) lv_obj_add_flag(S.ov[i], LV_OBJ_FLAG_HIDDEN);
 }
 
+/* The loudest bin under each column, or the nearest when none falls in it: the
+ * view is the middle span / RATE of the n bins. */
 static void columns(const int16_t *bins, int n, float *out)
 {
+    const int all = SCR_W * RATE, first = SCR_W * (RATE - S.c.span) / 2;
+    const int half = all / 2;               /* rounds: a bin is its centre */
     for (int x = 0; x < SCR_W; x++) {
-        int a = x * n / SCR_W, b = (x + 1) * n / SCR_W;
+        int a = ((first + x * S.c.span) * n + half) / all;
+        int b = ((first + (x + 1) * S.c.span) * n + half) / all;
         if (b <= a) b = a + 1;
         int m = bins[a];
         for (int i = a + 1; i < b && i < n; i++) {
@@ -360,11 +372,11 @@ static void plot_paint(void)
     }
     char t[64];
     snprintf(t, sizeof t, "%s %.1f  %d dB", LV_SYMBOL_UP,
-             (double)(view_lo() + (best + 0.5f) * S.c.rate / SCR_W), iround(S.ema[best]));
+             (double)(view_lo() + (best + 0.5f) * S.c.span / SCR_W), iround(S.ema[best]));
     lv_label_set_text(S.peak, t);
     if (S.marker_x >= 0) {
         snprintf(t, sizeof t, "%.1f MHz  %d dB",
-                 (double)(view_lo() + (S.marker_x + 0.5f) * S.c.rate / SCR_W), iround(S.ema[S.marker_x]));
+                 (double)(view_lo() + (S.marker_x + 0.5f) * S.c.span / SCR_W), iround(S.ema[S.marker_x]));
         lv_label_set_text(S.marker, t);
     }
 }
@@ -379,10 +391,10 @@ static void header(void)
     if (S.c.agc) snprintf(gain, sizeof gain, "AGC");
     else snprintf(gain, sizeof gain, "%s %d", _("gan."), (int)S.c.gain);
     bool ism = S.c.mhz >= 2400 && S.c.mhz <= 2483;
-    snprintf(t, sizeof t, "%d MHz \xC2\xB7 %s \xC2\xB7 %s%s", (int)S.c.rate, gain, _(FILT[S.c.filter]),
+    snprintf(t, sizeof t, "%d MHz \xC2\xB7 %s \xC2\xB7 %s%s", (int)S.c.span, gain, _(FILT[S.c.filter]),
              ism ? "" : " \xC2\xB7 ?");
     lv_label_set_text(S.head_sub, t);
-    int v[3] = { (int)view_lo(), (int)S.c.mhz, (int)view_lo() + (int)S.c.rate };
+    int v[3] = { (int)view_lo(), (int)S.c.mhz, (int)view_lo() + (int)S.c.span };
     for (int i = 0; i < 3; i++) {
         snprintf(t, sizeof t, "%d", v[i]);
         lv_label_set_text(S.axis[i], t);
@@ -426,7 +438,7 @@ static void preset_cb(lv_event_t *e)
 {
     const preset_t *p = &PRESETS[(intptr_t)lv_event_get_user_data(e)];
     S.c.mhz = p->mhz;
-    S.c.rate = p->rate;
+    S.c.span = p->span;
     S.c.filter = p->filter;
     S.c.overlay = p->overlay;
     ui_sheet_close();
@@ -515,12 +527,12 @@ static void rows_text(void)
     static const char *const OV[] = { N_("ninguno"), "Wi-Fi", "BLE", "Zigbee" };
     char t[64];
 #define ROW(id, ...) do { snprintf(t, sizeof t, __VA_ARGS__); ui_button_text(s_row[id], t); } while (0)
-    ROW(SET_RATE, "%s: %d MHz", _("Ancho"), (int)S.c.rate);
+    ROW(SET_RATE, "%s: %d MHz", _("Ancho"), (int)S.c.span);
     ROW(SET_AGC, "AGC: %s", S.c.agc ? _("sí") : _("no"));
     ROW(SET_GAIN_DOWN, "%s -5", _("Ganancia"));
     ROW(SET_GAIN_UP, "%d  +5", (int)S.c.gain);
     ROW(SET_FILTER, "%s: %s", _("Filtro"), _(FILT[S.c.filter]));
-    ROW(SET_NFFT, "FFT: %d", (int)S.c.nfft);
+    ROW(SET_NFFT, "FFT: %d", nfft());
     ROW(SET_SMOOTH, "%s: %s", _("Promedio"), _(SM[S.c.smooth]));
     ROW(SET_WF, "%s: %s", _("Cascada"), S.c.wf_peak ? _("picos") : _("promedio"));
     ROW(SET_HOLD, "%s: %s", _("Retener máximo"), S.c.hold ? _("sí") : _("no"));
@@ -536,12 +548,16 @@ static void row_cb(lv_event_t *e)
     int id = (int)(intptr_t)lv_event_get_user_data(e);
     int what = LOOKS;
     switch (id) {
-    case SET_RATE:    S.c.rate = S.c.rate == 80 ? 40 : S.c.rate == 40 ? 16 : 80; what = MOVED; break;
+    case SET_RATE:    S.c.span = S.c.span == 80 ? 40 : S.c.span == 40 ? 16 : 80; what = MOVED; break;
     case SET_AGC:     S.c.agc = !S.c.agc; what = RECEIVER; break;
     case SET_GAIN_DOWN: S.c.gain = S.c.gain >= 5 ? S.c.gain - 5 : 0; S.c.agc = 0; what = RECEIVER; break;
     case SET_GAIN_UP:   S.c.gain = S.c.gain <= 75 ? S.c.gain + 5 : 80; S.c.agc = 0; what = RECEIVER; break;
     case SET_FILTER:  S.c.filter = (S.c.filter + 1) % AOS_SDR_FILTER_COUNT; what = RECEIVER; break;
-    case SET_NFFT:    S.c.nfft = S.c.nfft >= 1024 ? 256 : S.c.nfft * 2; what = RECEIVER; break;
+    case SET_NFFT:
+        if (S.c.span < RATE) return;            /* only the finest one will do */
+        S.c.nfft = S.c.nfft >= 1024 ? 256 : S.c.nfft * 2;
+        what = RECEIVER;
+        break;
     case SET_SMOOTH:  S.c.smooth = (S.c.smooth + 1) % 4; break;
     case SET_WF:      S.c.wf_peak = !S.c.wf_peak; break;
     case SET_HOLD:    S.c.hold = !S.c.hold; memcpy(S.hold, S.col_pk, SCR_W * sizeof(float)); break;

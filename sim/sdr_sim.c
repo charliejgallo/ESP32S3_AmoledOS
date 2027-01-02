@@ -114,6 +114,7 @@ static const struct { const char *ssid; uint8_t mac[6]; int channel, rssi; } APS
 #define APS_N ((int)(sizeof APS / sizeof APS[0]))
 
 static bool s_heard;                    /* false: the radio was taken */
+static bool s_clients;
 static int s_fixed, s_next;
 static uint64_t s_beacon;
 
@@ -123,7 +124,48 @@ bool aos_hal_wifi_sniff_start(void)
     s_sniff = true;
     s_heard = !s_open;
     s_fixed = 0;
+    s_clients = false;
     return true;
+}
+
+static uint64_t s_told;
+
+bool aos_hal_wifi_sniff_start_clients(void)
+{
+    if (!aos_hal_wifi_sniff_start()) return false;
+    s_clients = true;
+    return true;
+}
+
+/* A phone at home, a camera that never stops sending, and one whose access
+ * point was not heard. */
+int aos_hal_wifi_sniff_stations(aos_wifi_station_t *out, int max)
+{
+    static const struct { uint8_t sta[6]; int ap, rssi; uint32_t up, down; } STA[] = {
+        { { 0x3A, 0x11, 0x22, 0x33, 0x44, 0x10 }, 0, -55, 2000, 60000 },
+        { { 0x00, 0x11, 0x22, 0x33, 0x44, 0x20 }, 0, -63, 90000, 1000 },
+        { { 0x00, 0x11, 0x22, 0x33, 0x44, 0x30 }, -1, -79, 400, 400 },
+    };
+    uint64_t now = aos_hal_uptime_ms();
+    if (!s_sniff || !s_clients || !s_heard || !out || max < 1 || now - s_told < 500) return 0;
+    s_told = now;
+    int n = 0;
+    for (int i = 0; i < 3 && n < max; i++) {
+        int ap = STA[i].ap, channel = ap < 0 ? 3 : APS[ap].channel;
+        if (s_fixed && channel != s_fixed) continue;
+        aos_wifi_station_t *s = &out[n++];
+        memset(s, 0, sizeof *s);
+        s->t_ms = (uint32_t)now;
+        memcpy(s->sta, STA[i].sta, 6);
+        if (ap >= 0) memcpy(s->bssid, APS[ap].mac, 6);
+        else s->bssid[5] = 0x99;
+        s->rssi = STA[i].rssi + rand() % 7 - 3;
+        s->channel = channel;
+        s->up_frames = 5;
+        s->up_bytes = STA[i].up;
+        s->down_bytes = STA[i].down;
+    }
+    return n;
 }
 
 bool aos_hal_wifi_sniff_running(void) { return s_sniff && s_heard; }

@@ -515,6 +515,8 @@ extern int aos_hal_wifi_sniff_channel;
 extern int aos_hal_wifi_sniff_read;
 extern int aos_hal_wifi_sniff_running;
 extern int aos_hal_wifi_sniff_start;
+extern int aos_hal_wifi_sniff_start_clients;
+extern int aos_hal_wifi_sniff_stations;
 extern int aos_hal_wifi_sniff_stop;
 extern int aos_hal_worker_running;
 extern int aos_hal_worker_should_stop;
@@ -3555,6 +3557,8 @@ const struct esp_elfsym aos_symbol_table[] = {
     ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_read),
     ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_running),
     ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_start),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_start_clients),
+    ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_stations),
     ESP_ELFSYM_EXPORT(aos_hal_wifi_sniff_stop),
     ESP_ELFSYM_EXPORT(aos_hal_worker_running),
     ESP_ELFSYM_EXPORT(aos_hal_worker_should_stop),

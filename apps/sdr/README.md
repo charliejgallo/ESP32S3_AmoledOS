@@ -13,8 +13,8 @@ the settings; both close with their back button, BOOT or a swipe.
 
 - **Tuning:** presets (wide view, Wi-Fi 1/6/11, BLE 37/38/39, Zigbee), ±1 and
   ±10 MHz, or any frequency from 2200 to 2700 MHz on the keypad.
-- **Settings:** width (80/40/16 MHz), AGC or manual gain, filter, FFT size,
-  averaging, waterfall of peaks or average, max hold, dB range, palette,
+- **Settings:** width (80/40/16 MHz), AGC or manual gain, filter, FFT size
+  (the two narrow widths always use the finest), averaging, waterfall of peaks or average, max hold, dB range, palette,
   channel marks, and at the end a button that puts everything back to its
   defaults, the frequency too.
 - A tap on the curve or the waterfall puts a marker.
@@ -34,6 +34,7 @@ watch leaves its network and rejoins after.
 | Phones, computers, audio, sensors, beacons | BLE advertisements (`apps/ble`'s decoder) |
 | AirTag / Find My, SmartTag, Tile, Chipolo, Google Find My | BLE, with "away from its owner" where the advert says so |
 | Access points, stations asking around | Wi-Fi beacons and probe requests |
+| Stations on a network: which one, how much | Wi-Fi data frames, headers only |
 | Smart home | Matter, HomeKit, Mesh, Tuya, sensor formats over BLE; mDNS services; network name and ESP-NOW as hints only |
 
 The list runs from the strongest to the weakest, then those gone quiet, then
@@ -42,6 +43,11 @@ moves when it changes by 3 dB, never while the list is being touched.
 
 What a thing is comes from what it transmits, and anybody can transmit
 anything: take a label as what it says it is.
+
+A client's row says the end of its address, what it was heard to send and its
+network. It appears only once it transmits on the channel while the watch is
+there; only 2.4 GHz is heard, and not every fast frame, so an empty list does
+not prove nothing is there ([docs/SDR.md](../../docs/SDR.md#stations)).
 
 A card shows the details; **Find** follows one device's signal, hot or cold,
 with an optional beep. A tracker listed here is not a warning that it follows
