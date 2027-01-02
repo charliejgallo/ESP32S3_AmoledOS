@@ -13,6 +13,14 @@ Newest first. Versions are git tags; what is above the latest tag is on
   watch's own radio. **Scan**: Bluetooth devices, trackers, Wi-Fi and home
   things in one list, and a hot or cold page to walk towards one. In the five
   languages. How it works: [docs/SDR.md](docs/SDR.md).
+- **Who is on which Wi-Fi** (his too, pull request
+  [#12](https://github.com/charliejgallo/ESP32S3_AmoledOS/pull/12)): Scan also
+  lists the devices it hears using the networks nearby, each with its network,
+  its signal and how much was heard of it, and Find walks towards them too.
+  Only who talks to whom and how much is looked at, never what they say; only
+  2.4 GHz, and a device that says nothing is not seen.
+- The spectrum's narrow views (40 and 16 MHz) no longer show signals that are
+  not there.
 - Apps can borrow the radio, listen to Wi-Fi's management frames and ask the
   network who is there (`aos_hal_wifi_sniff_*`, `aos_hal_lan_browse_*`,
   `aos_hal_sdr_*`), and Bluetooth stops in the right order: his too.

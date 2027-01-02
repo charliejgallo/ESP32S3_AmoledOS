@@ -434,7 +434,7 @@
                  "fr": "Scanner et analyseur Bluetooth LE : qui est proche, ce que ça semble être et ce que ça dit.",
                  "it": "Scanner e analizzatore Bluetooth LE: chi c'è vicino, cosa sembra e cosa dice.",
                  "pt": "Scanner e analisador de Bluetooth LE: quem está por perto, o que parece ser e o que diz."}},
-  {"file": "sdr", "id": "aos.sdr", "cat": "casa", "shots": ["app-sdr", "app-sdr-scan", "app-sdr-find", "app-sdr-home"],
+  {"file": "sdr", "id": "aos.sdr", "cat": "casa", "shots": ["app-sdr", "app-sdr-scan", "app-sdr-clients", "app-sdr-find", "app-sdr-home"],
    "by": {"name": "Dmitriy Nasvit", "url": "https://github.com/nasvit"},
    "about": {"es": "El aire de 2,4 GHz en vivo, con cascada, y un buscador de lo que hay cerca: Bluetooth, rastreadores, Wi-Fi y casa.",
              "en": "The 2.4 GHz air live, with a waterfall, and a finder of what is around: Bluetooth, trackers, Wi-Fi and home.",
